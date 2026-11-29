@@ -1011,14 +1011,14 @@ const LEARN = (() => {
   /* ---------- answer checking ---------- */
   const norm = s => String(s || '').trim().replace(/[−–—]/g, '-').replace(/\s+/g, ' ');
   function parseNum(s) {
-    let t = norm(s);
+    let t = norm(s).replace(/^-\s+(?=[\d.])/, '-'); /* '- 120' is -120 */
     if (/^-?\d+,\d{1,2}$/.test(t)) t = t.replace(',', '.'); /* 0,5 is a decimal comma; 3,000 stays three thousand */
     t = t.replace(/(\d) (?=\d{3}(\D|$))/g, '$1'); /* 3 000 */
     const m = t.replace(/,/g, '').match(/-?\d*\.?\d+(e-?\d+)?/i);
     return m ? Number(m[0]) : null;
   }
   function parseFrac(s) {
-    s = norm(s);
+    s = norm(s).replace(/^-\s+(?=\d)/, '-');
     let m = s.match(/^(-?\d+) (\d+)\/(\d+)$/);
     if (m) { const w = +m[1], a = +m[2], b = +m[3]; if (!b) return null; return { n: (w < 0 ? -1 : 1) * (Math.abs(w) * b + a), d: b }; }
     m = s.match(/^(-?\d+)\s*\/\s*(-?\d+)$/);
