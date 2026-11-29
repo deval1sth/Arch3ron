@@ -271,8 +271,8 @@ const PPPR = (() => {
   /* Families: heading, marks per Paper 1 (non-calculator), marks per Paper 2/3 (calculator), place on the paper (0 = start, 2 = end), sources.
      Rates are total marks ÷ papers from the 51 real papers (17 Paper 1s, 34 Paper 2/3s). 'L:' sources are Learn topics. */
   const FAM = [
-    ['Money', 4.8, 5.6, .56, ['money', 'group']], ['Number', 7.6, 2.3, .77, ['arith', 'L:bidmas']], ['Percentages', 3.9, 3.6, .85, ['L:pct-of', 'L:pct-incdec', 'L:pct-change', 'offers', 'offers']],
-    ['Averages', 3.4, 3.7, .99, ['L:averages', 'meanTable', 'meanTable', 'meanMissing']], ['Probability', 3.5, 3.0, 1.04, ['L:prob', 'probTable', 'probTable']], ['Measures', 2.8, 3.3, .66, ['units']],
+    ['Money', 6.6, 5.6, .56, ['money', 'group']], ['Number', 7.6, 2.3, .77, ['arith', 'L:bidmas']], ['Percentages', 3.9, 3.6, .85, ['L:pct-of', 'L:pct-incdec', 'L:pct-change', 'offers', 'offers']],
+    ['Averages', 3.4, 3.7, .99, ['L:averages', 'meanTable', 'meanTable', 'meanMissing']], ['Probability', 2.0, 3.0, 1.04, ['L:prob', 'probTable', 'probTable']], ['Measures', 2.8, 3.3, .66, ['units']],
     ['Algebra', 2.3, 3.0, .62, ['L:solve-1', 'L:solve-2']], ['Area', 2.6, 2.7, 1.19, ['L:area', 'lshape', 'carpet', 'carpet']], ['Ratio', 3.4, 2.3, 1.28, ['L:ratio-share', 'L:ratio-simp', 'ratioDiff', 'ratioMoney', 'ratioDiff', 'ratioMoney']],
     ['Fractions', 3.6, 1.9, .59, ['L:frac-of', 'L:frac-add', 'L:frac-mul']], ['Algebra', 2.2, 2.6, .79, ['simplify', 'L:expand', 'L:h-dbl', 'L:h-fact']], ['Angles', 2.2, 2.6, .86, ['L:angles']],
     ['Sequences', 1.7, 2.8, 1.09, ['L:nth-term', 'seqIn']], ['Speed, distance, time', 1.5, 2.7, 1.74, ['L:sdt', 'density']], ['Volume', 1.7, 2.2, 1.26, ['volume', 'fill']],
