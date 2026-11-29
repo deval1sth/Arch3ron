@@ -438,14 +438,14 @@ const PPPR = (() => {
       return null;
     }
     const [fn, arg] = name.split(':');
-    for (let t = 0; t < 12; t++) { const g = (P[fn] || C[fn])(arg); if (!g || PPP_SEEN.has(g.q)) continue; const m = g.any ? Math.min(g.any, g.s.length) : g.s.length; if (m > left) continue;
+    for (let t = 0; t < 12; t++) { const g = (P[fn] || C[fn] || B[fn])(arg); if (!g || PPP_SEEN.has(g.q)) continue; const m = g.any ? Math.min(g.any, g.s.length) : g.s.length; if (m > left) continue;
       PPP_SEEN.add(g.q); return [null, g.q, g.any ? { any: g.s, max: g.any } : g.s, g.a ? { auto: g.a } : {}]; }
     return null;
   }
   /* fill a Physics paper: each Edexcel topic gets its real marks, and each kind of question (calculation, short written, data, practical) its real share */
   function fillPhys(k, left, items, used, track = 'physics') {
-    const fams = (track === 'chemistry' ? CHEM : PHYS)[k], tot = fams.reduce((a, f) => a + f[1], 0), total = left + items.reduce((a, it) => a + it.m, 0);
-    const got = new Map(fams.map(f => [f[0], 0])), kg = { c: 0, w: 0, d: 0, p: 0, m: 0 }, kt = (track === 'chemistry' ? CKIND : PKIND)[k], ksum = Object.values(kt).reduce((a, b) => a + b), out = [];
+    const fams = (track === 'chemistry' ? CHEM : track === 'biology' ? BIO : PHYS)[k], tot = fams.reduce((a, f) => a + f[1], 0), total = left + items.reduce((a, it) => a + it.m, 0);
+    const got = new Map(fams.map(f => [f[0], 0])), kg = { c: 0, w: 0, d: 0, p: 0, m: 0 }, kt = (track === 'chemistry' ? CKIND : track === 'biology' ? BKIND : PKIND)[k], ksum = Object.values(kt).reduce((a, b) => a + b), out = [];
     for (const it of items) { if (got.has(it.q[0])) got.set(it.q[0], got.get(it.q[0]) + it.m); if (!it.q[2].lv) kg.w += it.m; }
     const bankTotal = total - items.filter(it => it.q[2].lv).reduce((a, it) => a + it.m, 0);
     for (let guard = 0; left > 0 && guard < 300; guard++) {
@@ -496,8 +496,8 @@ const PPPR = (() => {
     ph() { const [q, a] = pick([['What is the pH of a neutral solution?', '7'], ['A solution has a pH of 2. Is it acidic, neutral or alkaline?', 'acidic'], ['A solution has a pH of 12. Is it acidic, neutral or alkaline?', 'alkaline'],
         ['Which ion is present in all acids?', 'hydrogen ion, H⁺'], ['Which ion is present in all alkalis?', 'hydroxide ion, OH⁻']]); return PQ(q, [`(1) ${a}`]); },
     salt() { const [m, ma] = pick([['zinc', 'zinc'], ['magnesium', 'magnesium'], ['copper oxide', 'copper'], ['calcium carbonate', 'calcium'], ['sodium hydroxide', 'sodium']]), [ac, an] = pick([['hydrochloric acid', 'chloride'], ['sulfuric acid', 'sulfate'], ['nitric acid', 'nitrate']]);
-      const other = /carbonate/.test(m) ? 'water and carbon dioxide' : /oxide|hydroxide/.test(m) ? 'water' : 'hydrogen';
-      return PQ(`${m.charAt(0).toUpperCase() + m.slice(1)} reacts with ${ac}.\nName the two products.`, [`(1) ${ma} ${an}`, `(1) ${other}`]); },
+      const others = /carbonate/.test(m) ? ['water', 'carbon dioxide'] : /oxide|hydroxide/.test(m) ? ['water'] : ['hydrogen']; /* metal carbonate + acid gives three products (Antigravity check) */
+      return PQ(`${m.charAt(0).toUpperCase() + m.slice(1)} reacts with ${ac}.\nName the ${others.length === 2 ? 'three' : 'two'} products.`, [`(1) ${ma} ${an}`, ...others.map(o => `(1) ${o}`)]); },
     gasTest() { const [g, t, r] = pick([['hydrogen', 'hold a lighted splint at the mouth of the tube', 'squeaky pop'], ['oxygen', 'put a glowing splint into the gas', 'the splint relights'], ['carbon dioxide', 'bubble the gas through limewater', 'limewater turns milky (cloudy)'], ['chlorine', 'hold damp litmus paper in the gas', 'the litmus paper is bleached (turns white)']]);
       return PQ(`Describe the test for ${g} and the result.`, [`(1) test: ${t}`, `(1) result: ${r}`]); },
     electrolysis() { const [s, c, a] = pick([['lead bromide', 'lead', 'bromine'], ['zinc chloride', 'zinc', 'chlorine'], ['sodium chloride', 'sodium', 'chlorine'], ['potassium iodide', 'potassium', 'iodine']]);
@@ -555,6 +555,94 @@ const PPPR = (() => {
       ['Rates of reaction and energy changes', 19.6, ['w:rateFactor', 'w:collide', 'd:meanRate', 'p:ratePrac', 'd:exo', 'p:tempPrac', 'w:catalyst', 'w:cup', 'c:L:cc-rate', 'w:apparatus', 'w:L:d-c-energy', 'm:L:c-rates']],
       ['Fuels and Earth science', 15.4, ['w:alkane', 'w:crude', 'd:fracTable', 'w:combust', 'w:atmos', 'w:L:d-c-organic', 'm:L:c-atmos']]]];
   const CKIND = [{ c: 8, w: 32.8, d: 8.6, p: 6, m: 1 }, { c: 8.8, w: 30.4, d: 8.8, p: 6.1, m: 1.1 }];
+  /* ---------- Edexcel Combined Science Biology (1BF / 2BF), 11.11.4 ----------
+     Topic marks from ChatGPT's re-tag of 16 real papers, "Key concepts" over-tagging corrected by Claude (Paper 1 about 1 in 4 belonged
+     elsewhere, Paper 2 about 4 in 5: hormones, diabetes, sampling, nutrient cycles). Real papers per 60 marks: about 30 short written,
+     12-14 practical method, 9 data, 5 calculation, plus the 6-mark answer. */
+  const B = {
+    organelle() { const [o, f] = pick([['nucleus', 'contains genetic material (DNA) that controls the cell'], ['mitochondria', 'where aerobic respiration takes place (releases energy)'], ['ribosomes', 'where proteins are made (protein synthesis)'],
+        ['cell membrane', 'controls what enters and leaves the cell'], ['cell wall', 'strengthens and supports the cell'], ['chloroplasts', 'where photosynthesis takes place'], ['permanent vacuole', 'contains cell sap and keeps the cell rigid']]);
+      return PQ(`State the function of the ${o}.`, [`(1) ${f}`]); },
+    plantOnly() { return PQ('Give one structure found in a plant cell but not in an animal cell.', ['(1) cell wall, chloroplast, or permanent vacuole']); },
+    prokaryote() { return PQ('Bacteria are prokaryotic cells.\nGive two ways a bacterial cell is different from an animal cell.', ['(1) no nucleus (DNA is loose in the cytoplasm)', '(1) has plasmids', '(1) has a cell wall', '(1) may have a flagellum', '(1) much smaller'], null, 2); },
+    magnify() { const a = pick([0.02, 0.04, 0.05, 0.08, 0.1]), M = pick([40, 100, 200, 400]), I = cl(a * M);
+      return PQ(`A cell is ${n(a)} mm long. It is viewed with a magnification of ×${M}.\nCalculate the length of the image.\nUse the equation: magnification = image size ÷ real size`, [`(1) ${n(a)} × ${M}`, `(1) ${n(I)} mm`], u(I, 'mm')); },
+    microscope() { return Math.random() < .5 ? PQ('Give one advantage of an electron microscope compared with a light microscope.', ['(1) higher magnification or higher resolution (shows smaller structures, eg ribosomes, in more detail)'])
+      : PQ('Name the part of a light microscope that is turned to bring the image into focus.', ['(1) the coarse or fine focusing knob (adjustment)']); },
+    enzyme() { const [q, s] = pick([['Why are enzymes called biological catalysts?', ['(1) they speed up reactions in living things without being used up']], ['Explain why an enzyme stops working at a high temperature.', ['(1) the active site changes shape (the enzyme is denatured)', '(1) so the substrate no longer fits']],
+        ['Explain why each enzyme only works on one substrate.', ['(1) the active site has a specific shape', '(1) only that substrate fits (is complementary to it)']]]); return PQ(q, s); },
+    enzData() { const opt = pick([30, 35, 40, 45]), ts = [20, 30, 40, 50, 60].map(t => t === 50 && opt === 45 ? 45 : t).filter((t, i, a) => a.indexOf(t) === i); const temps = [...new Set([...ts, opt])].sort((a, b) => a - b);
+      const r = temps.map(t => t === opt ? 9 : Math.max(1, 9 - Math.round(Math.abs(t - opt) / 5) * 2));
+      return PQ(`The table shows the rate of an enzyme reaction at different temperatures.\n\nTemperature (°C): ${temps.join(', ')}\nRate (arbitrary units): ${r.join(', ')}\n\nUse the table to give the optimum temperature for this enzyme.`, [`(1) ${opt} °C`], u(opt, '°C')); },
+    digest() { const [f, p] = pick([['proteins', 'amino acids'], ['starch', 'sugars (glucose)'], ['lipids (fats)', 'fatty acids and glycerol']]); return PQ(`State what is produced when ${f} are digested.`, [`(1) ${p}`]); },
+    transport() { const [t, d] = pick([['diffusion', 'the net movement of particles from a higher concentration to a lower concentration'], ['osmosis', 'the movement of water across a partially permeable membrane from a dilute solution to a more concentrated solution'],
+        ['active transport', 'the movement of substances against a concentration gradient (low to high), using energy from respiration']]); return PQ(`What is meant by ${t}?`, [`(1) ${d}`]); },
+    osmoData() { const m1 = pick([2.0, 2.5, 4.0, 5.0]), p = pick([-20, -10, 10, 20, 15, -15]), m2 = cl(m1 * (1 + p / 100));
+      return PQ(`A potato cylinder had a mass of ${m1.toFixed(1)} g. After 30 minutes in a solution, its mass was ${m2.toFixed(2)} g.\nCalculate the percentage change in mass.`, [`(1) (${m2.toFixed(2)} − ${m1.toFixed(1)}) ÷ ${m1.toFixed(1)} × 100`, `(1) ${p > 0 ? '+' : '−'}${Math.abs(p)}%`], u(p, '%')); },
+    foodTest() { const [f, r, res] = pick([['starch', 'iodine solution', 'turns blue-black'], ['reducing sugars (glucose)', 'Benedict\'s reagent and heat', 'turns brick red (orange or green for less sugar)'], ['protein', 'biuret reagent', 'turns purple (lilac)'], ['lipids (fats)', 'shake with ethanol, then add water', 'a white emulsion forms']]);
+      return PQ(`Describe the test for ${f} and the positive result.`, [`(1) ${r}`, `(1) ${res}`]); },
+    enzPrac() { return PQ('Describe how a student could investigate the effect of pH on the activity of amylase.', ['(1) put drops of iodine solution on a spotting tile', '(1) mix starch solution, amylase and a buffer of known pH', '(1) every 30 seconds add a drop of the mixture to the iodine', '(1) record the time until the iodine stays orange-brown (no starch left)', '(1) repeat with buffers of different pH, keeping temperature and volumes the same'], null, 4); },
+    mitosis() { return Math.random() < .5 ? PQ('Give two reasons why cells divide by mitosis.', ['(1) growth', '(1) repair of damaged tissue', '(1) replacing old cells', '(1) asexual reproduction'], null, 2)
+      : PQ('How many cells are produced when one cell divides by mitosis, and how do they compare with the parent cell?', ['(1) two cells', '(1) genetically identical to the parent cell']); },
+    stem() { return PQ('What is a stem cell?', ['(1) an unspecialised cell', '(1) that can divide and differentiate into different types of cell']); },
+    reflex() { return PQ('Put these in the order a nerve impulse travels in a reflex arc: motor neurone, receptor, effector, relay neurone, sensory neurone.', ['(1) receptor → sensory neurone → relay neurone', '(1) → motor neurone → effector']); },
+    meiosis() { return PQ('Give two differences between the cells made by meiosis and the cells made by mitosis.', ['(1) meiosis makes four cells (mitosis two)', '(1) meiosis cells have half the number of chromosomes', '(1) meiosis cells are genetically different (mitosis identical)', '(1) meiosis makes gametes'], null, 2); },
+    dna() { const [q, a] = pick([['What is a gene?', 'a section of DNA that codes for a protein'], ['Describe the shape of a DNA molecule.', 'a double helix'], ['How many chromosomes are in a human body cell?', '46 (23 pairs)']]); return PQ(q, [`(1) ${a}`]); },
+    cross() { const [p1, p2] = pick([['Aa', 'Aa'], ['Aa', 'aa'], ['AA', 'aa'], ['Aa', 'AA']]), kids = []; for (const x of p1) for (const y of p2) kids.push([x, y].sort().join(''));
+      const rec = kids.filter(k => k === 'aa').length; return PQ(`Two parents have the genotypes ${p1} and ${p2}.\nThe allele a is recessive. Use a Punnett square to find the percentage chance that a child shows the recessive characteristic (aa).`, [`(1) offspring ${kids.join(', ')}`, `(1) ${rec * 25}%`], u(rec * 25, '%')); },
+    terms() { const [t, d] = pick([['homozygous', 'two identical alleles of a gene, eg AA or aa'], ['heterozygous', 'two different alleles of a gene, eg Aa'], ['genotype', 'the alleles an organism has, eg Aa'], ['phenotype', 'the characteristic that is shown (observed)'], ['recessive', 'an allele that is only expressed when there are two copies (no dominant allele)']]);
+      return PQ(`What is meant by ${t}?`, [`(1) ${d}`]); },
+    natsel() { return PQ('Describe how bacteria become resistant to an antibiotic by natural selection.', ['(1) there is variation: a mutation makes some bacteria resistant', '(1) the antibiotic kills the non-resistant bacteria', '(1) the resistant bacteria survive and reproduce', '(1) they pass on the allele for resistance, so resistant bacteria become common'], null, 3); },
+    evidence() { return PQ('Give two types of evidence for human evolution.', ['(1) fossils (eg of hominids such as Ardi, Lucy)', '(1) stone tools', '(1) comparing DNA'], null, 2); },
+    breeding() { return PQ('Describe how a farmer could use selective breeding to produce cows that give more milk.', ['(1) choose cows (and a bull from a high-yield line) with high milk yield', '(1) breed them together', '(1) select the offspring with the highest milk yield and breed them', '(1) repeat over many generations'], null, 3); },
+    gm() { return PQ('What is meant by a genetically modified (GM) organism?', ['(1) an organism that has had a gene from another organism added to its DNA']); },
+    pathogen() { const [d, p] = pick([['cholera', 'a bacterium'], ['tuberculosis', 'a bacterium'], ['malaria', 'a protist'], ['HIV', 'a virus'], ['ash dieback (Chalara)', 'a fungus']]); return PQ(`What type of pathogen causes ${d}?`, [`(1) ${p}`]); },
+    spread() { const [d, h] = pick([['cholera', 'drinking water contaminated with the bacteria'], ['tuberculosis', 'through the air when infected people cough or sneeze'], ['malaria', 'by mosquitoes (the vector)'], ['HIV', 'by sexual contact or sharing needles (body fluids)']]); return PQ(`How is ${d} spread?`, [`(1) ${h}`]); },
+    defence() { return PQ('Give two ways the human body stops pathogens getting in.', ['(1) skin is a barrier', '(1) mucus traps pathogens and cilia move it away', '(1) stomach acid kills pathogens', '(1) lysozyme in tears kills bacteria'], null, 2); },
+    vaccine() { return PQ('Explain how a vaccine protects a person from a disease.', ['(1) it contains a dead or weakened (harmless) form of the pathogen (antigens)', '(1) white blood cells make antibodies', '(1) memory cells are made', '(1) so antibodies are made quickly if the real pathogen infects'], null, 3); },
+    antibiotic() { return PQ('Explain why antibiotics cannot be used to treat a cold.', ['(1) a cold is caused by a virus', '(1) antibiotics only kill bacteria']); },
+    bmi() { const m = ri(55, 105), h = pick([1.5, 1.6, 1.7, 1.75, 1.8]), b = cl(m / (h * h)); return PQ(`A person has a mass of ${m} kg and a height of ${h} m.\nCalculate their BMI. Give your answer to 1 decimal place.\nBMI = mass ÷ height²`, [`(1) ${m} ÷ ${h}²`, `(1) ${b.toFixed(1)}`], num(+b.toFixed(1), b.toFixed(1), { tol: .051 })); },
+    cvd() { return PQ('Give two lifestyle factors that increase the risk of cardiovascular disease.', ['(1) smoking', '(1) obesity (being overweight)', '(1) lack of exercise', '(1) a diet high in fat or salt', '(1) drinking too much alcohol'], null, 2); },
+    photo() { return Math.random() < .5 ? PQ('Complete the word equation for photosynthesis: carbon dioxide + water → ______ + ______', ['(1) glucose', '(1) oxygen'])
+      : PQ('Name the green substance in chloroplasts that absorbs light.', ['(1) chlorophyll']); },
+    limiting() { return PQ('Give two factors that can limit the rate of photosynthesis.', ['(1) light intensity', '(1) carbon dioxide concentration', '(1) temperature'], null, 2); },
+    photoPrac() { return PQ('Describe how a student could investigate the effect of light intensity on the rate of photosynthesis in pondweed.', ['(1) place the pondweed in water at different distances from a lamp', '(1) count the bubbles of oxygen (or measure the volume of gas) in a set time, eg 1 minute', '(1) keep the temperature the same, eg with a water bath or heat shield', '(1) repeat at each distance and calculate a mean'], null, 3); },
+    xylem() { return Math.random() < .5 ? PQ('Describe the job of the xylem.', ['(1) transports water and mineral ions from the roots to the leaves']) : PQ('Describe the job of the phloem.', ['(1) transports sugars (sucrose) around the plant (translocation)']); },
+    transpire() { return PQ('Give two conditions that increase the rate of transpiration.', ['(1) higher temperature', '(1) more wind (air movement)', '(1) lower humidity', '(1) higher light intensity'], null, 2); },
+    hormone() { const [h, g, j] = pick([['insulin', 'the pancreas', 'lowers blood glucose concentration'], ['adrenaline', 'the adrenal glands', 'prepares the body for fight or flight (raises heart rate)'], ['thyroxine', 'the thyroid gland', 'controls the metabolic rate'], ['testosterone', 'the testes', 'controls male secondary sexual characteristics'], ['oestrogen', 'the ovaries', 'controls the menstrual cycle and female secondary sexual characteristics']]);
+      return PQ(`Name the gland that produces ${h} and give one effect of ${h}.`, [`(1) ${g}`, `(1) ${j}`]); },
+    diabetes() { return Math.random() < .5 ? PQ('Describe how type 1 diabetes is treated.', ['(1) injections of insulin']) : PQ('Give two ways type 2 diabetes can be controlled.', ['(1) a diet low in sugar (carbohydrates)', '(1) regular exercise', '(1) losing weight', '(1) medication'], null, 2); },
+    homeo() { return PQ('What is meant by homeostasis?', ['(1) keeping the internal conditions of the body constant (eg temperature, blood glucose, water)']); },
+    contra() { return Math.random() < .5 ? PQ('Give one advantage and one disadvantage of the condom as a contraceptive.', ['(1) advantage: protects against sexually transmitted infections, or no side effects', '(1) disadvantage: can split or tear, or must be used every time'])
+      : PQ('Explain how the contraceptive pill prevents pregnancy.', ['(1) it contains hormones (oestrogen and progesterone)', '(1) that stop the ovaries releasing eggs (ovulation)']); },
+    alveoli() { return PQ('Give two ways the alveoli are adapted for gas exchange.', ['(1) large surface area', '(1) thin walls (one cell thick), so a short diffusion distance', '(1) good blood supply (many capillaries)', '(1) moist surface'], null, 2); },
+    blood() { const [c, j] = pick([['red blood cells', 'carry oxygen (contain haemoglobin)'], ['white blood cells', 'defend the body against pathogens'], ['platelets', 'help the blood to clot'], ['plasma', 'transports substances, eg glucose, carbon dioxide and hormones']]); return PQ(`State the job of ${c}.`, [`(1) ${j}`]); },
+    vessel() { const [v, a] = pick([['arteries', 'thick, muscular, elastic walls to withstand high pressure'], ['veins', 'valves to stop blood flowing backwards'], ['capillaries', 'walls one cell thick for a short diffusion distance']]); return PQ(`Give one way ${v} are adapted to their job.`, [`(1) ${a}`]); },
+    respire() { return Math.random() < .5 ? PQ('Complete the word equation for aerobic respiration: glucose + oxygen → ______ + ______', ['(1) carbon dioxide', '(1) water'])
+      : PQ('Name the substance made by anaerobic respiration in human muscle cells.', ['(1) lactic acid']); },
+    cardiac() { const sv = pick([60, 70, 75, 80]), hr = pick([60, 70, 72, 80, 90]), co = sv * hr; return PQ(`A person's stroke volume is ${sv} cm³ and their heart rate is ${hr} beats per minute.\nCalculate their cardiac output.\nUse the equation: cardiac output = stroke volume × heart rate`, [`(1) ${sv} × ${hr}`, `(1) ${co} cm³ per minute`], u(co, 'cm³/min')); },
+    respPrac() { return PQ('Describe how a student could investigate the rate of respiration of woodlice at different temperatures using a respirometer.', ['(1) put woodlice and soda lime (to absorb carbon dioxide) in the respirometer', '(1) place it in a water bath at a set temperature', '(1) measure how far the coloured liquid moves in a set time', '(1) repeat at different temperatures, keeping the number (mass) of woodlice the same'], null, 3); },
+    quadrat() { const sq = pick([4, 5, 6, 8, 10]), cs = Array.from({ length: sq }, () => ri(2, 14)), area = pick([50, 100, 200, 500]), mean = cs.reduce((a, b) => a + b) / sq; if (!Number.isInteger(mean * 10)) return null;
+      return PQ(`A student placed ${sq} quadrats, each 1 m², at random in a field of ${area} m². The numbers of daisies were:\n${cs.join(', ')}\nEstimate the number of daisies in the field.`, [`(1) mean = ${cs.reduce((a, b) => a + b)} ÷ ${sq} = ${n(mean)} per m²`, `(1) ${n(mean)} × ${area}`, `(1) ${n(mean * area)}`], num(mean * area)); },
+    quadPrac() { return PQ('Describe how a student could use quadrats to estimate the number of a plant species in a field.', ['(1) place quadrats at random, eg using random number coordinates', '(1) count the plants in each quadrat', '(1) use many quadrats and calculate the mean per quadrat (per m²)', '(1) multiply the mean by the area of the field'], null, 3); },
+    decomp() { const [q, a] = pick([['Name a group of organisms that break down dead leaves.', 'decomposers (bacteria and fungi)'], ['In a food chain, what is a producer?', 'an organism that makes its own food by photosynthesis (a green plant or alga)'], ['What is meant by biodiversity?', 'the variety of different species (living things) in an area']]); return PQ(q, [`(1) ${a}`]); },
+    nitrate() { return PQ('State two ways the concentration of nitrates in soil can be increased.', ['(1) adding fertiliser or manure', '(1) decomposers breaking down dead organisms and waste', '(1) nitrogen-fixing bacteria (eg in the root nodules of legumes)', '(1) lightning', '(1) crop rotation with legumes'], null, 2); },
+    photoData() { const ds = [10, 20, 30, 40, 50], top = pick([40, 48, 60]), b = ds.map((d, i) => Math.round(top / (1 + i * .6)));
+      return PQ(`A student counted the bubbles of oxygen given off by pondweed in one minute, with a lamp at different distances.\n\nDistance from lamp (cm): ${ds.join(', ')}\nBubbles per minute: ${b.join(', ')}\n\nDescribe the relationship between the distance from the lamp and the rate of photosynthesis.`, ['(1) as the distance increases, the rate (number of bubbles) decreases', '(1) uses data from the table, eg ' + b[0] + ' bubbles at 10 cm but ' + b[4] + ' at 50 cm']); },
+    pulseData() { const r = ri(60, 80), e = r + ri(30, 70); return PQ(`A student's heart rate was ${r} beats per minute at rest and ${e} beats per minute after exercise.\nCalculate the percentage increase in heart rate. Give your answer to the nearest whole number.`, [`(1) (${e} − ${r}) ÷ ${r} × 100`, `(1) ${Math.round((e - r) / r * 100)}%`], u(Math.round((e - r) / r * 100), '%')); },
+    glucData() { const t = [0, 30, 60, 90, 120], pk = pick([1, 2]), g = t.map((x, i) => i === pk ? 9 : i < pk ? 5 + i * 2 : Math.max(5, 9 - (i - pk) * 2));
+      return PQ(`The table shows a person's blood glucose concentration after a meal.\n\nTime (minutes): ${t.join(', ')}\nBlood glucose (mmol/dm³): ${g.join(', ')}\n\nExplain why the blood glucose concentration falls after ${t[pk]} minutes.`, ['(1) the pancreas releases insulin', '(1) insulin causes glucose to be taken up by cells (or stored as glycogen in the liver and muscles)']); },
+    potometer() { return PQ('Describe how a student could use a potometer to investigate the effect of wind on the rate of transpiration.', ['(1) set up the potometer with a leafy shoot cut under water (no air bubbles)', '(1) measure how far the air bubble moves in a set time', '(1) repeat with a fan on to make wind, keeping temperature and light the same', '(1) repeat each condition and calculate a mean rate'], null, 3); },
+    eutro() { return PQ('Fertiliser runs off fields into a lake.\nExplain why fish in the lake may die.', ['(1) algae grow quickly and block the light', '(1) plants underneath die and are decomposed by bacteria', '(1) the bacteria use up the oxygen in the water'], null, 3); }
+  };
+  const BIO = [
+    [['Key concepts in biology', 23.2, ['w:organelle', 'w:plantOnly', 'w:prokaryote', 'c:magnify', 'c:L:bc-mag', 'w:microscope', 'w:enzyme', 'd:enzData', 'w:digest', 'w:transport', 'd:osmoData', 'c:L:bc-osmosis', 'p:foodTest', 'p:enzPrac', 'w:L:d-b-cells', 'm:L:b-cells']],
+      ['Cells and control', 4.2, ['w:mitosis', 'w:stem', 'w:reflex', 'm:L:b-nerves']], ['Genetics', 9.4, ['w:meiosis', 'w:dna', 'c:cross', 'w:terms', 'w:L:d-b-genetics', 'm:L:b-genes']],
+      ['Natural selection and genetic modification', 6.1, ['w:natsel', 'w:evidence', 'p:breeding', 'w:gm']], ['Health, disease and medicines', 17.0, ['w:pathogen', 'w:spread', 'w:defence', 'w:vaccine', 'w:antibiotic', 'c:bmi', 'w:cvd', 'w:L:d-b-disease', 'm:L:b-disease', 'd:L:bc-mean']]],
+    [['Key concepts in biology', 4.8, ['w:organelle', 'c:magnify', 'w:microscope', 'd:osmoData', 'w:transport']], ['Plant structures and their functions', 12.5, ['w:photo', 'w:limiting', 'p:photoPrac', 'd:photoData', 'w:xylem', 'w:transpire', 'p:potometer', 'm:L:b-plants']],
+      ['Animal coordination, control and homeostasis', 12.8, ['w:hormone', 'w:diabetes', 'd:glucData', 'w:homeo', 'w:contra', 'm:L:b-hormones', 'w:L:d-b-homeostasis']],
+      ['Exchange and transport in animals', 16.7, ['w:alveoli', 'w:blood', 'w:vessel', 'w:respire', 'c:cardiac', 'd:pulseData', 'p:respPrac', 'm:L:b-heart', 'w:L:d-b-organisation']], ['Ecosystems and material cycles', 13.3, ['c:quadrat', 'p:quadPrac', 'w:decomp', 'w:nitrate', 'w:eutro', 'm:L:b-ecology', 'w:L:d-b-ecology']]]];
+  const BKIND = [{ c: 5, w: 30.1, d: 9.9, p: 11.5, m: .5 }, { c: 4.6, w: 30.8, d: 8.5, p: 13.8, m: .2 }];
   function selfTest(n = 300) {
     const bad = [];
     for (const k of Object.keys(G)) for (let i = 0; i < n; i++) for (const nc of [true, false]) {
@@ -565,9 +653,9 @@ const PPPR = (() => {
       if (g.a && (typeof g.a.v !== 'number' || !isFinite(g.a.v))) bad.push([k, 'answer', g.q]);
     }
     /* physics: every family source must exist and build, schemes use (1) per point */
-    for (const fams of [...PHYS, ...CHEM]) for (const [h, , srcs] of fams) for (const s of srcs) {
+    for (const fams of [...PHYS, ...CHEM, ...BIO]) for (const [h, , srcs] of fams) for (const s of srcs) {
       const name = s.slice(2); if (name.startsWith('L:')) { if (!LEARN.TOPIC[name.slice(2)]) bad.push([h, 'missing bank topic', name]); continue; }
-      const [fn, arg] = name.split(':'), gf = P[fn] || C[fn]; if (!gf) { bad.push([h, 'missing generator', fn]); continue; }
+      const [fn, arg] = name.split(':'), gf = P[fn] || C[fn] || B[fn]; if (!gf) { bad.push([h, 'missing generator', fn]); continue; }
       for (let i = 0; i < n / 10; i++) { let g; try { g = gf(arg); } catch (e) { bad.push([fn, 'threw', e.message]); break; } if (!g) continue;
         if (!g.q || !g.s.length || g.s.some(l => !/^\(1\) /.test(l)) || (g.any && g.any > g.s.length)) bad.push([fn, 'shape', g.q]);
         if (/NaN|undefined|Infinity/.test(g.q + g.s.join(''))) bad.push([fn, 'NaN', g.q]);
@@ -575,5 +663,5 @@ const PPPR = (() => {
     }
     return { ok: !bad.length, bad: bad.slice(0, 20), gens: Object.keys(G).length + Object.keys(P).length };
   }
-  return { FAM, POS, G, P, C, PHYS, CHEM, fill, fillPhys, selfTest };
+  return { FAM, POS, G, P, C, B, PHYS, CHEM, BIO, fill, fillPhys, selfTest };
 })();
