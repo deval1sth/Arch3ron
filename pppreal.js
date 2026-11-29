@@ -420,13 +420,13 @@ const PPPR = (() => {
   /* Physics families: heading (Edexcel topic), marks per real paper (topic-weights.tsv, 1PF from 7 readable papers, 2PF from 8), sources.
      Source = kind:name, kind c calculation, w short written, d data/table, p practical method, m multiple choice; 'L:' = Learn bank topic. */
   const PHYS = [
-    [['Key concepts of physics', 10.9, ['w:units', 'w:si', 'w:vector', 'c:L:ph-units']], ['Motion and forces', 16.3, ['c:L:p-speed', 'c:L:p-accel', 'c:L:p-weight', 'c:L:p-newton2', 'd:dt', 'd:acc', 'w:stopping', 'c:resultant', 'w:eq:m', 'w:L:d-p-forces', 'm:L:q2-p-forces']],
-      ['Conservation of energy', 9.0, ['c:L:p-ke', 'c:L:p-gpe', 'c:eff', 'w:stores', 'w:insulate', 'w:eq:e', 'w:L:d-p-energy', 'm:L:q2-p-energy']], ['Waves', 11.1, ['c:L:p-wave', 'c:wspeed', 'w:wtype', 'w:wdef', 'p:ripple', 'w:eq:w', 'w:L:d-p-waves']],
+    [['Key concepts of physics', 10.9, ['w:units', 'w:si', 'w:vector', 'c:L:ph-units']], ['Motion and forces', 16.3, ['c:L:p-speed', 'c:L:p-accel', 'c:L:p-weight', 'c:L:p-newton2', 'd:dt', 'd:acc', 'w:stopping', 'c:resultant', 'w:L:d-p-forces', 'm:L:q2-p-forces']],
+      ['Conservation of energy', 9.0, ['c:L:p-ke', 'c:L:p-gpe', 'c:eff', 'w:stores', 'w:insulate', 'w:L:d-p-energy', 'm:L:q2-p-energy']], ['Waves', 11.1, ['c:L:p-wave', 'c:wspeed', 'w:wtype', 'w:wdef', 'p:ripple', 'w:L:d-p-waves']],
       ['Light and the electromagnetic spectrum', 2.7, ['w:emOrder', 'w:emUse', 'w:emHarm']], ['Radioactivity', 10.0, ['w:radProp', 'd:half', 'd:halfTable', 'w:atom', 'm:L:pr-particles']]],
-    [['Key concepts of physics', 7.8, ['w:units', 'w:si', 'c:L:ph-units']], ['Energy: forces doing work', 8.4, ['c:L:p-work', 'c:L:p-power-e', 'c:eff', 'w:eq:k']], ['Forces and their effects', 1.9, ['c:resultant']],
-      ['Electricity and circuits', 17.8, ['c:L:p-ohm', 'c:L:p-charge', 'c:L:p-power-vi', 'c:L:p-power-ir', 'c:L:p-energy-pt', 'c:L:p-energy-qv', 'w:series', 'p:ivPrac', 'd:resTab', 'w:plug', 'w:eq:el', 'w:L:d-p-electric', 'm:L:q2-p-electricity']],
+    [['Key concepts of physics', 7.8, ['w:units', 'w:si', 'c:L:ph-units']], ['Energy: forces doing work', 8.4, ['c:L:p-work', 'c:L:p-power-e', 'c:eff']], ['Forces and their effects', 1.9, ['c:resultant']],
+      ['Electricity and circuits', 17.8, ['c:L:p-ohm', 'c:L:p-charge', 'c:L:p-power-vi', 'c:L:p-power-ir', 'c:L:p-energy-pt', 'c:L:p-energy-qv', 'w:series', 'p:ivPrac', 'd:resTab', 'w:plug', 'w:L:d-p-electric', 'm:L:q2-p-electricity']],
       ['Magnetism and the motor effect', 7.8, ['w:field', 'w:motor', 'm:L:q2-p-waves-magnets']], ['Electromagnetic induction', 2.8, ['w:induce']],
-      ['Particle model', 10.8, ['c:L:p-density', 'c:shc', 'w:state', 'w:gasP', 'p:densPrac', 'w:eq:pm', 'w:L:d-p-particles', 'm:L:q2-p-particles']], ['Forces and matter', 3.0, ['c:L:p-spring', 'd:springTab', 'w:elastic', 'p:springPrac', 'w:eq:fm']]]];
+      ['Particle model', 10.8, ['c:L:p-density', 'c:shc', 'w:state', 'w:gasP', 'p:densPrac', 'w:L:d-p-particles', 'm:L:q2-p-particles']], ['Forces and matter', 3.0, ['c:L:p-spring', 'd:springTab', 'w:elastic', 'p:springPrac']]]];
   /* marks per kind on a real paper (6-mark answer from the written pool comes on top) */
   const PKIND = [{ c: 17.6, w: 21, d: 13.5, p: 5, m: 1 }, { c: 22.9, w: 16.3, d: 11.9, p: 5, m: 1 }];
   function makeP(src, left, used, track = 'physics') {
