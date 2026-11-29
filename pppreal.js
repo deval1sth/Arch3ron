@@ -307,19 +307,32 @@ const PPPR = (() => {
     it.q = [q[0], `${q[1]}\n\n${who} says the answer is ${shown}.\nIs ${who} correct? You must show how you decide.`, lines, { tid: qX(q).tid }];
     return true;
   }
+  /* average marks a source gives (sampled once, without using up questions), so a paper short of long parts can try long forms first */
+  const LONG_SHARE = .5, AVG = {};
+  function avgMarks(src, nc) {
+    const key = src + (nc ? '|nc' : ''); if (key in AVG) return AVG[key];
+    let t = 0, c = 0;
+    for (let i = 0; i < 8; i++) {
+      if (src.startsWith('L:')) { const id = src.slice(2); if (!LEARN.TOPIC[id]) break; const g = LEARN.gen(id); const bq = g && PPP_KINDS.includes(g.kind) && g.kind !== 'mcq' && pppBankQ(g, 'maths', 6); if (bq) { t += qMax(bq); c++; } }
+      else { const g = G[src](nc); if (g) { t += g.s.length; c++; } }
+    }
+    return (AVG[key] = c ? t / c : 1);
+  }
   /* fill the bank marks of a paper so each family gets its real share */
   function fill(left, nc, items, used) {
     const rate = f => nc ? f[1] : f[2], fams = FAM.filter(f => rate(f) > 0), tot = fams.reduce((a, f) => a + rate(f), 0);
     const got = new Map(fams.map(f => [f, 0])), out = [];
     for (const it of items) { it.pos = POS[it.q[0]] != null ? POS[it.q[0]] : 1; const f = fams.find(x => x[0] === it.q[0]); if (f) got.set(f, got.get(f) + it.m); } /* written questions already count */
     const total = left + items.reduce((a, it) => a + it.m, 0);
+    let long = items.reduce((a, it) => a + (it.m >= 3 ? it.m : 0), 0); /* marks in parts worth 3+ (real papers: half of all marks) */
     for (let guard = 0; left > 0 && guard < 400; guard++) {
       const need = fams.map(f => Math.max(0, rate(f) / tot * total - got.get(f)) + .02), s = need.reduce((a, b) => a + b);
       let r = Math.random() * s, k = need.findIndex(v => (r -= v) <= 0); if (k < 0) k = need.length - 1;
-      const f = fams[k], src = shuf(f[4]); let bq = null;
+      /* short of long parts: try this type's longer forms first */
+      const f = fams[k], short = long < LONG_SHARE * (total - left), src = short ? shuf(f[4]).sort((a, b) => avgMarks(b, nc) - avgMarks(a, nc)) : shuf(f[4]); let bq = null;
       for (const sname of src) if ((bq = make(sname, nc, left, used))) break;
       if (!bq) { if (left <= 2) { for (const sname of ['placeval', 'L:rounding', 'powers', 'shapes', 'trigExact']) if ((bq = make(sname, nc, left, used))) break; } if (!bq) continue; }
-      bq[0] = f[0]; const m = qMax(bq); out.push({ q: bq, m, pos: f[3] + Math.random() * .3 }); got.set(f, got.get(f) + m); left -= m;
+      bq[0] = f[0]; const m = qMax(bq); out.push({ q: bq, m, pos: f[3] + Math.random() * .3 }); got.set(f, got.get(f) + m); left -= m; if (m >= 3) long += m;
     }
     const c = shuf(out.filter(it => ['Money', 'Percentages', 'Number', 'Averages', 'Fractions', 'Ratio', 'Measures'].includes(it.q[0])));
     for (const it of c) if (claim(it)) break;
