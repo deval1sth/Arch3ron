@@ -973,14 +973,26 @@ const NEEDS_CALC = /Compound|Circles: area|Trigonometry|sine rule|cosine rule|si
 /* topics whose level 1 numbers are the ones a non-calculator paper uses (reverse percentages: 10, 20, 25 or 50% with exact answers, not 15% of 74.80) */
 const NC_LEVEL1 = new Set(['h-revpct']);
 let PPP_SEEN = new Set(); /* question wordings already on the paper being built: the used list alone can fall back to a repeat */
+/* what the paper being built already holds, so it stays spread like a real one: picks per topic, marks per heading (Percentages, Algebra ...),
+   and the most marks one heading may take (about twice its fair share). Before 11.10.2 the spread reset every question, and a student weak
+   in four percentage topics got papers that were a third percentages (42 of 80 marks at worst). */
+let PPP_PICK = new Map(), PPP_FAMM = new Map(), PPP_CAP = Infinity;
+const PPP_FAMC = {};
+function pppFam(track, id) {
+  const g = PPP_G(track), k = g + '|' + id; if (k in PPP_FAMC) return PPP_FAMC[k];
+  const hit = Object.entries(EXAM_LINK).find(([key, v]) => key.startsWith(g + '|') && v.includes(id));
+  return (PPP_FAMC[k] = hit ? hit[0].split('|')[1] : id);
+}
 function pppBank(ids, used, track, left, noCalc) {
-  const W = ids.map(id => { const k = skill(id), acc = k.rec.length ? k.rec.filter(Boolean).length / k.rec.length : .5; return { id, w: (S.queue.some(x => x.id === id) ? 3 : 1) * (1.5 - acc) * (MUST4.has(id) ? 1.5 : 1) }; });
+  const base = ids.map(id => { const k = skill(id), acc = k.rec.length ? k.rec.filter(Boolean).length / k.rec.length : .5, f = pppFam(track, id);
+    return { id, f, w: (S.queue.some(x => x.id === id) ? 3 : 1) * (1.5 - acc) * (MUST4.has(id) ? 1.5 : 1) * .35 ** (PPP_PICK.get(id) || 0) * (PPP_FAMM.get(f) >= PPP_CAP ? 0 : .6 ** ((PPP_FAMM.get(f) || 0) / 3)) }; });
+  const W = base.some(x => x.w > 0) ? base.filter(x => x.w > 0) : base.map(x => Object.assign(x, { w: 1 })); /* every heading full: carry on evenly */
   for (let tries = 0; tries < 12 && W.length; tries++) {
     let r = Math.random() * W.reduce((a, b) => a + b.w, 0); const o = W.find(x => (r -= x.w) <= 0) || W[W.length - 1];
     let q = null;
     for (let t = 0; t < 30; t++) { const c = LEARN.gen(o.id, noCalc && NC_LEVEL1.has(o.id) ? 1 : undefined); if (!c || !PPP_KINDS.includes(c.kind) || (track === 'maths' && c.kind === 'mcq') || (noCalc && /â€¦|d\.p\.|s\.f\./.test(c.q + arr(c.steps).join(' '))) || PPP_SEEN.has(c.q)) continue; q = q || c; if (!used.has(qSig(c))) { q = c; break; } }
     o.w *= .35; /* spread a paper across topics, like a real one */
-    const bq = q && pppBankQ(q, track, left); if (bq) { used.add(qSig(q)); PPP_SEEN.add(q.q); return bq; }
+    const bq = q && pppBankQ(q, track, left); if (bq) { used.add(qSig(q)); PPP_SEEN.add(q.q); PPP_PICK.set(o.id, (PPP_PICK.get(o.id) || 0) + 1); PPP_FAMM.set(o.f, (PPP_FAMM.get(o.f) || 0) + qMax(bq)); return bq; }
   }
   return null;
 }
@@ -993,7 +1005,7 @@ function pppPool(pid) {
   return hp.qs.map((q, j) => ({ q, pid: hp.id, sig: `w|${hp.id}|${j}` })).filter(o => !keep || keep.has(o.q[0]));
 }
 function pppBuild(track, k) {
-  PPP_SEEN = new Set();
+  PPP_SEEN = new Set(); PPP_PICK = new Map(); PPP_FAMM = new Map(); PPP_CAP = Infinity;
   const sp = PPP_SPEC[track][k], used = new Set(S.pused || []), g = PPP_G(track), srcFrom = new Set(), out = [];
   let spag = (sp.spag || []).slice();
   const spagQ = n => ['Spelling, punctuation and grammar', `Mark your answer to the question before for spelling, punctuation and grammar (${n} marks).`, { lv: n === 3 ? PPP_SPAG3 : LV.spag4, look: LOOK.spag }, { same: true }];
@@ -1025,6 +1037,7 @@ function pppBuild(track, k) {
     const clus = id => { const hit = link.filter(([, v]) => v.includes(id)).map(([key]) => key.split('|')[1]); const l = hit.find(t => wTopics.includes(t)) || (wt && hit.find(t => wt.includes(t))) || PPP_CLUSTER[id] || (sp.sec.length > 1 && wTopics[0]) || hit[0] || LEARN.name(id).replace(/: key terms$/, '');
       return !wt || wt.includes(l) || l === 'Core practicals' ? l : (sp.clus && sp.clus[id]) || wt[0]; }; /* a bank topic that spans both papers takes a topic of this paper */
     const noCalc = /^Non-calculator/.test(sp.t), ids = (bank || topicsFor(track).filter(id => LEARN.TOPIC[id].type === 'calc')).filter(id => LEARN.TOPIC[id] && usable(id) && !(noCalc && NEEDS_CALC.test(LEARN.name(id))));
+    PPP_CAP = Math.max(6, Math.round(2 * left / Math.max(1, new Set(ids.map(id => pppFam(track, id))).size)));
     for (let guard = 0; left > 0 && ids.length && guard < 200; guard++) { const bq = pppBank(ids, used, track, left, noCalc); if (!bq) break; bq[0] = clus(bq[3].tid); items.push({ q: bq, m: qMax(bq) }); left -= qMax(bq); }
     if (sp.sec.length > 1) { if (!sp.keepOrder) items.sort((a, b) => !!a.q[2].lv - !!b.q[2].lv || a.m - b.m); items.forEach(it => push(it.q, 's' + si, title)); return; }
     /* one section: group parts into numbered questions by topic, like a real paper */
