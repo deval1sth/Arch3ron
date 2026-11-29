@@ -970,13 +970,15 @@ function pppBankQ(q, track, left) {
 }
 /* non-calculator papers: no topic that needs a calculator, and no generated answer that only works out to a rounded decimal */
 const NEEDS_CALC = /Compound|Circles: area|Trigonometry|sine rule|cosine rule|sin C|Iteration|quadratic formula/i;
+/* topics whose level 1 numbers are the ones a non-calculator paper uses (reverse percentages: 10, 20, 25 or 50% with exact answers, not 15% of 74.80) */
+const NC_LEVEL1 = new Set(['h-revpct']);
 let PPP_SEEN = new Set(); /* question wordings already on the paper being built: the used list alone can fall back to a repeat */
 function pppBank(ids, used, track, left, noCalc) {
   const W = ids.map(id => { const k = skill(id), acc = k.rec.length ? k.rec.filter(Boolean).length / k.rec.length : .5; return { id, w: (S.queue.some(x => x.id === id) ? 3 : 1) * (1.5 - acc) * (MUST4.has(id) ? 1.5 : 1) }; });
   for (let tries = 0; tries < 12 && W.length; tries++) {
     let r = Math.random() * W.reduce((a, b) => a + b.w, 0); const o = W.find(x => (r -= x.w) <= 0) || W[W.length - 1];
     let q = null;
-    for (let t = 0; t < 30; t++) { const c = LEARN.gen(o.id); if (!c || !PPP_KINDS.includes(c.kind) || (track === 'maths' && c.kind === 'mcq') || (noCalc && /â€¦|d\.p\.|s\.f\./.test(c.q + arr(c.steps).join(' '))) || PPP_SEEN.has(c.q)) continue; q = q || c; if (!used.has(qSig(c))) { q = c; break; } }
+    for (let t = 0; t < 30; t++) { const c = LEARN.gen(o.id, noCalc && NC_LEVEL1.has(o.id) ? 1 : undefined); if (!c || !PPP_KINDS.includes(c.kind) || (track === 'maths' && c.kind === 'mcq') || (noCalc && /â€¦|d\.p\.|s\.f\./.test(c.q + arr(c.steps).join(' '))) || PPP_SEEN.has(c.q)) continue; q = q || c; if (!used.has(qSig(c))) { q = c; break; } }
     o.w *= .35; /* spread a paper across topics, like a real one */
     const bq = q && pppBankQ(q, track, left); if (bq) { used.add(qSig(q)); PPP_SEEN.add(q.q); return bq; }
   }
