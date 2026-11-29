@@ -338,6 +338,127 @@ const PPPR = (() => {
     for (const it of c) if (claim(it)) break;
     return out;
   }
+  /* ---------- Edexcel Combined Science Physics (1PF / 2PF), 11.11.2 ----------
+     Built from ChatGPT's re-tag of 15 real papers (science-patterns-work/topic-weights.tsv, question_part_index_v2.tsv).
+     Real papers per 60 marks: Paper 1 about 18 calculation, 21 short written, 13 data/graph, 5 practical; Paper 2 about 23, 16, 12, 5;
+     a 6-mark answer from the written pool; almost no multiple choice. Mark schemes in Edexcel style: one (1) per point. */
+  const PQ = (q, s, a, any) => ({ q, s, a, any }); /* any = "any n of these points" */
+  const u = (v, unit) => num(v, n(v) + ' ' + unit, { suf: unit });
+  const EQ = { m: [['speed', 'distance travelled ÷ time'], ['weight', 'mass × gravitational field strength'], ['force', 'mass × acceleration']],
+    e: [['kinetic energy', '½ × mass × speed²'], ['gravitational potential energy', 'mass × gravitational field strength × height']], w: [['wave speed', 'frequency × wavelength']],
+    k: [['work done', 'force × distance moved in the direction of the force'], ['power', 'work done ÷ time taken']],
+    el: [['potential difference', 'current × resistance'], ['charge', 'current × time'], ['electrical power', 'current × potential difference']],
+    pm: [['density', 'mass ÷ volume']], fm: [['force exerted on a spring', 'spring constant × extension']] };
+  const P = {
+    eq(t) { const [a, b] = pick(EQ[t]); return PQ(`State the equation linking ${a} and the quantities it depends on.`, [`(1) ${a} = ${b} (words or correct symbols)`]); },
+    units() {
+      const [q, v, unit] = pick([[`Convert ${n(ri(12, 95) / 10)} kJ to joules.`, null, 'J'], [`Convert ${ri(120, 950)} mA to amps.`, null, 'A'], [`Convert ${ri(2, 9) * 50} g to kilograms.`, null, 'kg'],
+        [`Convert ${ri(2, 12)} minutes to seconds.`, null, 's'], [`Convert ${n(ri(12, 48) / 10)} kW to watts.`, null, 'W']]);
+      const x = +q.match(/[\d.]+/)[0], val = /kJ|kW/.test(q) ? x * 1000 : /mA/.test(q) ? x / 1000 : /g to/.test(q) ? x / 1000 : x * 60;
+      return PQ(q, [`(1) ${n(val)} ${unit}`], u(val, unit));
+    },
+    si() { const [qn, a] = pick([['force', 'newton (N)'], ['energy', 'joule (J)'], ['power', 'watt (W)'], ['current', 'ampere (A)'], ['potential difference', 'volt (V)'], ['resistance', 'ohm (Ω)'], ['frequency', 'hertz (Hz)'], ['charge', 'coulomb (C)']]);
+      return PQ(`State the unit of ${qn}.`, [`(1) ${a}`]); },
+    vector() { return PQ('Here are four quantities: speed, velocity, distance, mass.\nWhich one is a vector?', ['(1) velocity (a vector has size and direction)']); },
+    dt() { const v = pick([2, 3, 4, 5, 6, 8]), T = pick([8, 10, 12, 20]), ts = [0, T / 4, T / 2, 3 * T / 4, T];
+      return PQ(`A cyclist moves at a steady speed.\n\nTime (s): ${ts.join(', ')}\nDistance (m): ${ts.map(t => v * t).join(', ')}\n\nUse the data to calculate the speed of the cyclist.`, [`(1) speed = distance ÷ time, eg ${v * T} ÷ ${T}`, `(1) ${v} m/s`], u(v, 'm/s')); },
+    acc() { const a = pick([0.5, 1.5, 2, 2.5, 3, 4]), t = pick([2, 4, 5, 6, 8]), uu = ri(0, 6), v = cl(uu + a * t);
+      return PQ(`A car speeds up from ${uu} m/s to ${n(v)} m/s in ${t} s.\nCalculate its acceleration.\nUse the equation: acceleration = (final velocity − initial velocity) ÷ time`, [`(1) (${n(v)} − ${uu}) ÷ ${t}`, `(1) ${n(a)} m/s²`], u(a, 'm/s²')); },
+    stopping() { const think = Math.random() < .5;
+      return think ? PQ('Give two factors that increase the thinking distance of a driver.', ['(1) tiredness', '(1) drinking alcohol or taking drugs', '(1) distractions, eg using a phone', '(1) travelling at a greater speed'], null, 2)
+        : PQ('Give two factors that increase the braking distance of a car.', ['(1) wet or icy road', '(1) worn tyres', '(1) worn brakes', '(1) greater speed', '(1) greater mass, eg more passengers or a heavy load'], null, 2); },
+    resultant() { const a = ri(20, 90), b = ri(10, a - 5);
+      return PQ(`A box is pushed to the right with a force of ${a} N.\nFriction acts on it to the left with a force of ${b} N.\nWork out the size and direction of the resultant force.`, [`(1) ${a - b} N`, '(1) to the right']); },
+    eff() { const T = pick([200, 400, 500, 800, 1000, 1200]), p = pick([20, 25, 40, 60, 75, 80, 90]), U = T * p / 100;
+      return PQ(`A motor is supplied with ${T} J of energy. It transfers ${U} J of useful energy.\nCalculate the efficiency of the motor. Give your answer as a percentage.`, [`(1) ${U} ÷ ${T} (= ${n(p / 100)})`, `(1) ${p}%`], u(p, '%')); },
+    stores() { const [q, a] = pick([['A ball is dropped. Its gravitational potential energy store decreases.\nWhich energy store of the ball increases as it falls?', 'kinetic'],
+        ['A torch is switched on. Which energy store of the battery decreases?', 'chemical'], ['A kettle heats some water. Which energy store of the water increases?', 'thermal'],
+        ['A stretched rubber band is released and flies off. Which energy store decreases?', 'elastic potential']]);
+      return PQ(q, [`(1) ${a} (energy store)`]); },
+    insulate() { return PQ('Give two ways of reducing unwanted energy transfers from a house.', ['(1) loft insulation', '(1) cavity wall insulation', '(1) double glazing', '(1) draught excluders', '(1) thicker walls or walls made of material with low thermal conductivity'], null, 2); },
+    wspeed() { const v = pick([4, 5, 8, 15, 20, 340]), t = pick([2, 3, 4, 5, 8]);
+      return PQ(`A wave travels ${v * t} m in ${t} s.\nCalculate the speed of the wave.`, [`(1) ${v * t} ÷ ${t}`, `(1) ${v} m/s`], u(v, 'm/s')); },
+    wtype() { return Math.random() < .5 ? PQ('Give one example of a longitudinal wave.', ['(1) sound (or ultrasound, or seismic P waves)']) : PQ('Give one example of a transverse wave.', ['(1) light, or any electromagnetic wave, or ripples on water, or seismic S waves']); },
+    wdef() { const [w, d] = pick([['amplitude', 'the maximum displacement of a point on the wave from its undisturbed position'], ['frequency', 'the number of waves passing a point each second'], ['wavelength', 'the distance from a point on one wave to the same point on the next wave, eg crest to crest']]);
+      return PQ(`What is meant by the ${w} of a wave?`, [`(1) ${d}`]); },
+    ripple() { return PQ('Describe how a student could measure the wavelength of water waves in a ripple tank.', ['(1) shine a lamp above the tank so the waves show as shadows on paper or a screen below', '(1) place a ruler next to the wave pattern', '(1) measure the length across several waves, eg 10', '(1) divide by the number of waves', '(1) take a photo with the ruler in view, or repeat and take a mean'], null, 3); },
+    emOrder() { const all = ['radio waves', 'microwaves', 'infrared', 'visible light', 'ultraviolet', 'X-rays', 'gamma rays'], idx = shuf([0, 1, 2, 3, 4, 5, 6]).slice(0, 4).sort((a, b) => a - b), long = Math.random() < .5;
+      return PQ(`Here are four types of electromagnetic wave: ${shuf(idx.map(i => all[i])).join(', ')}.\nWhich one has the ${long ? 'longest wavelength' : 'highest frequency'}?`, [`(1) ${all[long ? idx[0] : idx[3]]}`]); },
+    emUse() { const [w, a] = pick([['microwaves', 'cooking, or satellite communications'], ['infrared', 'heaters, cooking, remote controls or thermal imaging cameras'], ['X-rays', 'medical imaging or airport security scanners'], ['ultraviolet', 'security marking, fluorescent lamps or sterilising water'], ['gamma rays', 'sterilising medical equipment or food, or treating cancer'], ['radio waves', 'broadcasting radio and television']]);
+      return PQ(`Give one use of ${w}.`, [`(1) ${a}`]); },
+    emHarm() { return Math.random() < .5 ? PQ('Give one harmful effect of ultraviolet radiation on the human body.', ['(1) damage to skin cells, sunburn, skin cancer, or damage to eyes'])
+      : PQ('X-rays and gamma rays are ionising. Give one harmful effect of ionising radiation on the human body.', ['(1) damage to cells, mutation of genes (DNA), or cancer']); },
+    radProp() { const [q, a] = pick([['Which type of nuclear radiation is stopped by a sheet of paper?', 'alpha'], ['Which type of nuclear radiation is the most penetrating?', 'gamma'], ['Which type of nuclear radiation is an electron emitted from the nucleus?', 'beta (minus)'],
+        ['Which type of nuclear radiation is the most strongly ionising?', 'alpha'], ['Which type of nuclear radiation is an electromagnetic wave?', 'gamma']]); return PQ(q, [`(1) ${a}`]); },
+    half() { const A = pick([800, 960, 1200, 1600, 2400, 3200]), h = pick([2, 3, 5, 6, 8]), k = pick([2, 3]); if (A / 2 ** k % 1) return null;
+      return PQ(`A radioactive sample has an activity of ${A} Bq. Its half-life is ${h} hours.\nCalculate its activity after ${h * k} hours.`, [`(1) ${k} half-lives, eg ${A} → ${A / 2}${k > 2 ? ' → ' + A / 4 : ''}`, `(1) ${A / 2 ** k} Bq`], u(A / 2 ** k, 'Bq')); },
+    halfTable() { const A = pick([640, 800, 960, 1280]), h = pick([2, 4, 5, 10, 15]), ts = [0, h, 2 * h, 3 * h];
+      return PQ(`The table shows the activity of a radioactive sample.\n\nTime (minutes): ${ts.join(', ')}\nActivity (Bq): ${ts.map((t, i) => A / 2 ** i).join(', ')}\n\nUse the table to find the half-life of the sample.`, [`(1) ${h} minutes`], u(h, 'minutes')); },
+    atom() { return Math.random() < .5 ? PQ('Name the two types of particle in the nucleus of an atom.', ['(1) protons and neutrons (both needed)'])
+      : PQ('What are isotopes of an element?', ['(1) atoms with the same number of protons', '(1) but different numbers of neutrons']); },
+    series() { const [q, a] = pick([['How does the current compare at different points in a series circuit?', 'it is the same at every point'], ['In a parallel circuit, how does the potential difference across each branch compare with the supply?', 'it is the same as the supply (equal)'],
+        ['In a series circuit, how is the potential difference of the supply shared?', 'it is shared between the components (they add up to the supply p.d.)']]); return PQ(q, [`(1) ${a}`]); },
+    ivPrac() { return PQ('Describe how a student could investigate how the current in a filament lamp changes with the potential difference across it.', ['(1) connect the lamp in series with an ammeter', '(1) connect a voltmeter in parallel across the lamp', '(1) use a variable resistor or variable power supply to change the potential difference', '(1) record the current for a range of potential differences', '(1) reverse the connections to get negative values, or repeat and take means'], null, 3); },
+    resTab() { const R = pick([4, 5, 8, 10, 12, 20, 25]), I = pick([0.2, 0.25, 0.4, 0.5, 0.6]), V = cl(R * I);
+      return PQ(`A student measures the potential difference across a resistor and the current in it.\nPotential difference = ${n(V)} V, current = ${n(I)} A\nCalculate the resistance of the resistor.`, [`(1) ${n(V)} ÷ ${n(I)}`, `(1) ${R} Ω`], u(R, 'Ω')); },
+    plug() { const [w, c] = pick([['earth', 'green and yellow (stripes)'], ['live', 'brown'], ['neutral', 'blue']]); return PQ(`State the colour of the ${w} wire in a UK three-pin plug.`, [`(1) ${c}`]); },
+    field() { return Math.random() < .5 ? PQ('In which direction do magnetic field lines point outside a bar magnet?', ['(1) from the north pole to the south pole'])
+      : PQ('Name one magnetic material.', ['(1) iron, steel, nickel or cobalt']); },
+    motor() { return PQ('Give two ways of increasing the force on a current-carrying wire in a magnetic field.', ['(1) increase the current', '(1) use a stronger magnet (greater magnetic flux density)', '(1) increase the length of wire in the field'], null, 2); },
+    induce() { return Math.random() < .5 ? PQ('Give two ways of increasing the potential difference induced when a magnet is moved into a coil of wire.', ['(1) move the magnet faster', '(1) use a stronger magnet', '(1) use a coil with more turns'], null, 2)
+      : PQ('Explain why electricity is transmitted in the National Grid at a very high potential difference.', ['(1) the current is lower', '(1) so less energy is wasted heating the cables']); },
+    shc() { const m = pick([0.5, 1, 1.5, 2, 2.5]), t1 = ri(12, 25), dT = pick([10, 20, 25, 30, 40]), E = cl(m * 4200 * dT);
+      return PQ(`${n(m)} kg of water is heated from ${t1} °C to ${t1 + dT} °C.\nThe specific heat capacity of water is 4200 J/kg °C.\nCalculate the energy needed.\nUse the equation: change in thermal energy = mass × specific heat capacity × change in temperature`, [`(1) change in temperature = ${dT} °C`, `(1) ${n(m)} × 4200 × ${dT}`, `(1) ${E} J`], u(E, 'J')); },
+    state() { const [q, a] = pick([['What happens to the temperature of ice while it is melting?', 'it stays the same (constant)'], ['Name the change of state from gas to liquid.', 'condensing (condensation)'], ['Name the change of state from liquid to gas at the boiling point.', 'boiling (evaporating)']]); return PQ(q, [`(1) ${a}`]); },
+    gasP() { return PQ('A sealed container of gas is heated.\nExplain why the pressure of the gas increases.', ['(1) the particles move faster (have more kinetic energy)', '(1) so they hit the walls more often or with more force']); },
+    densPrac() { return PQ('Describe how a student could find the density of a small, irregularly shaped stone.', ['(1) measure the mass of the stone on a balance', '(1) put water in a measuring cylinder (or a displacement can) and read the volume', '(1) lower the stone in and find the volume of water displaced (rise in level)', '(1) density = mass ÷ volume'], null, 3); },
+    elastic() { return PQ('What is meant by elastic deformation?', ['(1) the object returns to its original shape (and size) when the force is removed']); },
+    springTab() { const k = pick([20, 25, 40, 50, 80]), x = pick([2, 4, 5, 6, 8, 10]), F = k * x / 100;
+      return PQ(`A force of ${n(F)} N stretches a spring by ${x} cm.\nCalculate the spring constant of the spring.\nUse the equation: force = spring constant × extension`, [`(1) ${x} cm = ${n(x / 100)} m`, `(1) ${n(F)} ÷ ${n(x / 100)}`, `(1) ${k} N/m`], u(k, 'N/m')); },
+    springPrac() { return PQ('Describe how a student could investigate how the extension of a spring depends on the force applied to it.', ['(1) measure the original length of the spring with a ruler', '(1) hang masses (weights) on the spring, adding one at a time', '(1) measure the new length each time and subtract the original length to find the extension', '(1) read the ruler at eye level or use a pointer', '(1) plot a graph of force against extension'], null, 3); }
+  };
+  /* Physics families: heading (Edexcel topic), marks per real paper (topic-weights.tsv, 1PF from 7 readable papers, 2PF from 8), sources.
+     Source = kind:name, kind c calculation, w short written, d data/table, p practical method, m multiple choice; 'L:' = Learn bank topic. */
+  const PHYS = [
+    [['Key concepts of physics', 10.9, ['w:units', 'w:si', 'w:vector', 'c:L:ph-units']], ['Motion and forces', 16.3, ['c:L:p-speed', 'c:L:p-accel', 'c:L:p-weight', 'c:L:p-newton2', 'd:dt', 'd:acc', 'w:stopping', 'c:resultant', 'w:eq:m', 'w:L:d-p-forces', 'm:L:q2-p-forces']],
+      ['Conservation of energy', 9.0, ['c:L:p-ke', 'c:L:p-gpe', 'c:eff', 'w:stores', 'w:insulate', 'w:eq:e', 'w:L:d-p-energy', 'm:L:q2-p-energy']], ['Waves', 11.1, ['c:L:p-wave', 'c:wspeed', 'w:wtype', 'w:wdef', 'p:ripple', 'w:eq:w', 'w:L:d-p-waves']],
+      ['Light and the electromagnetic spectrum', 2.7, ['w:emOrder', 'w:emUse', 'w:emHarm']], ['Radioactivity', 10.0, ['w:radProp', 'd:half', 'd:halfTable', 'w:atom', 'm:L:pr-particles']]],
+    [['Key concepts of physics', 7.8, ['w:units', 'w:si', 'c:L:ph-units']], ['Energy: forces doing work', 8.4, ['c:L:p-work', 'c:L:p-power-e', 'c:eff', 'w:eq:k']], ['Forces and their effects', 1.9, ['c:resultant']],
+      ['Electricity and circuits', 17.8, ['c:L:p-ohm', 'c:L:p-charge', 'c:L:p-power-vi', 'c:L:p-power-ir', 'c:L:p-energy-pt', 'c:L:p-energy-qv', 'w:series', 'p:ivPrac', 'd:resTab', 'w:plug', 'w:eq:el', 'w:L:d-p-electric', 'm:L:q2-p-electricity']],
+      ['Magnetism and the motor effect', 7.8, ['w:field', 'w:motor', 'm:L:q2-p-waves-magnets']], ['Electromagnetic induction', 2.8, ['w:induce']],
+      ['Particle model', 10.8, ['c:L:p-density', 'c:shc', 'w:state', 'w:gasP', 'p:densPrac', 'w:eq:pm', 'w:L:d-p-particles', 'm:L:q2-p-particles']], ['Forces and matter', 3.0, ['c:L:p-spring', 'd:springTab', 'w:elastic', 'p:springPrac', 'w:eq:fm']]]];
+  /* marks per kind on a real paper (6-mark answer from the written pool comes on top) */
+  const PKIND = [{ c: 17.6, w: 21, d: 13.5, p: 5, m: 1 }, { c: 22.9, w: 16.3, d: 11.9, p: 5, m: 1 }];
+  function makeP(src, left, used) {
+    const k = src[0], name = src.slice(2);
+    if (name.startsWith('L:')) {
+      const id = name.slice(2); if (!LEARN.TOPIC[id]) return null;
+      for (let t = 0; t < 20; t++) { const c = LEARN.gen(id); if (!c || !PPP_KINDS.includes(c.kind) || (k !== 'm' && c.kind === 'mcq') || PPP_SEEN.has(c.q) || used.has(qSig(c))) continue;
+        const bq = pppBankQ(c, 'physics', left); if (!bq || qMax(bq) > left) continue; used.add(qSig(c)); PPP_SEEN.add(c.q); return bq; }
+      return null;
+    }
+    const [fn, arg] = name.split(':');
+    for (let t = 0; t < 12; t++) { const g = P[fn](arg); if (!g || PPP_SEEN.has(g.q)) continue; const m = g.any ? Math.min(g.any, g.s.length) : g.s.length; if (m > left) continue;
+      PPP_SEEN.add(g.q); return [null, g.q, g.any ? { any: g.s, max: g.any } : g.s, g.a ? { auto: g.a } : {}]; }
+    return null;
+  }
+  /* fill a Physics paper: each Edexcel topic gets its real marks, and each kind of question (calculation, short written, data, practical) its real share */
+  function fillPhys(k, left, items, used) {
+    const fams = PHYS[k], tot = fams.reduce((a, f) => a + f[1], 0), total = left + items.reduce((a, it) => a + it.m, 0);
+    const got = new Map(fams.map(f => [f[0], 0])), kg = { c: 0, w: 0, d: 0, p: 0, m: 0 }, kt = PKIND[k], ksum = Object.values(kt).reduce((a, b) => a + b), out = [];
+    for (const it of items) { if (got.has(it.q[0])) got.set(it.q[0], got.get(it.q[0]) + it.m); if (!it.q[2].lv) kg.w += it.m; }
+    const bankTotal = total - items.filter(it => it.q[2].lv).reduce((a, it) => a + it.m, 0);
+    for (let guard = 0; left > 0 && guard < 300; guard++) {
+      const need = fams.map(f => Math.max(0, f[1] / tot * total - got.get(f[0])) + .02), s = need.reduce((a, b) => a + b);
+      let r = Math.random() * s, i = need.findIndex(v => (r -= v) <= 0); if (i < 0) i = need.length - 1;
+      const f = fams[i], kneed = x => kt[x] / ksum * bankTotal - kg[x];
+      const src = shuf(f[2]).sort((a, b) => kneed(b[0]) - kneed(a[0]));
+      let bq = null, used1 = null; for (const sname of src) if ((bq = makeP(sname, left, used))) { used1 = sname; break; }
+      if (!bq) continue;
+      bq[0] = f[0]; bq[3].pk = used1[0]; const m = qMax(bq); out.push({ q: bq, m }); got.set(f[0], got.get(f[0]) + m); kg[used1[0]] += m; left -= m;
+    }
+    return out;
+  }
   function selfTest(n = 300) {
     const bad = [];
     for (const k of Object.keys(G)) for (let i = 0; i < n; i++) for (const nc of [true, false]) {
@@ -347,7 +468,16 @@ const PPPR = (() => {
       if (/NaN|undefined|Infinity/.test(g.q + g.s.join(''))) bad.push([k, 'NaN', g.q, g.s.join(' | ')]);
       if (g.a && (typeof g.a.v !== 'number' || !isFinite(g.a.v))) bad.push([k, 'answer', g.q]);
     }
-    return { ok: !bad.length, bad: bad.slice(0, 20), gens: Object.keys(G).length };
+    /* physics: every family source must exist and build, schemes use (1) per point */
+    for (const fams of PHYS) for (const [h, , srcs] of fams) for (const s of srcs) {
+      const name = s.slice(2); if (name.startsWith('L:')) { if (!LEARN.TOPIC[name.slice(2)]) bad.push([h, 'missing bank topic', name]); continue; }
+      const [fn, arg] = name.split(':'); if (!P[fn]) { bad.push([h, 'missing generator', fn]); continue; }
+      for (let i = 0; i < n / 10; i++) { let g; try { g = P[fn](arg); } catch (e) { bad.push([fn, 'threw', e.message]); break; } if (!g) continue;
+        if (!g.q || !g.s.length || g.s.some(l => !/^\(1\) /.test(l)) || (g.any && g.any > g.s.length)) bad.push([fn, 'shape', g.q]);
+        if (/NaN|undefined|Infinity/.test(g.q + g.s.join(''))) bad.push([fn, 'NaN', g.q]);
+        if (g.a && (typeof g.a.v !== 'number' || !isFinite(g.a.v))) bad.push([fn, 'answer', g.q]); }
+    }
+    return { ok: !bad.length, bad: bad.slice(0, 20), gens: Object.keys(G).length + Object.keys(P).length };
   }
-  return { FAM, POS, G, fill, selfTest };
+  return { FAM, POS, G, P, PHYS, fill, fillPhys, selfTest };
 })();
