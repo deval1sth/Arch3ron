@@ -1,4 +1,4 @@
-﻿/* Archeron service worker. Bump VERSION on every release so phones pick up the new files.
+/* Archeron service worker. Bump VERSION on every release so phones pick up the new files.
    Each version caches one consistent set of files, fetched fresh (bypassing the browser's HTTP cache, which on
    GitHub Pages holds files for 10 minutes). Files are never refreshed one by one: mixing old and new files is
    what broke the app after an update. */
