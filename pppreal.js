@@ -429,23 +429,23 @@ const PPPR = (() => {
       ['Particle model', 10.8, ['c:L:p-density', 'c:shc', 'w:state', 'w:gasP', 'p:densPrac', 'w:eq:pm', 'w:L:d-p-particles', 'm:L:q2-p-particles']], ['Forces and matter', 3.0, ['c:L:p-spring', 'd:springTab', 'w:elastic', 'p:springPrac', 'w:eq:fm']]]];
   /* marks per kind on a real paper (6-mark answer from the written pool comes on top) */
   const PKIND = [{ c: 17.6, w: 21, d: 13.5, p: 5, m: 1 }, { c: 22.9, w: 16.3, d: 11.9, p: 5, m: 1 }];
-  function makeP(src, left, used) {
+  function makeP(src, left, used, track = 'physics') {
     const k = src[0], name = src.slice(2);
     if (name.startsWith('L:')) {
       const id = name.slice(2); if (!LEARN.TOPIC[id]) return null;
       for (let t = 0; t < 20; t++) { const c = LEARN.gen(id); if (!c || !PPP_KINDS.includes(c.kind) || (k !== 'm' && c.kind === 'mcq') || PPP_SEEN.has(c.q) || used.has(qSig(c))) continue;
-        const bq = pppBankQ(c, 'physics', left); if (!bq || qMax(bq) > left) continue; used.add(qSig(c)); PPP_SEEN.add(c.q); return bq; }
+        const bq = pppBankQ(c, track, left); if (!bq || qMax(bq) > left) continue; used.add(qSig(c)); PPP_SEEN.add(c.q); return bq; }
       return null;
     }
     const [fn, arg] = name.split(':');
-    for (let t = 0; t < 12; t++) { const g = P[fn](arg); if (!g || PPP_SEEN.has(g.q)) continue; const m = g.any ? Math.min(g.any, g.s.length) : g.s.length; if (m > left) continue;
+    for (let t = 0; t < 12; t++) { const g = (P[fn] || C[fn])(arg); if (!g || PPP_SEEN.has(g.q)) continue; const m = g.any ? Math.min(g.any, g.s.length) : g.s.length; if (m > left) continue;
       PPP_SEEN.add(g.q); return [null, g.q, g.any ? { any: g.s, max: g.any } : g.s, g.a ? { auto: g.a } : {}]; }
     return null;
   }
   /* fill a Physics paper: each Edexcel topic gets its real marks, and each kind of question (calculation, short written, data, practical) its real share */
-  function fillPhys(k, left, items, used) {
-    const fams = PHYS[k], tot = fams.reduce((a, f) => a + f[1], 0), total = left + items.reduce((a, it) => a + it.m, 0);
-    const got = new Map(fams.map(f => [f[0], 0])), kg = { c: 0, w: 0, d: 0, p: 0, m: 0 }, kt = PKIND[k], ksum = Object.values(kt).reduce((a, b) => a + b), out = [];
+  function fillPhys(k, left, items, used, track = 'physics') {
+    const fams = (track === 'chemistry' ? CHEM : PHYS)[k], tot = fams.reduce((a, f) => a + f[1], 0), total = left + items.reduce((a, it) => a + it.m, 0);
+    const got = new Map(fams.map(f => [f[0], 0])), kg = { c: 0, w: 0, d: 0, p: 0, m: 0 }, kt = (track === 'chemistry' ? CKIND : PKIND)[k], ksum = Object.values(kt).reduce((a, b) => a + b), out = [];
     for (const it of items) { if (got.has(it.q[0])) got.set(it.q[0], got.get(it.q[0]) + it.m); if (!it.q[2].lv) kg.w += it.m; }
     const bankTotal = total - items.filter(it => it.q[2].lv).reduce((a, it) => a + it.m, 0);
     for (let guard = 0; left > 0 && guard < 300; guard++) {
@@ -453,12 +453,108 @@ const PPPR = (() => {
       let r = Math.random() * s, i = need.findIndex(v => (r -= v) <= 0); if (i < 0) i = need.length - 1;
       const f = fams[i], kneed = x => kt[x] / ksum * bankTotal - kg[x];
       const src = shuf(f[2]).sort((a, b) => kneed(b[0]) - kneed(a[0]));
-      let bq = null, used1 = null; for (const sname of src) if ((bq = makeP(sname, left, used))) { used1 = sname; break; }
+      let bq = null, used1 = null; for (const sname of src) if ((bq = makeP(sname, left, used, track))) { used1 = sname; break; }
       if (!bq) continue;
       bq[0] = f[0]; bq[3].pk = used1[0]; const m = qMax(bq); out.push({ q: bq, m }); got.set(f[0], got.get(f[0]) + m); kg[used1[0]] += m; left -= m;
     }
     return out;
   }
+  /* ---------- Edexcel Combined Science Chemistry (1CF / 2CF), 11.11.3 ----------
+     Topic marks from ChatGPT's re-tag of 16 real papers, with Claude's correction of its "Key concepts" over-tagging (checked against
+     the 102 tagged parts with readable text: Paper 1 about 1 in 8 belonged elsewhere, Paper 2 about two thirds, mostly rates and groups).
+     Real papers per 60 marks: about 30 short written, 8 calculation, 9 data, 6 practical, 1 multiple choice, plus the 6-mark answer. */
+  const EL = [['hydrogen', 'H', 1, 1], ['helium', 'He', 2, 4], ['lithium', 'Li', 3, 7], ['carbon', 'C', 6, 12], ['nitrogen', 'N', 7, 14], ['oxygen', 'O', 8, 16], ['fluorine', 'F', 9, 19], ['neon', 'Ne', 10, 20],
+    ['sodium', 'Na', 11, 23], ['magnesium', 'Mg', 12, 24], ['aluminium', 'Al', 13, 27], ['silicon', 'Si', 14, 28], ['phosphorus', 'P', 15, 31], ['sulfur', 'S', 16, 32], ['chlorine', 'Cl', 17, 35], ['argon', 'Ar', 18, 40], ['potassium', 'K', 19, 39], ['calcium', 'Ca', 20, 40]];
+  const conf = z => { const s = []; for (const c of [2, 8, 8, 2]) { if (z <= 0) break; s.push(Math.min(c, z)); z -= c; } return s.join('.'); };
+  const C = {
+    particles() { const [nm, sym, z, a] = pick(EL.filter(e => e[2] > 2)), w = ri(0, 2);
+      const q = `An atom of ${nm} has atomic number ${z} and mass number ${a}.\nState the number of ${['protons', 'neutrons', 'electrons'][w]} in this atom.`;
+      const v = [z, a - z, z][w]; return PQ(q, [`(1) ${v}`], num(v)); },
+    config() { const [nm, , z] = pick(EL.filter(e => e[2] <= 20)); return PQ(`The atomic number of ${nm} is ${z}.\nGive the electronic configuration of an atom of ${nm}.`, [`(1) ${conf(z)}`]); },
+    groupPeriod() { const [nm, , z] = pick(EL.filter(e => e[2] > 2 && e[2] <= 20)), c = conf(z).split('.'), g = +c[c.length - 1] === 8 ? 0 : +c[c.length - 1];
+      return PQ(`The electronic configuration of ${nm} is ${conf(z)}.\nState the group and the period of ${nm} in the periodic table.`, [`(1) group ${g}`, `(1) period ${c.length}`]); },
+    isotope() { return PQ('What are isotopes of an element?', ['(1) atoms with the same number of protons (same atomic number)', '(1) but different numbers of neutrons (different mass numbers)']); },
+    bonding() { const [q, s] = pick([['Explain how graphite conducts electricity.', ['(1) each carbon atom has one electron that is delocalised (free)', '(1) these electrons can move through the structure']],
+        ['Explain why diamond is very hard.', ['(1) each carbon atom is covalently bonded to four others', '(1) in a giant structure of many strong bonds']],
+        ['Explain why chlorine, Cl₂, has a low boiling point.', ['(1) it is made of simple molecules', '(1) with weak forces between the molecules (that need little energy to overcome)']],
+        ['Explain how metals conduct electricity.', ['(1) metals have delocalised electrons', '(1) which can move through the metal']],
+        ['Explain why sodium chloride conducts electricity when molten but not when solid.', ['(1) when molten the ions can move', '(1) in the solid the ions are fixed in place']]]);
+      return PQ(q, s); },
+    bondType() { const [x, a] = pick([['sodium chloride', 'ionic'], ['water', 'covalent'], ['magnesium oxide', 'ionic'], ['methane', 'covalent'], ['carbon dioxide', 'covalent'], ['calcium chloride', 'ionic']]);
+      return PQ(`What type of bonding is found in ${x}?`, [`(1) ${a}`]); },
+    metalProps() { return PQ('State two properties of metals.', ['(1) good conductors of electricity', '(1) good conductors of heat', '(1) shiny (lustrous)', '(1) malleable (can be hammered into shape)', '(1) high melting point', '(1) high density'], null, 2); },
+    massCons() { const a = pick([1.2, 2.4, 0.6, 3.6, 4.8]), b = cl(a * 16 / 24); /* Mg : O react 24 : 16 */ return PQ(`${n(a)} g of magnesium reacts completely with ${n(b)} g of oxygen to form magnesium oxide.\nCalculate the mass of magnesium oxide formed.`, [`(1) ${n(a)} + ${n(b)}`, `(1) ${n(a + b)} g`], u(cl(a + b), 'g')); },
+    empirical() { const [f, ma, mb, A, B] = pick([['MgO', 2.4, 1.6, ['Mg', 24], ['O', 16]], ['CuO', 6.4, 1.6, ['Cu', 64], ['O', 16]], ['FeS', 5.6, 3.2, ['Fe', 56], ['S', 32]], ['CaO', 4, 1.6, ['Ca', 40], ['O', 16]]]);
+      return PQ(`A compound contains ${n(ma)} g of ${A[0]} and ${n(mb)} g of ${B[0]}.\nRelative atomic masses: ${A[0]} = ${A[1]}, ${B[0]} = ${B[1]}\nCalculate the empirical formula of the compound.`, [`(1) ${n(ma)} ÷ ${A[1]} and ${n(mb)} ÷ ${B[1]}`, `(1) ratio ${n(ma / A[1])} : ${n(mb / B[1])} = 1 : 1`, `(1) ${f}`]); },
+    states() { const [q, a] = pick([['Name the change of state from solid to liquid.', 'melting'], ['Name the change of state from gas to liquid.', 'condensing'], ['Name the change of state from liquid to gas.', 'evaporating or boiling']]); return PQ(q, [`(1) ${a}`]); },
+    particleDesc() { return PQ('Describe two differences between the arrangement and movement of the particles in a solid and in a liquid.', ['(1) solid particles are in a regular pattern; liquid particles are random', '(1) solid particles vibrate about fixed positions; liquid particles move around (slide past each other)', '(1) liquid particles are slightly further apart'], null, 2); },
+    separate() { const [q, a] = pick([['Name the method used to separate sand from water.', 'filtration'], ['Name the method used to obtain pure water from salt solution.', 'simple distillation'], ['Name the method used to obtain salt crystals from salt solution.', 'crystallisation (evaporation)'],
+        ['Name the method used to separate the dyes in an ink.', 'paper chromatography'], ['Name the method used to separate ethanol from water.', 'fractional distillation']]); return PQ(q, [`(1) ${a}`]); },
+    pure() { return PQ('How can a melting point test show that a substance is pure?', ['(1) a pure substance melts at a single, sharp, fixed temperature (an impure one melts over a range)']); },
+    indicator() { const [ind, acid, alk] = pick([['litmus', 'red', 'blue'], ['phenolphthalein', 'colourless', 'pink'], ['methyl orange', 'red', 'yellow']]), inA = Math.random() < .5;
+      return PQ(`What colour is ${ind} in ${inA ? 'an acid' : 'an alkali'}?`, [`(1) ${inA ? acid : alk}`]); },
+    ph() { const [q, a] = pick([['What is the pH of a neutral solution?', '7'], ['A solution has a pH of 2. Is it acidic, neutral or alkaline?', 'acidic'], ['A solution has a pH of 12. Is it acidic, neutral or alkaline?', 'alkaline'],
+        ['Which ion is present in all acids?', 'hydrogen ion, H⁺'], ['Which ion is present in all alkalis?', 'hydroxide ion, OH⁻']]); return PQ(q, [`(1) ${a}`]); },
+    salt() { const [m, ma] = pick([['zinc', 'zinc'], ['magnesium', 'magnesium'], ['copper oxide', 'copper'], ['calcium carbonate', 'calcium'], ['sodium hydroxide', 'sodium']]), [ac, an] = pick([['hydrochloric acid', 'chloride'], ['sulfuric acid', 'sulfate'], ['nitric acid', 'nitrate']]);
+      const other = /carbonate/.test(m) ? 'water and carbon dioxide' : /oxide|hydroxide/.test(m) ? 'water' : 'hydrogen';
+      return PQ(`${m.charAt(0).toUpperCase() + m.slice(1)} reacts with ${ac}.\nName the two products.`, [`(1) ${ma} ${an}`, `(1) ${other}`]); },
+    gasTest() { const [g, t, r] = pick([['hydrogen', 'hold a lighted splint at the mouth of the tube', 'squeaky pop'], ['oxygen', 'put a glowing splint into the gas', 'the splint relights'], ['carbon dioxide', 'bubble the gas through limewater', 'limewater turns milky (cloudy)'], ['chlorine', 'hold damp litmus paper in the gas', 'the litmus paper is bleached (turns white)']]);
+      return PQ(`Describe the test for ${g} and the result.`, [`(1) test: ${t}`, `(1) result: ${r}`]); },
+    electrolysis() { const [s, c, a] = pick([['lead bromide', 'lead', 'bromine'], ['zinc chloride', 'zinc', 'chlorine'], ['sodium chloride', 'sodium', 'chlorine'], ['potassium iodide', 'potassium', 'iodine']]);
+      return PQ(`Molten ${s} is electrolysed.\nName the product at the cathode (negative electrode) and at the anode (positive electrode).`, [`(1) cathode: ${c}`, `(1) anode: ${a}`]); },
+    saltPrac() { return PQ('Describe how to make pure, dry crystals of copper sulfate from copper oxide and dilute sulfuric acid.', ['(1) warm the acid and add copper oxide until no more dissolves (excess)', '(1) filter to remove the excess copper oxide', '(1) heat the solution to evaporate some of the water', '(1) leave it to cool and crystallise', '(1) dry the crystals with filter paper or in a warm place'], null, 4); },
+    reactivity() { const ms = shuf(['potassium', 'sodium', 'calcium', 'magnesium', 'zinc', 'iron', 'copper', 'gold']).slice(0, 3), order = ['potassium', 'sodium', 'calcium', 'magnesium', 'zinc', 'iron', 'copper', 'gold'], best = ms.slice().sort((a, b) => order.indexOf(a) - order.indexOf(b));
+      return PQ(`Here are three metals: ${ms.join(', ')}.\nWhich is the most reactive?`, [`(1) ${best[0]}`]); },
+    extract() { const [m, how] = pick([['iron', 'heating with carbon (reduction with carbon)'], ['zinc', 'heating with carbon (reduction with carbon)'], ['aluminium', 'electrolysis'], ['sodium', 'electrolysis']]);
+      return PQ(`How is ${m} extracted from its ore?`, [`(1) ${how}`]); },
+    redox() { return Math.random() < .5 ? PQ('In terms of oxygen, what is meant by reduction?', ['(1) loss of oxygen']) : PQ('In terms of oxygen, what is meant by oxidation?', ['(1) gain of oxygen']); },
+    recycle() { return PQ('Give two advantages of recycling metals.', ['(1) saves the limited ore (metal resources)', '(1) less energy needed than extracting new metal', '(1) less mining, so less damage to the landscape', '(1) less waste sent to landfill'], null, 2); },
+    equil() { return PQ('What is meant by dynamic equilibrium in a reversible reaction?', ['(1) the forward and backward reactions happen at the same rate', '(1) so the amounts (concentrations) of reactants and products stay the same']); },
+    group1() { return Math.random() < .5 ? PQ('Give two observations when a small piece of sodium is added to water.', ['(1) fizzes (bubbles)', '(1) floats', '(1) moves around on the surface', '(1) melts into a ball', '(1) gets smaller and disappears'], null, 2)
+      : PQ('How does the reactivity of the group 1 metals change down the group?', ['(1) it increases (they get more reactive)']); },
+    group1Prod() { const m = pick(['lithium', 'sodium', 'potassium']); return PQ(`${m.charAt(0).toUpperCase() + m.slice(1)} reacts with water.\nName the two products.`, [`(1) ${m} hydroxide`, '(1) hydrogen']); },
+    halogen() { const [h, d] = pick([['chlorine', 'a yellow-green gas'], ['bromine', 'a red-brown liquid'], ['iodine', 'a grey-black solid']]), q = Math.random();
+      return q < .4 ? PQ(`Describe the appearance of ${h} at room temperature.`, [`(1) ${d}`]) : q < .7 ? PQ('How does the reactivity of the group 7 elements change down the group?', ['(1) it decreases (they get less reactive)'])
+        : PQ('Why are the noble gases (group 0) unreactive?', ['(1) their atoms have a full outer shell of electrons (a stable arrangement)']); },
+    displace() { const hs = ['chlorine', 'bromine', 'iodine'], i = ri(0, 2); let j = ri(0, 2); if (j === i) j = (i + 1) % 3; const salt = { chlorine: 'chloride', bromine: 'bromide', iodine: 'iodide' }[hs[j]], yes = i < j;
+      return PQ(`${hs[i].charAt(0).toUpperCase() + hs[i].slice(1)} water is added to potassium ${salt} solution.\nWill a displacement reaction happen? Give a reason.`, [`(1) ${yes ? 'yes' : 'no'}`, `(1) ${hs[i]} is ${yes ? 'more' : 'less'} reactive than ${hs[j]}`]); },
+    noble() { const [g, u2] = pick([['argon', 'filling light bulbs, because it is unreactive'], ['helium', 'filling balloons, because it is less dense than air and unreactive'], ['neon', 'advertising signs (it glows when electricity passes)']]); return PQ(`Give one use of ${g}.`, [`(1) ${u2}`]); },
+    rateFactor() { return PQ('Give two ways of increasing the rate of reaction between marble chips and hydrochloric acid.', ['(1) increase the temperature', '(1) increase the concentration of the acid', '(1) use smaller chips (powder), a larger surface area', '(1) add a catalyst'], null, 2); },
+    collide() { const [c, why] = pick([['increasing the temperature', 'particles move faster, so collide more often and with more energy'], ['increasing the concentration', 'more particles in the same volume, so more frequent collisions'], ['using powder instead of lumps', 'larger surface area, so more frequent collisions']]);
+      return PQ(`Explain why ${c} increases the rate of reaction.`, [`(1) ${why.split(', so ')[0]}`, `(1) so ${why.split(', so ')[1]}`]); },
+    meanRate() { const v = pick([30, 40, 48, 60, 72, 90]), t = pick([20, 30, 40, 60]); return PQ(`In a reaction, ${v} cm³ of gas is collected in ${t} s.\nCalculate the mean rate of reaction.`, [`(1) ${v} ÷ ${t}`, `(1) ${n(v / t)} cm³/s`], u(cl(v / t), 'cm³/s')); },
+    ratePrac() { return PQ('Describe how a student could measure the rate of reaction between magnesium and hydrochloric acid.', ['(1) collect the gas in a gas syringe (or an upturned measuring cylinder in water)', '(1) start a stopwatch when the magnesium is added', '(1) record the volume of gas at regular time intervals, eg every 10 s', '(1) keep other variables the same, eg volume and concentration of acid'], null, 3); },
+    exo() { const t1 = ri(18, 22), d = ri(3, 15) * pick([1, -1]), t2 = t1 + d;
+      return PQ(`The temperature of a reaction mixture changes from ${t1} °C to ${t2} °C.\nIs the reaction exothermic or endothermic? Give a reason.`, [`(1) ${d > 0 ? 'exothermic' : 'endothermic'}`, `(1) the temperature ${d > 0 ? 'increases (heat is given out)' : 'decreases (heat is taken in)'}`]); },
+    catalyst() { return PQ('What is a catalyst?', ['(1) a substance that speeds up a reaction', '(1) without being used up (chemically unchanged at the end)']); },
+    cup() { return PQ('Explain why a polystyrene cup is used instead of a glass beaker to measure the temperature change in a reaction.', ['(1) polystyrene is a good insulator', '(1) so less heat (thermal energy) is lost to the surroundings']); },
+    alkane() { const k = ri(1, 6), N = ['methane', 'ethane', 'propane', 'butane', 'pentane', 'hexane'][k - 1]; return PQ(`Alkanes have the general formula CₙH₂ₙ₊₂.\nGive the formula of ${N}, which has ${k} carbon atom${k > 1 ? 's' : ''}.`, [`(1) C${k > 1 ? k : ''}H${2 * k + 2}`]); },
+    crude() { const [q, a] = pick([['What is crude oil?', 'a mixture of hydrocarbons'], ['Name the process used to separate crude oil into fractions.', 'fractional distillation'], ['How does the boiling point of a fraction change as the number of carbon atoms in its molecules increases?', 'it increases'],
+        ['Name the process that breaks long-chain hydrocarbons into shorter, more useful molecules.', 'cracking']]); return PQ(q, [`(1) ${a}`]); },
+    combust() { return Math.random() < .5 ? PQ('Name the two products of the complete combustion of a hydrocarbon.', ['(1) carbon dioxide', '(1) water'])
+      : PQ('Incomplete combustion of a fuel can produce carbon monoxide.\nExplain why carbon monoxide is dangerous.', ['(1) it is toxic (poisonous)', '(1) it stops the blood carrying oxygen (and has no colour or smell)']); },
+    atmos() { const [q, s, any] = pick([['Name two greenhouse gases.', ['(1) carbon dioxide', '(1) methane', '(1) water vapour'], 2], ['Name the gas, produced when fuels containing sulfur burn, that causes acid rain.', ['(1) sulfur dioxide']],
+        ['Give two effects of climate change.', ['(1) rising sea levels (flooding)', '(1) more extreme weather', '(1) changes in rainfall patterns', '(1) changes in where species can live', '(1) melting ice caps'], 2], ['How did oxygen get into Earth\'s atmosphere?', ['(1) from photosynthesis (by plants and algae)']]]);
+      return PQ(q, s, null, any); },
+    phTable() { const sol = shuf([['A', 1], ['B', 4], ['C', 7], ['D', 10], ['E', 13]]), q = pick([['most acidic', 'A'], ['neutral', 'C'], ['most alkaline', 'E']]);
+      return PQ(`The table shows the pH of five solutions.\n\n${sol.map(s => `Solution ${s[0]}: pH ${s[1]}`).join('   ')}\n\nWhich solution is ${q[0]}?`, [`(1) ${q[1]}`]); },
+    chromPrac() { return PQ('Describe how to carry out paper chromatography to separate the dyes in an ink.', ['(1) draw a start line in pencil near the bottom of the paper', '(1) put a small spot of ink on the line', '(1) stand the paper in a solvent (water) with the solvent level below the line', '(1) leave until the solvent has moved most of the way up the paper, then remove and dry'], null, 3); },
+    tempPrac() { return PQ('Describe how a student could measure the temperature change when hydrochloric acid reacts with sodium hydroxide solution.', ['(1) put a measured volume of acid in a polystyrene cup', '(1) measure the starting temperature with a thermometer', '(1) add a measured volume of sodium hydroxide solution and stir', '(1) record the highest (or lowest) temperature reached and work out the change'], null, 3); },
+    halTable() { return PQ('The table shows the melting points of some group 7 elements.\n\nfluorine: −220 °C   chlorine: −101 °C   bromine: −7 °C   iodine: 114 °C\n\nDescribe the trend in melting point down group 7.', ['(1) the melting point increases down the group']); },
+    fracTable() { const fr = [['refinery gases', '1–4', 'below 25'], ['petrol', '5–10', '40–100'], ['kerosene', '10–16', '150–250'], ['diesel', '14–20', '250–350']], i = ri(0, 3);
+      return PQ(`The table shows some fractions from crude oil.\n\n${fr.map(f => `${f[0]}: ${f[1]} carbon atoms, boils at ${f[2]} °C`).join('\n')}\n\nWhich fraction has the ${i < 2 ? 'lowest' : 'highest'} boiling point? Use the table.`, [`(1) ${i < 2 ? 'refinery gases' : 'diesel'}`]); },
+    apparatus() { const [q, a] = pick([['Name the piece of apparatus used to measure exactly 25.0 cm³ of an acid in a titration.', 'pipette'], ['Name the piece of apparatus used to measure the mass of a solid.', 'balance'], ['Name the piece of apparatus used to measure about 50 cm³ of water.', 'measuring cylinder'],
+        ['Name the piece of apparatus used to collect and measure the volume of a gas.', 'gas syringe']]); return PQ(q, [`(1) ${a}`]); }
+  };
+  /* Chemistry families: heading (Edexcel topic), corrected marks per real paper, sources (kinds as for Physics) */
+  const CHEM = [
+    [['Key concepts in chemistry', 25.1, ['c:L:cc-mr', 'c:L:cc-pct', 'c:L:cc-conc', 'c:massCons', 'c:empirical', 'w:particles', 'w:config', 'w:groupPeriod', 'w:isotope', 'w:bonding', 'w:bondType', 'w:metalProps', 'w:L:ce-formula', 'w:L:ce-balance', 'm:L:c-atoms', 'w:L:d-c-atoms', 'w:L:d-c-bonding']],
+      ['States of matter and mixtures', 7.6, ['w:states', 'w:particleDesc', 'w:separate', 'w:pure', 'd:L:cc-rf', 'p:chromPrac', 'w:L:c-separation']], ['Chemical changes', 22.4, ['w:indicator', 'w:ph', 'd:phTable', 'w:salt', 'w:gasTest', 'w:electrolysis', 'p:saltPrac', 'w:L:d-c-changes', 'w:L:ce-word', 'm:L:c-reactions']],
+      ['Extracting metals and equilibria', 5.0, ['w:reactivity', 'w:extract', 'w:redox', 'w:recycle', 'w:equil']]],
+    [['Key concepts in chemistry', 8.0, ['c:L:cc-mr', 'c:massCons', 'w:particles', 'w:config', 'w:L:ce-formula', 'w:L:ce-balance', 'w:apparatus']], ['Groups in the periodic table', 17.0, ['w:group1', 'w:group1Prod', 'w:halogen', 'w:displace', 'w:noble', 'd:halTable', 'm:L:c-groups']],
+      ['Rates of reaction and energy changes', 19.6, ['w:rateFactor', 'w:collide', 'd:meanRate', 'p:ratePrac', 'd:exo', 'p:tempPrac', 'w:catalyst', 'w:cup', 'c:L:cc-rate', 'w:apparatus', 'w:L:d-c-energy', 'm:L:c-rates']],
+      ['Fuels and Earth science', 15.4, ['w:alkane', 'w:crude', 'd:fracTable', 'w:combust', 'w:atmos', 'w:L:d-c-organic', 'm:L:c-atmos']]]];
+  const CKIND = [{ c: 8, w: 32.8, d: 8.6, p: 6, m: 1 }, { c: 8.8, w: 30.4, d: 8.8, p: 6.1, m: 1.1 }];
   function selfTest(n = 300) {
     const bad = [];
     for (const k of Object.keys(G)) for (let i = 0; i < n; i++) for (const nc of [true, false]) {
@@ -469,15 +565,15 @@ const PPPR = (() => {
       if (g.a && (typeof g.a.v !== 'number' || !isFinite(g.a.v))) bad.push([k, 'answer', g.q]);
     }
     /* physics: every family source must exist and build, schemes use (1) per point */
-    for (const fams of PHYS) for (const [h, , srcs] of fams) for (const s of srcs) {
+    for (const fams of [...PHYS, ...CHEM]) for (const [h, , srcs] of fams) for (const s of srcs) {
       const name = s.slice(2); if (name.startsWith('L:')) { if (!LEARN.TOPIC[name.slice(2)]) bad.push([h, 'missing bank topic', name]); continue; }
-      const [fn, arg] = name.split(':'); if (!P[fn]) { bad.push([h, 'missing generator', fn]); continue; }
-      for (let i = 0; i < n / 10; i++) { let g; try { g = P[fn](arg); } catch (e) { bad.push([fn, 'threw', e.message]); break; } if (!g) continue;
+      const [fn, arg] = name.split(':'), gf = P[fn] || C[fn]; if (!gf) { bad.push([h, 'missing generator', fn]); continue; }
+      for (let i = 0; i < n / 10; i++) { let g; try { g = gf(arg); } catch (e) { bad.push([fn, 'threw', e.message]); break; } if (!g) continue;
         if (!g.q || !g.s.length || g.s.some(l => !/^\(1\) /.test(l)) || (g.any && g.any > g.s.length)) bad.push([fn, 'shape', g.q]);
         if (/NaN|undefined|Infinity/.test(g.q + g.s.join(''))) bad.push([fn, 'NaN', g.q]);
         if (g.a && (typeof g.a.v !== 'number' || !isFinite(g.a.v))) bad.push([fn, 'answer', g.q]); }
     }
     return { ok: !bad.length, bad: bad.slice(0, 20), gens: Object.keys(G).length + Object.keys(P).length };
   }
-  return { FAM, POS, G, P, PHYS, fill, fillPhys, selfTest };
+  return { FAM, POS, G, P, C, PHYS, CHEM, fill, fillPhys, selfTest };
 })();

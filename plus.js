@@ -1047,7 +1047,7 @@ function pppBuild(track, k) {
     /* Foundation Maths: every question type gets its share of the 51 real AQA papers (pppreal.js, 11.11.0) */
     if (track === 'maths' && typeof PPPR !== 'undefined' && tierFor('Maths') !== 'H') { items.push(...PPPR.fill(left, noCalc, items, used)); left = 0; }
     /* Foundation Physics: Edexcel topic marks and question kinds from 15 real papers (pppreal.js, 11.11.2) */
-    if (track === 'physics' && typeof PPPR !== 'undefined' && tierFor(trackSubj(track)) !== 'H') { items.push(...PPPR.fillPhys(k, left, items, used)); left = 0; }
+    if ((track === 'physics' || track === 'chemistry') && typeof PPPR !== 'undefined' && tierFor(trackSubj(track)) !== 'H') { items.push(...PPPR.fillPhys(k, left, items, used, track)); left = 0; }
     for (let guard = 0; left > 0 && ids.length && guard < 200; guard++) { const bq = pppBank(ids, used, track, left, noCalc); if (!bq) break; bq[0] = clus(bq[3].tid); items.push({ q: bq, m: qMax(bq) }); left -= qMax(bq); }
     if (sp.sec.length > 1) { if (!sp.keepOrder) items.sort((a, b) => !!a.q[2].lv - !!b.q[2].lv || a.m - b.m); items.forEach(it => push(it.q, 's' + si, title)); return; }
     /* one section: group parts into numbered questions by topic, like a real paper */
