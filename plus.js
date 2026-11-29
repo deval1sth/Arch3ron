@@ -899,8 +899,8 @@ const EDX = {
   p: ['Key concepts of physics', 'Motion and forces', 'Conservation of energy', 'Waves', 'Light and the electromagnetic spectrum', 'Radioactivity', null,
     'Energy: forces doing work', 'Forces and their effects', 'Electricity and circuits', null, 'Magnetism and the motor effect', 'Electromagnetic induction', 'Particle model', 'Forces and matter'] };
 const edxTopics = (s, nums) => nums.map(n => EDX[s][n - 1]);
-const PPP_SCI = (n, t, s, nums, ids, clus) => ({ n, t, mins: 70, marks: 60, qn: 'about 10 questions in parts', ws: .45, parts: 5, maxQ: 8, minQ: 4, long: 2, clus,
-  sec: [[null, 60, [s + '1', s + '2', s + '1x', s + '2x', s + '3x'], edxTopics(s, nums), PPP_IDS(ids)]] }); /* real papers have one or two 6-mark questions; clus: headings for bank topics that span both papers */
+const PPP_SCI = (n, t, s, nums, ids, clus) => ({ n, t, mins: 70, marks: 60, qn: 'about 10 questions in parts', ws: .45, parts: 5, maxQ: 8, minQ: 4, long: 1, clus,
+  sec: [[null, 60, [s + '1', s + '2', s + '1x', s + '2x', s + '3x'], edxTopics(s, nums), PPP_IDS(ids)]] }); /* real Edexcel papers have exactly one 6-mark question (48 of 48 papers); clus: headings for bank topics that span both papers */
 const PPP_SPEC = {
   maths: [['Paper 1', 'Non-calculator', 'm1'], ['Paper 2', 'Calculator', 'm2'], ['Paper 3', 'Calculator', 'm2']].map(([n, t, w]) => ({ n, t, mins: 90, marks: 80, qn: 'about 25 to 30 questions', ws: .3, parts: 2, maxQ: 6, easy: true, sec: [[null, 80, [w], null, null]] })),
   biology: [PPP_SCI('Paper 1', '1BF: cells, genetics, evolution, health and disease', 'b', [1, 2, 3, 4, 5], 'bc-mag bc-osmosis bc-mean b-cells b-transport b-digestion b-nerves b-genes b-disease b-immune q2-b-cells q2-b-infection q2-b-genetics q3-b-practicals q6-b-cells q6-b-evolution q6-b-health d-b-cells d-b-disease d-b-genetics'),
@@ -976,7 +976,8 @@ let PPP_SEEN = new Set(); /* question wordings already on the paper being built:
 /* what the paper being built already holds, so it stays spread like a real one: picks per topic, marks per heading (Percentages, Algebra ...),
    and the most marks one heading may take (about twice its fair share). Before 11.10.2 the spread reset every question, and a student weak
    in four percentage topics got papers that were a third percentages (42 of 80 marks at worst). */
-let PPP_PICK = new Map(), PPP_FAMM = new Map(), PPP_CAP = Infinity;
+let PPP_PICK = new Map(), PPP_FAMM = new Map(), PPP_CAP = Infinity, PPP_MCQ = 0;
+const PPP_MCQ_MAX = 10;
 const PPP_FAMC = {};
 function pppFam(track, id) {
   const g = PPP_G(track), k = g + '|' + id; if (k in PPP_FAMC) return PPP_FAMC[k];
@@ -992,6 +993,9 @@ function pppBank(ids, used, track, left, noCalc) {
     let q = null;
     for (let t = 0; t < 30; t++) { const c = LEARN.gen(o.id, noCalc && NC_LEVEL1.has(o.id) ? 1 : undefined); if (!c || !PPP_KINDS.includes(c.kind) || (track === 'maths' && c.kind === 'mcq') || (noCalc && /â€¦|d\.p\.|s\.f\./.test(c.q + arr(c.steps).join(' '))) || PPP_SEEN.has(c.q)) continue; q = q || c; if (!used.has(qSig(c))) { q = c; break; } }
     o.w *= .35; /* spread a paper across topics, like a real one */
+    /* real Edexcel science papers are about half 1-mark parts, not mostly multiple choice: after PPP_MCQ_MAX, another topic is tried first */
+    if (q && q.kind === 'mcq' && PPP_SCIENCE.has(track) && PPP_MCQ >= PPP_MCQ_MAX && tries < 10) continue;
+    if (q && q.kind === 'mcq') PPP_MCQ++;
     const bq = q && pppBankQ(q, track, left); if (bq) { used.add(qSig(q)); PPP_SEEN.add(q.q); PPP_PICK.set(o.id, (PPP_PICK.get(o.id) || 0) + 1); PPP_FAMM.set(o.f, (PPP_FAMM.get(o.f) || 0) + qMax(bq)); return bq; }
   }
   return null;
@@ -1005,7 +1009,7 @@ function pppPool(pid) {
   return hp.qs.map((q, j) => ({ q, pid: hp.id, sig: `w|${hp.id}|${j}` })).filter(o => !keep || keep.has(o.q[0]));
 }
 function pppBuild(track, k) {
-  PPP_SEEN = new Set(); PPP_PICK = new Map(); PPP_FAMM = new Map(); PPP_CAP = Infinity;
+  PPP_SEEN = new Set(); PPP_PICK = new Map(); PPP_FAMM = new Map(); PPP_CAP = Infinity; PPP_MCQ = 0;
   const sp = PPP_SPEC[track][k], used = new Set(S.pused || []), g = PPP_G(track), srcFrom = new Set(), out = [];
   let spag = (sp.spag || []).slice();
   const spagQ = n => ['Spelling, punctuation and grammar', `Mark your answer to the question before for spelling, punctuation and grammar (${n} marks).`, { lv: n === 3 ? PPP_SPAG3 : LV.spag4, look: LOOK.spag }, { same: true }];
@@ -1038,6 +1042,8 @@ function pppBuild(track, k) {
       return !wt || wt.includes(l) || l === 'Core practicals' ? l : (sp.clus && sp.clus[id]) || wt[0]; }; /* a bank topic that spans both papers takes a topic of this paper */
     const noCalc = /^Non-calculator/.test(sp.t), ids = (bank || topicsFor(track).filter(id => LEARN.TOPIC[id].type === 'calc')).filter(id => LEARN.TOPIC[id] && usable(id) && !(noCalc && NEEDS_CALC.test(LEARN.name(id))));
     PPP_CAP = Math.max(6, Math.round(2 * left / Math.max(1, new Set(ids.map(id => pppFam(track, id))).size)));
+    /* Foundation Maths: every question type gets its share of the 51 real AQA papers (pppreal.js, 11.11.0) */
+    if (track === 'maths' && typeof PPPR !== 'undefined' && tierFor('Maths') !== 'H') { items.push(...PPPR.fill(left, noCalc, items, used)); left = 0; }
     for (let guard = 0; left > 0 && ids.length && guard < 200; guard++) { const bq = pppBank(ids, used, track, left, noCalc); if (!bq) break; bq[0] = clus(bq[3].tid); items.push({ q: bq, m: qMax(bq) }); left -= qMax(bq); }
     if (sp.sec.length > 1) { if (!sp.keepOrder) items.sort((a, b) => !!a.q[2].lv - !!b.q[2].lv || a.m - b.m); items.forEach(it => push(it.q, 's' + si, title)); return; }
     /* one section: group parts into numbered questions by topic, like a real paper */
@@ -1050,7 +1056,9 @@ function pppBuild(track, k) {
       if (cur.length) groups.push(cur);
     }
     if (sp.minQ) groups = groups.reduce((acc, gr) => { const last = acc[acc.length - 1]; if (last && (sum(gr) < sp.minQ || sum(last) < sp.minQ) && sum(last) + sum(gr) <= sp.maxQ + 4) last.push(...gr); else acc.push(gr); return acc; }, []);
-    if (sp.easy) groups = shuf(groups).sort((a, b) => sum(a) - sum(b)); /* maths papers run from easy to hard */
+    /* maths papers run from easy to hard; real-paper parts carry where their type sits on the real papers (pos 0 start to 2 end) */
+    const gpos = gr => gr.some(it => it.pos != null) ? gr.reduce((a, it) => a + (it.pos != null ? it.pos : 1), 0) / gr.length : null;
+    if (sp.easy) groups = shuf(groups).sort((a, b) => gpos(a) != null && gpos(b) != null ? gpos(a) - gpos(b) || sum(a) - sum(b) : sum(a) - sum(b));
     groups.forEach((gr, gi) => gr.forEach(it => push(it.q, 'q' + gi, title)));
   });
   /* number it like the board: AQA 01, 02.1, 02.2 ...; Edexcel 1, 2(a), 2(b) ... */
