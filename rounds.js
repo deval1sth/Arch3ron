@@ -195,7 +195,7 @@ function rdPaperChoice() {
     return { id: s.id, v: subjPriority(s.id) + Math.min(14, ago) * 2 };
   }).sort((a, b) => b.v - a.v);
   if (!cands.length) return null;
-  const t = cands[0].id, specs = PPP_SPEC[t], done = S.scores.filter(x => /^PPP /.test(x.paper) && x.subj === trackSubj(t)).length, k = done % specs.length;
+  const t = cands[0].id, specs = PPP_SPEC[t], full3 = specs.map((sp, i) => i).filter(i => !specs[i].extra), done = S.scores.filter(x => /^PPP /.test(x.paper) && x.subj === trackSubj(t)).length, k = full3[done % full3.length]; /* extra sets (Maths long questions) are never a round's paper */
   const left = todayTrain().reduce((a, x) => a + Math.max(0, x.left), 0) * (S.timer.focus || 25), full = rdFocusMins() + left >= 180;
   return { t, k, sp: specs[k], full };
 }

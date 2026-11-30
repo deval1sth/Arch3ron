@@ -319,19 +319,22 @@ const PPPR = (() => {
     return (AVG[key] = c ? t / c : 1);
   }
   /* fill the bank marks of a paper so each family gets its real share */
-  function fill(left, nc, items, used) {
-    const rate = f => nc ? f[1] : f[2], fams = FAM.filter(f => rate(f) > 0), tot = fams.reduce((a, f) => a + rate(f), 0);
+  function fill(left, nc, items, used, minM = 0) {
+    const rate = f => nc ? f[1] : f[2], fams = FAM.filter(f => rate(f) > 0 && (!minM || f[4].some(s => avgMarks(s, nc) >= 2.5))), tot = fams.reduce((a, f) => a + rate(f), 0);
+    const canLong = f => f[4].some(s => avgMarks(s, nc) >= 2.5);
     const got = new Map(fams.map(f => [f, 0])), out = [];
     for (const it of items) { it.pos = POS[it.q[0]] != null ? POS[it.q[0]] : 1; const f = fams.find(x => x[0] === it.q[0]); if (f) got.set(f, got.get(f) + it.m); } /* written questions already count */
     const total = left + items.reduce((a, it) => a + it.m, 0);
     let long = items.reduce((a, it) => a + (it.m >= 3 ? it.m : 0), 0); /* marks in parts worth 3+ (real papers: half of all marks) */
-    for (let guard = 0; left > 0 && guard < 400; guard++) {
-      const need = fams.map(f => Math.max(0, rate(f) / tot * total - got.get(f)) + .02), s = need.reduce((a, b) => a + b);
+    for (let guard = 0; left > (minM ? minM - 1 : 0) && guard < 400; guard++) {
+      /* short of long parts: favour types that have long forms, and try those forms first */
+      const short = minM ? true : long < LONG_SHARE * (total - left);
+      const need = fams.map(f => (Math.max(0, rate(f) / tot * total - got.get(f)) + .02) * (short && canLong(f) ? 2 : 1)), s = need.reduce((a, b) => a + b);
       let r = Math.random() * s, k = need.findIndex(v => (r -= v) <= 0); if (k < 0) k = need.length - 1;
-      /* short of long parts: try this type's longer forms first */
-      const f = fams[k], short = long < LONG_SHARE * (total - left), src = short ? shuf(f[4]).sort((a, b) => avgMarks(b, nc) - avgMarks(a, nc)) : shuf(f[4]); let bq = null;
-      for (const sname of src) if ((bq = make(sname, nc, left, used))) break;
-      if (!bq) { if (left <= 2) { for (const sname of ['placeval', 'L:rounding', 'powers', 'shapes', 'trigExact']) if ((bq = make(sname, nc, left, used))) break; } if (!bq) continue; }
+      const f = fams[k], src = short ? shuf(f[4]).sort((a, b) => avgMarks(b, nc) - avgMarks(a, nc)) : shuf(f[4]); let bq = null, spare = null;
+      for (const sname of src) { const q = make(sname, nc, left, used); if (!q) continue; if (short && qMax(q) < 3 && left >= 3) { spare = spare || q; continue; } bq = q; break; }
+      if (!bq && !minM) bq = spare;
+      if (!bq) { if (left <= 2 && !minM) { for (const sname of ['placeval', 'L:rounding', 'powers', 'shapes', 'trigExact']) if ((bq = make(sname, nc, left, used))) break; } if (!bq) { if (minM && guard > 300) break; continue; } }
       bq[0] = f[0]; const m = qMax(bq); out.push({ q: bq, m, pos: f[3] + Math.random() * .3 }); got.set(f, got.get(f) + m); left -= m; if (m >= 3) long += m;
     }
     const c = shuf(out.filter(it => ['Money', 'Percentages', 'Number', 'Averages', 'Fractions', 'Ratio', 'Measures'].includes(it.q[0])));

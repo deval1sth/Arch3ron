@@ -902,7 +902,9 @@ const edxTopics = (s, nums) => nums.map(n => EDX[s][n - 1]);
 const PPP_SCI = (n, t, s, nums, ids, clus) => ({ n, t, mins: 70, marks: 60, qn: 'about 10 questions in parts', ws: .45, parts: 5, maxQ: 8, minQ: 4, long: 1, clus,
   sec: [[null, 60, [s + '1', s + '2', s + '1x', s + '2x', s + '3x'], edxTopics(s, nums), PPP_IDS(ids)]] }); /* real Edexcel papers have exactly one 6-mark question (48 of 48 papers); clus: headings for bank topics that span both papers */
 const PPP_SPEC = {
-  maths: [['Paper 1', 'Non-calculator', 'm1'], ['Paper 2', 'Calculator', 'm2'], ['Paper 3', 'Calculator', 'm2']].map(([n, t, w]) => ({ n, t, mins: 90, marks: 80, qn: 'about 25 to 30 questions', ws: .3, parts: 2, maxQ: 6, easy: true, sec: [[null, 80, [w], null, null]] })),
+  maths: [['Paper 1', 'Non-calculator', 'm1'], ['Paper 2', 'Calculator', 'm2'], ['Paper 3', 'Calculator', 'm2']].map(([n, t, w]) => ({ n, t, mins: 90, marks: 80, qn: 'about 25 to 30 questions', ws: .3, parts: 2, maxQ: 6, easy: true, sec: [[null, 80, [w], null, null]] }))
+    /* only the 3+ mark question types, for practising the long questions that carry half of a real paper's marks */
+    .concat({ n: 'Long questions', t: 'Calculator', mins: 35, marks: 30, qn: 'about 9 questions, all worth 3 marks or more', ws: 0, parts: 1, maxQ: 6, easy: true, minM: 3, extra: true, sec: [[null, 30, [], null, null]] }),
   biology: [PPP_SCI('Paper 1', '1BF: cells, genetics, evolution, health and disease', 'b', [1, 2, 3, 4, 5], 'bc-mag bc-osmosis bc-mean b-cells b-transport b-digestion b-nerves b-genes b-disease b-immune q2-b-cells q2-b-infection q2-b-genetics q3-b-practicals q6-b-cells q6-b-evolution q6-b-health d-b-cells d-b-disease d-b-genetics'),
     PPP_SCI('Paper 2', '2BF: plants, hormones, exchange and transport, ecosystems', 'b', [1, 6, 7, 8, 9], 'bc-mag bc-osmosis bc-mean b-cells b-transport b-digestion b-heart b-plants b-energy b-hormones b-ecology q2-b-organisation q2-b-bioenergetics q2-b-homeostasis q2-b-ecology q3-b-practicals q6-b-body q6-b-eco d-b-organisation d-b-energy d-b-homeostasis d-b-ecology')],
   chemistry: [PPP_SCI('Paper 3', '1CF: atoms and bonding, mixtures, acids and electrolysis, metals', 'c', [1, 2, 3, 4], 'cc-mr cc-pct cc-conc cc-rf c-atoms c-electrons c-separation c-bonding c-reactions q2-c-atoms q2-c-bonding q2-c-quantitative q2-c-changes q3-c-practicals q6-c-p3 d-c-atoms d-c-bonding d-c-changes ce-formula ce-name ce-word ce-balance'),
@@ -1045,7 +1047,7 @@ function pppBuild(track, k) {
     const noCalc = /^Non-calculator/.test(sp.t), ids = (bank || topicsFor(track).filter(id => LEARN.TOPIC[id].type === 'calc')).filter(id => LEARN.TOPIC[id] && usable(id) && !(noCalc && NEEDS_CALC.test(LEARN.name(id))));
     PPP_CAP = Math.max(6, Math.round(2 * left / Math.max(1, new Set(ids.map(id => pppFam(track, id))).size)));
     /* Foundation Maths: every question type gets its share of the 51 real AQA papers (pppreal.js, 11.11.0) */
-    if (track === 'maths' && typeof PPPR !== 'undefined' && tierFor('Maths') !== 'H') { items.push(...PPPR.fill(left, noCalc, items, used)); left = 0; }
+    if (track === 'maths' && typeof PPPR !== 'undefined' && tierFor('Maths') !== 'H') { items.push(...PPPR.fill(left, noCalc, items, used, sp.minM || 0)); left = 0; }
     /* Foundation Physics: Edexcel topic marks and question kinds from 15 real papers (pppreal.js, 11.11.2) */
     if (PPP_SCIENCE.has(track) && typeof PPPR !== 'undefined' && tierFor(trackSubj(track)) !== 'H') { items.push(...PPPR.fillPhys(k, left, items, used, track)); left = 0; }
     for (let guard = 0; left > 0 && ids.length && guard < 200; guard++) { const bq = pppBank(ids, used, track, left, noCalc); if (!bq) break; bq[0] = clus(bq[3].tid); items.push({ q: bq, m: qMax(bq) }); left -= qMax(bq); }
