@@ -307,7 +307,13 @@ In the fieldwork core practical, what is used to sample organisms along a line f
 In the fieldwork core practical, why are quadrats placed at random in an area|To avoid bias, so the sample is representative|To save time;To find the most organisms;Because the teacher says so
 What is a control variable|A variable kept the same to make the test fair|The variable you change;The variable you measure;The result
 What is the independent variable|The variable you change|The variable you measure;A variable you keep the same;An error
-What is the dependent variable|The variable you measure|The variable you change;A control variable;A mistake`],
+What is the dependent variable|The variable you measure|The variable you change;A control variable;A mistake
+In the osmosis core practical, why is each potato piece blotted dry before weighing|Surface water would add to the mass and make it wrong|To kill the cells;To make it lighter on purpose;To stop osmosis happening
+In the osmosis core practical, give a control variable|The size (length and diameter) of the potato pieces|The concentration of the solution;The change in mass;The final mass
+In the pH and enzyme core practical, give a control variable|The temperature of the mixture|The pH of the buffer;The time for the iodine to stop turning blue-black;The colour of the iodine
+In the photosynthesis core practical, why is the lamp's heat a problem|Temperature also changes the rate, so it would not be a fair test|The algae need heat to survive;Heat makes the indicator go red;It is not a problem
+In the respiration core practical, give a control variable when temperature is changed|The mass or number of organisms|The temperature;The distance the liquid moves;The colour of the liquid
+In the fieldwork core practical, how can the results be made more representative|Use more quadrats along more transects|Use one large quadrat;Count only the plants you can see;Sample only the shady end`],
   'q3-c-practicals': ['chemistry', 'Chemistry core practicals', `
 In the copper sulfate core practical, what is reacted with dilute sulfuric acid|Copper oxide|Copper metal;Copper chloride;Sodium hydroxide
 In the copper sulfate core practical, how is the acid warmed|In a water bath|With a Bunsen flame directly under the beaker;In a freezer;It is not warmed
@@ -326,7 +332,14 @@ In the electrolysis of copper sulfate solution with copper electrodes, what happ
 In the electrolysis of copper sulfate solution with copper electrodes, what happens to the cathode|It gains mass as copper is deposited on it|It loses mass;It gives off chlorine;It dissolves
 In the rates core practical with marble chips and acid, what is measured|The volume of gas produced over time|The colour change;The pH only;The light given off
 In the rates core practical with sodium thiosulfate, what is timed|How long a cross under the flask takes to disappear as the mixture goes cloudy|How long the gas takes to fill a syringe;How long the mixture takes to turn blue;How long the flask takes to cool
-In the sodium thiosulfate core practical, which condition is changed|The temperature of the sodium thiosulfate solution|The colour of the cross;The size of the marble chips;The type of flask`],
+In the sodium thiosulfate core practical, which condition is changed|The temperature of the sodium thiosulfate solution|The colour of the cross;The size of the marble chips;The type of flask
+In the sodium thiosulfate core practical, give a control variable|The volume and concentration of the acid|The temperature;The time taken;The cloudiness
+In the sodium thiosulfate core practical, how can deciding when the cross has gone be made fairer|Use the same person and the same cross each time, or a light sensor|Use a different person each time;Look from the side of the flask;Stop the clock early
+In the rates core practical, how is the rate worked out from the time taken|Rate = 1 ÷ time|Rate = time × 1000;Rate = time − 1;Rate = volume × time
+In the pH core practical, what gives a more precise pH reading than indicator paper|A pH probe (meter)|A thermometer;A gas syringe;Litmus paper
+In the copper sulfate core practical, why is the solution not heated to dryness|Strong heating can damage the crystals; leave it to cool and crystallise|It would make more crystals;Copper sulfate catches fire;Dry crystals are always impure
+In the electrolysis core practical, why are the electrodes dried before they are weighed|Water left on them would add to the mass|To stop the current;To make them lighter on purpose;To clean off the copper
+In chromatography, how is the Rf value calculated|Distance moved by the spot ÷ distance moved by the solvent|Distance moved by the solvent ÷ distance moved by the spot;Number of spots ÷ 10;Spot distance × solvent distance`],
   'q3-p-practicals': ['physics', 'Physics core practicals', `
 In the force, mass and acceleration core practical, what is changed|The masses added to the trolley (or the force pulling it)|The colour of the trolley;The table height;The room temperature
 In the force, mass and acceleration core practical, what can measure the trolley's speed|Light gates|A thermometer;A balance;A voltmeter
@@ -346,5 +359,12 @@ In the specific heat capacity core practical, why is the beaker insulated|To red
 In the melting ice core practical, what happens to the temperature while the ice is melting|It stays the same|It rises steadily;It falls;It goes up and down
 In the spring core practical, what is plotted|Force against extension|Mass against time;Length against colour;Speed against distance
 In the spring core practical, how is the work done in stretching the spring calculated|0.5 × spring constant × extension²|Force × time;Mass × extension;Spring constant ÷ extension
-What is a repeatable result|One you get again when you repeat the experiment yourself|One someone else gets;One that is always wrong;A single reading`]
+What is a repeatable result|One you get again when you repeat the experiment yourself|One someone else gets;One that is always wrong;A single reading
+In the force and acceleration core practical, why are masses moved from the trolley to the hanger|To change the force while keeping the total mass the same|To make the trolley lighter;To slow the trolley down;To change the friction only
+In the waves core practical, why measure across several waves and divide|It reduces the error in measuring one small wavelength|It makes the waves faster;It changes the frequency;It is not needed
+In the refraction core practical, what are the angles measured from|The normal (a line at 90° to the surface)|The surface of the glass block;The edge of the paper;The light box
+In the circuits core practical, why switch off between readings|So the component doesn't heat up, which would change its resistance|To save the battery only;To reset the ammeter;To make the current bigger
+In the density core practical, how should the volume in a measuring cylinder be read|At eye level, from the bottom of the meniscus|From above at an angle;From the top of the meniscus;From the side of the cylinder
+In the specific heat capacity core practical, how is the specific heat capacity worked out|c = energy ÷ (mass × temperature change)|c = mass × temperature change;c = energy × mass;c = temperature ÷ energy
+In the spring core practical, how is the extension found|New length − original length|New length + original length;New length only;Original length ÷ 2`]
 });
