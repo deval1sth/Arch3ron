@@ -1106,7 +1106,7 @@ function pppCheck(p, E) {
     if (got < m && r) why[r] = (why[r] || 0) + 1;
     if (!x.auto || !E.marked[k] || E.printed) return; total++; /* a paper sat in pen: the app has no typed answer to check */
     const a = E.ans[k], c = a ? LEARN.check(x.auto, a) : { valid: false }, ok = !!(c.valid && c.ok);
-    record(x.auto.id, ok, x.auto.key);
+    if (x.auto.id) record(x.auto.id, ok, x.auto.key); /* real-paper parts (pppreal.js) have no generator id: check them, but there is no skill to log */
     if (got === m && !ok) generous.push(x.n || k + 1); if (got < m && ok) harsh.push(x.n || k + 1);
   });
   for (const [k, n] of Object.entries(why)) S.why[k] = (S.why[k] || 0) + n;
