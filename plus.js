@@ -1072,6 +1072,8 @@ function pppBuild(track, k) {
     if (sp.minQ) groups = groups.reduce((acc, gr) => { const last = acc[acc.length - 1]; if (last && (sum(gr) < sp.minQ || sum(last) < sp.minQ) && sum(last) + sum(gr) <= sp.maxQ + 4) last.push(...gr); else acc.push(gr); return acc; }, []);
     /* maths papers run from easy to hard; real-paper parts carry where their type sits on the real papers (pos 0 start to 2 end) */
     const gpos = gr => gr.some(it => it.pos != null) ? gr.reduce((a, it) => a + (it.pos != null ? it.pos : 1), 0) / gr.length : null;
+    /* science: the 6-mark answer ends its question, and that question comes near the end of the paper, like a real one */
+    if (sp.long && !sp.easy) { const hasLong = gr => gr.some(it => it.q[2].lv && it.m >= 6); groups = [...groups.filter(gr => !hasLong(gr)), ...groups.filter(hasLong)]; }
     if (sp.easy) groups = shuf(groups).sort((a, b) => gpos(a) != null && gpos(b) != null ? gpos(a) - gpos(b) || sum(a) - sum(b) : sum(a) - sum(b));
     groups.forEach((gr, gi) => gr.forEach(it => push(it.q, 'q' + gi, title)));
   });

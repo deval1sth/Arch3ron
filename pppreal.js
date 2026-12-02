@@ -322,7 +322,7 @@ const PPPR = (() => {
   function fill(left, nc, items, used, minM = 0) {
     const rate = f => nc ? f[1] : f[2], fams = FAM.filter(f => rate(f) > 0 && (!minM || f[4].some(s => avgMarks(s, nc) >= 2.5))), tot = fams.reduce((a, f) => a + rate(f), 0);
     const canLong = f => f[4].some(s => avgMarks(s, nc) >= 2.5);
-    const got = new Map(fams.map(f => [f, 0])), out = [];
+    const got = new Map(fams.map(f => [f, 0])), out = [], srcDone = new Set();
     for (const it of items) { it.pos = POS[it.q[0]] != null ? POS[it.q[0]] : 1; const f = fams.find(x => x[0] === it.q[0]); if (f) got.set(f, got.get(f) + it.m); } /* written questions already count */
     const total = left + items.reduce((a, it) => a + it.m, 0);
     let long = items.reduce((a, it) => a + (it.m >= 3 ? it.m : 0), 0); /* marks in parts worth 3+ (real papers: half of all marks) */
@@ -332,8 +332,8 @@ const PPPR = (() => {
       const need = fams.map(f => (Math.max(0, rate(f) / tot * total - got.get(f)) + .02) * (short && canLong(f) ? 2 : 1)), s = need.reduce((a, b) => a + b);
       let r = Math.random() * s, k = need.findIndex(v => (r -= v) <= 0); if (k < 0) k = need.length - 1;
       const f = fams[k], src = short ? shuf(f[4]).sort((a, b) => avgMarks(b, nc) - avgMarks(a, nc)) : shuf(f[4]); let bq = null, spare = null;
-      for (const sname of src) { const q = make(sname, nc, left, used); if (!q) continue; if (short && qMax(q) < 3 && left >= 3) { spare = spare || q; continue; } bq = q; break; }
-      if (!bq && !minM) bq = spare;
+      let bs = null, ss = null; for (const sname of src) { if (srcDone.has(sname) && guard < 250) continue; const q = make(sname, nc, left, used); if (!q) continue; if (short && qMax(q) < 3 && left >= 3) { if (!spare) { spare = q; ss = sname; } continue; } bq = q; bs = sname; break; }
+      if (!bq && !minM) { bq = spare; bs = ss; } if (bs) srcDone.add(bs); /* each question type once per paper, like a real one */
       if (!bq) { if (left <= 2 && !minM) { for (const sname of ['placeval', 'L:rounding', 'powers', 'shapes', 'trigExact']) if ((bq = make(sname, nc, left, used))) break; } if (!bq) { if (minM && guard > 300) break; continue; } }
       bq[0] = f[0]; const m = qMax(bq); out.push({ q: bq, m, pos: f[3] + Math.random() * .3 }); got.set(f, got.get(f) + m); left -= m; if (m >= 3) long += m;
     }
@@ -360,7 +360,8 @@ const PPPR = (() => {
       const x = +q.match(/[\d.]+/)[0], val = /kJ|kW/.test(q) ? x * 1000 : /mA/.test(q) ? x / 1000 : /g to/.test(q) ? x / 1000 : x * 60;
       return PQ(q, [`(1) ${n(val)} ${unit}`], u(val, unit));
     },
-    si() { const [qn, a] = pick([['force', 'newton (N)'], ['energy', 'joule (J)'], ['power', 'watt (W)'], ['current', 'ampere (A)'], ['potential difference', 'volt (V)'], ['resistance', 'ohm (Ω)'], ['frequency', 'hertz (Hz)'], ['charge', 'coulomb (C)']]);
+    si(p1) { const [qn, a] = pick([['force', 'newton (N)'], ['energy', 'joule (J)'], ['power', 'watt (W)'], ['current', 'ampere (A)'], ['potential difference', 'volt (V)'], ['resistance', 'ohm (Ω)'], ['frequency', 'hertz (Hz)'], ['charge', 'coulomb (C)']]);
+      if (p1 && /current|potential|resistance|charge/.test(qn)) return null; /* electricity is Paper 2 */
       return PQ(`State the unit of ${qn}.`, [`(1) ${a}`]); },
     vector() { return PQ('Here are four quantities: speed, velocity, distance, mass.\nWhich one is a vector?', ['(1) velocity (a vector has size and direction)']); },
     dt() { const v = pick([2, 3, 4, 5, 6, 8]), T = pick([8, 10, 12, 20]), ts = [0, T / 4, T / 2, 3 * T / 4, T];
@@ -423,13 +424,13 @@ const PPPR = (() => {
   /* Physics families: heading (Edexcel topic), marks per real paper (topic-weights.tsv, 1PF from 7 readable papers, 2PF from 8), sources.
      Source = kind:name, kind c calculation, w short written, d data/table, p practical method, m multiple choice; 'L:' = Learn bank topic. */
   const PHYS = [
-    [['Key concepts of physics', 10.9, ['w:units', 'w:si', 'w:vector', 'c:L:ph-units']], ['Motion and forces', 16.3, ['c:L:p-speed', 'c:L:p-accel', 'c:L:p-weight', 'c:L:p-newton2', 'd:dt', 'd:acc', 'w:stopping', 'c:resultant', 'w:L:d-p-forces', 'm:L:q2-p-forces']],
-      ['Conservation of energy', 9.0, ['c:L:p-ke', 'c:L:p-gpe', 'c:eff', 'w:stores', 'w:insulate', 'w:L:d-p-energy', 'm:L:q2-p-energy']], ['Waves', 11.1, ['c:L:p-wave', 'c:wspeed', 'w:wtype', 'w:wdef', 'p:ripple', 'w:L:d-p-waves']],
+    [['Key concepts of physics', 10.9, ['w:units', 'w:si:1', 'w:vector']], ['Motion and forces', 16.3, ['c:L:p-speed', 'c:L:p-accel', 'c:L:p-weight', 'c:L:p-newton2', 'd:dt', 'd:acc', 'w:stopping', 'c:resultant', 'm:L:q2-p-forces']],
+      ['Conservation of energy', 9.0, ['c:L:p-ke', 'c:L:p-gpe', 'c:eff', 'w:stores', 'w:insulate', 'm:L:q2-p-energy']], ['Waves', 11.1, ['c:L:p-wave', 'c:wspeed', 'w:wtype', 'w:wdef', 'p:ripple']],
       ['Light and the electromagnetic spectrum', 2.7, ['w:emOrder', 'w:emUse', 'w:emHarm']], ['Radioactivity', 10.0, ['w:radProp', 'd:half', 'd:halfTable', 'w:atom', 'm:L:pr-particles']]],
     [['Key concepts of physics', 7.8, ['w:units', 'w:si', 'c:L:ph-units']], ['Energy: forces doing work', 8.4, ['c:L:p-work', 'c:L:p-power-e', 'c:eff']], ['Forces and their effects', 1.9, ['c:resultant']],
-      ['Electricity and circuits', 17.8, ['c:L:p-ohm', 'c:L:p-charge', 'c:L:p-power-vi', 'c:L:p-power-ir', 'c:L:p-energy-pt', 'c:L:p-energy-qv', 'w:series', 'p:ivPrac', 'd:resTab', 'w:plug', 'w:L:d-p-electric', 'm:L:q2-p-electricity']],
+      ['Electricity and circuits', 17.8, ['c:L:p-ohm', 'c:L:p-charge', 'c:L:p-power-vi', 'c:L:p-power-ir', 'c:L:p-energy-pt', 'c:L:p-energy-qv', 'w:series', 'p:ivPrac', 'd:resTab', 'w:plug', 'm:L:q2-p-electricity']],
       ['Magnetism and the motor effect', 7.8, ['w:field', 'w:motor', 'm:L:q2-p-waves-magnets']], ['Electromagnetic induction', 2.8, ['w:induce']],
-      ['Particle model', 10.8, ['c:L:p-density', 'c:shc', 'w:state', 'w:gasP', 'p:densPrac', 'w:L:d-p-particles', 'm:L:q2-p-particles']], ['Forces and matter', 3.0, ['c:L:p-spring', 'd:springTab', 'w:elastic', 'p:springPrac']]]];
+      ['Particle model', 10.8, ['c:L:p-density', 'c:shc', 'w:state', 'w:gasP', 'p:densPrac', 'm:L:q2-p-particles']], ['Forces and matter', 3.0, ['c:L:p-spring', 'd:springTab', 'w:elastic', 'p:springPrac']]]];
   /* marks per kind on a real paper (6-mark answer from the written pool comes on top) */
   const PKIND = [{ c: 17.6, w: 21, d: 13.5, p: 5, m: 1 }, { c: 22.9, w: 16.3, d: 11.9, p: 5, m: 1 }];
   function makeP(src, left, used, track = 'physics') {
@@ -446,18 +447,25 @@ const PPPR = (() => {
     return null;
   }
   /* fill a Physics paper: each Edexcel topic gets its real marks, and each kind of question (calculation, short written, data, practical) its real share */
+  /* sources that ask the same skill count as one (two half-life sums, two speed sums, ...) */
+  const SAME = { 'd:half': 'half', 'd:halfTable': 'half', 'c:L:p-speed': 'speed', 'd:dt': 'speed', 'c:L:p-accel': 'acc', 'd:acc': 'acc', 'c:L:p-wave': 'wave', 'c:wspeed': 'wave',
+    'c:L:p-ohm': 'ohm', 'd:resTab': 'ohm', 'c:L:p-spring': 'spring', 'd:springTab': 'spring', 'c:L:p-power-vi': 'pow', 'c:L:p-power-ir': 'pow', 'c:L:p-energy-pt': 'eq', 'c:L:p-energy-qv': 'eq' };
   function fillPhys(k, left, items, used, track = 'physics') {
     const fams = (track === 'chemistry' ? CHEM : track === 'biology' ? BIO : PHYS)[k], tot = fams.reduce((a, f) => a + f[1], 0), total = left + items.reduce((a, it) => a + it.m, 0);
     const got = new Map(fams.map(f => [f[0], 0])), kg = { c: 0, w: 0, d: 0, p: 0, m: 0 }, kt = (track === 'chemistry' ? CKIND : track === 'biology' ? BKIND : PKIND)[k], ksum = Object.values(kt).reduce((a, b) => a + b), out = [];
     for (const it of items) { if (got.has(it.q[0])) got.set(it.q[0], got.get(it.q[0]) + it.m); if (!it.q[2].lv) kg.w += it.m; }
     const bankTotal = total - items.filter(it => it.q[2].lv).reduce((a, it) => a + it.m, 0);
+    const srcDone = new Set(), dead = new Set(), stem = q => q.replace(/[\d.,]+/g, '#').replace(/\s+/g, ' ').slice(0, 40), stems = new Set(items.map(it => stem(it.q[1])));
     for (let guard = 0; left > 0 && guard < 300; guard++) {
-      const need = fams.map(f => Math.max(0, f[1] / tot * total - got.get(f[0])) + .02), s = need.reduce((a, b) => a + b);
+      const open = fams.map(f => f[2].some(sn => !srcDone.has(SAME[sn] || sn) && !dead.has(sn))), anyOpen = open.includes(true);
+      const need = fams.map((f, j) => anyOpen && !open[j] ? 0 : Math.max(0, f[1] / tot * total - got.get(f[0])) + .02), s = need.reduce((a, b) => a + b);
       let r = Math.random() * s, i = need.findIndex(v => (r -= v) <= 0); if (i < 0) i = need.length - 1;
       const f = fams[i], kneed = x => kt[x] / ksum * bankTotal - kg[x];
-      const src = shuf(f[2]).sort((a, b) => kneed(b[0]) - kneed(a[0]));
-      let bq = null, used1 = null; for (const sname of src) if ((bq = makeP(sname, left, used, track))) { used1 = sname; break; }
-      if (!bq) continue;
+      /* a real paper never asks the same thing twice: each source once per paper (twice only if the paper cannot fill otherwise) */
+      const src = shuf(f[2]).filter(sn => !anyOpen || (!srcDone.has(SAME[sn] || sn) && !dead.has(sn))).sort((a, b) => kneed(b[0]) - kneed(a[0]));
+      let bq = null, used1 = null; for (const sname of src) { if ((bq = makeP(sname, left, used, track)) && !stems.has(stem(bq[1]))) { used1 = sname; break; } bq = null; dead.add(sname); }
+      if (!bq) continue; stems.add(stem(bq[1]));
+      srcDone.add(SAME[used1] || used1);
       bq[0] = f[0]; bq[3].pk = used1[0]; const m = qMax(bq); out.push({ q: bq, m }); got.set(f[0], got.get(f[0]) + m); kg[used1[0]] += m; left -= m;
     }
     return out;
@@ -551,12 +559,12 @@ const PPPR = (() => {
   };
   /* Chemistry families: heading (Edexcel topic), corrected marks per real paper, sources (kinds as for Physics) */
   const CHEM = [
-    [['Key concepts in chemistry', 25.1, ['c:L:cc-mr', 'c:L:cc-pct', 'c:L:cc-conc', 'c:massCons', 'c:empirical', 'w:particles', 'w:config', 'w:groupPeriod', 'w:isotope', 'w:bonding', 'w:bondType', 'w:metalProps', 'w:L:ce-formula', 'w:L:ce-balance', 'm:L:c-atoms', 'w:L:d-c-atoms', 'w:L:d-c-bonding']],
-      ['States of matter and mixtures', 7.6, ['w:states', 'w:particleDesc', 'w:separate', 'w:pure', 'd:L:cc-rf', 'p:chromPrac', 'w:L:c-separation']], ['Chemical changes', 22.4, ['w:indicator', 'w:ph', 'd:phTable', 'w:salt', 'w:gasTest', 'w:electrolysis', 'p:saltPrac', 'w:L:d-c-changes', 'w:L:ce-word', 'm:L:c-reactions']],
+    [['Key concepts in chemistry', 25.1, ['c:L:cc-mr', 'c:L:cc-pct', 'c:L:cc-conc', 'c:massCons', 'c:empirical', 'w:particles', 'w:config', 'w:groupPeriod', 'w:isotope', 'w:bonding', 'w:bondType', 'w:metalProps', 'w:L:ce-formula', 'w:L:ce-balance', 'm:L:c-atoms']],
+      ['States of matter and mixtures', 7.6, ['w:states', 'w:particleDesc', 'w:separate', 'w:pure', 'd:L:cc-rf', 'p:chromPrac', 'w:L:c-separation']], ['Chemical changes', 22.4, ['w:indicator', 'w:ph', 'd:phTable', 'w:salt', 'w:gasTest', 'w:electrolysis', 'p:saltPrac', 'w:L:ce-word', 'm:L:c-reactions']],
       ['Extracting metals and equilibria', 5.0, ['w:reactivity', 'w:extract', 'w:redox', 'w:recycle', 'w:equil']]],
     [['Key concepts in chemistry', 8.0, ['c:L:cc-mr', 'c:massCons', 'w:particles', 'w:config', 'w:L:ce-formula', 'w:L:ce-balance', 'w:apparatus']], ['Groups in the periodic table', 17.0, ['w:group1', 'w:group1Prod', 'w:halogen', 'w:displace', 'w:noble', 'd:halTable', 'm:L:c-groups']],
-      ['Rates of reaction and energy changes', 19.6, ['w:rateFactor', 'w:collide', 'd:meanRate', 'p:ratePrac', 'd:exo', 'p:tempPrac', 'w:catalyst', 'w:cup', 'c:L:cc-rate', 'w:apparatus', 'w:L:d-c-energy', 'm:L:c-rates']],
-      ['Fuels and Earth science', 15.4, ['w:alkane', 'w:crude', 'd:fracTable', 'w:combust', 'w:atmos', 'w:L:d-c-organic', 'm:L:c-atmos']]]];
+      ['Rates of reaction and energy changes', 19.6, ['w:rateFactor', 'w:collide', 'd:meanRate', 'p:ratePrac', 'd:exo', 'p:tempPrac', 'w:catalyst', 'w:cup', 'c:L:cc-rate', 'w:apparatus', 'm:L:c-rates']],
+      ['Fuels and Earth science', 15.4, ['w:alkane', 'w:crude', 'd:fracTable', 'w:combust', 'w:atmos', 'm:L:c-atmos']]]];
   const CKIND = [{ c: 8, w: 32.8, d: 8.6, p: 6, m: 1 }, { c: 8.8, w: 30.4, d: 8.8, p: 6.1, m: 1.1 }];
   /* ---------- Edexcel Combined Science Biology (1BF / 2BF), 11.11.4 ----------
      Topic marks from ChatGPT's re-tag of 16 real papers, "Key concepts" over-tagging corrected by Claude (Paper 1 about 1 in 4 belonged
@@ -639,12 +647,12 @@ const PPPR = (() => {
     eutro() { return PQ('Fertiliser runs off fields into a lake.\nExplain why fish in the lake may die.', ['(1) algae grow quickly and block the light', '(1) plants underneath die and are decomposed by bacteria', '(1) the bacteria use up the oxygen in the water'], null, 3); }
   };
   const BIO = [
-    [['Key concepts in biology', 23.2, ['w:organelle', 'w:plantOnly', 'w:prokaryote', 'c:magnify', 'c:L:bc-mag', 'w:microscope', 'w:enzyme', 'd:enzData', 'w:digest', 'w:transport', 'd:osmoData', 'c:L:bc-osmosis', 'p:foodTest', 'p:enzPrac', 'w:L:d-b-cells', 'm:L:b-cells']],
-      ['Cells and control', 4.2, ['w:mitosis', 'w:stem', 'w:reflex', 'm:L:b-nerves']], ['Genetics', 9.4, ['w:meiosis', 'w:dna', 'c:cross', 'w:terms', 'w:L:d-b-genetics', 'm:L:b-genes']],
-      ['Natural selection and genetic modification', 6.1, ['w:natsel', 'w:evidence', 'p:breeding', 'w:gm']], ['Health, disease and medicines', 17.0, ['w:pathogen', 'w:spread', 'w:defence', 'w:vaccine', 'w:antibiotic', 'c:bmi', 'w:cvd', 'w:L:d-b-disease', 'm:L:b-disease', 'd:L:bc-mean']]],
+    [['Key concepts in biology', 23.2, ['w:organelle', 'w:plantOnly', 'w:prokaryote', 'c:magnify', 'c:L:bc-mag', 'w:microscope', 'w:enzyme', 'd:enzData', 'w:digest', 'w:transport', 'd:osmoData', 'c:L:bc-osmosis', 'p:foodTest', 'p:enzPrac', 'm:L:b-cells']],
+      ['Cells and control', 4.2, ['w:mitosis', 'w:stem', 'w:reflex', 'm:L:b-nerves']], ['Genetics', 9.4, ['w:meiosis', 'w:dna', 'c:cross', 'w:terms', 'm:L:b-genes']],
+      ['Natural selection and genetic modification', 6.1, ['w:natsel', 'w:evidence', 'p:breeding', 'w:gm']], ['Health, disease and medicines', 17.0, ['w:pathogen', 'w:spread', 'w:defence', 'w:vaccine', 'w:antibiotic', 'c:bmi', 'w:cvd', 'm:L:b-disease', 'd:L:bc-mean']]],
     [['Key concepts in biology', 4.8, ['w:organelle', 'c:magnify', 'w:microscope', 'd:osmoData', 'w:transport']], ['Plant structures and their functions', 12.5, ['w:photo', 'w:limiting', 'p:photoPrac', 'd:photoData', 'w:xylem', 'w:transpire', 'p:potometer', 'm:L:b-plants']],
-      ['Animal coordination, control and homeostasis', 12.8, ['w:hormone', 'w:diabetes', 'd:glucData', 'w:homeo', 'w:contra', 'm:L:b-hormones', 'w:L:d-b-homeostasis']],
-      ['Exchange and transport in animals', 16.7, ['w:alveoli', 'w:blood', 'w:vessel', 'w:respire', 'c:cardiac', 'd:pulseData', 'p:respPrac', 'm:L:b-heart', 'w:L:d-b-organisation']], ['Ecosystems and material cycles', 13.3, ['c:quadrat', 'p:quadPrac', 'w:decomp', 'w:nitrate', 'w:eutro', 'm:L:b-ecology', 'w:L:d-b-ecology']]]];
+      ['Animal coordination, control and homeostasis', 12.8, ['w:hormone', 'w:diabetes', 'd:glucData', 'w:homeo', 'w:contra', 'm:L:b-hormones']],
+      ['Exchange and transport in animals', 16.7, ['w:alveoli', 'w:blood', 'w:vessel', 'w:respire', 'c:cardiac', 'd:pulseData', 'p:respPrac', 'm:L:b-heart']], ['Ecosystems and material cycles', 13.3, ['c:quadrat', 'p:quadPrac', 'w:decomp', 'w:nitrate', 'w:eutro', 'm:L:b-ecology']]]];
   const BKIND = [{ c: 5, w: 30.1, d: 9.9, p: 11.5, m: .5 }, { c: 4.6, w: 30.8, d: 8.5, p: 13.8, m: .2 }];
   function selfTest(n = 300) {
     const bad = [];
