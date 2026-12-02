@@ -907,7 +907,7 @@ const EDX = {
   p: ['Key concepts of physics', 'Motion and forces', 'Conservation of energy', 'Waves', 'Light and the electromagnetic spectrum', 'Radioactivity', null,
     'Energy: forces doing work', 'Forces and their effects', 'Electricity and circuits', null, 'Magnetism and the motor effect', 'Electromagnetic induction', 'Particle model', 'Forces and matter'] };
 const edxTopics = (s, nums) => nums.map(n => EDX[s][n - 1]);
-const PPP_SCI = (n, t, s, nums, ids, clus) => ({ n, t, mins: 70, marks: 60, qn: 'about 10 questions in parts', ws: .45, parts: 5, maxQ: 8, minQ: 4, long: 1, clus,
+const PPP_SCI = (n, t, s, nums, ids, clus) => ({ n, t, mins: 70, marks: 60, qn: 'about 6 questions of about 10 marks, in parts', ws: .45, parts: 8, maxQ: 10, minQ: 7, long: 1, clus,
   sec: [[null, 60, [s + '1', s + '2', s + '1x', s + '2x', s + '3x'], edxTopics(s, nums), PPP_IDS(ids)]] }); /* real Edexcel papers have exactly one 6-mark question (48 of 48 papers); clus: headings for bank topics that span both papers */
 const PPP_SPEC = {
   maths: [['Paper 1', 'Non-calculator', 'm1'], ['Paper 2', 'Calculator', 'm2'], ['Paper 3', 'Calculator', 'm2']].map(([n, t, w]) => ({ n, t, mins: 90, marks: 80, qn: 'about 25 to 30 questions', ws: .3, parts: 2, maxQ: 6, easy: true, sec: [[null, 80, [w], null, null]] }))
