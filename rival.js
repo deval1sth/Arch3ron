@@ -501,7 +501,8 @@
     let st = null; for (let i = H.length - 1; i >= 0; i--) { const r = H[i].res; if (r !== 'W' && r !== 'L') break; if (!st) st = { r, n: 1 }; else if (st.r === r) st.n++; else break; }
     const youBest = Math.max(t.you, 0, ...H.map(d => d.you)), onBest = Math.max(t.riv, 0, ...H.map(d => d.riv));
     const n = doneBy(p, now), done = p.ans.slice(0, n), ts = dayStats(p.k), going = where(now).run.kind === 'study';
-    let life = n, mins = n / 2, youLife = t.you; for (const d of H) { const q = plan(d.t0); life += q.ans.length; mins += q.runs.filter(r => r.kind === 'study').reduce((a, r) => a + r.b - r.a, 0); youLife += d.you; }
+    /* answers on both sides: d.you / t.you are neurons once NEURONS is loaded, so Runo's side counts answers from the day logs */
+    let life = n, mins = n / 2, youLife = ts.qa; for (const d of H) { const q = plan(d.t0); life += q.ans.length; mins += q.runs.filter(r => r.kind === 'study').reduce((a, r) => a + r.b - r.a, 0); youLife += dayStats(dkey(new Date(d.t0))).qa; }
     const need = t.riv - t.you + 1, lvl = Math.min(9, Math.floor(p.pr * 10)), daysIn = Math.max(1, dateSerial(p.t0) - dateSerial(M.born) + 1), daysAll = dateSerial(M.mock) - dateSerial(M.born);
     const tile = (k, v, s, cls = '') => `<div class="tile ${cls}"><small>${k}</small><b>${v}</b><span>${s}</span></div>`;
     $('tiles').innerHTML = [

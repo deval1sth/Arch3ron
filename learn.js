@@ -1011,7 +1011,7 @@ const LEARN = (() => {
   /* ---------- answer checking ---------- */
   const norm = s => String(s || '').trim().replace(/[−–—]/g, '-').replace(/\s+/g, ' ');
   function parseNum(s) {
-    let t = norm(s).replace(/^-\s+(?=[\d.])/, '-'); /* '- 120' is -120 */
+    let t = norm(s).replace(/^(-?)\s*[£$€]\s*/, '$1').replace(/^-\s+(?=[\d.])/, '-'); /* '-£120' (how answers are shown) and '- 120' are -120 */
     if (/^-?\d+,\d{1,2}$/.test(t)) t = t.replace(',', '.'); /* 0,5 is a decimal comma; 3,000 stays three thousand */
     t = t.replace(/(\d) (?=\d{3}(\D|$))/g, '$1'); /* 3 000 */
     const m = t.replace(/,/g, '').match(/-?\d*\.?\d+(e-?\d+)?/i);
