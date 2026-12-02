@@ -204,7 +204,7 @@ function normalize(raw, only, into) {
   });
   part('scores', ['scores'], () => {
     s.scores = arr(r.scores).map(obj).filter(x => num(x.max) > 0 && Number.isFinite(+x.score)).map(x => ({
-      id: num(x.id, newId()), date: isKey(x.date) ? x.date : dkey(), subj: str(x.subj, 40), paper: str(x.paper, 80),
+      id: num(x.id, newId()), date: isKey(x.date) ? x.date : dkey(), subj: str(x.subj, 40), paper: str(x.paper, 160), /* 160: PPP science names run to ~120 with " (timed)" (80 cut the "(timed)" off) */
       score: Math.max(0, +x.score), max: +x.max, ...(num(x.mins) > 0 ? { mins: clamp(Math.round(num(x.mins)), 1, 300) } : {}),
       lost: arr(x.lost).map(obj).map(l => ({ topic: str(l.topic, 60), type: str(l.type || 'Recall', 30), marks: Math.max(0, num(l.marks)) })).filter(l => l.topic && l.marks > 0),
       tp: arr(x.tp).map(obj).map(t => ({ topic: str(t.topic, 60), got: Math.max(0, num(t.got)), max: Math.max(0, num(t.max)) })).filter(t => t.topic && t.max > 0) }));
@@ -1472,7 +1472,7 @@ function vStats() {
     const parts = [['Definitions', b.def], [s.id === 'englit' ? 'Essay vocabulary' : 'Descriptive vocabulary', b.vocab || []], ['Key facts', b.recall], ['Equations and formulae', b.eq]].filter(([, k]) => k.length).map(([n, k]) => [n, k.filter(learned).length, k.length, k.filter(x => S.items[x]).length]);
     if (calc.length) parts.push(['Calculation skills mastered', masteredIn(calc), calc.length, calc.filter(id => skill(id).n).length]);
     const L = parts.reduce((a, p) => a + p[1], 0), T = parts.reduce((a, p) => a + p[2], 0); allL += L; allT += T;
-    const papers = S.scores.filter(x => s.subj === 'Science' ? x.paper.startsWith(s.name) : x.subj === s.subj).sort((a, b) => a.date < b.date ? -1 : 1);
+    const papers = S.scores.filter(x => s.subj === 'Science' ? x.subj === 'Science' && x.paper.replace(/^(PPP|Generated) /, '').startsWith(s.name) : x.subj === s.subj).sort(byDateId); /* "PPP Biology Paper 1", "Generated Biology paper" count for Biology */
     const tg = +(S.grades[s.subj] || {}).pct || 0;
     return { s, parts, L, T, papers, tg };
   });
@@ -1511,7 +1511,9 @@ function trend(pts) {
   const b = sxx ? sxy / sxx : 0, a = my - b * mx;
   return { at: d => clamp(a + b * d, 0, 100) };
 }
-const subjPts = s => S.scores.filter(x => x.subj === s).sort((a, b) => a.date < b.date ? -1 : 1);
+/* oldest first; papers on the same day in the order they were saved (Firefox/Zen reversed same-day ties before 11.12.2) */
+const byDateId = (a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id;
+const subjPts = s => S.scores.filter(x => x.subj === s).sort(byDateId);
 function chartCard() {
   const sel = SUBJ.filter(s => CHART.has(s));
   const pace = sel.map(s => {

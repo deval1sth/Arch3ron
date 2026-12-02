@@ -202,7 +202,7 @@ function readiness() {
       const b = BK[s.id] || {}, keys = [...(b.def || []), ...(b.recall || []), ...(b.eq || []), ...(b.vocab || [])], calc = s.topics.filter(id => LEARN.TOPIC[id].type === 'calc' && !S.hidden[id]);
       L += keys.filter(learned).length + masteredIn(calc); T += keys.length + calc.length;
     }
-    const p = predict(subj), aim = aimOf(subj), need = boundFor(subj, aim), timed = S.scores.filter(x => x.subj === subj && /\(timed\)/.test(x.paper)).length;
+    const p = predict(subj), aim = aimOf(subj), need = boundFor(subj, aim), timed = S.scores.filter(x => x.subj === subj && /\(timed(\)|$)/.test(x.paper)).length; /* "(timed" at the end: a name cut at 80 characters before 11.12.2 */
     const parts = { grade: p ? Math.min(1, p.pc / need) : 0, know: T ? L / T : 0, mocks: Math.min(1, timed / READY_MOCKS) };
     const pct = Object.keys(READY_W).reduce((a, k) => a + parts[k] * READY_W[k], 0);
     return { subj, p, aim, need, timed, L, T, parts, pct, w: subjWeight(subj) };
