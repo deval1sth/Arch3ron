@@ -907,7 +907,7 @@ const EDX = {
   p: ['Key concepts of physics', 'Motion and forces', 'Conservation of energy', 'Waves', 'Light and the electromagnetic spectrum', 'Radioactivity', null,
     'Energy: forces doing work', 'Forces and their effects', 'Electricity and circuits', null, 'Magnetism and the motor effect', 'Electromagnetic induction', 'Particle model', 'Forces and matter'] };
 const edxTopics = (s, nums) => nums.map(n => EDX[s][n - 1]);
-const PPP_SCI = (n, t, s, nums, ids, clus) => ({ n, t, mins: 70, marks: 60, qn: 'about 6 questions of about 10 marks, in parts', ws: .45, parts: 8, maxQ: 10, minQ: 7, long: 1, clus,
+const PPP_SCI = (n, t, s, nums, ids, clus) => ({ n, t, mins: 70, marks: 60, qn: 'about 6 questions of about 10 marks, in parts', ws: .45, parts: 8, letters: 5, maxQ: 10, minQ: 7, long: 1, clus,
   sec: [[null, 60, [s + '1', s + '2', s + '1x', s + '2x', s + '3x'], edxTopics(s, nums), PPP_IDS(ids)]] }); /* real Edexcel papers have exactly one 6-mark question (48 of 48 papers); clus: headings for bank topics that span both papers */
 const PPP_SPEC = {
   maths: [['Paper 1', 'Non-calculator', 'm1'], ['Paper 2', 'Calculator', 'm2'], ['Paper 3', 'Calculator', 'm2']].map(([n, t, w]) => ({ n, t, mins: 90, marks: 80, qn: 'about 25 to 30 questions', ws: .3, parts: 2, maxQ: 6, easy: true, sec: [[null, 80, [w], null, null]] }))
@@ -1065,14 +1065,20 @@ function pppBuild(track, k) {
     const sum = l => l.reduce((a, it) => a + it.m, 0);
     let groups = [];
     for (const c of [...wTopics, ...[...byC.keys()].filter(c => !wTopics.includes(c))]) {
-      const list = (byC.get(c) || []).sort((a, b) => a.m - b.m); let cur = [];
-      for (const it of list) { if (cur.length && (cur.length >= sp.parts || sum(cur) + it.m > sp.maxQ)) { groups.push(cur); cur = []; } cur.push(it); }
+      /* a short setup (blk) is one lettered part with (i), (ii) ...: its sub-parts stay together and in order */
+      const units = [], byB = new Map();
+      for (const it of byC.get(c) || []) { const bk = it.q[3] && it.q[3].blk; if (!bk) { units.push([it]); continue; } if (!byB.has(bk)) { byB.set(bk, []); units.push(byB.get(bk)); } byB.get(bk).push(it); }
+      units.sort((a, b) => sum(a) - sum(b)); let cur = [], cu = 0;
+      /* real 1SC0 questions have about 3 lettered parts of about 3 marks (48 papers); the bank's one-liners are smaller, so up to 5 letters here keeps about 6 questions a paper. A short setup counts as one letter */
+      const maxL = sp.letters || sp.parts;
+      for (const un of units) { if (cur.length && (cu >= maxL || cur.length + un.length > sp.parts + 2 || sum(cur) + sum(un) > sp.maxQ)) { groups.push(cur); cur = []; cu = 0; } cur.push(...un); cu++; }
       if (cur.length) groups.push(cur);
     }
     /* a shared-setup question stays whole, in its own order, at a random place among the others */
     const isSet = gr => !!(gr[0].q[3] && gr[0].q[3].set);
     for (const gr of sets.values()) groups.splice(Math.floor(Math.random() * (groups.length + 1)), 0, gr);
-    if (sp.minQ) groups = groups.reduce((acc, gr) => { const last = acc[acc.length - 1]; if (last && !isSet(gr) && !isSet(last) && (sum(gr) < sp.minQ || sum(last) < sp.minQ) && sum(last) + sum(gr) <= sp.maxQ + 4) last.push(...gr); else acc.push(gr); return acc; }, []);
+    const nL = gr => new Set(gr.map(it => (it.q[3] && it.q[3].blk) || it)).size; /* lettered parts in a question */
+    if (sp.minQ) groups = groups.reduce((acc, gr) => { const last = acc[acc.length - 1]; if (last && !isSet(gr) && !isSet(last) && (sum(gr) < sp.minQ || sum(last) < sp.minQ) && sum(last) + sum(gr) <= sp.maxQ + 4 && (!sp.letters || nL(last) + nL(gr) <= sp.letters + 1)) last.push(...gr); else acc.push(gr); return acc; }, []);
     /* maths papers run from easy to hard; real-paper parts carry where their type sits on the real papers (pos 0 start to 2 end) */
     const gpos = gr => gr.some(it => it.pos != null) ? gr.reduce((a, it) => a + (it.pos != null ? it.pos : 1), 0) / gr.length : null;
     /* science: the 6-mark answer ends its question, and that question comes near the end of the paper, like a real one */
@@ -1084,13 +1090,19 @@ function pppBuild(track, k) {
   let num = 0, part = 0, last = null;
   const sizes = {}; for (const q of out) if (!q[3].same) sizes[q[3].grp] = (sizes[q[3].grp] || 0) + 1;
   const edx = pppBoard(track) === 'Edexcel', label = (n, p, many) => edx ? n + (many ? `(${'abcdefghijklmnop'[p - 1] || p})` : '') : String(n).padStart(2, '0') + (many ? '.' + p : '');
+  /* Edexcel sub-parts: the parts of one short setup share a letter, 2(b)(i), 2(b)(ii), like the real papers */
+  const bsz = {}; for (const q of out) if (q[3].blk) bsz[q[3].blk] = (bsz[q[3].blk] || 0) + 1;
+  let sub = 0;
   for (const q of out) {
     if (q[3].same) { q[3].n = last ? last[3].n : label(1, 1, false); continue; }
-    if (!last || q[3].grp !== last[3].grp) { num++; part = 0; q[3].g0 = true; }
-    part++; q[3].n = label(num, part, sizes[q[3].grp] > 1); last = q;
+    const newQ = !last || q[3].grp !== last[3].grp;
+    if (newQ) { num++; part = 0; q[3].g0 = true; }
+    const bk = q[3].blk;
+    if (edx && bk && !newQ && last[3].blk === bk) sub++; else { part++; sub = edx && bk && bsz[bk] > 1 ? 1 : 0; }
+    q[3].n = label(num, part, sizes[q[3].grp] > 1 || sub > 0) + (sub ? `(${['i', 'ii', 'iii', 'iv', 'v', 'vi'][sub - 1]})` : ''); last = q;
   }
   S.pused = [...used].slice(-4000);
-  const qs = out.map(q => [q[0], q[1], q[2], Object.fromEntries(Object.entries(q[3]).filter(([key, v]) => key !== 'grp' && key !== 'sk' && key !== 'set' && v !== '' && v != null && v !== false))]);
+  const qs = out.map(q => [q[0], q[1], q[2], Object.fromEntries(Object.entries(q[3]).filter(([key, v]) => key !== 'grp' && key !== 'sk' && key !== 'set' && key !== 'blk' && v !== '' && v != null && v !== false))]);
   return { id: 'ppp' + newId(), g, subj: trackSubj(track), name: `PPP ${g} ${sp.n}${sp.t ? ` (${sp.t})` : ''}`, mins: sp.mins, srcFrom: [...srcFrom], src: srcUsed(pppSrc([...srcFrom]), qs), ppp: { track, k, qn: num, parts: qs.filter(q => !q[3].same).length }, qs };
 }
 const pppSrc = ids => Object.assign({}, ...ids.map(id => (paperOf(id) || {}).src || {}));

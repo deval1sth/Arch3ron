@@ -326,7 +326,7 @@ const PPPR = (() => {
     for (const it of items) { it.pos = POS[it.q[0]] != null ? POS[it.q[0]] : 1; const f = fams.find(x => x[0] === it.q[0]); if (f) got.set(f, got.get(f) + it.m); } /* written questions already count */
     const total = left + items.reduce((a, it) => a + it.m, 0);
     let long = items.reduce((a, it) => a + (it.m >= 3 ? it.m : 0), 0); /* marks in parts worth 3+ (real papers: half of all marks) */
-    if (!minM) for (const it of takeSets('maths', 0, left)) { const f = fams.find(x => x[0] === it.q[0]); if (f) got.set(f, got.get(f) + it.m); out.push({ q: it.q, m: it.m, pos: (POS[it.q[0]] != null ? POS[it.q[0]] : 1) + Math.random() * .3 }); left -= it.m; } /* shared-setup questions */
+    if (!minM) for (const it of takeSets('maths', 0, left)) { const f = fams.find(x => x[0] === it.q[0]); if (f) got.set(f, got.get(f) + it.m); it.b.forEach(sn => srcDone.add(sn)); out.push({ q: it.q, m: it.m, pos: (POS[it.q[0]] != null ? POS[it.q[0]] : 1) + Math.random() * .3 }); left -= it.m; } /* shared-setup questions */
     for (let guard = 0; left > (minM ? minM - 1 : 0) && guard < 400; guard++) {
       /* short of long parts: favour types that have long forms, and try those forms first */
       const short = minM ? true : long < LONG_SHARE * (total - left);
@@ -457,7 +457,7 @@ const PPPR = (() => {
     for (const it of items) { if (got.has(it.q[0])) got.set(it.q[0], got.get(it.q[0]) + it.m); if (!it.q[2].lv) kg.w += it.m; }
     const bankTotal = total - items.filter(it => it.q[2].lv).reduce((a, it) => a + it.m, 0);
     const cnt = {}, srcDone = new Set(), dead = new Set(), stem = q => q.replace(/[\d.,]+/g, '#').replace(/\s+/g, ' ').slice(0, 40), stems = new Set(items.map(it => stem(it.q[1])));
-    for (const it of takeSets(track, k, left, 4)) { out.push({ q: it.q, m: it.m }); got.set(it.q[0], (got.get(it.q[0]) || 0) + it.m); if (it.k) kg[it.k] += it.m; left -= it.m; stems.add(stem(it.q[1])); const sf = fams.find(f => f[0] === it.q[0]); if (sf) sf[2].forEach(sn => srcDone.add(SAME[sn] || sn)); } /* one or two shared-setup questions; that topic then comes only from its setup while other topics have sources left */
+    for (const it of takeSets(track, k, left)) { out.push({ q: it.q, m: it.m }); got.set(it.q[0], (got.get(it.q[0]) || 0) + it.m); if (it.k) kg[it.k] += it.m; left -= it.m; stems.add(stem(it.q[1])); stems.add(stem(it.q[1].split(String.fromCharCode(10)).filter(l => !/^Use the equation|=/.test(l)).pop() || "")); it.b.forEach(sn => srcDone.add(SAME[sn] || sn)); } /* shared setups first; the one-liners each setup already covers are then left out */
     for (let guard = 0; left > 0 && guard < 300; guard++) {
       const open = fams.map(f => f[2].some(sn => !srcDone.has(SAME[sn] || sn) && !dead.has(sn))), anyOpen = open.includes(true);
       const need = fams.map((f, j) => anyOpen && !open[j] ? 0 : Math.max(0, f[1] / tot * total - got.get(f[0])) + .02), s = need.reduce((a, b) => a + b);
@@ -676,193 +676,318 @@ const PPPR = (() => {
     }
     return { ok: !bad.length, bad: bad.slice(0, 20), gens: Object.keys(G).length + Object.keys(P).length };
   }
-  /* ---------- shared-setup questions (11.12.9, Runo's request) ----------
-     Real papers build several parts on one setup (a cyclist, a radioactive source, a ripple tank): read the stem once, then use it.
-     Each set is a whole question of linked parts, in Archeron's own words with fresh numbers each time. The first part carries the setup.
+  /* ---------- shared-setup questions (11.12.9, rebuilt 11.12.10 from the real papers) ----------
+     What the 48 real 1SC0 Foundation papers (science-patterns-work/question_part_index_v2.tsv and the question paper texts) show:
+     a question keeps to one topic and has about 3 lettered parts; each lettered part is its own short setup worth about 3 marks
+     ("A cyclist has a mass of 64 kg." then (i), (ii)), and about 1.7 sub-parts share each setup. Chemistry questions more often
+     follow one substance or one experiment all the way through ("The student repeated the experiment ..."), and so do some
+     Biology and Physics practicals. So there are two shapes here:
+       mini  = one lettered part with its own setup, numbered (a)(i), (a)(ii); it joins the other parts of its topic
+       whole = a whole question on one substance or experiment, each part its own letter
+     The setups are the ones that keep coming back in those papers (cyclists, stopping distances, half-life tables, ripple tanks,
+     density of a stone, kettles, compasses, the National Grid, group 1 in water, rates with marble chips, diabetes, enzymes and pH,
+     potato osmosis, quadrats, selective breeding), written in Archeron's own words with fresh numbers each time.
+     Parts aim at the slips the examiner reports and Runo's own record show: the square root when finding speed from kinetic
+     energy, density the right way up and from a rise in water level, cm to m before a spring constant, osmosis % change over the
+     START mass, balancing equations. b lists the one-liner sources a setup replaces, so the paper does not ask the same thing twice.
      A part: k kind (c calculation, w written, d data, p practical), q text, s scheme (one line per mark), a auto answer, any = "any n of". */
   const SP = (k, q, s, a, any) => ({ k, q, s, a, any });
+  const MINI = (ctx, ...parts) => ({ ctx, parts }), WHOLE = (...parts) => ({ whole: true, parts });
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const SETS = {
     physics: [
-      [0, 'Motion and forces', () => { const v = pick([4, 5, 6, 8]), T = pick([10, 20]), a = pick([0.5, 1, 2]), t = pick([2, 4, 5]), v2 = cl(v + a * t), m = pick([60, 70, 80]), ke = cl(0.5 * m * v2 * v2);
-        return [SP('d', `A cyclist rides along a flat road.\nThe table shows how far the cyclist travels.\n\nTime (s): 0, ${T / 2}, ${T}\nDistance (m): 0, ${v * T / 2}, ${v * T}\n\nCalculate the speed of the cyclist.`, [`(1) ${v * T} ÷ ${T}`, `(1) ${v} m/s`], u(v, 'm/s')),
-          SP('c', `The cyclist then speeds up from ${v} m/s to ${n(v2)} m/s in ${t} s.\nCalculate the acceleration of the cyclist.\nUse the equation: acceleration = change in velocity ÷ time`, [`(1) (${n(v2)} − ${v}) ÷ ${t}`, `(1) ${n(a)} m/s²`], u(a, 'm/s²')),
-          SP('c', `The cyclist and bicycle have a total mass of ${m} kg.\nCalculate their kinetic energy when they travel at ${n(v2)} m/s.\nUse the equation: kinetic energy = ½ × mass × (speed)²`, [`(1) ½ × ${m} × ${n(v2)}²`, `(1) ${n(ke)} J`], u(ke, 'J')),
-          SP('w', 'The cyclist brakes and stops.\nGive two factors that would increase the braking distance of the bicycle.', ['(1) wet or icy road', '(1) worn brakes', '(1) worn tyres', '(1) greater speed', '(1) greater mass, eg carrying a heavy bag'], null, 2)]; }],
-      [0, 'Radioactivity', () => { const A = pick([800, 960, 1280, 1600]), h = pick([2, 5, 10, 15]);
-        return [SP('w', 'A teacher shows a class a radioactive source that emits beta radiation.\nWhat is a beta particle?', ['(1) a fast-moving electron (emitted from the nucleus)']),
-          SP('d', `The table shows the activity of the source.\n\nTime (minutes): 0, ${h}, ${2 * h}\nActivity (Bq): ${A}, ${A / 2}, ${A / 4}\n\nUse the table to find the half-life of the source.`, [`(1) ${h} minutes`], u(h, 'minutes')),
-          SP('c', `Calculate the activity of the source after ${4 * h} minutes.`, [`(1) 4 half-lives, eg ${A} → ${A / 2} → ${A / 4} → ${A / 8}`, `(1) ${A / 16} Bq`], u(A / 16, 'Bq')),
-          SP('w', 'Beta radiation is stopped by a few millimetres of aluminium.\nName the type of nuclear radiation that would pass through the aluminium.', ['(1) gamma']),
-          SP('w', 'Give two safety precautions the teacher should take when using the source.', ['(1) handle it with tongs', '(1) hold it at arm\'s length, away from the body', '(1) keep it in a lead-lined box when not in use', '(1) keep the time it is out as short as possible', '(1) point it away from people'], null, 2)]; }],
-      [0, 'Waves', () => { const f = pick([2, 3, 4, 5]), lc = pick([2, 3, 4, 5]), vs = cl(f * lc / 100);
-        return [SP('w', 'A student uses a ripple tank to study water waves.\nAre water waves transverse or longitudinal?', ['(1) transverse']),
+      { k: 0, t: 'Motion and forces', b: ['c:L:p-speed', 'd:dt'], f: () => { const v = pick([4, 5, 6, 8]), t = pick([20, 30, 40]), d2 = v * pick([150, 250, 300]);
+        return MINI(`A cyclist travels ${v * t} m along a flat road in ${t} s at a steady speed.`,
+          SP('c', 'Calculate the speed of the cyclist.\nUse the equation: average speed = distance ÷ time', [`(1) ${v * t} ÷ ${t}`, `(1) ${v} m/s`], u(v, 'm/s')),
+          SP('c', `How long does the cyclist take to travel ${d2} m at the same speed?`, [`(1) time = distance ÷ speed, eg ${d2} ÷ ${v}`, `(1) ${d2 / v} s`], u(d2 / v, 's'))); } },
+      { k: 0, t: 'Motion and forces', b: ['c:L:p-accel', 'd:acc', 'c:L:p-newton2'], f: () => { const m = pick([800, 1000, 1200, 1500]), a = pick([1.5, 2, 2.5, 3]), t = pick([4, 6, 8]), u0 = pick([0, 5, 10]), v = cl(u0 + a * t), F = cl(m * a);
+        return MINI(`A car of mass ${m} kg speeds up from ${u0} m/s to ${n(v)} m/s in ${t} s.`,
+          SP('c', 'Calculate the acceleration of the car.\nUse the equation: acceleration = change in velocity ÷ time', [`(1) (${n(v)} − ${u0}) ÷ ${t}`, `(1) ${n(a)} m/s²`], u(a, 'm/s²')),
+          SP('c', 'Calculate the resultant force on the car.\nUse the equation: force = mass × acceleration', [`(1) ${m} × ${n(a)}`, `(1) ${n(F)} N`], u(F, 'N'))); } },
+      { k: 0, t: 'Motion and forces', b: ['w:stopping'], f: () => { const [v, th, br] = pick([[13, 9, 14], [18, 12, 24], [22, 15, 38]]);
+        return MINI(`A car is travelling at ${v} m/s. The driver sees a hazard and stops the car.\nThe thinking distance is ${th} m and the braking distance is ${br} m.`,
+          SP('c', 'Calculate the stopping distance of the car.', [`(1) ${th} + ${br} = ${th + br} m`], u(th + br, 'm')),
+          SP('w', 'Give two factors that would increase the thinking distance.', ['(1) the driver is tired', '(1) the driver has drunk alcohol or taken drugs', '(1) the driver is distracted, eg by a phone', '(1) a greater speed'], null, 2),
+          SP('w', 'Explain why the braking distance is greater when the road is wet.', ['(1) there is less friction (grip) between the tyres and the road', '(1) so the car takes further to stop'])); } },
+      { k: 0, t: 'Motion and forces', b: [], f: () => MINI('A student lets a trolley roll down a ramp. The student wants to find the average speed of the trolley.',
+          SP('p', 'Describe how the student could find the average speed of the trolley as it rolls down the ramp.', ['(1) measure the length of the ramp with a metre rule', '(1) time the trolley from top to bottom with a stopwatch (or use light gates)', '(1) average speed = distance ÷ time']),
+          SP('p', 'The student repeats the experiment with the ramp at different heights.\nGive one variable the student must keep the same.', ['(1) the same trolley (mass), or the same length of ramp, or releasing it from the same point without pushing'])) },
+      { k: 0, t: 'Conservation of energy', b: ['c:L:p-ke'], f: () => { const m = pick([50, 60, 72, 80]), v = pick([5, 6, 8, 10]), v2 = pick([3, 4, 5, 6]), K = cl(0.5 * m * v * v), K2 = cl(0.5 * m * v2 * v2);
+        return MINI(`A cyclist and bicycle have a total mass of ${m} kg.`,
+          SP('c', `Calculate their kinetic energy when they travel at ${v} m/s.\nUse the equation: kinetic energy = ½ × mass × (speed)²`, [`(1) ½ × ${m} × ${v}² (square the speed first)`, `(1) ${n(K)} J`], u(K, 'J')),
+          SP('c', `Later, their kinetic energy is ${n(K2)} J.\nCalculate their speed.`, [`(1) (speed)² = 2 × ${n(K2)} ÷ ${m} = ${v2 * v2}`, `(1) square root taken`, `(1) ${v2} m/s (${v2 * v2} without the square root scores 1)`], u(v2, 'm/s'))); } },
+      { k: 0, t: 'Conservation of energy', b: ['c:L:p-gpe', 'w:stores'], f: () => { const m = pick([50, 60, 70]), h = pick([20, 40, 50]), E = m * 10 * h;
+        return MINI(`A skier of mass ${m} kg stands at the top of a slope that is ${h} m high.\ngravitational field strength = 10 N/kg`,
+          SP('c', 'Calculate the gravitational potential energy the skier has gained by being at this height.\nUse the equation: change in GPE = mass × gravitational field strength × change in height', [`(1) ${m} × 10 × ${h}`, `(1) ${E} J`], u(E, 'J')),
+          SP('w', 'The skier goes down the slope.\nDescribe the energy transfers.', ['(1) the gravitational potential energy store decreases', '(1) the kinetic energy store increases', '(1) some energy is dissipated by friction, heating the surroundings'], null, 2)); } },
+      { k: 0, t: 'Conservation of energy', b: ['w:insulate'], f: () => MINI('A family wants to waste less energy at home and use more renewable energy.',
+          SP('w', 'Name two non-renewable energy resources.', ['(1) coal', '(1) oil', '(1) natural gas', '(1) nuclear fuel'], null, 2),
+          SP('w', 'Give one advantage and one disadvantage of generating electricity with wind turbines.', ['(1) advantage: renewable, or no carbon dioxide when generating, or no fuel to pay for', '(1) disadvantage: no electricity when there is no wind, or noise, or spoils the view']),
+          SP('w', 'Give two ways of reducing unwanted energy transfers from the house.', ['(1) loft insulation', '(1) cavity wall insulation', '(1) double glazing', '(1) draught excluders'], null, 2)) },
+      { k: 0, t: 'Waves', b: ['c:wspeed', 'w:wtype'], f: () => { const t = pick([0.5, 1, 2, 3]), d = cl(340 * t);
+        return MINI(`A sound wave travels ${n(d)} m through air in ${n(t)} s.`,
+          SP('c', 'Calculate the speed of sound in air.\nUse the equation: speed = distance ÷ time', [`(1) ${n(d)} ÷ ${n(t)}`, '(1) 340 m/s'], u(340, 'm/s')),
+          SP('w', 'Sound waves are longitudinal. Light waves are transverse.\nDescribe the difference between longitudinal and transverse waves.', ['(1) longitudinal: the vibrations are parallel to the direction the wave transfers energy', '(1) transverse: the vibrations are at right angles to the direction the wave transfers energy'])); } },
+      { k: 0, t: 'Waves', b: ['c:L:p-wave'], f: () => { const f = pick([2, 3, 4, 5]), lc = pick([2, 3, 4, 5]), vs = cl(f * lc / 100);
+        return MINI('A student uses a ripple tank to study water waves.',
           SP('d', `The student counts ${f * 10} waves passing a point in 10 s.\nCalculate the frequency of the waves.`, [`(1) ${f * 10} ÷ 10`, `(1) ${f} Hz`], u(f, 'Hz')),
-          SP('d', `The student measures across 5 waves. The distance is ${5 * lc} cm.\nCalculate the wavelength in metres.`, [`(1) ${5 * lc} ÷ 5 = ${lc} cm`, `(1) ${n(lc / 100)} m`], u(cl(lc / 100), 'm')),
-          SP('c', 'Calculate the speed of the waves.\nUse the equation: wave speed = frequency × wavelength', [`(1) ${f} × ${n(lc / 100)}`, `(1) ${n(vs)} m/s`], u(vs, 'm/s')),
-          SP('p', 'Explain why the student measures across several waves instead of one.', ['(1) one wavelength is very small, so measuring several and dividing reduces the effect of measurement error (more accurate)'])]; }],
-      [0, 'Conservation of energy', () => { const m = pick([40, 50, 60]), h = pick([2, 3, 4]), E = m * 10 * h, p = pick([75, 80, 90]), K = cl(E * p / 100);
-        return [SP('c', `A skateboarder of mass ${m} kg stands at the top of a ramp ${h} m high.\nCalculate the gravitational potential energy gained by moving up to this height.\ngravitational field strength = 10 N/kg\nUse the equation: change in GPE = mass × gravitational field strength × change in height`, [`(1) ${m} × 10 × ${h}`, `(1) ${E} J`], u(E, 'J')),
-          SP('w', 'The skateboarder rolls down the ramp.\nDescribe the energy transfer between stores.', ['(1) the gravitational potential energy store decreases', '(1) the kinetic energy store increases']),
-          SP('c', `At the bottom of the ramp the skateboarder has ${K} J of kinetic energy.\nCalculate the efficiency of the energy transfer.`, [`(1) ${K} ÷ ${E}`, `(1) ${n(p / 100)} or ${p}%`], u(p, '%')),
-          SP('w', 'Suggest why not all of the gravitational potential energy is transferred to kinetic energy.', ['(1) friction or air resistance, so some energy is dissipated by heating the surroundings'])]; }],
-      [1, 'Electricity and circuits', () => { const R = pick([4, 5, 8, 10, 12]), I = pick([0.5, 1.5, 2]), V = cl(R * I), t = pick([30, 60, 120]), Q = cl(I * t), P = cl(I * V);
-        return [SP('p', 'A student sets up a circuit to find the resistance of a resistor.\nName the meter used to measure the potential difference across the resistor, and state how it is connected.', ['(1) voltmeter', '(1) in parallel with the resistor']),
-          SP('c', `The potential difference is ${n(V)} V and the current is ${n(I)} A.\nCalculate the resistance of the resistor.\nUse the equation: potential difference = current × resistance`, [`(1) ${n(V)} ÷ ${n(I)}`, `(1) ${R} Ω`], u(R, 'Ω')),
-          SP('c', `The current flows for ${t} s.\nCalculate the charge that flows through the resistor.\nUse the equation: charge = current × time`, [`(1) ${n(I)} × ${t}`, `(1) ${n(Q)} C`], u(Q, 'C')),
-          SP('c', 'Calculate the power of the resistor.\nUse the equation: power = current × potential difference', [`(1) ${n(I)} × ${n(V)}`, `(1) ${n(P)} W`], u(P, 'W'))]; }],
-      [1, 'Particle model', () => { const [a, b, c] = pick([[2, 3, 4], [2, 2, 5], [3, 4, 5], [2, 5, 6]]), V = a * b * c, rho = pick([2.7, 7.9, 8.9, 11.3]), M = cl(rho * V);
-        return [SP('c', `A metal block measures ${a} cm by ${b} cm by ${c} cm.\nCalculate the volume of the block.`, [`(1) ${V} cm³`], u(V, 'cm³')),
-          SP('c', `The mass of the block is ${n(M)} g.\nCalculate the density of the metal.\nUse the equation: density = mass ÷ volume`, [`(1) ${n(M)} ÷ ${V}`, `(1) ${n(rho)} g/cm³`], u(rho, 'g/cm³')),
-          SP('p', 'The student also wants the density of a small stone with an irregular shape.\nDescribe how the student could find the volume of the stone.', ['(1) fill a displacement (eureka) can with water up to the spout', '(1) lower the stone in and collect the water that overflows', '(1) measure the volume of that water with a measuring cylinder']),
-          SP('w', 'Explain why a substance is usually much denser as a solid than as a gas.', ['(1) the particles in a solid are much closer together', '(1) so there is more mass in the same volume'])]; }],
-      [1, 'Forces and matter', () => { const k = pick([20, 25, 40, 50]), e = cl(100 / k);
-        return [SP('p', 'A student hangs weights on a spring and measures how much it stretches.\nName the measuring instrument used to measure the extension.', ['(1) a ruler (metre rule)']),
-          SP('d', `The table shows the results.\n\nForce (N): 0, 1, 2, 3, 4\nExtension (cm): 0, ${[1, 2, 3, 4].map(F => n(cl(F * e))).join(', ')}\n\nCalculate the spring constant of the spring.\nUse the equation: force = spring constant × extension`, [`(1) extension in metres, eg ${n(cl(4 * e))} cm = ${n(cl(4 * e / 100))} m`, `(1) 4 ÷ ${n(cl(4 * e / 100))}`, `(1) ${k} N/m`], u(k, 'N/m')),
-          SP('w', 'When the weights are removed, the spring goes back to its original length.\nWhat name is given to this type of deformation?', ['(1) elastic (deformation)']),
-          SP('p', 'Give one way the student could make the extension readings more accurate.', ['(1) read the ruler at eye level, or use a pointer fixed to the bottom of the spring, or clamp the ruler vertically next to the spring'])]; }],
-      [1, 'Energy: forces doing work', () => { const W = pick([200, 400, 500, 800]), d = pick([2, 3, 4, 5]), t = pick([5, 8, 10, 20]), E = W * d, P = cl(E / t);
-        return [SP('c', `An electric motor lifts a load with a weight of ${W} N through a height of ${d} m.\nCalculate the work done on the load.\nUse the equation: work done = force × distance moved in the direction of the force`, [`(1) ${W} × ${d}`, `(1) ${E} J`], u(E, 'J')),
-          SP('c', `The motor takes ${t} s to lift the load.\nCalculate the useful power output of the motor.\nUse the equation: power = work done ÷ time`, [`(1) ${E} ÷ ${t}`, `(1) ${n(P)} W`], u(P, 'W')),
-          SP('w', 'The motor gets warm while it works.\nState what happens to the wasted energy.', ['(1) it is dissipated (transferred) to the thermal energy store of the surroundings']),
-          SP('w', 'Suggest one way of reducing the energy wasted by the motor.', ['(1) lubricate the moving parts to reduce friction'])]; }]],
+          SP('d', `The distance across 5 waves is ${5 * lc} cm.\nCalculate the wavelength in metres.`, [`(1) ${5 * lc} ÷ 5 = ${lc} cm`, `(1) ${n(lc / 100)} m`], u(cl(lc / 100), 'm')),
+          SP('c', 'Calculate the speed of the waves.\nUse the equation: wave speed = frequency × wavelength', [`(1) ${f} × ${n(lc / 100)}`, `(1) ${n(vs)} m/s`], u(vs, 'm/s'))); } },
+      { k: 0, t: 'Waves', b: ['w:wdef'], f: () => { const f = pick([2, 4, 5]), v = f * pick([2, 3, 4]), lam = v / f;
+        return MINI(`A wave on the sea has a frequency of ${f} Hz and travels at ${v} m/s.`,
+          SP('c', 'Calculate the wavelength of the wave.\nUse the equation: wave speed = frequency × wavelength', [`(1) wavelength = wave speed ÷ frequency, eg ${v} ÷ ${f}`, `(1) ${n(lam)} m`], u(lam, 'm')),
+          SP('w', 'What is meant by the amplitude of a wave?', ['(1) the maximum displacement of a point on the wave from its undisturbed (rest) position'])); } },
+      { k: 0, t: 'Radioactivity', b: ['d:half', 'd:halfTable'], f: () => { const A = pick([800, 960, 1280, 1600]), h = pick([2, 5, 10, 15]);
+        return MINI(`The table shows how the activity of a radioactive sample changes.\n\nTime (minutes): 0, ${h}, ${2 * h}\nActivity (Bq): ${A}, ${A / 2}, ${A / 4}`,
+          SP('d', 'Use the table to find the half-life of the sample.', [`(1) ${h} minutes`], u(h, 'minutes')),
+          SP('c', `Calculate the activity of the sample after ${4 * h} minutes.`, [`(1) 4 half-lives, eg ${A} → ${A / 2} → ${A / 4} → ${A / 8}`, `(1) ${A / 16} Bq`], u(A / 16, 'Bq'))); } },
+      { k: 0, t: 'Radioactivity', b: ['w:radProp'], f: () => MINI('A teacher uses a radioactive source to show the class how far beta radiation can travel.',
+          SP('w', 'Beta radiation is stopped by a few millimetres of aluminium.\nName the type of nuclear radiation that would pass through the aluminium.', ['(1) gamma']),
+          SP('w', 'Give two safety precautions the teacher should take when using the source.', ['(1) handle it with tongs', '(1) hold it at arm\'s length, away from the body', '(1) keep it in a lead-lined box when not in use', '(1) keep the time it is out as short as possible', '(1) never point it at anyone'], null, 2)) },
+      { k: 0, t: 'Radioactivity', b: ['w:atom'], f: () => { const [el, Z, A, rad] = pick([['carbon', 6, 14, 'beta'], ['strontium', 38, 90, 'beta'], ['iodine', 53, 131, 'beta'], ['americium', 95, 241, 'alpha']]);
+        return MINI(`An atom of ${el}-${A} has ${Z} protons in its nucleus.`,
+          SP('w', 'State the number of neutrons in this atom.', [`(1) ${A - Z}`], num(A - Z)),
+          SP('w', `There are other isotopes of ${el}.\nWhat is meant by isotopes?`, ['(1) atoms of the same element (same number of protons)', '(1) with different numbers of neutrons']),
+          SP('w', `${cap(el)}-${A} emits ${rad} particles.\nWhat is ${rad === 'alpha' ? 'an alpha' : 'a beta'} particle?`, [rad === 'alpha' ? '(1) two protons and two neutrons (a helium nucleus)' : '(1) a fast-moving electron (from the nucleus)'])); } },
+      { k: 0, t: 'Light and the electromagnetic spectrum', b: ['w:emUse', 'w:emHarm', 'w:emOrder'], f: () => MINI('X-rays and ultraviolet are both part of the electromagnetic spectrum.',
+          SP('w', 'Give one use of X-rays.', ['(1) medical images of bones, or airport security scanners']),
+          SP('w', 'Give one harmful effect of ultraviolet on the human body.', ['(1) sunburn, skin cancer, damage to skin cells or damage to the eyes']),
+          SP('w', 'Which has the higher frequency, X-rays or ultraviolet?', ['(1) X-rays'])) },
+      { k: 1, t: 'Electricity and circuits', b: ['c:L:p-ohm', 'd:resTab', 'c:L:p-charge'], f: () => { const R = pick([4, 5, 8, 10, 12]), I = pick([0.5, 1.5, 2]), V = cl(R * I), t = pick([30, 60, 120]), Q = cl(I * t);
+        return MINI(`A lamp is connected to a ${n(V)} V supply. The current in the lamp is ${n(I)} A.`,
+          SP('c', 'Calculate the resistance of the lamp.\nUse the equation: potential difference = current × resistance', [`(1) resistance = ${n(V)} ÷ ${n(I)}`, `(1) ${R} Ω`], u(R, 'Ω')),
+          SP('c', `Calculate the charge that flows through the lamp in ${t} s.\nUse the equation: charge = current × time`, [`(1) ${n(I)} × ${t}`, `(1) ${n(Q)} C`], u(Q, 'C'))); } },
+      { k: 1, t: 'Electricity and circuits', b: ['c:L:p-power-vi', 'c:L:p-energy-pt', 'w:plug'], f: () => { const I = pick([8, 10, 12]), P = 230 * I, t = pick([60, 120, 180]), E = P * t;
+        return MINI(`An electric kettle is connected to the 230 V mains supply. The current in the kettle is ${I} A.`,
+          SP('c', 'Calculate the power of the kettle.\nUse the equation: power = current × potential difference', [`(1) ${I} × 230`, `(1) ${P} W`], u(P, 'W')),
+          SP('c', `Calculate the energy transferred by the kettle in ${t} s.\nUse the equation: energy transferred = power × time`, [`(1) ${P} × ${t}`, `(1) ${E} J`], u(E, 'J')),
+          SP('w', 'State the colour of the earth wire in the kettle\'s plug.', ['(1) green and yellow (stripes)'])); } },
+      { k: 1, t: 'Electricity and circuits', b: ['p:ivPrac'], f: () => MINI('A student investigates how the current in a filament lamp changes with the potential difference across it.',
+          SP('p', 'Name the meter used to measure the potential difference across the lamp, and state how it is connected.', ['(1) voltmeter', '(1) in parallel with the lamp']),
+          SP('w', 'Describe how the resistance of the filament lamp changes as the current increases, and explain why.', ['(1) the resistance increases', '(1) because the filament gets hotter'])) },
+      { k: 1, t: 'Particle model', b: ['c:L:p-density'], f: () => { const [a, b, c] = pick([[2, 3, 4], [2, 2, 5], [3, 4, 5], [2, 5, 6]]), V = a * b * c, rho = pick([2.7, 7.9, 8.9]), M = cl(rho * V);
+        return MINI(`A metal block measures ${a} cm by ${b} cm by ${c} cm. Its mass is ${n(M)} g.`,
+          SP('c', 'Calculate the volume of the block.', [`(1) ${a} × ${b} × ${c} = ${V} cm³`], u(V, 'cm³')),
+          SP('c', 'Calculate the density of the metal.\nUse the equation: density = mass ÷ volume', [`(1) ${n(M)} ÷ ${V} (mass on top)`, `(1) ${n(rho)} g/cm³`], u(rho, 'g/cm³'))); } },
+      { k: 1, t: 'Particle model', b: ['p:densPrac'], f: () => { const vol = pick([10, 12, 15, 20]), rho = pick([2.5, 3]), ms = cl(rho * vol), w0 = pick([40, 50, 60]);
+        return MINI(`A student finds the density of a small stone. The stone has a mass of ${n(ms)} g.\nWhen the stone is lowered into a measuring cylinder of water, the water level rises from ${w0} cm³ to ${w0 + vol} cm³.`,
+          SP('c', 'Calculate the density of the stone.', [`(1) volume = ${w0 + vol} − ${w0} = ${vol} cm³`, `(1) ${n(ms)} ÷ ${vol}`, `(1) ${n(rho)} g/cm³`], u(rho, 'g/cm³')),
+          SP('p', 'Give one reason why the student should read the water level at eye level.', ['(1) to avoid parallax error, so the reading is accurate'])); } },
+      { k: 1, t: 'Particle model', b: ['c:shc'], f: () => { const m = pick([0.5, 1, 2]), dT = pick([10, 20, 25]), E = cl(m * 900 * dT);
+        return MINI(`A student heats a ${n(m)} kg block of aluminium. Its temperature rises by ${dT} °C.\nThe specific heat capacity of aluminium is 900 J/kg °C.`,
+          SP('c', 'Calculate the energy transferred to the block.\nUse the equation: change in thermal energy = mass × specific heat capacity × change in temperature', [`(1) ${n(m)} × 900 × ${dT}`, `(1) ${n(E)} J`], u(E, 'J')),
+          SP('p', 'The student wraps the block in insulation.\nSuggest why.', ['(1) to reduce the energy transferred to the surroundings, so the result is more accurate'])); } },
+      { k: 1, t: 'Particle model', b: ['w:state', 'w:gasP'], f: () => MINI('Water can be a solid, a liquid or a gas.',
+          SP('w', 'Describe two differences between the particles in liquid water and the particles in steam.', ['(1) the particles in steam are much further apart', '(1) the particles in steam move faster and more freely (randomly)']),
+          SP('w', 'What happens to the temperature of water while it is boiling?', ['(1) it stays the same (until all the water has boiled)'])) },
+      { k: 1, t: 'Forces and matter', b: ['c:L:p-spring', 'd:springTab', 'p:springPrac', 'w:elastic'], f: () => { const k = pick([20, 25, 40, 50]), e = cl(100 / k);
+        return MINI(`A student hangs weights on a spring and measures its extension.\n\nForce (N): 0, 1, 2, 3, 4\nExtension (cm): 0, ${[1, 2, 3, 4].map(F => n(cl(F * e))).join(', ')}`,
+          SP('d', 'Calculate the spring constant of the spring.\nUse the equation: force = spring constant × extension', [`(1) extension in metres, eg ${n(cl(4 * e))} cm = ${n(cl(4 * e / 100))} m`, `(1) 4 ÷ ${n(cl(4 * e / 100))}`, `(1) ${k} N/m`], u(k, 'N/m')),
+          SP('w', 'When the weights are removed, the spring goes back to its original length.\nWhat name is given to this type of deformation?', ['(1) elastic (deformation)'])); } },
+      { k: 1, t: 'Energy: forces doing work', b: ['c:L:p-work', 'c:L:p-power-e'], f: () => { const m = pick([50, 80, 120, 200]), h = pick([2, 3, 5]), t = pick([4, 5, 10]), W = m * 10, E = W * h, P = cl(E / t);
+        return MINI(`A truck lifts a box of mass ${m} kg through a height of ${h} m in ${t} s.\ngravitational field strength = 10 N/kg`,
+          SP('c', 'Calculate the weight of the box.\nUse the equation: weight = mass × gravitational field strength', [`(1) ${m} × 10`, `(1) ${W} N`], u(W, 'N')),
+          SP('c', 'Calculate the work done lifting the box.\nUse the equation: work done = force × distance moved in the direction of the force', [`(1) ${W} × ${h}`, `(1) ${E} J`], u(E, 'J')),
+          SP('c', 'Calculate the power used to lift the box.\nUse the equation: power = work done ÷ time', [`(1) ${E} ÷ ${t}`, `(1) ${n(P)} W`], u(P, 'W'))); } },
+      { k: 1, t: 'Energy: forces doing work', b: [], f: () => { const W = pick([500, 600, 700]), h = pick([3, 4, 5]), t = pick([4, 5, 6]), E = W * h, P = cl(E / t);
+        return MINI(`A student with a weight of ${W} N runs up a flight of stairs ${h} m high in ${t} s.`,
+          SP('c', 'Calculate the work done by the student.', [`(1) ${W} × ${h}`, `(1) ${E} J`], u(E, 'J')),
+          SP('c', 'Calculate the student\'s power.', [`(1) ${E} ÷ ${t}`, `(1) ${n(P)} W`], u(P, 'W')),
+          SP('p', 'Identify one source of error when timing the run.', ['(1) human reaction time in starting and stopping the stopwatch'])); } },
+      { k: 1, t: 'Magnetism and the motor effect', b: ['w:field'], f: () => MINI('A student uses a plotting compass to find the shape of the magnetic field around a bar magnet.',
+          SP('p', 'Describe how the student can use the compass to draw the field lines.', ['(1) put the compass near the magnet and mark the direction the needle points', '(1) move the compass to the mark and repeat, then join the marks into a line']),
+          SP('w', 'In which direction do the field lines point outside the magnet?', ['(1) from the north pole to the south pole']),
+          SP('w', 'Give one difference between a permanent magnet and an induced magnet.', ['(1) a permanent magnet makes its own magnetic field; an induced magnet is only magnetic when it is in a magnetic field'])) },
+      { k: 1, t: 'Electromagnetic induction', b: ['w:induce'], f: () => MINI('Electricity is sent around the country by the National Grid.',
+          SP('w', 'Explain why the National Grid transmits electricity at a very high potential difference.', ['(1) the current is lower', '(1) so less energy is wasted heating the cables']),
+          SP('w', 'Name the type of transformer used to lower the potential difference before electricity reaches homes.', ['(1) step-down transformer'])) }],
     chemistry: [
-      [0, 'Key concepts in chemistry', () => { const a = pick([1.2, 2.4, 4.8]), b = cl(a * 40 / 24);
-        return [SP('w', 'This question is about magnesium and magnesium oxide.\nMagnesium has atomic number 12.\nGive the electronic configuration of a magnesium atom.', ['(1) 2.8.2']),
-          SP('w', 'Magnesium burns in oxygen to form magnesium oxide.\nWhat type of bonding is in magnesium oxide?', ['(1) ionic']),
-          SP('w', 'Describe what happens to the electrons when a magnesium atom reacts with an oxygen atom.', ['(1) the magnesium atom loses two electrons', '(1) the oxygen atom gains two electrons', '(1) forming Mg²⁺ and O²⁻ ions']),
+      { k: 0, t: 'Key concepts in chemistry', b: ['c:massCons', 'w:config', 'w:bondType'], f: () => { const a = pick([1.2, 2.4, 4.8]), b = cl(a * 40 / 24);
+        return WHOLE(SP('w', 'This question is about magnesium and magnesium oxide.\nMagnesium has atomic number 12.\nGive the electronic configuration of a magnesium atom.', ['(1) 2.8.2']),
+          SP('w', 'Magnesium burns in oxygen to form magnesium oxide.\nDescribe what happens to the electrons when a magnesium atom reacts with an oxygen atom.', ['(1) the magnesium atom loses two electrons', '(1) the oxygen atom gains two electrons', '(1) forming Mg²⁺ and O²⁻ ions']),
           SP('c', `${n(a)} g of magnesium reacts to form ${n(b)} g of magnesium oxide.\nCalculate the mass of oxygen that reacted.`, [`(1) ${n(b)} − ${n(a)}`, `(1) ${n(cl(b - a))} g`], u(cl(b - a), 'g')),
-          SP('w', 'Explain why magnesium oxide has a high melting point.', ['(1) it has a giant ionic lattice', '(1) with strong forces of attraction between oppositely charged ions that need a lot of energy to overcome'])]; }],
-      [0, 'Chemical changes', () => { const [m, s] = pick([['zinc', 'zinc chloride'], ['magnesium', 'magnesium chloride']]);
-        return [SP('w', 'This question is about dilute hydrochloric acid.\nWhich of these could be the pH of dilute hydrochloric acid: 1, 7, 9 or 13?', ['(1) 1']),
-          SP('w', 'Name the ion that makes the solution acidic.', ['(1) hydrogen ion, H⁺']),
-          SP('w', `${m.charAt(0).toUpperCase() + m.slice(1)} is added to the acid. Bubbles of gas are given off.\nName the salt formed.`, [`(1) ${s}`]),
+          SP('w', 'Explain why magnesium oxide has a high melting point.', ['(1) it has a giant ionic lattice', '(1) with strong forces of attraction between oppositely charged ions that need a lot of energy to overcome'])); } },
+      { k: 0, t: 'Key concepts in chemistry', b: ['c:L:cc-mr', 'c:L:cc-pct'], f: () => { const [nm, f, at, el] = pick([['Sodium carbonate', 'Na₂CO₃', [['Na', 23, 2], ['C', 12, 1], ['O', 16, 3]], 'sodium'], ['Magnesium carbonate', 'MgCO₃', [['Mg', 24, 1], ['C', 12, 1], ['O', 16, 3]], 'magnesium'], ['Calcium carbonate', 'CaCO₃', [['Ca', 40, 1], ['C', 12, 1], ['O', 16, 3]], 'calcium']]);
+        const mr = at.reduce((s, x) => s + x[1] * x[2], 0), me = at[0][1] * at[0][2], pc = cl(Math.round(me / mr * 1000) / 10);
+        return MINI(`${nm} has the formula ${f}.\nRelative atomic masses: ${at.map(x => x[0] + ' = ' + x[1]).join(', ')}`,
+          SP('c', `Calculate the relative formula mass of ${f}.`, [`(1) ${at.map(x => x[2] > 1 ? `(${x[2]} × ${x[1]})` : x[1]).join(' + ')}`, `(1) ${mr}`], num(mr)),
+          SP('c', `Calculate the percentage by mass of ${el} in ${f}. Give your answer to 1 decimal place.`, [`(1) ${me} ÷ ${mr} × 100`, `(1) ${n(pc)}%`], u(pc, '%'))); } },
+      { k: 0, t: 'Chemical changes', b: ['w:indicator', 'w:ph', 'w:salt', 'w:gasTest'], f: () => { const [m, s] = pick([['zinc', 'zinc chloride'], ['magnesium', 'magnesium chloride']]);
+        return WHOLE(SP('w', 'This question is about dilute hydrochloric acid.\nWhich of these could be the pH of dilute hydrochloric acid: 1, 7, 9 or 13?', ['(1) 1']),
+          SP('w', `${cap(m)} is added to the acid. Bubbles of gas are given off.\nName the salt formed.`, [`(1) ${s}`]),
           SP('p', 'Describe the test for the gas given off, and the result.', ['(1) hold a lighted splint at the mouth of the tube', '(1) squeaky pop (the gas is hydrogen)']),
           SP('w', 'The acid is neutralised by sodium hydroxide solution.\nComplete the word equation.\nhydrochloric acid + sodium hydroxide → ______ + ______', ['(1) sodium chloride', '(1) water']),
-          SP('w', 'What is the pH of the solution when the acid is exactly neutralised?', ['(1) 7'])]; }],
-      [0, 'States of matter and mixtures', () => { const S = pick([8, 10]), D = ri(2, S - 2), rf = cl(Math.round(D / S * 100) / 100);
-        return [SP('p', 'A student uses paper chromatography to find the dyes in a black ink.\nExplain why the start line is drawn in pencil, not in ink.', ['(1) pencil does not dissolve in the solvent (it will not run up the paper and mix with the spots)']),
+          SP('w', 'What is the pH of the solution when the acid is exactly neutralised?', ['(1) 7'])); } },
+      { k: 0, t: 'Chemical changes', b: ['w:electrolysis'], f: () => { const [s, c, a] = pick([['lead bromide', 'lead', 'bromine'], ['zinc chloride', 'zinc', 'chlorine']]);
+        return MINI(`Molten ${s} is electrolysed using inert electrodes.`,
+          SP('w', `Explain why the ${s} must be molten.`, ['(1) so the ions are free to move (to the electrodes)']),
+          SP('w', 'Name the product at each electrode.', [`(1) negative electrode (cathode): ${c}`, `(1) positive electrode (anode): ${a}`]),
+          SP('w', `Explain why the ${c} ions move to the negative electrode.`, ['(1) they are positive ions, so they are attracted to the negative electrode'])); } },
+      { k: 0, t: 'Key concepts in chemistry', b: ['w:L:ce-balance'], f: () => { const [m, s] = pick([['Magnesium', 'MgCl₂'], ['Zinc', 'ZnCl₂']]), sym = s.slice(0, 2);
+        return MINI(`${m} reacts with hydrochloric acid to form a salt and hydrogen.`,
+          SP('w', `Balance the equation.\n${sym} + __HCl → ${s} + H₂`, ['(1) 2 (in front of HCl)']),
+          SP('w', 'Name the salt formed.', [`(1) ${m.toLowerCase()} chloride`])); } },
+      { k: 0, t: 'States of matter and mixtures', b: ['d:L:cc-rf', 'p:chromPrac', 'w:separate'], f: () => { const S = pick([8, 10]), D = ri(2, S - 2), rf = cl(Math.round(D / S * 100) / 100);
+        return WHOLE(SP('p', 'A student uses paper chromatography to find the dyes in a black ink.\nExplain why the start line is drawn in pencil, not in ink.', ['(1) pencil does not dissolve in the solvent, so it will not run up the paper and mix with the spots']),
           SP('p', 'Explain why the start line must be above the level of the solvent.', ['(1) so the ink spot does not dissolve into the solvent in the beaker']),
           SP('d', 'The ink separates into three spots.\nWhat does this show about the ink?', ['(1) it is a mixture of (at least) three dyes']),
           SP('d', `The solvent moved ${S} cm. One dye moved ${D} cm.\nCalculate the Rf value of this dye.\nRf = distance moved by the dye ÷ distance moved by the solvent`, [`(1) ${D} ÷ ${S}`, `(1) ${n(rf)}`], num(rf, n(rf))),
-          SP('w', 'Name the method the student could use to get pure water from the ink.', ['(1) (simple) distillation'])]; }],
-      [0, 'Extracting metals and equilibria', () => [
+          SP('w', 'Name the method the student could use to get pure water from the ink.', ['(1) (simple) distillation'])); } },
+      { k: 0, t: 'Extracting metals and equilibria', b: ['w:extract', 'w:redox', 'w:recycle', 'w:reactivity'], f: () => WHOLE(
           SP('w', 'Iron is extracted by heating iron oxide with carbon.\nExplain why carbon can be used to extract iron.', ['(1) carbon is more reactive than iron']),
           SP('w', 'In this reaction the iron oxide loses oxygen.\nWhat name is given to this type of reaction?', ['(1) reduction']),
           SP('w', 'Aluminium cannot be extracted by heating its oxide with carbon.\nExplain why.', ['(1) aluminium is more reactive than carbon (so it is extracted by electrolysis)']),
-          SP('w', 'Give two advantages of recycling iron.', ['(1) saves the limited iron ore', '(1) less energy needed than extracting new iron', '(1) less mining, so less damage to the landscape', '(1) less waste sent to landfill'], null, 2),
-          SP('w', 'Name one metal that is less reactive than iron.', ['(1) copper, silver or gold (or any correct metal below iron)'])]],
-      [1, 'Groups in the periodic table', () => [
+          SP('w', 'Give two advantages of recycling iron.', ['(1) saves the limited iron ore', '(1) less energy needed than extracting new iron', '(1) less mining, so less damage to the landscape', '(1) less waste sent to landfill'], null, 2)) },
+      { k: 1, t: 'Groups in the periodic table', b: ['w:group1', 'w:group1Prod'], f: () => WHOLE(
           SP('w', 'Lithium, sodium and potassium are in group 1 of the periodic table.\nExplain why they are in the same group.', ['(1) their atoms all have one electron in the outer shell']),
           SP('w', 'A teacher adds a small piece of sodium to water.\nName the gas given off.', ['(1) hydrogen']),
           SP('d', 'After the reaction, universal indicator is added to the water. It turns purple.\nExplain why.', ['(1) sodium hydroxide forms, which is an alkali (alkaline solution)']),
           SP('w', 'The teacher repeats the experiment with potassium.\nPredict how the reaction compares with sodium, and explain your answer.', ['(1) more vigorous (faster)', '(1) potassium is further down group 1, so it is more reactive']),
-          SP('p', 'Give one safety precaution the teacher should take.', ['(1) use a very small piece, or use a safety screen, or wear safety glasses'])]],
-      [1, 'Rates of reaction and energy changes', () => { const V = pick([30, 40, 60, 90, 120]), t = pick([20, 30, 60]), r = cl(V / t);
-        return [SP('w', 'A student reacts marble chips (calcium carbonate) with dilute hydrochloric acid.\nName the gas produced.', ['(1) carbon dioxide']),
+          SP('p', 'Give one safety precaution the teacher should take.', ['(1) use a very small piece, or use a safety screen, or wear safety glasses'])) },
+      { k: 1, t: 'Groups in the periodic table', b: ['w:halogen', 'w:displace'], f: () => WHOLE(
+          SP('w', 'Chlorine, bromine and iodine are in group 7 of the periodic table.\nWhat name is given to the elements in group 7?', ['(1) halogens']),
+          SP('p', 'Describe the test for chlorine gas, and the result.', ['(1) hold damp blue litmus paper in the gas', '(1) it is bleached (turns white)']),
+          SP('w', 'Chlorine water is added to potassium bromide solution. The solution turns orange.\nExplain why.', ['(1) chlorine is more reactive than bromine', '(1) so it displaces bromine from the solution']),
+          SP('w', 'Iodine solution is added to potassium bromide solution.\nWill there be a reaction? Give a reason.', ['(1) no', '(1) iodine is less reactive than bromine'])) },
+      { k: 1, t: 'Rates of reaction and energy changes', b: ['d:meanRate', 'w:rateFactor', 'w:collide'], f: () => { const V = pick([30, 40, 60, 90, 120]), t = pick([20, 30, 60]), r = cl(V / t);
+        return WHOLE(SP('w', 'A student reacts marble chips (calcium carbonate) with dilute hydrochloric acid.\nName the gas produced.', ['(1) carbon dioxide']),
+          SP('p', 'Name a piece of apparatus the student could use to measure the volume of gas.', ['(1) gas syringe (or an upturned measuring cylinder over water)']),
           SP('d', `The student collects ${V} cm³ of gas in ${t} s.\nCalculate the mean rate of reaction.`, [`(1) ${V} ÷ ${t}`, `(1) ${n(r)} cm³/s`], u(r, 'cm³/s')),
-          SP('w', 'Give two ways the student could increase the rate of this reaction.', ['(1) use more concentrated acid', '(1) heat the acid (higher temperature)', '(1) use smaller marble chips or powder (larger surface area)'], null, 2),
-          SP('w', 'Explain, in terms of particles, why increasing the temperature increases the rate of reaction.', ['(1) the particles move faster (have more energy)', '(1) so they collide more often', '(1) and more collisions have enough energy to react'])]; }],
-      [1, 'Fuels and Earth science', () => [
+          SP('w', 'The student repeats the experiment using smaller marble chips.\nExplain, in terms of particles, why the reaction is faster.', ['(1) smaller chips have a larger surface area', '(1) so particles collide more often (more frequent collisions)'])); } },
+      { k: 1, t: 'Rates of reaction and energy changes', b: ['d:exo', 'p:tempPrac', 'w:cup'], f: () => { const t1 = ri(18, 22), dT = ri(5, 12);
+        return WHOLE(SP('d', `A student mixes dilute hydrochloric acid with sodium hydroxide solution in a polystyrene cup.\nThe temperature rises from ${t1} °C to ${t1 + dT} °C.\nCalculate the temperature change.`, [`(1) ${dT} °C`], u(dT, '°C')),
+          SP('w', 'Is this reaction exothermic or endothermic? Give a reason.', ['(1) exothermic', '(1) the temperature increased (energy was given out to the surroundings)']),
+          SP('p', 'Explain why a polystyrene cup is used and not a glass beaker.', ['(1) polystyrene is a (good) insulator, so less energy is lost to the surroundings']),
+          SP('p', 'Name a piece of apparatus used to measure the volume of acid.', ['(1) measuring cylinder (or pipette)'])); } },
+      { k: 1, t: 'Fuels and Earth science', b: ['w:combust', 'w:crude', 'w:alkane'], f: () => WHOLE(
           SP('w', 'Crude oil is a mixture of hydrocarbons.\nWhat is a hydrocarbon?', ['(1) a compound made of hydrogen and carbon atoms only']),
           SP('w', 'Name the process used to separate crude oil into fractions.', ['(1) fractional distillation']),
           SP('w', 'Methane is a hydrocarbon fuel. It burns completely in oxygen.\nName the two products.', ['(1) carbon dioxide', '(1) water']),
           SP('w', 'In a faulty boiler, methane burns without enough oxygen and carbon monoxide forms.\nExplain why carbon monoxide is dangerous.', ['(1) it is toxic and colourless with no smell, so it is hard to detect', '(1) it combines with haemoglobin, so the blood carries less oxygen'], null, 2),
-          SP('w', 'Some fuels contain sulfur. Give one problem caused by burning them.', ['(1) sulfur dioxide is produced, which causes acid rain'])]],
-      [1, 'Key concepts in chemistry', () => { const [x, f, mr, parts] = pick([['water', 'H₂O', 18, '(2 × 1) + 16'], ['carbon dioxide', 'CO₂', 44, '12 + (2 × 16)'], ['methane', 'CH₄', 16, '12 + (4 × 1)']]);
-        return [SP('w', `This question is about ${x}, ${f}.\nWhat type of bonding holds the atoms together in a molecule of ${x}?`, ['(1) covalent']),
-          SP('w', 'What is a covalent bond?', ['(1) a shared pair of electrons (between two atoms)']),
+          SP('w', 'Some fuels contain sulfur. Give one problem caused by burning them.', ['(1) sulfur dioxide is produced, which causes acid rain'])) },
+      { k: 1, t: 'Fuels and Earth science', b: ['w:atmos'], f: () => MINI('The Earth\'s early atmosphere was mostly carbon dioxide and water vapour, with very little oxygen.',
+          SP('w', 'Explain how the amount of oxygen in the atmosphere increased.', ['(1) plants (and algae) photosynthesised, releasing oxygen']),
+          SP('w', 'Explain how the amount of water vapour in the atmosphere decreased.', ['(1) the Earth cooled and the water vapour condensed to form the oceans']),
+          SP('w', 'Name one greenhouse gas.', ['(1) carbon dioxide, methane or water vapour'])) },
+      { k: 1, t: 'Key concepts in chemistry', b: ['c:L:cc-mr', 'w:bonding'], f: () => { const [x, f, mr, parts] = pick([['water', 'H₂O', 18, '(2 × 1) + 16'], ['carbon dioxide', 'CO₂', 44, '12 + (2 × 16)'], ['methane', 'CH₄', 16, '12 + (4 × 1)']]);
+        return MINI(`${cap(x)}, ${f}, is a simple molecular substance.`,
+          SP('w', `What type of bonding holds the atoms together in a molecule of ${x}?`, ['(1) covalent']),
           SP('c', `Calculate the relative formula mass of ${f}.\nRelative atomic masses: H = 1, C = 12, O = 16`, [`(1) ${parts}`, `(1) ${mr}`], num(mr)),
-          SP('w', `${x.charAt(0).toUpperCase() + x.slice(1)} is a simple molecular substance.\nExplain why it has a low boiling point.`, ['(1) the forces between the molecules are weak', '(1) so little energy is needed to overcome them']),
-          SP('w', `Does ${x} conduct electricity? Give a reason.`, ['(1) no, it has no charged particles (ions or electrons) that are free to move'])]; }]],
+          SP('w', `Explain why ${x} has a low boiling point.`, ['(1) the forces between the molecules are weak', '(1) so little energy is needed to overcome them'])); } }],
     biology: [
-      [0, 'Key concepts in biology', () => { const act = pick([0.05, 0.1, 0.2]), mag = pick([100, 200, 400]), img = cl(act * mag);
-        return [SP('p', 'A student looks at onion cells with a light microscope.\nThe student adds a drop of iodine solution to the cells.\nSuggest why.', ['(1) to stain the cells so structures such as the nucleus are easier to see']),
-          SP('w', 'Name two structures found in plant cells but not in animal cells.', ['(1) cell wall', '(1) chloroplasts', '(1) (permanent) vacuole'], null, 2),
-          SP('w', 'Give the function of the nucleus.', ['(1) it contains the genetic material (DNA) and controls the activities of the cell']),
-          SP('c', `In a drawing, one cell is ${n(img)} mm long. The real cell is ${n(act)} mm long.\nCalculate the magnification of the drawing.\nmagnification = drawing size ÷ real size`, [`(1) ${n(img)} ÷ ${n(act)}`, `(1) × ${mag}`], num(mag)),
-          SP('w', 'Give one advantage of an electron microscope over a light microscope.', ['(1) higher magnification or higher resolution, so smaller structures can be seen'])]; }],
-      [0, 'Key concepts in biology', () => { const opt = pick([6, 7]), ts = [5, 6, 7, 8].map(p => p === opt ? 60 : 60 + Math.abs(p - opt) * pick([40, 50, 60, 70]));
-        return [SP('w', 'This question is about the enzyme amylase.\nAmylase breaks down starch.\nName the product.', ['(1) sugars (maltose)']),
+      { k: 0, t: 'Key concepts in biology', b: ['w:microscope', 'w:plantOnly'], f: () => MINI('A student looks at onion cells with a light microscope.',
+          SP('p', 'The student adds a drop of iodine solution to the cells.\nSuggest why.', ['(1) to stain the cells so structures such as the nucleus are easier to see']),
+          SP('w', 'Name two structures found in plant cells but not in animal cells.', ['(1) cell wall', '(1) chloroplasts', '(1) (permanent) vacuole'], null, 2)) },
+      { k: 0, t: 'Key concepts in biology', b: ['c:magnify', 'c:L:bc-mag'], f: () => { const act = pick([0.05, 0.1, 0.2]), mag = pick([100, 200, 400]), img = cl(act * mag);
+        return MINI(`A drawing of a cell is ${n(img)} mm long. The real cell is ${n(act)} mm long.`,
+          SP('c', 'Calculate the magnification of the drawing.\nmagnification = size of drawing ÷ real size', [`(1) ${n(img)} ÷ ${n(act)}`, `(1) × ${mag}`], num(mag)),
+          SP('w', 'Give one advantage of an electron microscope over a light microscope.', ['(1) higher magnification or higher resolution, so smaller structures can be seen'])); } },
+      { k: 0, t: 'Key concepts in biology', b: ['d:enzData', 'p:enzPrac', 'w:enzyme'], f: () => { const opt = pick([6, 7]), ts = [5, 6, 7, 8].map(p => p === opt ? 60 : 60 + Math.abs(p - opt) * pick([40, 50, 60, 70]));
+        return WHOLE(SP('w', 'This question is about the enzyme amylase.\nAmylase breaks down starch.\nName the product.', ['(1) sugars (maltose)']),
           SP('p', 'Describe the test for starch, and the result if starch is present.', ['(1) add iodine solution', '(1) it turns blue-black']),
           SP('d', `A student times how long amylase takes to break down all the starch at different pH values.\n\npH: 5, 6, 7, 8\nTime (s): ${ts.join(', ')}\n\nGive the optimum pH of the amylase.`, [`(1) pH ${opt}`], num(opt)),
           SP('p', 'Give one variable the student should keep the same.', ['(1) temperature, or volume or concentration of starch solution, or volume of amylase']),
-          SP('w', 'Explain why amylase stops working at a very high temperature.', ['(1) the enzyme is denatured', '(1) the active site changes shape, so the starch no longer fits'])]; }],
-      [0, 'Health, disease and medicines', () => [
-          SP('w', 'Cholera is a disease caused by a bacterium.\nDescribe how cholera is spread.', ['(1) by drinking water (or eating food) contaminated with the bacteria (from faeces)']),
-          SP('w', 'Give one way of reducing the spread of cholera.', ['(1) a supply of clean (treated) drinking water, or proper sewage treatment']),
-          SP('w', 'Cholera can be treated with antibiotics.\nExplain why antibiotics cannot be used to treat diseases caused by viruses.', ['(1) antibiotics kill bacteria (or stop them growing)', '(1) they do not affect viruses']),
-          SP('w', 'Explain how a vaccine protects a person from a disease.', ['(1) it contains a dead or weakened (harmless) form of the pathogen, or its antigens', '(1) white blood cells make antibodies and memory cells', '(1) if the real pathogen enters later, antibodies are made quickly, before the person becomes ill'])]],
-      [0, 'Genetics', () => { const ch = Math.random() < .5;
-        return [SP('w', 'Cystic fibrosis is an inherited disorder caused by a recessive allele, f.\nWhat is a gene?', ['(1) a section of DNA that codes for a (specific) protein']),
+          SP('w', 'Explain why amylase stops working at a very high temperature.', ['(1) the enzyme is denatured', '(1) the active site changes shape, so the starch no longer fits'])); } },
+      { k: 0, t: 'Key concepts in biology', b: ['d:osmoData', 'c:L:bc-osmosis', 'w:transport'], f: () => { const s0 = pick([2, 2.5, 4]), p = pick([10, 20, -15, -25]), s1 = cl(s0 * (1 + p / 100)), gain = p > 0;
+        return WHOLE(SP('c', `A student investigates osmosis using cylinders of potato.\nA potato cylinder has a mass of ${n(s0)} g. After 30 minutes in a sugar solution its mass is ${n(s1)} g.\nCalculate the percentage change in mass.`, [`(1) change = ${n(s1)} − ${n(s0)} = ${n(cl(s1 - s0))} g`, `(1) ÷ ${n(s0)} (the START mass) × 100`, `(1) ${p > 0 ? '+' : '−'}${Math.abs(p)}%`], u(p, '%')),
+          SP('w', `Explain why the potato cylinder ${gain ? 'gained' : 'lost'} mass.`, [`(1) water moved ${gain ? 'into' : 'out of'} the potato by osmosis`, `(1) from the more dilute solution to the more concentrated solution (${gain ? 'the sugar solution was more dilute than the potato cells' : 'the sugar solution was more concentrated than the potato cells'})`]),
+          SP('p', 'The student blots each cylinder with a paper towel before weighing it.\nSuggest why.', ['(1) to remove water on the surface, so only the water taken in or lost is measured']),
+          SP('p', 'Give one variable the student should keep the same.', ['(1) size (length) of the cylinders, or volume of solution, or time, or temperature'])); } },
+      { k: 0, t: 'Health, disease and medicines', b: ['w:spread', 'w:pathogen'], f: () => MINI('Cholera is a disease caused by a bacterium.',
+          SP('w', 'Describe how cholera is spread.', ['(1) by drinking water (or eating food) contaminated with the bacteria']),
+          SP('w', 'Give one way of reducing the spread of cholera.', ['(1) a supply of clean (treated) drinking water, or proper sewage treatment'])) },
+      { k: 0, t: 'Health, disease and medicines', b: ['w:vaccine', 'w:antibiotic'], f: () => MINI('Doctors use antibiotics and vaccines to reduce the harm done by communicable diseases.',
+          SP('w', 'Explain why antibiotics cannot be used to treat diseases caused by viruses.', ['(1) antibiotics kill bacteria (or stop them growing)', '(1) they do not affect viruses']),
+          SP('w', 'Explain how a vaccine protects a person from a disease.', ['(1) it contains a dead or weakened (harmless) form of the pathogen, or its antigens', '(1) white blood cells make antibodies and memory cells', '(1) if the real pathogen enters later, antibodies are made quickly, before the person becomes ill'])) },
+      { k: 0, t: 'Health, disease and medicines', b: ['c:bmi', 'w:cvd'], f: () => { const H = pick([1.5, 1.6, 1.7, 1.8]), M = ri(60, 100), bmi = cl(Math.round(M / (H * H) * 10) / 10);
+        return MINI(`A person has a mass of ${M} kg and a height of ${n(H)} m.`,
+          SP('c', 'Calculate their BMI. Give your answer to 1 decimal place.\nBMI = mass ÷ (height)²', [`(1) ${M} ÷ ${n(H)}² (square the height first)`, `(1) ${n(bmi)}`], num(bmi, n(bmi))),
+          SP('w', 'Give one other measurement that can be used to judge whether a person is obese.', ['(1) waist : hip ratio']),
+          SP('w', 'Name one non-communicable disease that obesity increases the risk of.', ['(1) type 2 diabetes or cardiovascular (heart) disease'])); } },
+      { k: 0, t: 'Genetics', b: ['c:cross', 'w:terms'], f: () => { const ch = Math.random() < .5;
+        return WHOLE(SP('w', 'Cystic fibrosis is an inherited disorder caused by a recessive allele, f.\nWhat is a gene?', ['(1) a section of DNA that codes for a (specific) protein']),
           SP('w', 'What is meant by a recessive allele?', ['(1) an allele that only shows its effect when two copies are present (homozygous)']),
           SP('w', 'Two parents both have the genotype Ff.\nWork out the probability that their child will have cystic fibrosis.', ['(1) gametes F and f from each parent, or a correct Punnett square (FF, Ff, Ff, ff)', '(1) 1 in 4 (¼ or 25%)']),
           SP('w', 'What is the phenotype of a person with the genotype Ff?', ['(1) does not have cystic fibrosis (is a carrier)']),
-          SP('w', `How many chromosomes are there in a human ${ch ? 'body cell' : 'sperm or egg cell'}?`, [`(1) ${ch ? 46 : 23}`])]; }],
-      [1, 'Plant structures and their functions', () => { const b0 = ri(45, 60), dec = [0, 1, 2, 3].map(i => b0 - i * ri(8, 11));
-        return [SP('w', 'A student investigates photosynthesis in pondweed.\nWrite the word equation for photosynthesis.', ['(1) carbon dioxide + water', '(1) → glucose + oxygen']),
+          SP('w', `How many chromosomes are there in a human ${ch ? 'body cell' : 'sperm or egg cell'}?`, [`(1) ${ch ? 46 : 23}`])); } },
+      { k: 0, t: 'Natural selection and genetic modification', b: ['p:breeding'], f: () => MINI('Farmers selectively breed hens that lay more eggs.',
+          SP('w', 'Describe how the farmers can selectively breed hens that lay more eggs.', ['(1) choose the hens that lay the most eggs', '(1) breed them together', '(1) choose the best offspring and repeat over many generations']),
+          SP('w', 'Give one disadvantage of selective breeding.', ['(1) less genetic variation (inbreeding), so the hens are more at risk if a new disease appears'])) },
+      { k: 0, t: 'Cells and control', b: ['w:reflex'], f: () => MINI('A student measures reaction time using a ruler-drop test.',
+          SP('p', 'Describe how the student could carry out the ruler-drop test.', ['(1) a partner holds a ruler between the student\'s open finger and thumb', '(1) drops it without warning and the student catches it as fast as possible', '(1) record the distance it fell; repeat and work out a mean']),
+          SP('w', 'Name the type of neurone that carries impulses from the central nervous system to a muscle.', ['(1) motor neurone'])) },
+      { k: 1, t: 'Plant structures and their functions', b: ['p:photoPrac', 'd:photoData', 'w:limiting'], f: () => { const b0 = ri(45, 60), dec = [0, 1, 2, 3].map(i => b0 - i * ri(8, 11));
+        return WHOLE(SP('w', 'A student investigates photosynthesis in pondweed.\nWrite the word equation for photosynthesis.', ['(1) carbon dioxide + water', '(1) → glucose + oxygen']),
           SP('d', `The student counts the bubbles of oxygen given off in one minute with a lamp at different distances.\n\nDistance from lamp (cm): 10, 20, 30, 40\nBubbles per minute: ${dec.join(', ')}\n\nDescribe the pattern in the results.`, ['(1) the further away the lamp, the fewer bubbles per minute']),
           SP('w', 'Explain the pattern.', ['(1) further away, the light intensity is lower', '(1) so the rate of photosynthesis is lower (less oxygen is made)']),
           SP('p', 'Give one variable the student should control.', ['(1) temperature of the water, or the same piece of pondweed, or carbon dioxide concentration']),
-          SP('p', 'Suggest why counting bubbles may not give accurate results.', ['(1) bubbles can be different sizes, or they come too fast to count'])]; }],
-      [1, 'Animal coordination, control and homeostasis', () => { const H = pick([1.5, 1.6, 1.7, 1.8]), M = ri(55, 95), bmi = cl(Math.round(M / (H * H) * 10) / 10);
-        return [SP('w', 'This question is about blood glucose and diabetes.\nName the organ that releases insulin.', ['(1) pancreas']),
+          SP('p', 'Suggest why counting bubbles may not give accurate results.', ['(1) bubbles can be different sizes, or they come too fast to count'])); } },
+      { k: 1, t: 'Animal coordination, control and homeostasis', b: ['w:insulin', 'w:diabetes'], f: () => WHOLE(
+          SP('w', 'This question is about blood glucose and diabetes.\nName the organ that releases insulin.', ['(1) pancreas']),
           SP('w', 'Explain how insulin lowers the blood glucose concentration.', ['(1) it makes cells (liver and muscle) take up glucose from the blood', '(1) and the liver converts glucose into glycogen to store it']),
+          SP('w', 'Describe the difference between type 1 and type 2 diabetes.', ['(1) type 1: the pancreas does not make (enough) insulin', '(1) type 2: the body cells no longer respond to insulin']),
           SP('w', 'Give one risk factor for type 2 diabetes.', ['(1) obesity (high BMI), or lack of exercise, or a high-sugar diet']),
-          SP('c', `A person has a mass of ${M} kg and a height of ${n(H)} m.\nCalculate their BMI. Give your answer to 1 decimal place.\nBMI = mass ÷ (height)²`, [`(1) ${M} ÷ ${n(H)}²`, `(1) ${n(bmi)}`], num(bmi, n(bmi))),
-          SP('w', 'Give one way type 2 diabetes can be controlled.', ['(1) a healthy (low-sugar) diet, or more exercise, or losing weight, or medication'])]; }],
-      [1, 'Exchange and transport in animals', () => { const sv = pick([70, 75, 80]), hr = pick([60, 70, 72, 80]), co = sv * hr;
-        return [SP('w', 'This question is about the heart and blood.\nName the type of blood vessel that carries blood away from the heart.', ['(1) artery']),
+          SP('w', 'Give one way type 2 diabetes can be controlled.', ['(1) a healthy (low-sugar) diet, or more exercise, or losing weight, or medication'])) },
+      { k: 1, t: 'Exchange and transport in animals', b: ['w:vessel'], f: () => MINI('Blood is carried around the body in arteries, veins and capillaries.',
+          SP('w', 'Name the type of blood vessel that carries blood away from the heart.', ['(1) artery']),
           SP('w', 'Explain why arteries have thick, muscular walls.', ['(1) the blood in them is at high pressure']),
+          SP('w', 'Give one reason why veins have valves.', ['(1) to stop blood flowing backwards'])) },
+      { k: 1, t: 'Exchange and transport in animals', b: ['w:rbc'], f: () => MINI('Red blood cells carry oxygen around the body.',
           SP('w', 'Red blood cells have no nucleus.\nExplain how this helps them do their job.', ['(1) more room for haemoglobin', '(1) so they can carry more oxygen']),
-          SP('c', `A person's stroke volume is ${sv} cm³ and their heart rate is ${hr} beats per minute.\nCalculate their cardiac output.\ncardiac output = stroke volume × heart rate`, [`(1) ${sv} × ${hr}`, `(1) ${co} cm³ per minute`], u(co, 'cm³/min')),
-          SP('w', 'Name the gas that diffuses from the alveoli into the blood.', ['(1) oxygen'])]; }],
-      [1, 'Ecosystems and material cycles', () => { const mn = pick([3, 4, 5, 6]), A = pick([200, 500, 1200]);
-        return [SP('p', 'A student wants to estimate the number of daisies in a field.\nDescribe how the student could use 1 m² quadrats to do this.', ['(1) place the quadrats at random positions in the field', '(1) count the daisies in each quadrat', '(1) work out the mean per quadrat and multiply by the area of the field']),
+          SP('w', 'Name the gas that diffuses from the alveoli into the blood.', ['(1) oxygen'])) },
+      { k: 1, t: 'Exchange and transport in animals', b: ['c:cardiac'], f: () => { const sv = pick([70, 75, 80]), hr = pick([60, 70, 72, 80]), co = sv * hr;
+        return MINI(`A person's stroke volume is ${sv} cm³ and their heart rate is ${hr} beats per minute.`,
+          SP('c', 'Calculate their cardiac output.\ncardiac output = stroke volume × heart rate', [`(1) ${sv} × ${hr}`, `(1) ${co} cm³ per minute`], u(co, 'cm³/min')),
+          SP('w', 'Explain why heart rate increases during exercise.', ['(1) the muscles respire faster and need more oxygen (and glucose)', '(1) and more carbon dioxide must be removed'])); } },
+      { k: 1, t: 'Ecosystems and material cycles', b: ['p:quadrat', 'c:popEst'], f: () => { const mn = pick([3, 4, 5, 6]), A = pick([200, 500, 1200]);
+        return WHOLE(SP('p', 'A student wants to estimate the number of daisies in a field.\nDescribe how the student could use 1 m² quadrats to do this.', ['(1) place the quadrats at random positions in the field', '(1) count the daisies in each quadrat', '(1) work out the mean per quadrat and multiply by the area of the field']),
           SP('c', `The mean number of daisies per quadrat is ${mn}. The field has an area of ${A} m².\nEstimate the number of daisies in the field.`, [`(1) ${mn} × ${A}`, `(1) ${mn * A}`], num(mn * A)),
           SP('w', 'Give one abiotic factor that could affect where daisies grow.', ['(1) light intensity, temperature, water, soil pH or mineral ions']),
-          SP('w', 'Dead leaves in the field are broken down by microorganisms.\nName one type of microorganism that does this.', ['(1) bacteria or fungi (decomposers)'])]; }]],
+          SP('w', 'Dead leaves in the field are broken down by microorganisms.\nName one type of microorganism that does this.', ['(1) bacteria or fungi (decomposers)'])); } }],
     maths: [
-      ['Money', () => { const a = pick([1.20, 1.50, 1.80, 2.40]), b = pick([1.75, 2.25, 2.50, 3.20]), t = cl(2 * a + 3 * b), k = Math.floor(20 / b + 1e-9), who = name();
-        return [SP('', `A café sells tea for ${gbp(a)} a cup and cake for ${gbp(b)} a slice.\nWork out the cost of 2 cups of tea and 3 slices of cake.`, [`M1 2 × ${a.toFixed(2)} and 3 × ${b.toFixed(2)}`, `A1 ${gbp(t)}`], num(t, gbp(t), { pre: '£' })),
-          SP('', `${who} has £20.\nWhat is the greatest number of slices of cake ${who} can buy?`, [`M1 20 ÷ ${b.toFixed(2)}`, `A1 ${k}`], num(k))]; }],
-      ['Ratio', () => { const T = pick([60, 72, 90, 120, 150]), [p, q] = pick([[1, 2], [2, 3], [3, 5], [1, 4], [2, 1]]); if (T % (p + q)) return null; const sh = T / (p + q), A = p * sh, B = q * sh, pc = pick([10, 20, 25, 50]), sp = cl(B * pc / 100); if (sp % 1 && (sp * 100) % 1) return null;
-        return [SP('', `Ali and Bea share £${T} in the ratio ${p} : ${q}.\nWork out how much Ali gets.`, [`M1 ${T} ÷ ${p + q} (= ${sh})`, `A1 £${A}`], num(A, '£' + A, { pre: '£' })),
-          SP('', `Bea spends ${pc}% of her share.\nHow much does Bea spend?`, [`M1 Bea gets £${B}`, `M1 ${pc}% of ${B}`, `A1 ${gbp(sp)}`], num(sp, gbp(sp), { pre: '£' }))]; }],
-      ['Averages', () => { const d = Array.from({ length: 6 }, () => ri(2, 18)), s = d.reduce((x, y) => x + y), last = (7 - s % 7) % 7 + 7; d.push(last); const all = shuf(d), srt = d.slice().sort((x, y) => x - y), mean = (s + last) / 7;
-        return [SP('', `Here are the ages of 7 children.\n${all.join(', ')}\nWork out the range.`, [`B1 ${srt[6] - srt[0]}`], num(srt[6] - srt[0])),
+      { t: 'Money', b: ['money'], f: () => { const a = pick([1.20, 1.50, 1.80, 2.40]), b = pick([1.75, 2.25, 2.50, 3.20]), t = cl(2 * a + 3 * b), k = Math.floor(20 / b + 1e-9), who = name();
+        return WHOLE(SP('', `A café sells tea for ${gbp(a)} a cup and cake for ${gbp(b)} a slice.\nWork out the cost of 2 cups of tea and 3 slices of cake.`, [`M1 2 × ${a.toFixed(2)} and 3 × ${b.toFixed(2)}`, `A1 ${gbp(t)}`], num(t, gbp(t), { pre: '£' })),
+          SP('', `${who} has £20.\nWhat is the greatest number of slices of cake ${who} can buy?`, [`M1 20 ÷ ${b.toFixed(2)}`, `A1 ${k}`], num(k))); } },
+      { t: 'Ratio', b: ['L:ratio-share', 'ratioMoney'], f: () => { const T = pick([60, 72, 90, 120, 150]), [p, q] = pick([[1, 2], [2, 3], [3, 5], [1, 4], [2, 1]]); if (T % (p + q)) return null; const sh = T / (p + q), A = p * sh, B = q * sh, pc = pick([10, 20, 25, 50]), sp = cl(B * pc / 100);
+        return WHOLE(SP('', `Ali and Bea share £${T} in the ratio ${p} : ${q}.\nWork out how much Ali gets.`, [`M1 ${T} ÷ ${p + q} (= ${sh})`, `A1 £${A}`], num(A, '£' + A, { pre: '£' })),
+          SP('', `Bea spends ${pc}% of her share.\nHow much does Bea spend?`, [`M1 Bea gets £${B}`, `M1 ${pc}% of ${B}`, `A1 ${gbp(sp)}`], num(sp, gbp(sp), { pre: '£' }))); } },
+      { t: 'Averages', b: ['L:averages', 'meanTable'], f: () => { const d = Array.from({ length: 6 }, () => ri(2, 18)), s = d.reduce((x, y) => x + y), last = (7 - s % 7) % 7 + 7; d.push(last); const all = shuf(d), srt = d.slice().sort((x, y) => x - y), mean = (s + last) / 7;
+        return WHOLE(SP('', `Here are the ages of 7 children.\n${all.join(', ')}\nWork out the range.`, [`B1 ${srt[6] - srt[0]}`], num(srt[6] - srt[0])),
           SP('', 'Work out the median.', ['M1 the ages in order', `A1 ${srt[3]}`], num(srt[3])),
-          SP('', 'Work out the mean.', [`M1 ${s + last} ÷ 7`, `A1 ${mean}`], num(mean))]; }],
-      ['Area', () => { const L = pick([8, 10, 12, 15]), W = pick([4, 5, 6]), c = pick([3, 4, 5]), per = 2 * (L + W), rolls = Math.ceil(per / 5);
-        return [SP('', `A rectangular garden is ${L} m long and ${W} m wide.\nWork out the area of the garden.`, [`M1 ${L} × ${W}`, `A1 ${L * W} m²`], num(L * W, L * W + ' m²', { suf: 'm²' })),
+          SP('', 'Work out the mean.', [`M1 ${s + last} ÷ 7`, `A1 ${mean}`], num(mean))); } },
+      { t: 'Area', b: ['L:area', 'lshape', 'carpet'], f: () => { const L = pick([8, 10, 12, 15]), W = pick([4, 5, 6]), c = pick([3, 4, 5]), per = 2 * (L + W), rolls = Math.ceil(per / 5);
+        return WHOLE(SP('', `A rectangular garden is ${L} m long and ${W} m wide.\nWork out the area of the garden.`, [`M1 ${L} × ${W}`, `A1 ${L * W} m²`], num(L * W, L * W + ' m²', { suf: 'm²' })),
           SP('', `Turf costs £${c} per m².\nWork out the cost of covering the whole garden with turf.`, [`M1 ${L * W} × ${c}`, `A1 £${L * W * c}`], num(L * W * c, '£' + L * W * c, { pre: '£' })),
-          SP('', 'Fencing is sold in 5 m lengths.\nHow many lengths are needed to go all the way round the garden?', [`M1 perimeter 2 × (${L} + ${W}) = ${per} m`, `M1 ${per} ÷ 5`, `A1 ${rolls}`], num(rolls))]; }],
-      ['Probability', () => { const r = ri(2, 9), b = ri(2, 9), g = ri(2, 9), T = r + b + g, N = T * ri(3, 8);
-        return [SP('', `A bag has ${r} red, ${b} blue and ${g} green counters.\nA counter is taken at random.\nWrite down the probability that it is red.`, [`B1 ${r}/${T} oe`]),
+          SP('', 'Fencing is sold in 5 m lengths.\nHow many lengths are needed to go all the way round the garden?', [`M1 perimeter 2 × (${L} + ${W}) = ${per} m`, `M1 ${per} ÷ 5`, `A1 ${rolls}`], num(rolls))); } },
+      { t: 'Probability', b: ['L:prob', 'expected', 'probTable'], f: () => { const r = ri(2, 9), b = ri(2, 9), g = ri(2, 9), T = r + b + g, N = T * ri(3, 8);
+        return WHOLE(SP('', `A bag has ${r} red, ${b} blue and ${g} green counters.\nA counter is taken at random.\nWrite down the probability that it is red.`, [`B1 ${r}/${T} oe`]),
           SP('', 'Work out the probability that it is not green.', [`B1 ${T - g}/${T} oe`]),
-          SP('', `A counter is taken and put back ${N} times.\nWork out how many times you would expect a red counter.`, [`M1 ${r}/${T} × ${N}`, `A1 ${r * N / T}`], num(r * N / T))]; }],
-      ['Speed, distance, time', () => { const d = pick([90, 120, 150, 180]), t = pick([1.5, 2, 2.5, 3]), s = cl(d / t), h = ri(7, 15), m = pick([0, 10, 15, 20, 40]), e = h * 60 + m + t * 60, hh = x => String(x).padStart(2, '0');
-        return [SP('', `A coach travels ${d} km in ${n(t)} hours.\nWork out its average speed.`, [`M1 ${d} ÷ ${n(t)}`, `A1 ${n(s)} km/h`], num(s, n(s) + ' km/h', { suf: 'km/h' })),
-          SP('', `The coach leaves at ${hh(h)}:${hh(m)}.\nWhat time does it arrive?`, [`M1 ${n(t)} hours = ${Math.floor(t)} hours ${(t % 1) * 60} minutes`, `A1 ${hh(Math.floor(e / 60))}:${hh(e % 60)}`])]; }],
-      ['Percentages', () => { const p = pick([40, 60, 80, 120, 240]), x = pick([10, 20, 25]), np = cl(p * (1 + x / 100)), y = pick([10, 20, 50]), sp = cl(np * (1 - y / 100));
-        return [SP('', `A jacket costs £${p}.\nThe price goes up by ${x}%.\nWork out the new price.`, [`M1 ${x}% of ${p} = ${n(p * x / 100)}`, `A1 ${gbp(np)}`], num(np, gbp(np), { pre: '£' })),
-          SP('', `Later, the new price is reduced by ${y}% in a sale.\nIs the sale price more or less than the original £${p}? You must show your working.`, [`M1 ${y}% of ${gbp(np)} = ${gbp(np * y / 100)}`, `A1 ${gbp(sp)} so it is ${sp > p ? 'more' : sp < p ? 'less' : 'the same'}`])]; }],
-      ['Sequences', () => { const a = ri(2, 9), d = ri(3, 7), N = ri(80, 150), inSeq = (N - a) % d === 0, c = a - d, nth = `${d}n` + (c ? (c < 0 ? ` − ${-c}` : ` + ${c}`) : "");
-        return [SP('', `Here are the first four terms of a sequence.\n${a}   ${a + d}   ${a + 2 * d}   ${a + 3 * d}\nWrite down the next term.`, [`B1 ${a + 4 * d}`], num(a + 4 * d)),
+          SP('', `A counter is taken and put back ${N} times.\nWork out how many times you would expect a red counter.`, [`M1 ${r}/${T} × ${N}`, `A1 ${r * N / T}`], num(r * N / T))); } },
+      { t: 'Speed, distance, time', b: ['L:sdt'], f: () => { const d = pick([90, 120, 150, 180]), t = pick([1.5, 2, 2.5, 3]), s = cl(d / t), h = ri(7, 15), m = pick([0, 10, 15, 20, 40]), e = h * 60 + m + t * 60, hh = x => String(x).padStart(2, '0');
+        return WHOLE(SP('', `A coach travels ${d} km in ${n(t)} hours.\nWork out its average speed.`, [`M1 ${d} ÷ ${n(t)}`, `A1 ${n(s)} km/h`], num(s, n(s) + ' km/h', { suf: 'km/h' })),
+          SP('', `The coach leaves at ${hh(h)}:${hh(m)}.\nWhat time does it arrive?`, [`M1 ${n(t)} hours = ${Math.floor(t)} hours ${(t % 1) * 60} minutes`, `A1 ${hh(Math.floor(e / 60))}:${hh(e % 60)}`])); } },
+      { t: 'Percentages', b: ['L:pct-incdec'], f: () => { const p = pick([40, 60, 80, 120, 240]), x = pick([10, 20, 25]), np = cl(p * (1 + x / 100)), y = pick([10, 20, 50]), sp = cl(np * (1 - y / 100));
+        return WHOLE(SP('', `A jacket costs £${p}.\nThe price goes up by ${x}%.\nWork out the new price.`, [`M1 ${x}% of ${p} = ${n(p * x / 100)}`, `A1 ${gbp(np)}`], num(np, gbp(np), { pre: '£' })),
+          SP('', `Later, the new price is reduced by ${y}% in a sale.\nIs the sale price more or less than the original £${p}? You must show your working.`, [`M1 ${y}% of ${gbp(np)} = ${gbp(np * y / 100)}`, `A1 ${gbp(sp)} so it is ${sp > p ? 'more' : sp < p ? 'less' : 'the same'}`])); } },
+      { t: 'Sequences', b: ['L:nth-term', 'seqIn'], f: () => { const a = ri(2, 9), d = ri(3, 7), N = ri(80, 150), inSeq = (N - a) % d === 0, c = a - d, nth = `${d}n` + (c ? (c < 0 ? ` − ${-c}` : ` + ${c}`) : '');
+        return WHOLE(SP('', `Here are the first four terms of a sequence.\n${a}   ${a + d}   ${a + 2 * d}   ${a + 3 * d}\nWrite down the next term.`, [`B1 ${a + 4 * d}`], num(a + 4 * d)),
           SP('', 'Work out an expression for the nth term.', [`B1 ${d}n + k`, `B1 ${nth}`]),
-          SP('', `Is ${N} a term in the sequence? You must give a reason.`, [`M1 ${nth} = ${N}, or terms near ${N}`, `A1 ${inSeq ? `Yes, it is term ${(N - a) / d + 1}` : `No, n is not a whole number`}`])]; }]]
+          SP('', `Is ${N} a term in the sequence? You must give a reason.`, [`M1 ${nth} = ${N}, or terms near ${N}`, `A1 ${inSeq ? `Yes, it is term ${(N - a) / d + 1}` : 'No, n is not a whole number'}`])); } }]
   };
-  /* one or two sets for this paper, as whole questions: [topic, part] items tagged with their set */
-  function takeSets(track, k, left, max = 2) {
-    const pool = shuf(track === 'maths' ? SETS.maths : SETS[track].filter(s => s[0] === k)), out = [];
-    let taken = 0;
+  /* setups for this paper: science takes up to one whole question and short setups worth about half the bank marks; maths takes two whole ones.
+     Returns parts tagged set (whole question) or blk (one lettered part with (i), (ii) ...), plus the one-liner sources each replaces. */
+  function takeSets(track, k, left) {
+    const pool = shuf((SETS[track] || []).filter(s => track === 'maths' || s.k === k)), out = [], aim = track === 'maths' ? 0 : Math.round(left * .5);
+    let wholes = 0, minis = 0, got = 0, id = 0;
     for (const s of pool) {
-      if (taken >= max) break;
-      const topic = track === 'maths' ? s[0] : s[1], fn = track === 'maths' ? s[1] : s[2];
-      let ps = null; for (let t = 0; t < 8 && !ps; t++) ps = fn();
-      if (!ps) continue;
-      const qs = ps.map(p => [topic, p.q, p.any ? { any: p.s, max: p.any } : p.s, Object.assign(p.a ? { auto: p.a } : {}, { set: topic + taken }, p.k ? { pk: p.k } : {})]);
-      const m = qs.reduce((x, q) => x + qMax(q), 0); if (m > left - (track === "maths" ? 15 : 10)) continue;
-      taken++; qs.forEach(q => PPP_SEEN.add(q[1])); out.push(...qs.map(q => ({ q, m: qMax(q), k: q[3].pk }))); left -= m;
+      if (track === 'maths' ? wholes >= 2 : got >= aim) break;
+      let r = null; for (let t = 0; t < 8 && !r; t++) r = s.f();
+      if (!r || (r.whole && wholes >= (track === 'maths' ? 2 : 1)) || (!r.whole && minis >= 6)) continue;
+      const tag = (r.whole ? 'set' : 'blk') + (id++), ctx = r.ctx ? r.ctx + '\n' : '';
+      const qs = r.parts.map(p => [s.t, ctx + p.q, p.any ? { any: p.s, max: p.any } : p.s, Object.assign(p.a ? { auto: p.a } : {}, r.whole ? { set: tag } : { blk: tag }, p.k ? { pk: p.k } : {})]);
+      const m = qs.reduce((x, q) => x + qMax(q), 0); if (m > left - 10) continue;
+      r.whole ? wholes++ : minis++; got += m; left -= m;
+      qs.forEach(q => PPP_SEEN.add(q[1])); out.push(...qs.map(q => ({ q, m: qMax(q), k: q[3].pk, b: s.b || [] })));
     }
     return out;
   }
