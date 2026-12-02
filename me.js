@@ -135,7 +135,7 @@ const ME = (() => {
     for (const s of me.subs) { const c = byId[s.id]; if (!c) continue; const g = S.grades[c.grade] = S.grades[c.grade] || {}; if (gn(s.cur) != null) g.cur = String(s.cur); if (gn(s.tgt) != null) g.tgt = String(s.tgt); }
     S.hidden = autoHidden(me);
     if (wasAuto) for (const id of Object.keys(prevHidden)) if (prevHidden[id] && !wasAuto[id] && LEARN.TOPIC[id]) S.hidden[id] = true;
-    if (rebuild) S.plan = buildPlan(me);
+    if (rebuild) { const old = S.plan; S.plan = buildPlan(me); remapToday(old); }
     const p = idx.list.find(x => x.id === active); if (p) { p.name = me.name; p.av = me.av; saveIdx(); }
     save();
   }

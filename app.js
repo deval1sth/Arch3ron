@@ -353,6 +353,21 @@ function recordStudyActivity(at = Date.now(), sessionStart = false) {
   d.studyLastAt = at;
 }
 function setsOn(k) { const d = S.days[k]; if (!d) return 0; let n = 0; for (const a of Object.values(d.s)) n += a.filter(Boolean).length; return n; }
+/* a rebuilt week reuses ids like u3-0, so today's ticks follow their session by name; a session that is gone keeps its sets under a spare key */
+function remapToday(oldPlan) {
+  const wd = new Date().getDay(), was = (oldPlan && oldPlan[wd]) || [], now = S.plan[wd] || [];
+  const moveTo = old => { const n = now.find(s => s.label === old.label && s.kind === old.kind && !used.has(s.id)); if (n) used.add(n.id); return n ? n.id : null; };
+  const used = new Set(), d = S.days[dkey()];
+  if (T.sid) { const o = was.find(s => s.id === T.sid); if (o) { const id = moveTo(o); T.sid = id; used.clear(); } }
+  if (!d) return;
+  const out = {}, spare = id => { let i = 0, k; do k = `was-${id}-${i++}`; while (k in out || k in d.s || now.some(s => s.id === k)); return k; };
+  for (const [sid, a] of Object.entries(d.s)) {
+    const o = was.find(s => s.id === sid);
+    if (!o) { out[sid in out || now.some(s => s.id === sid) ? spare(sid) : sid] = a; continue; }
+    const id = moveTo(o); out[id && !(id in out) ? id : spare(sid)] = a;
+  }
+  d.s = out;
+}
 function lifeSets() { let n = 0; for (const k in S.days) n += setsOn(k); return n; }
 function daysTrained() { let n = 0; for (const k in S.days) if (setsOn(k)) n++; return n; }
 const daySets = w => S.plan[w].reduce((n, s) => n + target(s), 0);
@@ -2075,7 +2090,7 @@ const ACT = {
   planSets(el) { const f = findSess(el.dataset.sid); if (!f) return; f.s.sets = clamp(f.s.sets + +el.dataset.d, 1, 12); save(); render(); },
   planMove(el) { const f = findSess(el.dataset.sid); if (!f) return; const p = S.plan[f.w], j = f.i + +el.dataset.d; if (j < 0 || j >= p.length) return; [p[f.i], p[j]] = [p[j], p[f.i]]; save(); render(); },
   planDel(el) { const f = findSess(el.dataset.sid); if (!f || !sure(`Remove "${f.s.label}"?`)) return; S.plan[f.w].splice(f.i, 1); save(); render(); },
-  planReset() { if (!sure('Rebuild your week from your set-up? Past ticks are kept.')) return; S.plan = S.me ? ME.buildPlan(S.me) : makePlan(); save(); render(); },
+  planReset() { if (!sure('Rebuild your week from your set-up? Past ticks are kept.')) return; const old = S.plan; S.plan = S.me ? ME.buildPlan(S.me) : makePlan(); remapToday(old); save(); render(); },
   saveGrades() {
     for (const s of SUBJ) { const g = DRAFT.grades[s]; S.grades[s] = { cur: str(g.cur, 8).trim(), tgt: str(g.tgt, 8).trim(), pct: g.pct === '' ? '' : String(clamp(Math.round(+g.pct || 0), 0, 100)) }; }
     DRAFT.grades = null; save(); toast('Grades saved on this device'); render();

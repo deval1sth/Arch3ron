@@ -193,7 +193,7 @@ document.addEventListener('keydown', e => {
   if (k === 'e') { eqSheet(); e.preventDefault(); return; }
   if (k === 'f' && TAB === 'examq' && S.exam && isDesk()) { HALL ? hallExit() : hallEnter(); e.preventDefault(); return; }
   if (TAB === 'cards' && CD.flip && (k === 'ArrowLeft' || k === 'ArrowRight')) { $(`#rate [data-ok="${k === 'ArrowRight' ? 1 : 0}"]`)?.click(); e.preventDefault(); return; }
-  if (k === ' ' && TAB === 'home' && !onBtn) { ACT.tgl(); e.preventDefault(); return; }
+  if (k === ' ' && TAB === 'home' && !onBtn) { if (!e.repeat) ACT.tgl(); e.preventDefault(); return; }
   if (k === 'n') { const b = $('#nextq') || $('#view .exq .row .btn.primary[data-act="exGo"]') || $('#view .exq .row .btn.primary[data-act="mpGo"]'); if (b && !b.disabled) { b.click(); e.preventDefault(); } }
 });
 
