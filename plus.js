@@ -14,7 +14,9 @@ const boundFor = (subj, g) => { const b = boundsOf(subj), x = b.find(([gg]) => g
 function predict(subj) {
   const all = subjPts(subj), pts = all.slice(-3);
   if (!pts.length) return null;
-  const w = x => !/^Generated/.test(x.paper) ? 1 : x.max >= 40 ? .8 : .5; /* generated papers count less than real ones; full-length ones nearly as much */
+  /* generated papers count less than real ones; full-length ones nearly as much. "PPP Maths paper (40 questions)" is generated too
+     (one-mark questions); real-format PPP papers are "PPP Maths Paper 1 (...)" with a capital P and count fully */
+  const w = x => !/^Generated |^PPP .* paper( \(\d+ questions\))?$/.test(x.paper) ? 1 : x.max >= 40 ? .8 : .5;
   const pc = Math.round(pts.reduce((a, s) => a + pctOf(s) * w(s), 0) / pts.reduce((a, s) => a + w(s), 0)), nx = boundsOf(subj).slice().reverse().find(([, p]) => p > pc);
   const last = all.length >= 2 ? pctOf(all[all.length - 1]) - pctOf(all[all.length - 2]) : null;
   return { pc, g: gradeFor(subj, pc), n: all.length, used: pts.length, next: nx && { g: nx[0], need: nx[1] - pc }, last };
@@ -196,7 +198,8 @@ let READY_C = null;
 function readiness() {
   const sig = `${S.scores.length}|${Object.keys(S.items).length}|${Object.values(S.items).reduce((a, m) => a + m[0] + m[2], 0)}|${Object.values(S.skill).reduce((a, k) => a + k.n, 0)}|${JSON.stringify(S.grades)}|${JSON.stringify(S.hidden)}`;
   if (READY_C && READY_C.sig === sig && READY_C.day === dkey()) return READY_C;
-  const BK = LEARN.bank(), rows = SUBJ.map(subj => {
+  const mine = SUBJ.filter(s => mySubjects().some(x => x.subj === s)); /* only your subjects, as on Predicted grades */
+  const BK = LEARN.bank(), rows = (mine.length ? mine : SUBJ).map(subj => {
     let L = 0, T = 0;
     for (const s of LEARN.SUBJECTS.filter(x => x.subj === subj)) {
       const b = BK[s.id] || {}, keys = [...(b.def || []), ...(b.recall || []), ...(b.eq || []), ...(b.vocab || [])], calc = s.topics.filter(id => LEARN.TOPIC[id].type === 'calc' && !S.hidden[id]);

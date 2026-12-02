@@ -310,6 +310,7 @@ function hintList(q) {
 }
 let HINTED = false;
 function recordHinted(id, key) {
+  recordStudyActivity(); DUE_C.v = {}; /* like record(): study time, and the due counts see this answer */
   const k = S.skill[id] = skill(id); k.n++; k.ok++; k.rec = [...k.rec, true].slice(-6);
   if (key) { const m = S.items[key] || [0, 0, 0, 0]; m[0]++; m[1]++; m[3] = today(); S.items[key] = m; }
   const d = ensureDay(dkey()); d.qa = (d.qa || 0) + 1; d.qr = (d.qr || 0) + 1;

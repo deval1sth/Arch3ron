@@ -40,7 +40,10 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 const dkey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const parseKey = k => new Date(k + 'T12:00');
 const addDays = (n, from) => { const d = from ? parseKey(from) : new Date(); d.setDate(d.getDate() + n); return dkey(d); };
-const dayNum = k => Math.round(parseKey(k).getTime() / 864e5);
+/* a day's number, one apart every day all year. Until 11.12.3 it rounded local noon in UTC, which in the UK gave winter days
+   +1 (it skipped a number at the October clock change and repeated one in March). Winter numbering is kept, so every number
+   saved since 25 Oct 2026 still means the same day. */
+const dayNum = k => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5 + 1; };
 const fmtDate = k => { const d = parseKey(k); return d.getDate() + ' ' + MON[d.getMonth()]; };
 const isKey = k => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k) && !isNaN(parseKey(k));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -550,11 +553,13 @@ function timerDone() {
   if (T.mode === 'focus') accountFocusTime(T.end || Date.now(), true);
   T.run = false; beep();
   if (T.mode === 'focus') {
-    S.focusSets++; S.focusMin += T.len ? T.len / 60 : S.timer.focus; dayEv('sets'); if (T.rescue) dayEv('rescue');
-    const now = new Date(), hr = now.getHours(), wd = now.getDay();
+    /* the set belongs to the day it ended, even if the app was closed then and only notices now (a set left running overnight) */
+    const now = new Date(Math.min(Date.now(), T.end || Date.now())), hr = now.getHours(), wd = now.getDay(), d = ensureDay(dkey(now));
+    S.focusSets++; S.focusMin += T.len ? T.len / 60 : S.timer.focus;
+    d.ev = d.ev || {}; d.ev.sets = (d.ev.sets || 0) + 1; if (T.rescue) d.ev.rescue = (d.ev.rescue || 0) + 1;
     if (hr >= 20 || hr < 4) S.stat.night++; else if (hr < 9) S.stat.early++;
     if (wd === 0 || wd === 6) S.stat.weekend++;
-    const d = ensureDay(dkey()), s = T.sid && S.plan[wd].find(x => x.id === T.sid && x.kind === 'train');
+    const s = T.sid && S.plan[wd].find(x => x.id === T.sid && x.kind === 'train');
     let sub = T.rescue ? 'Rescue set done. A bad day that still counts.' : `Rest ${S.timer.brk} minutes. Stand up and look away from the screen.`;
     if (s) {
       const n = target(s), a = d.s[s.id] = d.s[s.id] || [];
@@ -1112,7 +1117,7 @@ function emblemEl(id, cls = 'emb') {
 }
 function vProfile() {
   const life = lifeSets(), nt = nextTitle(life);
-  const stats = [['flame', life, 'sets finished'], ['hourglass', fmtHours(S.focusMin), 'focused'], ['target', S.learnOk, 'questions right'], ['crown', masteredAll(), 'topics mastered'],
+  const stats = [['flame', life, 'sets finished'], ['hourglass', fmtHours(S.focusMin), 'on the timer'] /* timer minutes only; Stats' "focused" also counts papers, practice and logged time */, ['target', S.learnOk, 'questions right'], ['crown', masteredAll(), 'topics mastered'],
     ['calendar', daysTrained(), 'days studied'], ['scroll', S.scores.length, 'papers logged'], ['wrench', S.fixedCount, 'mistakes fixed']];
   const cats = ['All', 'Focus', 'Learn', 'Exams'];
   const shown = ACH.filter(a => ACH_CAT === 'All' || a.cat === ACH_CAT);
