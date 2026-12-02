@@ -1061,7 +1061,7 @@ function pppBuild(track, k) {
     for (let guard = 0; left > 0 && ids.length && guard < 200; guard++) { const bq = pppBank(ids, used, track, left, noCalc); if (!bq) break; bq[0] = clus(bq[3].tid); items.push({ q: bq, m: qMax(bq) }); left -= qMax(bq); }
     if (sp.sec.length > 1) { if (!sp.keepOrder) items.sort((a, b) => !!a.q[2].lv - !!b.q[2].lv || a.m - b.m); items.forEach(it => push(it.q, 's' + si, title)); return; }
     /* one section: group parts into numbered questions by topic, like a real paper */
-    const byC = new Map(); for (const it of items) { const c = it.q[0]; if (!byC.has(c)) byC.set(c, []); byC.get(c).push(it); }
+    const byC = new Map(), sets = new Map(); for (const it of items) { const st = it.q[3] && it.q[3].set; if (st) { if (!sets.has(st)) sets.set(st, []); sets.get(st).push(it); continue; } const c = it.q[0]; if (!byC.has(c)) byC.set(c, []); byC.get(c).push(it); }
     const sum = l => l.reduce((a, it) => a + it.m, 0);
     let groups = [];
     for (const c of [...wTopics, ...[...byC.keys()].filter(c => !wTopics.includes(c))]) {
@@ -1069,11 +1069,14 @@ function pppBuild(track, k) {
       for (const it of list) { if (cur.length && (cur.length >= sp.parts || sum(cur) + it.m > sp.maxQ)) { groups.push(cur); cur = []; } cur.push(it); }
       if (cur.length) groups.push(cur);
     }
-    if (sp.minQ) groups = groups.reduce((acc, gr) => { const last = acc[acc.length - 1]; if (last && (sum(gr) < sp.minQ || sum(last) < sp.minQ) && sum(last) + sum(gr) <= sp.maxQ + 4) last.push(...gr); else acc.push(gr); return acc; }, []);
+    /* a shared-setup question stays whole, in its own order, at a random place among the others */
+    const isSet = gr => !!(gr[0].q[3] && gr[0].q[3].set);
+    for (const gr of sets.values()) groups.splice(Math.floor(Math.random() * (groups.length + 1)), 0, gr);
+    if (sp.minQ) groups = groups.reduce((acc, gr) => { const last = acc[acc.length - 1]; if (last && !isSet(gr) && !isSet(last) && (sum(gr) < sp.minQ || sum(last) < sp.minQ) && sum(last) + sum(gr) <= sp.maxQ + 4) last.push(...gr); else acc.push(gr); return acc; }, []);
     /* maths papers run from easy to hard; real-paper parts carry where their type sits on the real papers (pos 0 start to 2 end) */
     const gpos = gr => gr.some(it => it.pos != null) ? gr.reduce((a, it) => a + (it.pos != null ? it.pos : 1), 0) / gr.length : null;
     /* science: the 6-mark answer ends its question, and that question comes near the end of the paper, like a real one */
-    if (sp.long && !sp.easy) { const hasLong = gr => gr.some(it => it.q[2].lv && it.m >= 6); groups = [...groups.filter(gr => !hasLong(gr)), ...groups.filter(hasLong)]; }
+    if (sp.long && !sp.easy) { const hasLong = gr => gr.some(it => it.q[2].lv && it.m >= 6); groups = [...groups.filter(gr => !hasLong(gr)), ...groups.filter(hasLong)]; groups.forEach(gr => { const i = gr.findIndex(it => it.q[2].lv && it.m >= 6); if (i >= 0) gr.push(...gr.splice(i, 1)); }); }
     if (sp.easy) groups = shuf(groups).sort((a, b) => gpos(a) != null && gpos(b) != null ? gpos(a) - gpos(b) || sum(a) - sum(b) : sum(a) - sum(b));
     groups.forEach((gr, gi) => gr.forEach(it => push(it.q, 'q' + gi, title)));
   });
@@ -1087,7 +1090,7 @@ function pppBuild(track, k) {
     part++; q[3].n = label(num, part, sizes[q[3].grp] > 1); last = q;
   }
   S.pused = [...used].slice(-4000);
-  const qs = out.map(q => [q[0], q[1], q[2], Object.fromEntries(Object.entries(q[3]).filter(([key, v]) => key !== 'grp' && key !== 'sk' && v !== '' && v != null && v !== false))]);
+  const qs = out.map(q => [q[0], q[1], q[2], Object.fromEntries(Object.entries(q[3]).filter(([key, v]) => key !== 'grp' && key !== 'sk' && key !== 'set' && v !== '' && v != null && v !== false))]);
   return { id: 'ppp' + newId(), g, subj: trackSubj(track), name: `PPP ${g} ${sp.n}${sp.t ? ` (${sp.t})` : ''}`, mins: sp.mins, srcFrom: [...srcFrom], src: srcUsed(pppSrc([...srcFrom]), qs), ppp: { track, k, qn: num, parts: qs.filter(q => !q[3].same).length }, qs };
 }
 const pppSrc = ids => Object.assign({}, ...ids.map(id => (paperOf(id) || {}).src || {}));
