@@ -967,16 +967,18 @@ const hrs = m => [Math.floor(m / 60) && `${Math.floor(m / 60)} hour${m >= 120 ? 
 const shuf = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
 const PPP_KINDS = ['mcq', 'num', 'frac', 'ratio', 'lin', 'sf', 'def', 'formula', 'coef'];
 /* a bank question in exam form: multiple choice is 1 mark; a calculation earns method marks plus the answer; a definition is any 2 of its key points */
+/* bank questions are written without a closing "?" (they read as flashcards); on a paper a question needs one */
+const pppQm = s => typeof s === "string" && /^(What|Which|How|Why|When|Where|Who|Is|Are|Does|Do|Can|Name|State)\b/.test(s) && !/[?.!:)…]\s*$/.test(s) ? (/^(Name|State)\b/.test(s) ? s + "." : s + "?") : s;
 function pppBankQ(q, track, left) {
-  if (q.kind === 'def') { const k = arr(q.points); return k.length ? [LEARN.name(q.id), q.q, { any: k, max: Math.min(2, k.length, left) }, { tid: q.id }] : null; }
-  if (q.kind === 'mcq') return [LEARN.name(q.id), q.q, [`${'ABCD'[q.a]}: ${q.options[q.a]}`], { tid: q.id, auto: q }];
+  if (q.kind === 'def') { const k = arr(q.points); return k.length ? [LEARN.name(q.id), pppQm(q.q), { any: k, max: Math.min(2, k.length, left) }, { tid: q.id }] : null; }
+  if (q.kind === 'mcq') return [LEARN.name(q.id), pppQm(q.q), [`${'ABCD'[q.a]}: ${q.options[q.a]}`], { tid: q.id, auto: q }];
   const steps = arr(q.steps).filter(s => !/^Calculator check/.test(s)), eq = LEARN.TOPIC[q.id].type === 'eq';
   const m = eq ? 1 : Math.min(left, clamp(steps.length - 1, 1, track === 'maths' ? 4 : 3));
   /* a physics equation in exam words, not the drill's symbols: "Calculate the speed when the distance is 1000 m and the time is 10 s." */
   const pe = q.dm && q.dm.pid && LEARN.PEQ[q.dm.pid], all = pe ? [pe.out, ...pe.ins] : [], tgt = all.find(i => i[0] === q.dm.find);
   const known = tgt ? all.filter(i => i !== tgt).map(i => `the ${i[2]} is ${String(+(+q.dm.v[i[0]]).toPrecision(10))} ${i[3]}`) : [];
   const text = tgt ? `Calculate the ${tgt[2]} when ${known.slice(0, -1).join(', ')}${known.length > 1 ? ' and ' : ''}${known[known.length - 1]}.` : q.q;
-  return [LEARN.name(q.id), text, m > 1 ? [...steps.slice(0, m - 1).map(s => 'Method: ' + s), 'Answer: ' + q.show] : [q.show], { tid: q.id, auto: q }];
+  return [LEARN.name(q.id), pppQm(text), m > 1 ? [...steps.slice(0, m - 1).map(s => 'Method: ' + s), 'Answer: ' + q.show] : [q.show], { tid: q.id, auto: q }];
 }
 /* non-calculator papers: no topic that needs a calculator, and no generated answer that only works out to a rounded decimal */
 const NEEDS_CALC = /Compound|Circles: area|Trigonometry|sine rule|cosine rule|sin C|Iteration|quadratic formula/i;
@@ -1064,15 +1066,30 @@ function pppBuild(track, k) {
     const byC = new Map(), sets = new Map(); for (const it of items) { const st = it.q[3] && it.q[3].set; if (st) { if (!sets.has(st)) sets.set(st, []); sets.get(st).push(it); continue; } const c = it.q[0]; if (!byC.has(c)) byC.set(c, []); byC.get(c).push(it); }
     const sum = l => l.reduce((a, it) => a + it.m, 0);
     let groups = [];
+    /* science: the 6-mark answer ends a question on its own topic (it joins that topic's last question even past the usual size);
+       small topics that real papers fold into others (key concepts, the EM spectrum, induction) are spread into other questions
+       instead of making a block of leftover one-mark parts */
+    const isSix = it => it.q[2].lv && it.m >= 6, floaters = [], tops = new Map();
+    const HOST = sp.long ? { 'Key concepts of physics': '*', 'Light and the electromagnetic spectrum': 'Waves', 'Electromagnetic induction': 'Magnetism and the motor effect', 'Forces and their effects': 'Energy: forces doing work' } : {};
     for (const c of [...wTopics, ...[...byC.keys()].filter(c => !wTopics.includes(c))]) {
+      if (HOST[c] && (byC.get(c) || []).every(it => !isSix(it))) { floaters.push(...(byC.get(c) || [])); continue; }
+      const longs = sp.long ? (byC.get(c) || []).filter(isSix) : [], g0 = groups.length;
       /* a short setup (blk) is one lettered part with (i), (ii) ...: its sub-parts stay together and in order */
       const units = [], byB = new Map();
-      for (const it of byC.get(c) || []) { const bk = it.q[3] && it.q[3].blk; if (!bk) { units.push([it]); continue; } if (!byB.has(bk)) { byB.set(bk, []); units.push(byB.get(bk)); } byB.get(bk).push(it); }
+      for (const it of (byC.get(c) || []).filter(it => !longs.includes(it))) { const bk = it.q[3] && it.q[3].blk; if (!bk) { units.push([it]); continue; } if (!byB.has(bk)) { byB.set(bk, []); units.push(byB.get(bk)); } byB.get(bk).push(it); }
       units.sort((a, b) => sum(a) - sum(b)); let cur = [], cu = 0;
       /* real 1SC0 questions have about 3 lettered parts of about 3 marks (48 papers); the bank's one-liners are smaller, so up to 5 letters here keeps about 6 questions a paper. A short setup counts as one letter */
       const maxL = sp.letters || sp.parts;
       for (const un of units) { if (cur.length && (cu >= maxL || cur.length + un.length > sp.parts + 2 || sum(cur) + sum(un) > sp.maxQ)) { groups.push(cur); cur = []; cu = 0; } cur.push(...un); cu++; }
       if (cur.length) groups.push(cur);
+      if (longs.length) { if (groups.length > g0) groups[groups.length - 1].push(...longs); else groups.push(longs); }
+      for (let gi = g0; gi < groups.length; gi++) tops.set(groups[gi], c);
+    }
+    for (const it of shuf(floaters)) {
+      const host = HOST[it.q[0]], ok = groups.filter(gr => host === '*' || tops.get(gr) === host), pool = ok.length ? ok : groups;
+      if (!pool.length) { groups.push([it]); continue; }
+      const gr = pool.slice().sort((a, b) => a.length - b.length)[0], li = gr.findIndex(isSix);
+      li >= 0 ? gr.splice(li, 0, it) : gr.push(it);
     }
     /* a shared-setup question stays whole, in its own order, at a random place among the others */
     const isSet = gr => !!(gr[0].q[3] && gr[0].q[3].set);
