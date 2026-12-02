@@ -1600,10 +1600,12 @@ const STUDYACT = {
   },
   sessNew() { if (activeSession() && !sure('Replace this session with a new plan?')) return; SESS_D = { mins: S.sess ? S.sess.mins : 50, subs: null }; render(); },
   sessCancel() { SESS_D = null; render(); },
-  sessTimer() { if (T.run) return; T.mode = 'focus'; T.left = tTotal(); ACT.tgl(); go('session'); },
+  sessTimer() { if (T.run) return; if (T.mode !== 'focus' || !timerActive()) { T.mode = 'focus'; T.left = tTotal(); } ACT.tgl(); go('session'); }, /* a paused set resumes instead of restarting */
   sessTick(el) {
-    const st = S.sess.blocks[+el.dataset.b].steps[+el.dataset.s]; st.d = el.checked; save();
-    if (sessDone(S.sess) === sessSteps(S.sess)) { xp(30); FXS.reveal('Session complete', `${S.sess.mins} minutes of real revision`, 'Every block: recall, learn, practise, check. That is how it sticks.'); }
+    if (!S.sess || !S.sess.blocks[+el.dataset.b]) return render(); /* the session was replaced in another window or by a restore */
+    const st = S.sess.blocks[+el.dataset.b].steps[+el.dataset.s], wasDone = sessDone(S.sess) === sessSteps(S.sess); st.d = el.checked; save();
+    if (wasDone && !el.checked) xp(-30); /* untick, retick: the completion counts once */
+    if (!wasDone && sessDone(S.sess) === sessSteps(S.sess)) { xp(30); FXS.reveal('Session complete', `${S.sess.mins} minutes of real revision`, 'Every block: recall, learn, practise, check. That is how it sticks.'); }
     render();
   }
 };

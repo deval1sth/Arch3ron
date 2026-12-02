@@ -205,6 +205,7 @@ function rdPaperStart(t, k, full) {
   if (!full) { /* a section: questions in order up to about 30 minutes of marks */
     const total = p.qs.reduce((a, q) => a + qMax(q), 0), want = Math.max(8, Math.round(total * 30 / p.mins)); let sum = 0, n = 0;
     while (n < p.qs.length && (sum < want || n === 0)) { sum += qMax(p.qs[n]); n++; }
+    while (n < p.qs.length && !qX(p.qs[n]).g0) { sum += qMax(p.qs[n]); n++; } /* finish the question it is on: its other parts and its SPaG marks */
     p.qs = p.qs.slice(0, n); p.mins = Math.max(10, Math.round(p.mins * sum / total)); p.name += ' (section)';
   }
   S.exam = { pid: p.id, paper: p, ph: 'sit', i: 0, ans: p.qs.map(() => ''), got: p.qs.map(q => qTicks(q).map(() => false)), lv: p.qs.map(() => -1), marked: p.qs.map(() => false), why: p.qs.map(() => ''), end: Date.now() + p.mins * 60000, printed: false };

@@ -1179,7 +1179,7 @@ const LEARN = (() => {
       return { valid: true, ok: Math.abs(gm - q.gm) < 1e-9 && Math.abs(gc - q.gc) < 1e-9 };
     }
     if (q.kind === 'pair') {
-      const t = s.toLowerCase().replace(/[−–]/g, '-'), mx = t.match(/x\s*=\s*(-?\d+(?:\.\d+)?)/), my = t.match(/y\s*=\s*(-?\d+(?:\.\d+)?)/), all = t.match(/-?\d+(\.\d+)?/g) || [];
+      const t = s.toLowerCase().replace(/[−–]/g, '-').replace(/-\s+(?=\d)/g, '-'), mx /* "(3, - 2)" is (3, -2) */ = t.match(/x\s*=\s*(-?\d+(?:\.\d+)?)/), my = t.match(/y\s*=\s*(-?\d+(?:\.\d+)?)/), all = t.match(/-?\d+(\.\d+)?/g) || [];
       const x = mx ? +mx[1] : all.length === 2 ? +all[0] : null, y = my ? +my[1] : all.length === 2 ? +all[1] : null;
       if (x == null || y == null) return { valid: false, msg: 'Type it like x = 2, y = -3' };
       return { valid: true, ok: x === q.x && y === q.y };

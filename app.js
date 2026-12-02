@@ -512,8 +512,10 @@ LEARN.setQuoteSource(deck => cardsOf(deck));
 const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const tTotal = (m = T.mode) => m === 'focus' && T && T.len ? T.len : (m === 'focus' ? S.timer.focus : S.timer.brk) * 60; /* T.len: a one-off length, e.g. the 10-minute rescue set */
 let T;
+/* the timer as saved (by this window or another one on the same profile), or null */
+const timerFrom = text => { try { const t = JSON.parse(text || 'null'); if (t && (t.mode === 'focus' || t.mode === 'break') && Number.isFinite(t.left)) return { mode: t.mode, left: t.left, run: !!t.run, end: num(t.end), focusSavedAt: num(t.focusSavedAt), sid: t.sid ? str(t.sid, 30) : null, len: clamp(Math.round(num(t.len)), 0, 7200), rescue: !!t.rescue, swap: t.swap === false ? false : t.swap && typeof t.swap.to === 'string' ? { to: str(t.swap.to, 20), msg: str(t.swap.msg, 300) } : null }; } catch (e) {} return null; };
 (function loadTimer() {
-  try { const t = JSON.parse(read(TK) || 'null'); if (t && (t.mode === 'focus' || t.mode === 'break') && Number.isFinite(t.left)) T = { mode: t.mode, left: t.left, run: !!t.run, end: num(t.end), focusSavedAt: num(t.focusSavedAt), sid: t.sid ? str(t.sid, 30) : null, len: clamp(Math.round(num(t.len)), 0, 7200), rescue: !!t.rescue, swap: t.swap === false ? false : t.swap && typeof t.swap.to === 'string' ? { to: str(t.swap.to, 20), msg: str(t.swap.msg, 300) } : null }; } catch (e) {}
+  T = timerFrom(read(TK));
   if (!T) T = { mode: 'focus', left: S.timer.focus * 60, run: false, end: 0, sid: null };
 })();
 const saveT = () => store(TK, JSON.stringify(T));
@@ -550,11 +552,15 @@ function timerTick() {
   if (T.left <= 0) timerDone(); else paintTimer();
 }
 function timerDone() {
+  /* another window on this profile already finished this set (or changed the timer): take its timer instead of counting it twice */
+  const saved = timerFrom(read(TK));
+  if (saved && T.mode === 'focus' && T.end && saved.mode === 'break' && saved.end > T.end) { T = saved; paintTimer(); render(); return; } /* its rest began after this set ended */
   if (T.mode === 'focus') accountFocusTime(T.end || Date.now(), true);
   T.run = false; beep();
   if (T.mode === 'focus') {
-    /* the set belongs to the day it ended, even if the app was closed then and only notices now (a set left running overnight) */
-    const now = new Date(Math.min(Date.now(), T.end || Date.now())), hr = now.getHours(), wd = now.getDay(), d = ensureDay(dkey(now));
+    /* the set belongs to the day it started: one that runs past midnight still ticks its planned dot (plan ids are per weekday),
+       and one left running while the app was closed counts on the day it ran, not the day the app notices */
+    const endAt = Math.min(Date.now(), T.end || Date.now()), now = new Date(endAt - tTotal('focus') * 1000), hr = now.getHours(), wd = now.getDay(), d = ensureDay(dkey(now));
     S.focusSets++; S.focusMin += T.len ? T.len / 60 : S.timer.focus;
     d.ev = d.ev || {}; d.ev.sets = (d.ev.sets || 0) + 1; if (T.rescue) d.ev.rescue = (d.ev.rescue || 0) + 1;
     if (hr >= 20 || hr < 4) S.stat.night++; else if (hr < 9) S.stat.early++;
@@ -1345,7 +1351,7 @@ const EXACT = {
   exFinish() {
     const E = S.exam, p = paperOf(E.pid);
     const pend = p.qs.findIndex((q, k) => E.marked[k] && q[2].lv && E.lv[k] < 0);
-    if (pend >= 0) { toast(`Pick a level for question ${pend + 1} first`); exOpen(pend); render(); return; }
+    if (pend >= 0) { toast(`Pick a level for question ${qX(p.qs[pend]).n || pend + 1} first`); /* the paper's own number: 03.2, 2(b) */ exOpen(pend); render(); return; }
     const done = p.qs.map((q, k) => qDone(E, k, q)), n = done.filter(Boolean).length;
     if (!n) return toast('Mark at least one question first');
     if (n < p.qs.length && !sure(`${p.qs.length - n} question${p.qs.length - n > 1 ? 's are' : ' is'} not marked. Save a score for just the ${n} you marked?`)) return;
@@ -1453,7 +1459,7 @@ const MPACT = {
     const M = S.mp; if (M.qs[M.i].kind !== 'mcq') M.ans[M.i] = (DRAFT.mp || '').trim().slice(0, 40);
     const track = M.track || 'maths', subj = trackSubj(track), tn = TRACK_NAME(track);
     const blank = M.ans.filter(a => !a).length;
-    if (blank && !sure(`${blank} question${blank > 1 ? 's are' : ' is'} blank and will score 0. Mark the paper now?`)) return;
+    if (blank && !M.self && !sure(`${blank} question${blank > 1 ? 's are' : ' is'} blank and will score 0. Mark the paper now?`)) return; /* PPP: asked once, before you self-mark */
     if (M.ppp && !M.self) { M.self = { i: 0, my: M.qs.map(() => null), why: M.qs.map(() => '') }; save(); render(); return scrollTo({ top: 0 }); } /* PPP: you mark it first */
     const rows = M.qs.map((q, k) => { const a = M.ans[k], r = a ? LEARN.check(q, a) : { valid: false }; const ok = !!(r.valid && r.ok); if (q.kind !== 'mcq' && a.trim()) dayEv('written'); if (typeof RLX !== 'undefined') RLX.ans = q.kind === 'mcq' && a ? q.options[+a] : a; record(q.id, ok, q.key); return { q, a, ok, msg: r.valid ? r.msg : '' }; });
     const tp = {}, lost = {};
@@ -1895,7 +1901,7 @@ function finishAnswer(res) {
   if (!res.ok) queueBack();
   DR.state = res.ok ? 'right' : 'wrong'; DR.msg = res.msg || '';
   if (res.ok) { DR.ok++; DR.run++; S.stat.bestRun = Math.max(S.stat.bestRun, DR.run); } else DR.run = 0;
-  if (DR.ctx === 'daily') (DR.res = DR.res || [])[DR.count] = !!res.ok;
+  if (DR.ctx === 'daily') { (DR.res = DR.res || [])[DR.count] = !!res.ok; if (DR.count === 0) dailyDone(); } /* saved on the answer, not on Next: leaving straight away keeps the day's mark */
   dayEv('run', DR.run, true);
   save();
   render({ focus: '#nextq' });
@@ -1912,9 +1918,11 @@ const ACT = {
   tick(el) {
     const t = dkey(), s = S.plan[new Date().getDay()].find(x => x.id === el.dataset.sid); if (!s) return;
     const j = +el.dataset.j, n = target(s), d = ensureDay(t), a = d.s[s.id] = d.s[s.id] || [];
+    const wasFull = countDone(a, n) === n;
     a[j] = !a[j]; xp(a[j] ? 10 : -10);
     const full = a[j] && countDone(a, n) === n;
     if (full) { xp(20); S.stat.sessions++; toast('Session complete', 'big'); }
+    else if (wasFull && !a[j]) { xp(-20); S.stat.sessions = Math.max(0, S.stat.sessions - 1); } /* untick, retick: the completion counts once */
     save(); render({ pulse: `.dot[data-sid="${CSS.escape(s.id)}"][data-j="${j}"]`, burst: a[j] ? (full ? 70 : 24) : 0 });
   },
   tgl() {
@@ -2093,7 +2101,7 @@ const CHG = {
   hide(el) { const t = el.dataset.topic; if (el.checked) delete S.hidden[t]; else S.hidden[t] = true; save(); },
   pname(el) { S.profile.name = str(el.value, 30).trim(); save(); },
   mock(el) { if (isKey(el.value)) { S.mock = el.value; save(); toast('Mock date updated'); } },
-  tlen(el) { const k = el.dataset.k, v = clamp(Math.round(+el.value || 0), 1, k === 'focus' ? 120 : 60); S.timer[k] = v; save(); if (!T.run) { T.left = tTotal(); saveT(); } render(); },
+  tlen(el) { const k = el.dataset.k, v = clamp(Math.round(+el.value || 0), 1, k === 'focus' ? 120 : 60); const idle = !timerActive(); S.timer[k] = v; save(); if (idle) { T.left = tTotal(); saveT(); } render(); }, /* a paused set keeps its time left */
   planEdit(el) {
     const f = findSess(el.dataset.sid); if (!f) return; const k = el.dataset.field;
     if (k === 'kind') { f.s.kind = el.value; f.s.sets = el.value === 'train' ? (f.s.sets || 2) : 0; }
@@ -2210,7 +2218,11 @@ document.addEventListener('visibilitychange', () => {
   timerTick(); if (dkey() !== renderedDay) render();
 });
 /* another window (the installed app, a second tab) saved: take its progress, or this window's next save would wipe it */
-addEventListener('storage', e => { if (e.key === K && e.newValue) { try { S = normalize(JSON.parse(e.newValue)); render(); } catch (err) {} } });
+addEventListener('storage', e => {
+  if (e.key === K && e.newValue) { try { S = normalize(JSON.parse(e.newValue)); render(); } catch (err) {} }
+  /* and its timer, so a set started, paused or finished there is not run (and counted) a second time here */
+  else if (e.key === TK && e.newValue) { const t = timerFrom(e.newValue); if (!t) return; const moved = t.mode !== T.mode || t.run !== T.run || t.end !== T.end; T = t; paintTimer(); if (moved) render(); } /* the minute-by-minute saves only repaint */
+});
 /* Transitions.dev "Card hover tilt" (mouse only, so touch scrolling is never blocked) */
 let tiltEl = null;
 const untilt = el => { if (!el) return; el.classList.remove('is-hover'); const c = el.firstElementChild; if (c) { c.classList.remove('is-tilting'); } el.style.setProperty('--tilt-rx', '0deg'); el.style.setProperty('--tilt-ry', '0deg'); };

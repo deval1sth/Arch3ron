@@ -71,7 +71,17 @@ function fillOk(typed, ans) {
   const t = wfNorm(typed), a = wfNorm(ans);
   if (!t) return false;
   if (t === a || t === a + 's' || t === a + 'es' || a === t + 's') return true;
+  if (fillKnown().has(t)) return false; /* a different real term ("endothermic" for "exothermic", "alkene" for "alkane") is a wrong answer, not a typo */
+  if ([['hyper', 'hypo'], ['exo', 'endo'], ['homo', 'hetero']].some(([x, y]) => (t.startsWith(x) && a.startsWith(y)) || (t.startsWith(y) && a.startsWith(x)))) return false; /* opposite prefixes */
   return lev(t, a) <= (a.length >= 10 ? 2 : a.length >= 5 ? 1 : 0); /* small typos are fine: spelling is not what is being tested */
+}
+/* every key term and every word in the opposites list, across all subjects, normalised like the answers */
+let FILL_KNOWN = null;
+function fillKnown() {
+  if (FILL_KNOWN) return FILL_KNOWN;
+  FILL_KNOWN = new Set(ANT.flat().map(wfNorm));
+  for (const s of LEARN.SUBJECTS) for (const w of termsFor(s.id)) { const n = wfNorm(w); FILL_KNOWN.add(n); FILL_KNOWN.add(n + 's'); }
+  return FILL_KNOWN;
 }
 
 /* ---------- drawing a section's bites ---------- */

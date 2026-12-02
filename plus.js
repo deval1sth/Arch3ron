@@ -271,7 +271,12 @@ const UNDO_MSG = { tick: 'Set ticked', fin: 'Finisher updated', chk: 'Checklist 
   pbDel: 'Plan deleted', sessTick: 'Step updated', hide: 'Topic setting changed' };
 let UNDO_SNAP = null;
 function withUndo(name, fn) {
-  if (!UNDO_MSG[name]) return fn();
+  if (!UNDO_MSG[name]) {
+    /* anything else that changes progress while an Undo is still offered ends the offer, so Undo can never wipe it (an answer, a set) */
+    const before = UNDO_SNAP && name !== 'undo' ? JSON.stringify(S) : null, r = fn();
+    if (before && UNDO_SNAP && JSON.stringify(S) !== before) { UNDO_SNAP = null; document.querySelectorAll('#toasts .undo').forEach(t => t.remove()); }
+    return r;
+  }
   const snap = JSON.stringify(S); fn();
   if (JSON.stringify(S) !== snap) undoToast(UNDO_MSG[name], snap);
 }
@@ -281,7 +286,7 @@ function undoToast(msg, snap) {
   UNDO_SNAP = snap;
   const t = h('div', { class: 'toast t-toast undo' }, h('span', null, msg), h('button', { type: 'button', class: 'undo-b', 'data-act': 'undo' }, icon('back'), 'Undo'));
   $('#toasts').append(t); requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('is-open')));
-  setTimeout(() => { t.classList.remove('is-open'); setTimeout(() => t.remove(), 300); }, 5000);
+  setTimeout(() => { t.classList.remove('is-open'); setTimeout(() => t.remove(), 300); if (UNDO_SNAP === snap) UNDO_SNAP = null; }, 5000); /* the offer ends with its toast */
 }
 PLUSACT.undo = () => {
   if (!UNDO_SNAP) return;
