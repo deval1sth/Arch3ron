@@ -1069,7 +1069,7 @@ function pppBuild(track, k) {
     /* science: the 6-mark answer ends a question on its own topic (it joins that topic's last question even past the usual size);
        small topics that real papers fold into others (key concepts, the EM spectrum, induction) are spread into other questions
        instead of making a block of leftover one-mark parts */
-    const isSix = it => it.q[2].lv && it.m >= 6, floaters = [], tops = new Map();
+    const isSix = it => it.q[2].lv && it.m >= 6, floaters = [], tops = new Map(), anyHost = new Set(), ones = l => l.filter(x => x.m === 1 && !(x.q[3] && x.q[3].blk)).length, lets = gr => new Set(gr.map(x => (x.q[3] && x.q[3].blk) || x)).size;
     const HOST = sp.long ? { 'Key concepts of physics': '*', 'Light and the electromagnetic spectrum': 'Waves', 'Electromagnetic induction': 'Magnetism and the motor effect', 'Forces and their effects': 'Energy: forces doing work' } : {};
     for (const c of [...wTopics, ...[...byC.keys()].filter(c => !wTopics.includes(c))]) {
       if (HOST[c] && (byC.get(c) || []).every(it => !isSix(it))) { floaters.push(...(byC.get(c) || [])); continue; }
@@ -1080,15 +1080,16 @@ function pppBuild(track, k) {
       units.sort((a, b) => sum(a) - sum(b)); let cur = [], cu = 0;
       /* real 1SC0 questions have about 3 lettered parts of about 3 marks (48 papers); the bank's one-liners are smaller, so up to 5 letters here keeps about 6 questions a paper. A short setup counts as one letter */
       const maxL = sp.letters || sp.parts;
-      for (const un of units) { if (cur.length && (cu >= maxL || cur.length + un.length > sp.parts + 2 || sum(cur) + sum(un) > sp.maxQ)) { groups.push(cur); cur = []; cu = 0; } cur.push(...un); cu++; }
+      for (const un of units) { if (sp.long && un.length === 1 && un[0].m === 1 && !isSix(un[0]) && ones(cur) >= 2) { floaters.push(un[0]); anyHost.add(un[0]); continue; } /* no run of one-mark parts: a third one goes to another question */ if (cur.length && (cu >= maxL || cur.length + un.length > sp.parts + 2 || sum(cur) + sum(un) > sp.maxQ)) { groups.push(cur); cur = []; cu = 0; } cur.push(...un); cu++; }
       if (cur.length) groups.push(cur);
       if (longs.length) { if (groups.length > g0) groups[groups.length - 1].push(...longs); else groups.push(longs); }
       for (let gi = g0; gi < groups.length; gi++) tops.set(groups[gi], c);
     }
     for (const it of shuf(floaters)) {
-      const host = HOST[it.q[0]], ok = groups.filter(gr => host === '*' || tops.get(gr) === host), pool = ok.length ? ok : groups;
+      const host = anyHost.has(it) ? '*' : HOST[it.q[0]], ok = groups.filter(gr => host === '*' || tops.get(gr) === host), pool = ok.length ? ok : groups;
       if (!pool.length) { groups.push([it]); continue; }
-      const gr = pool.slice().sort((a, b) => a.length - b.length)[0], li = gr.findIndex(isSix);
+      /* the question with the fewest lettered parts, then the fewest one-mark parts, so no question grows long or gets a run of one-markers */
+      const gr = pool.slice().sort((a, b) => lets(a) - lets(b) || ones(a) - ones(b))[0], li = gr.findIndex(isSix);
       li >= 0 ? gr.splice(li, 0, it) : gr.push(it);
     }
     /* a shared-setup question stays whole, in its own order, at a random place among the others */
@@ -1099,6 +1100,14 @@ function pppBuild(track, k) {
     /* maths papers run from easy to hard; real-paper parts carry where their type sits on the real papers (pos 0 start to 2 end) */
     const gpos = gr => gr.some(it => it.pos != null) ? gr.reduce((a, it) => a + (it.pos != null ? it.pos : 1), 0) / gr.length : null;
     /* science: the 6-mark answer ends its question, and that question comes near the end of the paper, like a real one */
+    /* science: real questions mix one-mark parts in among bigger ones, not a run of them at the start: interleave (a short setup moves as one) */
+    if (sp.long) groups = groups.map(gr => {
+      if (gr[0].q[3] && gr[0].q[3].set) return gr;
+      const us = [], bb = new Map(); for (const it of gr) { const bk = it.q[3] && it.q[3].blk; if (!bk) { us.push([it]); continue; } if (!bb.has(bk)) { bb.set(bk, []); us.push(bb.get(bk)); } bb.get(bk).push(it); }
+      const one = us.filter(u => u.length === 1 && u[0].m === 1), big = us.filter(u => !one.includes(u)), mixed = [];
+      while (one.length || big.length) { if (one.length) mixed.push(one.shift()); if (big.length) mixed.push(big.shift()); }
+      return mixed.flat();
+    });
     if (sp.long && !sp.easy) { const hasLong = gr => gr.some(it => it.q[2].lv && it.m >= 6); groups = [...groups.filter(gr => !hasLong(gr)), ...groups.filter(hasLong)]; groups.forEach(gr => { const i = gr.findIndex(it => it.q[2].lv && it.m >= 6); if (i >= 0) gr.push(...gr.splice(i, 1)); }); }
     if (sp.easy) groups = shuf(groups).sort((a, b) => gpos(a) != null && gpos(b) != null ? gpos(a) - gpos(b) || sum(a) - sum(b) : sum(a) - sum(b));
     groups.forEach((gr, gi) => gr.forEach(it => push(it.q, 'q' + gi, title)));
