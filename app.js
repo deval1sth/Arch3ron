@@ -1306,6 +1306,7 @@ function vExamQ() {
       h('div', { class: 'drill-meta' }, h('span', { class: 'pill' }, q[0]), h('span', null, `${x.n ? 'Question ' + x.n : 'Q' + (i + 1)} · ${m} mark${m > 1 ? 's' : ''}${x.mins ? ` · about ${x.mins} min` : ''}`)),
       x.sec && h('p', { class: 'eyebrow' }, x.sec),
       h('p', { class: 'qtext' }, opts.length ? q[1].split('\n').filter(l => !/^[A-D]  /.test(l)).join('\n') : q[1]),
+      x.fig && typeof figBox === 'function' && figBox(x.fig),
       sit ? [
         x.same ? h('p', { class: 'muted' }, 'Nothing to write here: this is marked on your answer to the question before.')
           : a && a.kind === 'mcq' ? [h('p', { class: 'muted xs' }, 'Tick one box.'), h('div', { class: 'mcq' }, a.options.map((o, k) => h('button', { type: 'button', class: 'opt' + (E.ans[i] === String(k) ? ' picked' : ''), 'data-act': 'exPick', 'data-o': k, disabled: mockOver(), 'aria-pressed': String(E.ans[i] === String(k)) }, h('span', { class: 'opt-k' }, 'ABCD'[k]), h('span', null, o))))]

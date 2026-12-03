@@ -206,15 +206,15 @@ function printPaper(p, printed) {
     <table class="pp-meta"><tr><td>Time allowed</td><td>${esc(hrs(p.mins))}</td></tr><tr><td>Total marks</td><td>${total}</td></tr><tr><td>Name</td><td class="pp-fill"></td></tr><tr><td>Date</td><td class="pp-fill"></td></tr></table>
     <div class="pp-ins"><b>Instructions</b><ul><li>Use black ink or black ball-point pen.</li><li>Answer all questions in the spaces provided.</li>${calc ? `<li>${calc}</li>` : ''}<li>Show your working: you can get method marks even if your final answer is wrong.</li></ul>
     <b>Information</b><ul><li>The marks for each question are shown in brackets.</li>${printed ? '<li>When you finish, open the paper in Archeron, press Pens down and mark each part against the mark scheme.</li>' : ''}</ul></div>
-    <p class="pp-note">An original practice paper in the AQA style. It is not a real AQA paper.</p></section>`;
+    <p class="pp-note">${(()=>{const b=p.ppp && typeof pppBoard==="function"?pppBoard(p.ppp.track):"AQA";return "An original practice paper in the "+esc(b)+" style. It is not a real "+esc(b)+" paper."})()}</p></section>`;
   for (const [k, v] of Object.entries(p.src || {})) out += `<section class="pp-src"><h3>Source ${esc(k)}</h3><p class="pp-srct">${esc(v[0])}</p><div class="pp-srcx">${esc(v[1])}</div></section>`;
-  out += '<section class="pp-qs">'; let sec = '';
+  out += '<section class="pp-qs">'; let sec = "", lastFig = "";
   p.qs.forEach((q, i) => {
     const x = qX(q), m = qMax(q), a = x.auto; if (x.same) return;
     if (x.sec && x.sec !== sec) { sec = x.sec; out += `<h3 class="pp-sec">${esc(sec)}</h3>`; }
     const mcq = a && a.kind === 'mcq' ? `<ul class="pp-mcq">${a.options.map((o, k) => `<li><span class="pp-box"></span><b>${'ABCD'[k]}</b> ${esc(o)}</li>`).join('')}</ul>` : '';
     const lettered = !a && /\n[A-D]  /.test(q[1]), lines = mcq || lettered ? 0 : Math.min(30, Math.max(2, Math.round(m * (m >= 9 ? 2.4 : 1.8))));
-    out += `<div class="pp-q"><p class="pp-qh"><b>${esc(x.n || i + 1)}</b> <span>${esc(q[0])}</span></p><p class="pp-qt">${esc(q[1])}</p>${mcq}${lettered ? '<p class="pp-tick">Tick one box or write the letter: ______</p>' : ''}
+    out += `<div class="pp-q"><p class="pp-qh"><b>${esc(x.n || i + 1)}</b> <span>${esc(q[0])}</span></p><p class="pp-qt">${esc(q[1])}</p>${(() => { const fj = x.fig ? JSON.stringify(x.fig) : ""; const show = fj && fj !== lastFig && typeof figSVG === "function"; lastFig = fj; return show ? `<div class="pp-fig">${figSVG(x.fig)}</div>` : ""; })()}${mcq}${lettered ? '<p class="pp-tick">Tick one box or write the letter: ______</p>' : ''}
       ${'<div class="pp-ln"></div>'.repeat(lines)}${a && a.kind !== 'mcq' ? `<p class="pp-ans">Answer ${esc(a.pre || '')} ______________________ ${esc(a.suf || '')}</p>` : ''}<p class="pp-mk">[${m} mark${m > 1 ? 's' : ''}]</p></div>`;
   });
   out += '<p class="pp-end">END OF QUESTIONS</p></section>';

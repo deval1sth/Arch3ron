@@ -166,7 +166,7 @@ const PPPR = (() => {
     },
     placeval() {
       if (Math.random() < .5) { const ds = [ri(1, 9), ri(0, 9), ri(0, 9), ri(1, 9)], k = ri(1, 3), x = `${ds[0]}.${ds[1]}${ds[2]}${ds[3]}`, dig = x.replace('.', '')[k];
-        if (dig === '0') return null; const nm = ['tenths', 'hundredths', 'thousandths'][k - 1];
+        if (dig === '0' || x.replace('.', '').split(dig).length > 2) return null; const nm = ['tenths', 'hundredths', 'thousandths'][k - 1];
         return Q(`What is the value of the digit ${dig} in ${x}?`, [`B1 ${dig} ${nm}, or ${n(+dig / Math.pow(10, k))}`]); }
       const t = ri(-12, 4), c = ri(3, 15), dir = Math.random() < .5; return Q(`The temperature is ${n(t)}°C.\nIt ${dir ? 'rises' : 'falls'} by ${c}°C.\nWhat is the new temperature?`, [`B1 ${n(dir ? t + c : t - c)}°C`], num(dir ? t + c : t - c, n(dir ? t + c : t - c) + '°C', { suf: '°C' }));
     },
@@ -330,12 +330,12 @@ const PPPR = (() => {
     for (let guard = 0; left > (minM ? minM - 1 : 0) && guard < 400; guard++) {
       /* short of long parts: favour types that have long forms, and try those forms first */
       const short = minM ? true : long < LONG_SHARE * (total - left);
-      const need = fams.map(f => (Math.max(0, rate(f) / tot * total - got.get(f)) + .02) * (short && canLong(f) ? 2 : 1)), s = need.reduce((a, b) => a + b);
+      const need = fams.map(f => guard < 250 && f[4].every(sn => srcDone.has(sn)) ? 0 : (Math.max(0, rate(f) / tot * total - got.get(f)) + .02) * (short && canLong(f) ? 2 : 1)), s = need.reduce((a, b) => a + b);
       let r = Math.random() * s, k = need.findIndex(v => (r -= v) <= 0); if (k < 0) k = need.length - 1;
       const f = fams[k], src = short ? shuf(f[4]).sort((a, b) => avgMarks(b, nc) - avgMarks(a, nc)) : shuf(f[4]); let bq = null, spare = null;
       let bs = null, ss = null; for (const sname of src) { if (srcDone.has(sname) && guard < 250) continue; const q = make(sname, nc, left, used); if (!q) continue; if (short && qMax(q) < 3 && left >= 3) { if (!spare) { spare = q; ss = sname; } continue; } bq = q; bs = sname; break; }
       if (!bq && !minM) { bq = spare; bs = ss; } if (bs) srcDone.add(bs); /* each question type once per paper, like a real one */
-      if (!bq) { if (left <= 2 && !minM) { for (const sname of ['placeval', 'L:rounding', 'powers', 'shapes', 'trigExact']) if ((bq = make(sname, nc, left, used))) break; } if (!bq) { if (minM && guard > 300) break; continue; } }
+      if (!bq) { if (left <= 2 && !minM) { for (const sname of ['placeval', 'L:rounding', 'powers', 'shapes', 'trigExact'].sort((a, b) => srcDone.has(a) - srcDone.has(b))) if ((bq = make(sname, nc, left, used))) { srcDone.add(sname); break; } } if (!bq) { if (minM && guard > 300) break; continue; } }
       bq[0] = f[0]; const m = qMax(bq); out.push({ q: bq, m, pos: f[3] + Math.random() * .3 }); got.set(f, got.get(f) + m); left -= m; if (m >= 3) long += m;
     }
     const c = shuf(out.filter(it => !it.q[3].set && ['Money', 'Percentages', 'Number', 'Averages', 'Fractions', 'Ratio', 'Measures'].includes(it.q[0])));
@@ -691,11 +691,52 @@ const PPPR = (() => {
      energy, density the right way up and from a rise in water level, cm to m before a spring constant, osmosis % change over the
      START mass, balancing equations. b lists the one-liner sources a setup replaces, so the paper does not ask the same thing twice.
      A part: k kind (c calculation, w written, d data, p practical), q text, s scheme (one line per mark), a auto answer, any = "any n of". */
-  const SP = (k, q, s, a, any) => ({ k, q, s, a, any });
+  const SP = (k, q, s, a, any, fig) => ({ k, q, s, a, any, fig });
   const MINI = (ctx, ...parts) => ({ ctx, parts }), WHOLE = (...parts) => ({ whole: true, parts });
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const SETS = {
     physics: [
+      /* figure setups (11.13.0): about 1 part in 6 on a real paper is built on a graph or diagram */
+      { k: 0, t: 'Motion and forces', b: [], f: () => { const [v, t1] = pick([[10, 5], [12, 4], [16, 4], [20, 5], [12, 6]]), t2 = t1 + pick([6, 10]), g = { t: 'graph', xs: [0, t1, t2], ys: [0, v, v], xmax: t2, xstep: 2, ymax: Math.ceil((v + 2) / 4) * 4, ystep: 2, xl: 'time in s', yl: 'velocity in m/s' };
+        return MINI('The graph shows how the velocity of a car changes during a short journey.',
+          SP('c', `Use the graph to find the velocity of the car at ${t2 - 1} s.`, [`(1) ${v} m/s`], u(v, 'm/s'), null, g),
+          SP('c', `Calculate the acceleration of the car in the first ${t1} s.\nUse the equation: acceleration = change in velocity ÷ time`, [`(1) ${v} ÷ ${t1}`, `(1) ${n(v / t1)} m/s²`], u(v / t1, 'm/s²'), null, g),
+          SP('c', `Calculate the distance the car travels between ${t1} s and ${t2} s.`, [`(1) ${v} × ${t2 - t1}`, `(1) ${v * (t2 - t1)} m`], u(v * (t2 - t1), 'm'), null, g)); } },
+      { k: 0, t: 'Motion and forces', b: [], f: () => { const [d, t] = pick([[100, 20], [120, 40], [150, 50], [200, 40]]), st = d % 20 ? 25 : 20, g = { t: 'graph', xs: [0, t, t + 20], ys: [0, d, d], xmax: t + 20, xstep: 10, ymax: Math.ceil((d + 1) / st) * st, ystep: st, xl: 'time in s', yl: 'distance in m' };
+        return MINI('The graph shows the distance a student walks from home.',
+          SP('c', `Calculate the speed of the student in the first ${t} s.\nUse the equation: average speed = distance ÷ time`, [`(1) ${d} ÷ ${t}`, `(1) ${n(d / t)} m/s`], u(d / t, 'm/s'), null, g),
+          SP('w', `Describe the motion of the student between ${t} s and ${t + 20} s.`, ['(1) the student is stationary (not moving)'], null, null, g)); } },
+      { k: 0, t: 'Radioactivity', b: [], f: () => { const A0 = pick([800, 1000, 1200, 1600]), T = pick([2, 4, 10]), xs = [], ys = []; for (let i = 0; i <= 10; i++) { xs.push(cl(i * T / 4)); ys.push(Math.round(A0 * Math.pow(2, -i / 4))); }
+        const g = { t: 'graph', xs, ys, xmax: cl(2.5 * T), xstep: cl(T / 2), ymax: A0, ystep: A0 / 8, xl: 'time in hours', yl: 'activity in Bq' };
+        return MINI('The graph shows how the activity of a radioactive sample changes with time.',
+          SP('c', 'Use the graph to find the half-life of the sample.', [`(1) the time for the activity to fall from ${A0} to ${A0 / 2} Bq`, `(1) ${T} hours`], u(T, 'hours'), null, g),
+          SP('c', `Calculate the activity of the sample after ${2 * T} hours.`, [`(1) two half-lives, ${A0} → ${A0 / 2} → ${A0 / 4}`, `(1) ${A0 / 4} Bq`], u(A0 / 4, 'Bq'), null, g)); } },
+      { k: 0, t: 'Waves', b: [], f: () => { const [f, l] = pick([[2, 0.5], [4, 1.5], [5, 0.4], [10, 0.2]]), g = { t: 'wave', lab: ['A', 'B', 'C'] };
+        return MINI(`The diagram shows a wave on a rope. The wave has a frequency of ${f} Hz and a wavelength of ${l} m.`,
+          SP('w', 'Which letter shows the amplitude of the wave?', ['(1) A'], null, null, g),
+          SP('w', 'Which letter shows the wavelength of the wave?', ['(1) B'], null, null, g),
+          SP('c', 'Calculate the speed of the wave.\nUse the equation: wave speed = frequency × wavelength', [`(1) ${f} × ${l}`, `(1) ${n(f * l)} m/s`], u(f * l, 'm/s'), null, g)); } },
+      { k: 1, t: 'Forces and matter', b: [], f: () => { const k = pick([20, 40, 50, 60]), xs = [0, 0.05, 0.1, 0.15, 0.2], ys = [0, cl(k * 0.05), cl(k * 0.1), cl(k * 0.15), cl(k * 0.17)], g = { t: 'graph', xs, ys, xmax: 0.2, xstep: 0.05, ymax: cl(k / 5), ystep: cl(k / 20), xl: 'extension in m', yl: 'force in N', pts: false };
+        return MINI('A student hangs masses on a spring and measures the extension. The graph shows the results.',
+          SP('c', 'Use the graph to find the force when the extension is 0.10 m.', [`(1) ${n(k * 0.1)} N`], u(k * 0.1, 'N'), null, g),
+          SP('c', 'Calculate the spring constant of the spring.\nUse the equation: force = spring constant × extension', [`(1) ${n(k * 0.1)} ÷ 0.10`, `(1) ${k} N/m`], u(k, 'N/m'), null, g),
+          SP('w', 'Give the name of the point where the line stops being straight.', ['(1) the limit of proportionality'], null, null, g)); } },
+      { k: 1, t: 'Electricity and circuits', b: [], f: () => { const R = pick([4, 5, 10, 20]), I = v => cl(v / R), g = { t: 'graph', xs: [0, 2, 4, 6], ys: [0, I(2), I(4), I(6)], xmax: 6, xstep: 1, ymax: cl(I(6) + I(1)), ystep: I(1), xl: 'potential difference in V', yl: 'current in A' };
+        return MINI('The graph shows how the current in a resistor changes with the potential difference across it.',
+          SP('c', 'Use the graph to find the current when the potential difference is 4 V.', [`(1) ${n(I(4))} A`], u(I(4), 'A'), null, g),
+          SP('c', 'Calculate the resistance of the resistor.\nUse the equation: potential difference = current × resistance', [`(1) 4 ÷ ${n(I(4))}`, `(1) ${R} Ω`], u(R, 'Ω'), null, g),
+          SP('w', 'Describe the relationship between current and potential difference for the resistor.', ['(1) directly proportional (a straight line through the origin)'], null, null, g)); } },
+      { k: 1, t: 'Electricity and circuits', b: [], f: () => { const I = pick([0.2, 0.5, 1.5, 2]), t = pick([30, 60, 120]), g = { t: 'circuit', k: 'series', c: ['resistor', 'lamp'], lab: ['R', 'L'], a: true, v: 1 };
+        return MINI('The diagram shows a circuit with a resistor R, a lamp L, an ammeter and a voltmeter.',
+          SP('w', 'What does the voltmeter in the diagram measure?', ['(1) the potential difference across the resistor R'], null, null, g),
+          SP('c', `The ammeter reads ${I} A. Calculate the charge that flows in ${t} s.\nUse the equation: charge = current × time`, [`(1) ${I} × ${t}`, `(1) ${n(I * t)} C`], u(I * t, 'C'), null, g)); } },
+      { k: 1, t: 'Electricity and circuits', b: [], f: () => { const g = { t: 'circuit', k: 'parallel', c: ['lamp', 'lamp'], lab: ['X', 'Y'], a: true };
+        return MINI('The diagram shows two lamps, X and Y, connected in parallel.',
+          SP('w', 'Lamp X breaks. Explain what happens to lamp Y.', ['(1) lamp Y stays on', '(1) because there is still a complete circuit (loop) through lamp Y'], null, null, g)); } },
+      { k: 1, t: 'Particle model', b: [], f: () => { const v1 = pick([40, 50, 60]), dv = pick([10, 15, 20, 25]), r = pick([2, 2.5, 3]), m = cl(r * dv), g = { t: 'cyl', v: [v1, v1 + dv], max: 100, step: 5 };
+        return MINI(`A student finds the density of a small stone of mass ${n(m)} g. The diagram shows the water in a measuring cylinder before and after the stone is added.`,
+          SP('c', 'Use the diagram to find the volume of the stone.', [`(1) ${v1 + dv} − ${v1}`, `(1) ${dv} cm³`], u(dv, 'cm³'), null, g),
+          SP('c', 'Calculate the density of the stone.\nUse the equation: density = mass ÷ volume', [`(1) ${n(m)} ÷ ${dv}`, `(1) ${n(r)} g/cm³`], u(r, 'g/cm³'), null, g)); } },
       { k: 0, t: 'Motion and forces', b: ['c:L:p-speed', 'd:dt'], f: () => { const v = pick([4, 5, 6, 8]), t = pick([20, 30, 40]), d2 = v * pick([150, 250, 300]);
         return MINI(`A cyclist travels ${v * t} m along a flat road in ${t} s at a steady speed.`,
           SP('c', 'Calculate the speed of the cyclist.\nUse the equation: average speed = distance ÷ time', [`(1) ${v * t} ÷ ${t}`, `(1) ${v} m/s`], u(v, 'm/s')),
@@ -802,6 +843,16 @@ const PPPR = (() => {
           SP('w', 'Explain why the National Grid transmits electricity at a very high potential difference.', ['(1) the current is lower', '(1) so less energy is wasted heating the cables']),
           SP('w', 'Name the type of transformer used to lower the potential difference before electricity reaches homes.', ['(1) step-down transformer'])) }],
     chemistry: [
+      { k: 1, t: 'Rates of reaction and energy changes', b: [], f: () => { const s = pick([1, 2]), ys = [0, 30, 48, 58, 63, 65, 65].map(y => y * s), g = { t: 'graph', xs: [0, 10, 20, 30, 40, 50, 60], ys, xmax: 60, xstep: 10, ymax: 70 * s, ystep: 10 * s, xl: 'time in s', yl: 'volume of gas in cm³' };
+        return MINI('A student adds marble chips to hydrochloric acid and collects the carbon dioxide. The graph shows the results.',
+          SP('c', 'Use the graph to find the total volume of gas made.', [`(1) ${65 * s} cm³`], u(65 * s, 'cm³'), null, g),
+          SP('c', 'Calculate the mean rate of reaction in the first 20 s.\nUse the equation: mean rate = volume of gas ÷ time', [`(1) ${48 * s} ÷ 20`, `(1) ${n(48 * s / 20)} cm³/s`], u(48 * s / 20, 'cm³/s'), null, g),
+          SP('w', 'Explain why the line becomes flat.', ['(1) the reaction has stopped', '(1) because one of the reactants (the acid or the marble) is used up'], null, null, g)); } },
+      { k: 0, t: 'Key concepts in chemistry', b: [], f: () => { const [sh, gp] = pick([[[2, 8, 1], 1], [[2, 8, 7], 7], [[2, 8, 2], 2], [[2, 6], 6], [[2, 8, 8], 0], [[2, 1], 1]]), z = sh.reduce((a, b) => a + b, 0), g = { t: 'shells', sh };
+        return MINI('The diagram shows the electrons in an atom of an element.',
+          SP('w', 'Give the electronic configuration of the atom.', [`(1) ${sh.join('.')}`], null, null, g),
+          SP('c', 'What is the atomic number of the element?', [`(1) ${z}`], num(z, String(z)), null, g),
+          SP('w', 'Which group of the periodic table is the element in? Give a reason.', [`(1) group ${gp}`, `(1) it has ${sh[sh.length - 1]} electron${sh[sh.length - 1] > 1 ? 's' : ''} in its outer shell${gp === 0 ? ' (a full outer shell)' : ''}`], null, null, g)); } },
       { k: 0, t: 'Key concepts in chemistry', b: ['c:massCons', 'w:config', 'w:bondType'], f: () => { const a = pick([1.2, 2.4, 4.8]), b = cl(a * 40 / 24);
         return WHOLE(SP('w', 'This question is about magnesium and magnesium oxide.\nMagnesium has atomic number 12.\nGive the electronic configuration of a magnesium atom.', ['(1) 2.8.2']),
           SP('w', 'Magnesium burns in oxygen to form magnesium oxide.\nDescribe what happens to the electrons when a magnesium atom reacts with an oxygen atom.', ['(1) the magnesium atom loses two electrons', '(1) the oxygen atom gains two electrons', '(1) forming Mg²⁺ and O²⁻ ions']),
@@ -875,6 +926,15 @@ const PPPR = (() => {
           SP('c', `Calculate the relative formula mass of ${f}.\nRelative atomic masses: H = 1, C = 12, O = 16`, [`(1) ${parts}`, `(1) ${mr}`], num(mr)),
           SP('w', `Explain why ${x} has a low boiling point.`, ['(1) the forces between the molecules are weak', '(1) so little energy is needed to overcome them'])); } }],
     biology: [
+      { k: 0, t: 'Key concepts in biology', b: [], f: () => { const o = pick([6, 7, 8]), xs = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], ys = xs.map(p => Math.max(0, Math.round(40 - 4 * (p - o) * (p - o)))), g = { t: 'graph', xs, ys, xmax: 12, xstep: 1, ymax: 45, ystep: 5, xl: 'pH', yl: 'rate of reaction (arbitrary units)' };
+        return MINI('A student measures the rate of an enzyme-controlled reaction at different pH values. The graph shows the results.',
+          SP('c', 'Use the graph to find the optimum pH of the enzyme.', [`(1) pH ${o}`], num(o, String(o)), null, g),
+          SP('w', `Explain why the rate is very low at pH ${o + 3}.`, ['(1) the enzyme is denatured', '(1) the shape of the active site changes', '(1) so the substrate no longer fits the active site'], null, 2, g)); } },
+      { k: 1, t: 'Plant structures and their functions', b: [], f: () => { const s = pick([1, 2]), ys = [60, 34, 20, 12, 8].map(y => y * s), g = { t: 'graph', xs: [10, 20, 30, 40, 50], ys, xmax: 50, xstep: 10, ymax: 70 * s, ystep: 10 * s, xl: 'distance from lamp in cm', yl: 'bubbles per minute', pts: true };
+        return MINI('A student counts the bubbles of oxygen given off by pondweed with a lamp at different distances. The graph shows the results.',
+          SP('c', 'How many bubbles per minute were counted with the lamp 20 cm away?', [`(1) ${34 * s}`], num(34 * s, String(34 * s)), null, g),
+          SP('w', 'Describe the relationship shown by the graph.', ['(1) as the distance increases, the rate of photosynthesis (bubbles per minute) decreases'], null, null, g),
+          SP('w', 'Explain why moving the lamp further away changes the rate of photosynthesis.', ['(1) the light intensity is lower', '(1) light is the limiting factor, so less photosynthesis takes place'], null, null, g)); } },
       { k: 0, t: 'Key concepts in biology', b: ['w:microscope', 'w:plantOnly'], f: () => MINI('A student looks at onion cells with a light microscope.',
           SP('p', 'The student adds a drop of iodine solution to the cells.\nSuggest why.', ['(1) to stain the cells so structures such as the nucleus are easier to see']),
           SP('w', 'Name two structures found in plant cells but not in animal cells.', ['(1) cell wall', '(1) chloroplasts', '(1) (permanent) vacuole'], null, 2)) },
@@ -984,7 +1044,7 @@ const PPPR = (() => {
       let r = null; for (let t = 0; t < 8 && !r; t++) r = s.f();
       if (!r || (r.whole && wholes >= (track === 'maths' ? 2 : 1)) || (!r.whole && minis >= 6)) continue;
       const tag = (r.whole ? 'set' : 'blk') + (id++), ctx = r.ctx ? r.ctx + '\n' : '';
-      const qs = r.parts.map(p => [s.t, ctx + p.q, p.any ? { any: p.s, max: p.any } : p.s, Object.assign(p.a ? { auto: p.a } : {}, r.whole ? { set: tag } : { blk: tag }, p.k ? { pk: p.k } : {})]);
+      const qs = r.parts.map(p => [s.t, ctx + p.q, p.any ? { any: p.s, max: p.any } : p.s, Object.assign(p.a ? { auto: p.a } : {}, r.whole ? { set: tag } : { blk: tag }, p.k ? { pk: p.k } : {}, p.fig ? { fig: p.fig } : {})]);
       const m = qs.reduce((x, q) => x + qMax(q), 0); if (m > left - 10) continue;
       r.whole ? wholes++ : minis++; got += m; left -= m;
       qs.forEach(q => PPP_SEEN.add(q[1])); out.push(...qs.map(q => ({ q, m: qMax(q), k: q[3].pk, b: s.b || [] })));

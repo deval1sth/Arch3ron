@@ -1142,7 +1142,7 @@ function normPaper(p) {
   const prim = x => ['string', 'number', 'boolean'].includes(typeof x);
   const plain = o => Object.fromEntries(Object.entries(obj(o)).filter(([, v]) => prim(v) || (Array.isArray(v) && v.every(prim))).map(([k, v]) => [k, typeof v === 'string' ? s(v, 600) : Array.isArray(v) ? v.slice(0, 12).map(e => typeof e === 'string' ? s(e, 300) : e) : v]));
   const qs = arr(p.qs).slice(0, 150).map(q => { q = arr(q); const x = obj(q[3]);
-    return [s(q[0], 80), s(q[1], 4000), sch(q[2]), Object.fromEntries(Object.entries({ n: s(x.n, 8), sec: s(x.sec, 90), src: Array.isArray(x.src) ? x.src.slice(0, 4).map(v => s(v, 4)) : s(x.src, 4), same: !!x.same, g0: !!x.g0, tid: s(x.tid, 40), auto: x.auto ? plain(x.auto) : null }).filter(([, v]) => v))]; })
+    return [s(q[0], 80), s(q[1], 4000), sch(q[2]), Object.fromEntries(Object.entries({ n: s(x.n, 8), sec: s(x.sec, 90), src: Array.isArray(x.src) ? x.src.slice(0, 4).map(v => s(v, 4)) : s(x.src, 4), same: !!x.same, g0: !!x.g0, tid: s(x.tid, 40), auto: x.auto ? plain(x.auto) : null, fig: x.fig ? plain(x.fig) : null }).filter(([, v]) => v))]; })
     .filter(q => q[0] && q[1] && qMax(q) > 0);
   const ids = arr(p.srcFrom).filter(id => EXAMS.some(e => e.id === id)), pp = obj(p.ppp);
   /* straight from EXAMS, not pppSrc: this runs inside app.js's load(), before paperOf exists, and the throw made the whole save "unreadable" */
@@ -1380,3 +1380,83 @@ Object.assign(PLUSACT, {
     else toast(text);
   }
 });
+
+/* ---------- figures on practice papers (11.13.0, Runo's request) ----------
+   About 1 part in 6 on the real 1SC0 papers is built on a figure ("Figure 3 shows ..."). A question carries a small flat description
+   (numbers and short labels only, so a restored backup cannot inject anything) and this draws it as SVG, on screen and in print.
+   Types: graph (one or two lines or plotted points), circuit (series or parallel), wave (lettered arrows), shells (electron shells),
+   cyl (measuring cylinder readings). Unknown or broken descriptions draw nothing. */
+function figSVG(f) {
+  f = f && typeof f === 'object' ? f : {};
+  const E = s => String(s == null ? '' : s).slice(0, 60).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const N = v => { v = +v; return isFinite(v) ? v : 0; }, A = v => (Array.isArray(v) ? v : []).map(N);
+  const fmt = v => String(Math.round(v * 1000) / 1000);
+  const T = (x, y, s, a = 'middle', sz = 12, extra = '') => `<text x="${fmt(x)}" y="${fmt(y)}" text-anchor="${a}" font-size="${sz}" fill="currentColor" ${extra}>${E(s)}</text>`;
+  const open = (w, h) => `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img" font-family="inherit" stroke-linecap="round" stroke-linejoin="round">`;
+  if (f.t === 'graph') {
+    const xs = A(f.xs), ys = A(f.ys), y2 = A(f.ys2); if (!xs.length || xs.length !== ys.length) return '';
+    const W = 380, H = 260, L = 54, R = 14, Tp = 14, B = 46, xmax = N(f.xmax) || Math.max(...xs), ymax = N(f.ymax) || Math.max(...ys, ...y2), xst = N(f.xstep) || xmax / 5, yst = N(f.ystep) || ymax / 5;
+    if (!(xmax > 0 && ymax > 0 && xst > 0 && yst > 0) || xmax / xst > 30 || ymax / yst > 30) return '';
+    const px = x => L + x / xmax * (W - L - R), py = y => H - B - y / ymax * (H - B - Tp);
+    let s = open(W, H) + '<g stroke="currentColor" stroke-opacity=".18" stroke-width="1">';
+    for (let v = xst; v <= xmax + 1e-9; v += xst) s += `<line x1="${fmt(px(v))}" y1="${fmt(py(0))}" x2="${fmt(px(v))}" y2="${fmt(py(ymax))}"/>`;
+    for (let v = yst; v <= ymax + 1e-9; v += yst) s += `<line x1="${fmt(px(0))}" y1="${fmt(py(v))}" x2="${fmt(px(xmax))}" y2="${fmt(py(v))}"/>`;
+    s += `</g><g stroke="currentColor" stroke-width="1.6" fill="none"><line x1="${L}" y1="${fmt(py(0))}" x2="${fmt(px(xmax))}" y2="${fmt(py(0))}"/><line x1="${L}" y1="${fmt(py(0))}" x2="${L}" y2="${Tp}"/></g>`;
+    for (let v = 0; v <= xmax + 1e-9; v += xst) s += T(px(v), py(0) + 16, fmt(v), 'middle', 11);
+    for (let v = yst; v <= ymax + 1e-9; v += yst) s += T(L - 6, py(v) + 4, fmt(v), 'end', 11);
+    s += T((L + W - R) / 2, H - 8, f.xl, 'middle', 12) + `<text transform="translate(14 ${fmt((Tp + H - B) / 2)}) rotate(-90)" text-anchor="middle" font-size="12" fill="currentColor">${E(f.yl)}</text>`;
+    const line = (ys_, dash) => f.pts ? ys_.map((y, i) => `<path d="M${fmt(px(xs[i]) - 4)} ${fmt(py(y) - 4)}l8 8m0 -8l-8 8" stroke="currentColor" stroke-width="1.8"/>`).join('')
+      : `<polyline points="${ys_.map((y, i) => fmt(px(xs[i])) + ',' + fmt(py(y))).join(' ')}" fill="none" stroke="currentColor" stroke-width="2.4"${dash ? ' stroke-dasharray="6 5"' : ''}/>`;
+    s += line(ys, false); if (y2.length === xs.length) s += line(y2, true);
+    if (f.l1) s += T(W - R - 4, Tp + 12, f.l1 + (f.l2 ? ' (solid)' : ''), 'end', 11) + (f.l2 ? T(W - R - 4, Tp + 27, f.l2 + ' (dashed)', 'end', 11) : '');
+    return s + '</svg>';
+  }
+  if (f.t === 'circuit') {
+    const comps = (Array.isArray(f.c) ? f.c : []).filter(c => c === 'lamp' || c === 'resistor').slice(0, 3), lab = Array.isArray(f.lab) ? f.lab : [];
+    if (!comps.length) return '';
+    const W = 340, H = 220, x0 = 40, x1 = 300, yT = 50, yB = 180, par = f.k === 'parallel';
+    const draw = (c, cx, cy, l) => (c === 'lamp' ? `<circle cx="${cx}" cy="${cy}" r="13" style="fill:var(--card,#fff)" stroke="currentColor" stroke-width="1.8"/><path d="M${cx - 9} ${cy - 9}l18 18m0 -18l-18 18" stroke="currentColor" stroke-width="1.5"/>`
+      : `<rect x="${cx - 20}" y="${cy - 8}" width="40" height="16" style="fill:var(--card,#fff)" stroke="currentColor" stroke-width="1.8"/>`) + (l ? T(cx, cy - 20, l, 'middle', 12, 'font-weight="600"') : '');
+    const meter = (ch, cx, cy) => `<circle cx="${cx}" cy="${cy}" r="13" style="fill:var(--card,#fff)" stroke="currentColor" stroke-width="1.8"/>` + T(cx, cy + 5, ch, 'middle', 13, 'font-weight="700"');
+    let s = open(W, H) + `<g stroke="currentColor" stroke-width="1.8" fill="none">`;
+    if (!par) s += `<path d="M${x0} ${yT}H${x1}V${yB}H${x0}Z"/>`;
+    else { const ys = comps.map((_, i) => yT + i * ((yB - 50 - yT) / Math.max(1, comps.length - 1 || 1))); s += `<path d="M${x0} ${yT}V${yB}H${x1}V${yT}"/>`; ys.forEach(y => { s += `<path d="M${x0} ${y}H${x1}"/>`; }); }
+    s += `</g>`;
+    /* the cell, on the left side */
+    s += `<rect x="${x0 - 14}" y="${(yT + yB) / 2 - 10}" width="28" height="20" style="fill:var(--card,#fff)" stroke="none"/><path d="M${x0 - 12} ${(yT + yB) / 2 - 5}H${x0 + 12}M${x0 - 6} ${(yT + yB) / 2 + 5}H${x0 + 6}" stroke="currentColor" stroke-width="2.2"/>`;
+    if (!par) { comps.forEach((c, i) => { const cx = x0 + (i + 1) * (x1 - x0) / (comps.length + 1); s += draw(c, cx, yT, lab[i]);
+        if (N(f.v) === i + 1) s += `<path d="M${cx - 30} ${yT}V${yT - 32}H${cx - 14}M${cx + 14} ${yT - 32}H${cx + 30}V${yT}" stroke="currentColor" stroke-width="1.6" fill="none"/>` + meter('V', cx, yT - 32); }); }
+    else { const ys = comps.map((_, i) => yT + i * ((yB - 50 - yT) / Math.max(1, comps.length - 1 || 1))); comps.forEach((c, i) => { s += draw(c, (x0 + x1) / 2, ys[i], lab[i]); }); }
+    if (f.a) s += meter('A', (x0 + x1) / 2, yB);
+    return s + '</svg>';
+  }
+  if (f.t === 'wave') {
+    const W = 380, H = 200, y0 = 100, amp = 55, lam = 150, x0 = 30, lab = Array.isArray(f.lab) ? f.lab : ['A', 'B', 'C'];
+    let d = `M${x0} ${y0}`; for (let x = 0; x <= 320; x += 4) d += `L${fmt(x0 + x)} ${fmt(y0 - amp * Math.sin(2 * Math.PI * x / lam))}`;
+    const arrow = (x1_, y1_, x2_, y2_) => `<path d="M${x1_} ${y1_}L${x2_} ${y2_}" stroke="currentColor" stroke-width="1.5"/><path d="M${x1_} ${y1_}l${x2_ === x1_ ? -4 : 6} ${x2_ === x1_ ? 7 : -4}M${x1_} ${y1_}l${x2_ === x1_ ? 4 : 6} ${x2_ === x1_ ? 7 : 4}M${x2_} ${y2_}l${x2_ === x1_ ? -4 : -6} ${x2_ === x1_ ? -7 : -4}M${x2_} ${y2_}l${x2_ === x1_ ? 4 : -6} ${x2_ === x1_ ? -7 : 4}" stroke="currentColor" stroke-width="1.5" fill="none"/>`;
+    const cr = x0 + lam / 4, tr = x0 + 3 * lam / 4;
+    let s = open(W, H) + `<path d="M${x0} ${y0}H${x0 + 330}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="4 4"/><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.4"/>`;
+    s += arrow(cr, y0, cr, y0 - amp) + T(cr + 10, y0 - amp / 2 + 4, lab[0], 'start', 13, 'font-weight="700"');          /* amplitude */
+    s += arrow(cr, y0 - amp - 14, cr + lam, y0 - amp - 14) + T(cr + lam / 2, y0 - amp - 20, lab[1], 'middle', 13, 'font-weight="700"'); /* wavelength */
+    s += arrow(tr + lam, y0 - amp, tr + lam, y0 + amp) + T(tr + lam + 10, y0 + 4, lab[2], 'start', 13, 'font-weight="700"'); /* crest to trough */
+    return s + '</svg>';
+  }
+  if (f.t === 'shells') {
+    const sh = A(f.sh).filter(v => v > 0 && v <= 8).slice(0, 4); if (!sh.length) return '';
+    const W = 240, H = 240, c = 120; let s = open(W, H) + `<circle cx="${c}" cy="${c}" r="16" fill="none" stroke="currentColor" stroke-width="1.8"/>` + T(c, c + 4, f.nuc || '', 'middle', 11);
+    sh.forEach((nE, i) => { const r = 36 + i * 26; s += `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".7"/>`;
+      for (let k = 0; k < nE; k++) { const a = -Math.PI / 2 + 2 * Math.PI * k / nE; s += `<circle cx="${fmt(c + r * Math.cos(a))}" cy="${fmt(c + r * Math.sin(a))}" r="4.5" fill="currentColor"/>`; } });
+    return s + '</svg>';
+  }
+  if (f.t === 'cyl') {
+    const vs = A(f.v).slice(0, 2), mx = N(f.max) || 100, st = N(f.step) || 10; if (!vs.length || !(mx > 0 && st > 0) || mx / st > 25) return '';
+    const W = 120 * vs.length + 40, H = 260, top = 20, bot = 230; let s = open(W, H);
+    vs.forEach((v, i) => { const x = 40 + i * 120, y = l => bot - l / mx * (bot - top);
+      s += `<rect x="${x}" y="${fmt(y(v))}" width="44" height="${fmt(bot - y(v))}" fill="currentColor" fill-opacity=".16"/><path d="M${x} ${top - 6}V${bot}H${x + 44}V${top - 6}" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
+      for (let l = st; l <= mx + 1e-9; l += st) s += `<path d="M${x} ${fmt(y(l))}h${l % (st * 2) < 1e-9 ? 14 : 8}" stroke="currentColor" stroke-width="1"/>` + (l % (st * 2) < 1e-9 ? T(x - 4, y(l) + 4, fmt(l), 'end', 10) : '');
+      s += `<path d="M${x} ${fmt(y(v))}h44" stroke="currentColor" stroke-width="1.8"/>` + (vs.length > 1 ? T(x + 22, bot + 20, i ? 'after' : 'before', 'middle', 11) : ''); });
+    return s + T(W - 6, top, 'cm³', 'end', 10) + '</svg>';
+  }
+  return '';
+}
+function figBox(f) { const s = figSVG(f); if (!s) return null; const d = h('div', { class: 'fig' }); d.innerHTML = s; return d; }
