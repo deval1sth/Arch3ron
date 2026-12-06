@@ -2042,7 +2042,10 @@ const ACT = {
     if (sc > mx) return toast('Score is higher than the total');
     const lost = D.lost.map(l => ({ topic: l.topic.trim(), type: l.type, marks: Math.max(0, +l.marks || 0) })).filter(l => l.topic && l.marks > 0);
     const prevBest = Math.max(-1, ...subjPts(D.subj).map(pctOf)), p = Math.round(sc / mx * 100);
-    S.scores.push({ id: newId(), date: isKey(D.date) ? D.date : dkey(), subj: D.subj, paper: D.paper.trim(), score: sc, max: mx, lost });
+    const date = isKey(D.date) ? D.date : dkey(), ws = S.scores.filter(x => x.qa > 0), mpp = ws.reduce((a, x) => a + x.max, 0) / Math.max(1, ws.reduce((a, x) => a + x.qa, 0)) || 1.8;
+    const qa = Math.max(1, Math.round(mx / mpp)), qr = Math.round(qa * sc / mx); /* a paper done on paper: its questions at your usual marks per part, full marks pro rata */
+    S.scores.push({ id: newId(), date, subj: D.subj, paper: D.paper.trim(), score: sc, max: mx, lost, qa, qr });
+    { const dd = ensureDay(date); dd.qa = (dd.qa || 0) + qa; dd.qr = Math.min(dd.qa, (dd.qr || 0) + qr); } /* answers on that day on Stats; delScore takes them off */
     if (prevBest >= 0 && p > prevBest) { S.stat.improve++; toast(`${p}% · a personal best in ${D.subj}!`, 'big'); } else toast(`${p}% logged. Every paper sharpens you.`);
     CHART.add(D.subj); xp(25);
     DRAFT.score = blankScore(D.subj); render();

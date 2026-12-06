@@ -248,6 +248,19 @@ const pmAdd = line => {
   }
   t.pqa = { at: dkey(), add: added };
 })();
+/* 11.13.3, once: scores you typed in (papers done on paper) count too, onto the paper's date: their questions at your usual marks per
+   part, full marks pro rata. Runs after paperQaBackfill, so a score still without qa is a typed-in one (or a paper that step could
+   not place); generated quick papers already counted each answer. t.pqt keeps what was added to each day. */
+(function typedQaBackfill() {
+  const t = TCD(); if (t.pqt || !t.pqa || normSkipped.some(n => n === 'tc' || n === 'scores' || n === 'days')) return;
+  const FIX = 1796558609000, ws = S.scores.filter(s => s && s.qa > 0), mpp = ws.reduce((a, s) => a + s.max, 0) / Math.max(1, ws.reduce((a, s) => a + s.qa, 0)) || 1.8, added = {};
+  for (const s of S.scores) {
+    if (!s || s.qa > 0 || !(s.max > 0) || !isKey(s.date) || /^(PPP|Generated) .* paper( \(\d+ questions\))?$/.test(s.paper) || (s.id >= FIX && s.mins != null)) continue; /* the last: a paper 11.13.1 counted when saved */
+    const n = Math.max(1, Math.round(s.max / mpp)), r = Math.round(n * Math.min(1, s.score / s.max)), d = ensureDay(s.date), a = added[s.date] = added[s.date] || [0, 0];
+    s.qa = n; s.qr = r; d.qa = (d.qa || 0) + n; d.qr = Math.min(d.qa, (d.qr || 0) + r); a[0] += n; a[1] += r;
+  }
+  t.pqt = { at: dkey(), add: added };
+})();
 const _recordF = record;
 record = function (id, ok, key) {
   const self = DR && DR.q && DR.q.key === key && DR.q.kind === 'def';
