@@ -106,8 +106,10 @@ function buildLesson(lid, focusTopic) {
       steps.push({ k: 'cards', items: its.map(it => [it.p, it.e ? `${it.a}. For example: ${it.e}` : it.a]) });
       /* short answers are typed (recall beats recognition); long ones stay as a choice */
       for (const it of [...its].sort(() => Math.random() - .5)) {
-        const short = T.type === 'recall' && it.a.length <= 20 && it.a.split(' ').length <= 2 && /^[A-Za-z' -]+$/.test(it.a), w = it.a.replace(/[^A-Za-z']/g, '');
-        steps.push({ k: 'ask', q: withId(short ? { kind: 'word', key: it.k, q: it.p, w, show: it.a, hint: `Type it: starts with “${it.a[0]}”, ${w.length} letters`, steps: [`${it.p} → ${it.a}`] } : it.q(), id) });
+        const short = T.type === 'recall' && it.a.length <= 20 && it.a.split(' ').length <= 2 && /^[A-Za-z' -]+$/.test(it.a);
+        /* "It increases": the key word is "increases", and typing the "It" as well is fine too */
+        const core = it.a.replace(/^(it|they|the|a|an|to)\s+(?=\S)/i, ''), w = core.replace(/[^A-Za-z']/g, ''), alt = core !== it.a ? [it.a.replace(/[^A-Za-z']/g, '')] : undefined;
+        steps.push({ k: 'ask', q: withId(short ? { kind: 'word', key: it.k, q: it.p, w, alt, show: it.a, hint: `Type it: starts with “${core[0]}”, ${w.length} letters`, steps: [`${it.p} → ${it.a}`] } : it.q(), id) });
       }
       const seq = SEQS.find(s => s.topic === id); if (seq) steps.push({ k: 'ask', q: orderQ(seq) });
     } else {

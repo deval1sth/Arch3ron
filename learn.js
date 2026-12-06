@@ -1206,8 +1206,8 @@ const LEARN = (() => {
     }
     if (q.kind === 'formula' || q.kind === 'coef') return CHEM.check(q, s);
     if (q.kind === 'word') {
-      const a = s.toLowerCase().replace(/[^a-z']/g, ''), b = q.w.toLowerCase();
-      return { valid: true, ok: a === b || a.replace(/'/g, '') === b.replace(/'/g, '') };
+      const a = s.toLowerCase().replace(/[^a-z']/g, '');
+      return { valid: true, ok: [q.w, ...(q.alt || [])].some(w => { const b = w.toLowerCase(); return a === b || a.replace(/'/g, '') === b.replace(/'/g, ''); }) };
     }
     return { valid: false };
   }
