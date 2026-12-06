@@ -211,6 +211,43 @@ const pmAdd = line => {
   }
   t.pmb = 1;
 })();
+/* 11.13.2, once: answers marked in exam papers and exam-question rounds before they counted on Stats (app.js 11.13.1, check.js 11.13.2)
+   go onto the day they were done. Per part from the review log (late November on). Older papers kept only a total: a practice paper's
+   part count comes from the paper, a PPP paper's from its marks at your own marks per part, with full marks pro rata. Left out: papers
+   whose score you deleted, typed-in scores (no questions to count) and generated quick papers (each answer already counted).
+   Each counted paper keeps qa/qr so deleting it later takes them off again; t.pqa keeps what was added to each day. */
+(function paperQaBackfill() {
+  const t = TCD(); if (t.pqa || normSkipped.some(n => n === 'tc' || n === 'scores' || n === 'days')) return; /* a part left out at boot comes back later: wait for a clean load */
+  const FIX = 1796558609000; /* 11.13.1 went live at 12:03 UTC on 6 Dec 2026: papers saved after this already counted */
+  const keyOf = day => { const g = dkey(new Date(day * 864e5)); return [g, addDays(-1, g), addDays(1, g)].find(x => dayNum(x) === day); };
+  const groups = new Map();
+  for (const line of tcArr('rlog')) {
+    const f = String(line).split(','); if (!/^p:/.test(f[0])) continue;
+    const day = +f[1], g = +f[2], m = +f[3]; if (!(day > 0) || !(m > 0) || !(g >= 0)) continue;
+    const id = f[0].slice(0, f[0].lastIndexOf(':')) + '|' + day, r = groups.get(id) || { day, n: 0, r: 0, got: 0, max: 0, xq: f[0].startsWith('p:xq:') };
+    r.n++; if (g >= m) r.r++; r.got += g; r.max += m; groups.set(id, r);
+  }
+  const papers = [...groups.values()].filter(r => !r.xq), miss = [];
+  for (const s of S.scores) {
+    if (!s || !(s.max > 0) || !isKey(s.date) || /^(PPP|Generated) .* paper( \(\d+ questions\))?$/.test(s.paper)) continue;
+    const day = dayNum(s.date), hit = papers.find(r => !r.s && r.day === day && r.got === s.score && r.max === s.max);
+    if (hit) hit.s = s; else miss.push(s);
+  }
+  const kept = papers.filter(r => r.s), mpp = kept.reduce((a, r) => a + r.max, 0) / Math.max(1, kept.reduce((a, r) => a + r.n, 0)) || 1.8;
+  const added = {}, add = (k, n, r) => { if (!k || !(n > 0)) return; const d = ensureDay(k); d.qa = (d.qa || 0) + n; d.qr = Math.min(d.qa, (d.qr || 0) + r); const a = added[k] = added[k] || [0, 0]; a[0] += n; a[1] += r; };
+  for (const r of groups.values()) {
+    if (r.s) { r.s.qa = r.n; r.s.qr = r.r; if (r.s.id >= FIX) continue; } else if (!r.xq) continue;
+    add(keyOf(r.day), r.n, r.r);
+  }
+  for (const s of miss) {
+    if (s.id >= FIX) continue;
+    const of = String(s.paper).match(/ \((\d+) of \d+ questions\)$/), base = String(s.paper).replace(/ \(\d+ of \d+ questions\)$/, '').replace(/ \(timed\)$/, ''), p = EXAMS.find(x => x.name === base);
+    if (!p && !/^PPP /.test(s.paper)) continue;
+    const n = of ? +of[1] : p ? p.qs.length : Math.max(1, Math.round(s.max / mpp)), r = Math.round(n * Math.min(1, s.score / s.max));
+    s.qa = n; s.qr = r; add(s.date, n, r);
+  }
+  t.pqa = { at: dkey(), add: added };
+})();
 const _recordF = record;
 record = function (id, ok, key) {
   const self = DR && DR.q && DR.q.key === key && DR.q.kind === 'def';

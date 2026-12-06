@@ -210,7 +210,8 @@ function normalize(raw, only, into) {
       id: num(x.id, newId()), date: isKey(x.date) ? x.date : dkey(), subj: str(x.subj, 40), paper: str(x.paper, 160), /* 160: PPP science names run to ~120 with " (timed)" (80 cut the "(timed)" off) */
       score: Math.max(0, +x.score), max: +x.max, ...(num(x.mins) > 0 ? { mins: clamp(Math.round(num(x.mins)), 1, 300) } : {}),
       lost: arr(x.lost).map(obj).map(l => ({ topic: str(l.topic, 60), type: str(l.type || 'Recall', 30), marks: Math.max(0, num(l.marks)) })).filter(l => l.topic && l.marks > 0),
-      tp: arr(x.tp).map(obj).map(t => ({ topic: str(t.topic, 60), got: Math.max(0, num(t.got)), max: Math.max(0, num(t.max)) })).filter(t => t.topic && t.max > 0) }));
+      tp: arr(x.tp).map(obj).map(t => ({ topic: str(t.topic, 60), got: Math.max(0, num(t.got)), max: Math.max(0, num(t.max)) })).filter(t => t.topic && t.max > 0),
+      ...(num(x.qa) > 0 ? { qa: Math.round(num(x.qa)), qr: clamp(Math.round(num(x.qr)), 0, Math.round(num(x.qa))) } : {}) })); /* qa/qr: the answers this paper added to its day on Stats */
   });
   part('exam', ['exam'], () => {
     const ex = obj(r.exam), paper = ex.paper ? normPaper(ex.paper) : EXAMS.find(p => p.id === ex.pid); /* in-progress practice paper */
@@ -1382,8 +1383,9 @@ const EXACT = {
     const timed = !!(E.end || E.timed), self = p.ppp ? pppCheck(p, E) : null;
     const name = p.name + (timed ? ' (timed)' : '') + (n < p.qs.length ? ` (${n} of ${p.qs.length} questions)` : ''), prevBest = Math.max(-1, ...subjPts(p.subj).map(pctOf));
     const used = E.used || (E.end ? Math.max(1, Math.min(p.mins, Math.round((Date.now() - (E.end - p.mins * 60000)) / 60000))) : 0);
-    S.scores.push({ id: newId(), date: dkey(), subj: p.subj, paper: name, score: got, max, mins: used || Math.max(1, Math.round(p.mins * n / p.qs.length)), lost: Object.values(lost), tp: tps }); /* mins: time on the paper, counted as focus time on Stats */
-    { const dd = ensureDay(dkey()), full = p.qs.filter((q, k) => done[k] && qScore(q, E.got[k], E.lv[k]) >= qMax(q)).length; dd.qa = (dd.qa || 0) + n; dd.qr = (dd.qr || 0) + full; } /* paper parts count as answers today on Stats, like drill answers */
+    const fullN = p.qs.filter((q, k) => done[k] && qScore(q, E.got[k], E.lv[k]) >= qMax(q)).length; /* parts with full marks */
+    S.scores.push({ id: newId(), date: dkey(), subj: p.subj, paper: name, score: got, max, mins: used || Math.max(1, Math.round(p.mins * n / p.qs.length)), lost: Object.values(lost), tp: tps, qa: n, qr: fullN }); /* mins: time on the paper, counted as focus time on Stats */
+    { const dd = ensureDay(dkey()); dd.qa = (dd.qa || 0) + n; dd.qr = (dd.qr || 0) + fullN; } /* paper parts count as answers today on Stats, like drill answers; delScore takes them off again */
     if (typeof rlogPush === 'function') p.qs.forEach((q, k) => { if (done[k]) rlogPush(`p:${E.pid}:${k + 1},${today()},${qScore(q, E.got[k], E.lv[k])},${qMax(q)},${String(q[0]).replace(/[,\r\n]+/g, ';')},${timed ? 1 : 0}`); }); /* review log: marks per question */
     if (prevBest >= 0 && pc > prevBest) { S.stat.improve++; toast(`${pc}% · a personal best in ${p.subj}!`, 'big'); } else toast(`${pc}% saved. Every paper sharpens you.`);
     CHART.add(p.subj); xp(25); dayEv('paper');
@@ -2045,7 +2047,12 @@ const ACT = {
     CHART.add(D.subj); xp(25);
     DRAFT.score = blankScore(D.subj); render();
   },
-  delScore(el) { if (!sure('Delete this paper?', el.dataset.id)) return; S.scores = S.scores.filter(s => s.id !== +el.dataset.id); save(); render(); },
+  delScore(el) {
+    if (!sure('Delete this paper?', el.dataset.id)) return;
+    const gone = S.scores.find(s => s.id === +el.dataset.id), d = gone && gone.qa && S.days[gone.date];
+    if (d) { d.qa = Math.max(0, (d.qa || 0) - gone.qa); d.qr = Math.min(d.qa, Math.max(0, (d.qr || 0) - (gone.qr || 0))); } /* its answers leave that day's count on Stats too */
+    S.scores = S.scores.filter(s => s.id !== +el.dataset.id); save(); render();
+  },
   lost2fix(el) {
     S.mistakes.push({ id: newId(), date: dkey(), subj: el.dataset.subj, topic: el.dataset.topic, note: 'From marks to win back', redo: dkey(), fixed: false });
     toast('Added to your fix list'); save(); render();

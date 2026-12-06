@@ -298,6 +298,7 @@ Object.assign(ACT, {
     const done = XQ.res.filter(Boolean), got = done.reduce((a, d) => a + d[0], 0), max = done.reduce((a, d) => a + d[1], 0);
     if (!max) { XQ = null; return go('subject'); }
     const pc = got / max, added = pc < .75 ? addFix(EXAM_LINK[`${XQ_G[XQ.sid]}|${XQ.label}`] || [], `${got}/${max} on ${XQ.label} exam questions`, true) : 0;
+    { const dd = ensureDay(dkey()); dd.qa = (dd.qa || 0) + done.length; dd.qr = (dd.qr || 0) + done.filter(d => d[1] > 0 && d[0] >= d[1]).length; } /* marked exam questions count as answers today on Stats */
     dayEv('xq'); xp(10); save();
     toast(`${got} / ${max} marks on ${XQ.label}${added ? ` · ${added} topic${added > 1 ? 's' : ''} added to your fix queue` : ''}`, 'big');
     XQ = null; go('subject');
