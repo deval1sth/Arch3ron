@@ -1383,6 +1383,7 @@ const EXACT = {
     const name = p.name + (timed ? ' (timed)' : '') + (n < p.qs.length ? ` (${n} of ${p.qs.length} questions)` : ''), prevBest = Math.max(-1, ...subjPts(p.subj).map(pctOf));
     const used = E.used || (E.end ? Math.max(1, Math.min(p.mins, Math.round((Date.now() - (E.end - p.mins * 60000)) / 60000))) : 0);
     S.scores.push({ id: newId(), date: dkey(), subj: p.subj, paper: name, score: got, max, mins: used || Math.max(1, Math.round(p.mins * n / p.qs.length)), lost: Object.values(lost), tp: tps }); /* mins: time on the paper, counted as focus time on Stats */
+    { const dd = ensureDay(dkey()), full = p.qs.filter((q, k) => done[k] && qScore(q, E.got[k], E.lv[k]) >= qMax(q)).length; dd.qa = (dd.qa || 0) + n; dd.qr = (dd.qr || 0) + full; } /* paper parts count as answers today on Stats, like drill answers */
     if (typeof rlogPush === 'function') p.qs.forEach((q, k) => { if (done[k]) rlogPush(`p:${E.pid}:${k + 1},${today()},${qScore(q, E.got[k], E.lv[k])},${qMax(q)},${String(q[0]).replace(/[,\r\n]+/g, ';')},${timed ? 1 : 0}`); }); /* review log: marks per question */
     if (prevBest >= 0 && pc > prevBest) { S.stat.improve++; toast(`${pc}% · a personal best in ${p.subj}!`, 'big'); } else toast(`${pc}% saved. Every paper sharpens you.`);
     CHART.add(p.subj); xp(25); dayEv('paper');
