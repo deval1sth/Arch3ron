@@ -258,8 +258,8 @@ function vReady() {
 function todayBar() {
   const plan = todayTrain().reduce((a, x) => a + x.n, 0), done = setsOn(dkey()), n = Math.min(16, Math.max(plan, done, 1));
   const msg = !plan ? (done ? `${done} bonus set${done > 1 ? 's' : ''} on a rest day` : 'Rest day. A bonus set still counts.')
-    : done >= plan ? (done > plan ? `Plan done, plus ${done - plan} bonus` : 'Plan complete for today') : `${plan - done} to go`;
-  return h('button', { type: 'button', class: 'tbar', 'data-act': 'go', 'data-tab': 'today', 'aria-label': `Today: ${done} of ${plan} sets. ${msg}. Open today's plan` },
+    : done >= plan ? (done > plan ? `Plan done, plus ${done - plan} bonus` : 'Plan complete for today') : ''; /* no counters of what is left (Runo's rule) */
+  return h('button', { type: 'button', class: 'tbar', 'data-act': 'go', 'data-tab': 'today', 'aria-label': `Today: ${done} of ${plan} sets. ${msg ? msg + '. ' : ''}Open today's plan` },
     h('div', { class: 'tb-h' }, h('span', null, 'Today'), h('b', null, `${done} / ${plan} sets`), h('small', null, msg)),
     h('div', { class: 'tb-segs' }, Array.from({ length: n }, (_, i) => h('i', { class: i < Math.min(done, plan) ? 'on' : i < done ? 'bonus' : '' }))));
 }
@@ -526,7 +526,7 @@ function sebSituation() {
     'That is the whole plan done. I would throw you a party, but I only know four people and one of them is a woodlouse called Kevin.',
     'Plan complete. You are now legally allowed to lie on the floor. That is what I do. Every day. Regardless.', 'All sets done. I am celebrating by running in a small circle for no reason. As is rat tradition.');
   else if (n > 0) L.push(`${n} set${s_(n)} done. I am telling Emmanuel. He will pretend not to care. He cares. It eats him up inside.`,
-    `${n} down${plan > n ? `, ${plan - n} to go` : ''}. You are on fire. Not literally. I checked. I am very jumpy about fire.`,
+    `${n} down. You are on fire. Not literally. I checked. I am very jumpy about fire.`,
     `${n} set${s_(n)} already. If revision were cheese, you would be a small block of cheddar by now. Mature cheddar. Respect.`,
     `${n} done. I would high-five you, but my hand is the size of a raisin. Imagine it anyway. Powerful raisin high-five.`);
   else L.push('Emmanuel would have pressed Begin by now. Not that it is a competition. It is, though. It always has been.',

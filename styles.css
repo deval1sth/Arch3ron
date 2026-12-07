@@ -84,7 +84,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .hl-swipe,.hero h1,.focus-title,.rv-in h2,#intro .w1,.wrap-big{text-decoration:underline;text-decoration-color:var(--hl);text-decoration-thickness:.36em;text-underline-offset:-.2em;text-decoration-skip-ink:none}
 
 /* header */
-header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) clamp(16px,4vw,32px) 12px;background:var(--glass);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);border-bottom:1px solid var(--line2);transition:opacity .8s var(--ease)}
+body>header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) clamp(16px,4vw,32px) 12px;background:var(--glass);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);border-bottom:1px solid var(--line2);transition:opacity .8s var(--ease)}
 .logo{display:flex;gap:9px;align-items:center;font-family:var(--head);font-weight:800;letter-spacing:-.015em;font-size:20px;color:var(--y2)}
 .logo svg{width:34px;fill:var(--y)}
 .cd{display:flex;align-items:center;gap:8px}
@@ -103,8 +103,8 @@ nav button.on .i{transform:translateY(-1px) scale(1.1)}
   nav{top:0;right:auto;width:104px;flex-direction:column;justify-content:center;gap:8px;border-top:0;border-right:1px solid var(--line2);padding:80px 12px 20px}
   nav button{flex:none;padding:14px 0}
 }
-body.focusing header,body.focusing nav{opacity:.18}
-body.focusing header:hover,body.focusing nav:hover,body.focusing nav:focus-within{opacity:1}
+body.focusing>header,body.focusing nav{opacity:.18}
+body.focusing>header:hover,body.focusing nav:hover,body.focusing nav:focus-within{opacity:1}
 
 /* layout */
 main{max-width:1120px;margin:0 auto;padding:clamp(16px,3vw,36px) clamp(16px,4vw,32px);outline:none}
@@ -497,18 +497,18 @@ button.lan-chip{font:inherit;font-weight:700;font-size:14px}
 
 /* page transitions (View Transitions API); header and nav stay put */
 main{view-transition-name:page}
-header{view-transition-name:hdr}
+body>header{view-transition-name:hdr}
 nav{view-transition-name:nav}
 ::view-transition-old(root),::view-transition-new(root){animation:none}
-::view-transition-group(page){animation-duration:.45s;animation-timing-function:var(--ease)}
-::view-transition-old(page){animation:pgOutL .26s var(--ease) both}
-::view-transition-new(page){animation:pgInR .46s var(--ease) both}
+::view-transition-group(page){animation-duration:.2s;animation-timing-function:var(--ease)}
+::view-transition-old(page){animation:pgOutL .12s var(--ease) both}
+::view-transition-new(page){animation:pgInR .2s var(--ease) both}
 html[data-dir="back"]::view-transition-old(page){animation-name:pgOutR}
 html[data-dir="back"]::view-transition-new(page){animation-name:pgInL}
-@keyframes pgOutL{to{opacity:0;transform:translateX(-36px) scale(.985)}}
-@keyframes pgOutR{to{opacity:0;transform:translateX(36px) scale(.985)}}
-@keyframes pgInR{from{opacity:0;transform:translateX(44px) scale(.985)}}
-@keyframes pgInL{from{opacity:0;transform:translateX(-44px) scale(.985)}}
+@keyframes pgOutL{to{opacity:0;transform:translateX(-14px)}}
+@keyframes pgOutR{to{opacity:0;transform:translateX(14px)}}
+@keyframes pgInR{from{opacity:0;transform:translateX(18px)}}
+@keyframes pgInL{from{opacity:0;transform:translateX(-18px)}}
 html.vt #view.enter :is(.card,.lcard,.tool,.feat,.quick,.strip,.focus .ring,.begin){animation:none} /* the page slide is the transition; a second per-card fade made content vanish mid-slide */
 .banner.motion{background:var(--y-soft);border-color:var(--line)}.banner.motion .i{color:var(--y)}.banner.motion .row{margin-top:10px}
 /* narrow phones: keep header and the 5-tab nav inside the screen */
@@ -995,7 +995,7 @@ kbd{flex:none;min-width:72px;text-align:center;padding:4px 8px;border-radius:8px
 
 /* Exam hall */
 body.hall{padding-left:0;padding-right:0}
-body.hall header,body.hall nav,body.hall #side,body.hall .seb,body.hall .backlink{display:none !important}
+body.hall>header,body.hall nav,body.hall #side,body.hall .seb,body.hall .backlink{display:none !important}
 body.hall main{max-width:1180px;padding-top:30px}
 #hall-bg{position:fixed;inset:0;z-index:0;opacity:.16;pointer-events:none;filter:blur(1.5px);-webkit-mask-image:linear-gradient(to bottom,transparent 30%,#000 62%);mask-image:linear-gradient(to bottom,transparent 30%,#000 62%)} /* the students and your desk at the edges, never behind the questions' text */
 body.hall main{position:relative;z-index:1}

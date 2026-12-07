@@ -79,7 +79,7 @@ function activityCard(P, R, st) {
     const d = st.per[0];
     return card('Today against your plan', h('span', { class: 'muted' }, `${d.sets} of ${d.plan} sets`),
       bar(d.plan ? d.sets / d.plan * 100 : d.sets ? 100 : 0),
-      h('p', { class: 'muted xs' }, !d.plan ? 'No sets planned today. Anything you do is a bonus.' : d.sets >= d.plan ? 'Plan done for today. Anything more is a bonus.' : `${d.plan - d.sets} to go. One set is 25 minutes, then a 5-minute break.`));
+      h('p', { class: 'muted xs' }, !d.plan ? 'No sets planned today. Anything you do is a bonus.' : d.sets >= d.plan ? 'Plan done for today. Anything more is a bonus.' : 'One set is 25 minutes, then a 5-minute break.'));
   }
   let cols;
   if (P === 'all') {

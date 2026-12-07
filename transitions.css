@@ -11,7 +11,7 @@
   will-change:transform,width;z-index:0;pointer-events:none}
 
 /* Transitions.dev — Texts reveal (staggered blur-up on headings when a screen opens) */
-:root{--stagger-dur:550ms;--stagger-distance:12px;--stagger-stagger:60ms;--stagger-blur:4px;--stagger-ease:cubic-bezier(0.22,1,0.36,1)}
+:root{--stagger-dur:300ms;--stagger-distance:8px;--stagger-stagger:40ms;--stagger-blur:2px;--stagger-ease:cubic-bezier(0.22,1,0.36,1)}
 .t-stagger>*{opacity:0;transform:translateY(var(--stagger-distance));filter:blur(var(--stagger-blur));
   transition:opacity var(--stagger-dur) var(--stagger-ease),transform var(--stagger-dur) var(--stagger-ease),filter var(--stagger-dur) var(--stagger-ease);
   will-change:transform,opacity,filter}

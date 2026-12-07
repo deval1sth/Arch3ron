@@ -632,7 +632,7 @@ function missionFor(label) {
   return sw ? { id: 'drill', subj: sw.to, title: `${TRACK_NAME(sw.to)} practice`, steps: PRACTISE_STEPS, swap: sw.msg, from: label } : M;
 }
 /* the name of what a set is actually about once any swap is applied; every screen uses this, so they agree */
-const setTitle = label => { const M = missionFor(label); return M.swap ? TRACK_NAME(M.subj) : label; };
+const setTitle = label => { const M = missionFor(label); return (M.swap ? TRACK_NAME(M.subj) : label).replace(/5-a-day/g, '5\u2011a\u2011day'); }; /* non-breaking hyphens: the title never splits as "5-a-" / "day" */
 function swapFor(tr) {
   const subj = trackSubj(tr === 'science' ? 'biology' : tr);
   /* A subject nobody has touched for a week takes the set, but only from whichever subject has had the most practice this week,
