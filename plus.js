@@ -1058,8 +1058,8 @@ function pppBuild(track, k) {
     PPP_CAP = Math.max(6, Math.round(2 * left / Math.max(1, new Set(ids.map(id => pppFam(track, id))).size)));
     /* Maths: Foundation from the 51 real AQA papers (11.11.0); Higher weighted to the AQA Higher specification (11.14.0) */
     if (track === 'maths' && typeof PPPR !== 'undefined') { items.push(...PPPR.fill(left, noCalc, items, used, sp.minM || 0, tierFor('Maths') === 'H')); left = 0; }
-    /* Foundation Physics: Edexcel topic marks and question kinds from 15 real papers (pppreal.js, 11.11.2) */
-    if (PPP_SCIENCE.has(track) && typeof PPPR !== 'undefined' && tierFor(trackSubj(track)) !== 'H') { items.push(...PPPR.fillPhys(k, left, items, used, track)); left = 0; }
+    /* Science: Edexcel topic marks and question kinds from real Foundation papers (11.11.2); Higher adds the HT-only content (11.14.1) */
+    if (PPP_SCIENCE.has(track) && typeof PPPR !== 'undefined') { items.push(...PPPR.fillPhys(k, left, items, used, track, tierFor(trackSubj(track)) === 'H')); left = 0; }
     for (let guard = 0; left > 0 && ids.length && guard < 200; guard++) { const bq = pppBank(ids, used, track, left, noCalc); if (!bq) break; bq[0] = clus(bq[3].tid); items.push({ q: bq, m: qMax(bq) }); left -= qMax(bq); }
     if (sp.sec.length > 1) { if (!sp.keepOrder) items.sort((a, b) => !!a.q[2].lv - !!b.q[2].lv || a.m - b.m); items.forEach(it => push(it.q, 's' + si, title)); return; }
     /* one section: group parts into numbered questions by topic, like a real paper */

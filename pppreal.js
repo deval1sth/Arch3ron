@@ -359,6 +359,11 @@ const PPPR = (() => {
     for (const it of c) if (claim(it)) break;
     return out;
   }
+  /* ---------- Higher-only Combined Science content (11.14.1) ----------
+     Edexcel 1SC0 Higher papers cover the same topics as Foundation (same topic marks per paper), plus the Higher-only (HT) points below.
+     shortcut: topic and kind weights come from the real Foundation papers; re-rate from real Higher papers if they are ever catalogued. */
+  const HI_SCI = { 'Motion and forces': ['c:L:p-momentum', 'c:momForce'], 'Key concepts in chemistry': ['c:moles', 'c:reactMass'],
+    'Animal coordination, control and homeostasis': ['w:thyroxine', 'w:adrenaline', 'w:clomifene'] };
   /* ---------- Edexcel Combined Science Physics (1PF / 2PF), 11.11.2 ----------
      Built from ChatGPT's re-tag of 15 real papers (science-patterns-work/topic-weights.tsv, question_part_index_v2.tsv).
      Real papers per 60 marks: Paper 1 about 18 calculation, 21 short written, 13 data/graph, 5 practical; Paper 2 about 23, 16, 12, 5;
@@ -441,6 +446,8 @@ const PPPR = (() => {
   };
   /* Physics families: heading (Edexcel topic), marks per real paper (topic-weights.tsv, 1PF from 7 readable papers, 2PF from 8), sources.
      Source = kind:name, kind c calculation, w short written, d data/table, p practical method, m multiple choice; 'L:' = Learn bank topic. */
+  P.momForce = () => { const m = pick([800, 1000, 1200, 1500]), v1 = pick([10, 15, 20, 25]), v2 = 0, t = pick([2, 4, 5, 10]), F = cl(m * (v1 - v2) / t);
+    return PQ(`A car of mass ${m} kg is travelling at ${v1} m/s. It brakes and stops in ${t} s.\nCalculate the average braking force.\nUse the equation: force = change in momentum ÷ time`, [`(1) change in momentum = ${m} × ${v1} (= ${m * v1} kg m/s)`, `(1) ${m * v1} ÷ ${t}`, `(1) ${n(F)} N`], u(F, 'N')); };
   const PHYS = [
     [['Key concepts of physics', 10.9, ['w:units', 'w:si:1', 'w:vector']], ['Motion and forces', 16.3, ['c:L:p-speed', 'c:L:p-accel', 'c:L:p-weight', 'c:L:p-newton2', 'd:dt', 'd:acc', 'w:stopping', 'c:resultant', 'm:L:q2-p-forces']],
       ['Conservation of energy', 9.0, ['c:L:p-ke', 'c:L:p-gpe', 'c:eff', 'w:stores', 'w:insulate', 'm:L:q2-p-energy']], ['Waves', 11.1, ['c:L:p-wave', 'c:wspeed', 'w:wtype', 'w:wdef', 'p:ripple']],
@@ -468,8 +475,8 @@ const PPPR = (() => {
   /* sources that ask the same skill count as one (two half-life sums, two speed sums, ...) */
   const SAME = { 'd:half': 'half', 'd:halfTable': 'half', 'c:L:p-speed': 'speed', 'd:dt': 'speed', 'c:L:p-accel': 'acc', 'd:acc': 'acc', 'c:L:p-wave': 'wave', 'c:wspeed': 'wave',
     'c:L:p-ohm': 'ohm', 'd:resTab': 'ohm', 'c:L:p-spring': 'spring', 'd:springTab': 'spring', 'c:L:p-power-vi': 'pow', 'c:L:p-power-ir': 'pow', 'c:L:p-energy-pt': 'eq', 'c:L:p-energy-qv': 'eq' };
-  function fillPhys(k, left, items, used, track = 'physics') {
-    const fams = (track === 'chemistry' ? CHEM : track === 'biology' ? BIO : PHYS)[k], tot = fams.reduce((a, f) => a + f[1], 0), total = left + items.reduce((a, it) => a + it.m, 0);
+  function fillPhys(k, left, items, used, track = 'physics', hi = false) {
+    const fams = (track === 'chemistry' ? CHEM : track === 'biology' ? BIO : PHYS)[k].map(f => hi && HI_SCI[f[0]] ? [f[0], f[1], [...f[2], ...HI_SCI[f[0]]]] : f), tot = fams.reduce((a, f) => a + f[1], 0), total = left + items.reduce((a, it) => a + it.m, 0);
     const got = new Map(fams.map(f => [f[0], 0])), kg = { c: 0, w: 0, d: 0, p: 0, m: 0 }, kt = (track === 'chemistry' ? CKIND : track === 'biology' ? BKIND : PKIND)[k], ksum = Object.values(kt).reduce((a, b) => a + b), out = [];
     for (const it of items) { if (got.has(it.q[0])) got.set(it.q[0], got.get(it.q[0]) + it.m); if (!it.q[2].lv) kg.w += it.m; }
     const bankTotal = total - items.filter(it => it.q[2].lv).reduce((a, it) => a + it.m, 0);
@@ -577,6 +584,11 @@ const PPPR = (() => {
         ['Name the piece of apparatus used to collect and measure the volume of a gas.', 'gas syringe']]); return PQ(q, [`(1) ${a}`]); }
   };
   /* Chemistry families: heading (Edexcel topic), corrected marks per real paper, sources (kinds as for Physics) */
+  Object.assign(C, {
+    moles() { const [x, f, mr] = pick([['water', 'H₂O', 18], ['carbon dioxide', 'CO₂', 44], ['sodium hydroxide', 'NaOH', 40], ['calcium carbonate', 'CaCO₃', 100], ['magnesium oxide', 'MgO', 40]]), k = pick([0.1, 0.2, 0.25, 0.5, 1.5, 2]), m = cl(k * mr);
+      return PQ(`Calculate the number of moles in ${n(m)} g of ${x}, ${f}.\nRelative formula mass (Mr) of ${f} = ${mr}`, [`(1) ${n(m)} ÷ ${mr}`, `(1) ${n(k)} mol`], u(k, 'mol')); },
+    reactMass() { const k = pick([0.1, 0.2, 0.25, 0.5]), m = cl(k * 100), o = cl(k * 56);
+      return PQ(`Calcium carbonate decomposes when heated: CaCO₃ → CaO + CO₂\nCalculate the mass of calcium oxide made from ${n(m)} g of calcium carbonate.\nRelative formula masses (Mr): CaCO₃ = 100, CaO = 56`, [`(1) moles of CaCO₃ = ${n(m)} ÷ 100 = ${n(k)}`, `(1) 1 : 1 ratio, so ${n(k)} mol of CaO`, `(1) ${n(k)} × 56 = ${n(o)} g`], u(o, 'g')); } });
   const CHEM = [
     [['Key concepts in chemistry', 25.1, ['c:L:cc-mr', 'c:L:cc-pct', 'c:L:cc-conc', 'c:massCons', 'c:empirical', 'w:particles', 'w:config', 'w:groupPeriod', 'w:isotope', 'w:bonding', 'w:bondType', 'w:metalProps', 'w:L:ce-formula', 'w:L:ce-balance', 'm:L:c-atoms']],
       ['States of matter and mixtures', 7.6, ['w:states', 'w:particleDesc', 'w:separate', 'w:pure', 'd:L:cc-rf', 'p:chromPrac', 'w:L:c-separation']], ['Chemical changes', 22.4, ['w:indicator', 'w:ph', 'd:phTable', 'w:salt', 'w:gasTest', 'w:electrolysis', 'p:saltPrac', 'w:L:ce-word', 'm:L:c-reactions']],
@@ -665,6 +677,10 @@ const PPPR = (() => {
     potometer() { return PQ('Describe how a student could use a potometer to investigate the effect of wind on the rate of transpiration.', ['(1) set up the potometer with a leafy shoot cut under water (no air bubbles)', '(1) measure how far the air bubble moves in a set time', '(1) repeat with a fan on to make wind, keeping temperature and light the same', '(1) repeat each condition and calculate a mean rate'], null, 3); },
     eutro() { return PQ('Fertiliser runs off fields into a lake.\nExplain why fish in the lake may die.', ['(1) algae grow quickly and block the light', '(1) plants underneath die and are decomposed by bacteria', '(1) the bacteria use up the oxygen in the water'], null, 3); }
   };
+  Object.assign(B, {
+    thyroxine() { return PQ('Explain how negative feedback keeps the level of thyroxine in the blood constant.', ['(1) when the thyroxine level is low, the hypothalamus releases TRH', '(1) TRH makes the pituitary gland release TSH', '(1) TSH makes the thyroid gland release thyroxine', '(1) when the thyroxine level is high, the release of TRH (and so TSH) is inhibited'], null, 3); },
+    adrenaline() { return PQ('Explain how adrenaline prepares the body for fight or flight.', ['(1) increases heart rate', '(1) increases blood pressure', '(1) increases blood flow to the muscles', '(1) raises blood glucose (the liver turns glycogen into glucose)'], null, 3); },
+    clomifene() { return PQ('Explain how clomifene therapy can help a woman who does not ovulate to become pregnant.', ['(1) it increases the release of FSH and LH', '(1) so eggs mature and are released (ovulation)']); } });
   const BIO = [
     [['Key concepts in biology', 23.2, ['w:organelle', 'w:plantOnly', 'w:prokaryote', 'c:magnify', 'c:L:bc-mag', 'w:microscope', 'w:enzyme', 'd:enzData', 'w:digest', 'w:transport', 'd:osmoData', 'c:L:bc-osmosis', 'p:foodTest', 'p:enzPrac', 'm:L:b-cells']],
       ['Cells and control', 4.2, ['w:mitosis', 'w:stem', 'w:reflex', 'm:L:b-nerves']], ['Genetics', 9.4, ['w:meiosis', 'w:dna', 'c:cross', 'w:terms', 'm:L:b-genes']],
@@ -684,7 +700,7 @@ const PPPR = (() => {
     }
     for (const [h, , , , srcs] of FAM_H) for (const sn of srcs) if (sn.startsWith('L:') ? !LEARN.TOPIC[sn.slice(2)] : !G[sn]) bad.push([h, 'missing Higher source', sn]);
     /* physics: every family source must exist and build, schemes use (1) per point */
-    for (const fams of [...PHYS, ...CHEM, ...BIO]) for (const [h, , srcs] of fams) for (const s of srcs) {
+    for (const fams of [...PHYS, ...CHEM, ...BIO, [...Object.entries(HI_SCI).map(([h, srcs]) => [h, 0, srcs])]]) for (const [h, , srcs] of fams) for (const s of srcs) {
       const name = s.slice(2); if (name.startsWith('L:')) { if (!LEARN.TOPIC[name.slice(2)]) bad.push([h, 'missing bank topic', name]); continue; }
       const [fn, arg] = name.split(':'), gf = P[fn] || C[fn] || B[fn]; if (!gf) { bad.push([h, 'missing generator', fn]); continue; }
       for (let i = 0; i < n / 10; i++) { let g; try { g = gf(arg); } catch (e) { bad.push([fn, 'threw', e.message]); break; } if (!g) continue;
