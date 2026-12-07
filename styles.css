@@ -953,7 +953,6 @@ html.rm .seb-rat *,html.rm .seb-rat{animation:none!important}
 @media (min-width:1100px){
   .stack.dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;max-width:1120px;margin-inline:auto}
   .dash>.hero,.dash>.ptabs,.dash>.tools,.dash>.report,.dash>.card:has(#ch),.dash>.ppp-loop{grid-column:1/-1}
-  .mockhub>:nth-child(2),.mockhub>:nth-child(3){grid-column:1}.mockhub>:nth-child(4){grid-column:2;grid-row:2/span 2}
   .dash>.tools{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 
@@ -969,6 +968,7 @@ html.rm .seb-rat *,html.rm .seb-rat{animation:none!important}
 #side{display:none}
 @media (min-width:1360px){
   body.has-side{padding-right:300px}
+  body.has-side>header{margin-right:-300px} /* the header stays full width above the panel, so its line runs edge to edge */
   #side{display:flex;flex-direction:column;gap:14px;position:fixed;top:84px;right:20px;width:262px;max-height:calc(100vh - 104px);overflow:auto;padding:18px;border-radius:var(--r);border:1px solid var(--line2);background:var(--card);box-shadow:var(--shadow);z-index:9}
 }
 #side .eyebrow{margin:0}
@@ -1169,6 +1169,7 @@ html.rm .bd-pen{display:none}
 @media (min-width:1100px){
   :root{--dock-w:clamp(320px,27vw,460px)}
   body.has-dock{padding-right:calc(var(--dock-w) + 32px)}
+  body.has-dock>header{margin-right:calc(-1 * (var(--dock-w) + 32px))}
   body.has-dock main{max-width:none}
   #dock{display:flex;flex-direction:column;gap:14px;position:fixed;top:84px;right:20px;bottom:20px;width:var(--dock-w);z-index:9}
   .dock-board{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -1289,7 +1290,7 @@ html.su-open{overflow:hidden}
 .dots5{display:inline-flex;gap:5px}.dots5 i{width:10px;height:10px;border-radius:50%;background:var(--line);transition:background .2s}.dots5 i.on{background:var(--y)}
 
 /* Mocks hub orb ring (plus.js mockOrbs) */
-.orbhub{position:relative;width:min(100%,760px);aspect-ratio:1.3;margin:4px auto 10px;grid-column:1/-1}
+.orbhub{position:relative;width:min(100%,760px);aspect-ratio:1.3;margin:4px auto 34px;grid-column:1/-1}
 .orb-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:orbFade .6s var(--ease) .45s both}
 .orb-lines polygon{fill:none;stroke:var(--line);stroke-width:1.4;stroke-dasharray:2 5;vector-effect:non-scaling-stroke}
 .orb-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:36%;text-align:center;animation:orbFade .5s var(--ease) both}
@@ -1315,7 +1316,7 @@ html.su-open{overflow:hidden}
 .orbhub.many .orb small{display:none}
 }
 .orb b{font-family:var(--head);font-size:15px;font-weight:700;letter-spacing:-.01em}
-.orb small{color:var(--m);font-size:11.5px;line-height:1.3;max-width:150px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.orb small{color:var(--m);font-size:11.5px;line-height:1.3;max-width:170px;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .orb:hover .orb-ball,.orb:focus-visible .orb-ball{transform:scale(1.07);box-shadow:0 0 34px color-mix(in srgb,var(--c) 45%,transparent)}
 @keyframes orbIn{from{opacity:0;scale:.35}to{opacity:1;scale:1}}
 @keyframes orbFade{from{opacity:0}to{opacity:1}}

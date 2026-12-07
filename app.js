@@ -953,7 +953,6 @@ function dailyQ(track, day = dkey()) {
 }
 /* true / false once answered that day, null before */
 const dailyMark = (track, day = dkey()) => { const x = (dailyMarks(S.dailyLog[day]) || []).find(m => m.t === track); return x ? x.s : null; };
-const dailyDoneToday = () => dailyTracks().every(t => dailyMark(t) !== null);
 /* opt-in (Archive page): days in a row with at least one answer, ending today, or yesterday while today is still open; a gap just starts it again */
 const dailyRun = () => { let n = 0, k = dkey() in S.dailyLog ? dkey() : addDays(-1); while (k in S.dailyLog) { n++; k = addDays(-1, k); } return n; };
 const dailyRunTxt = () => S.dailyStreak && dailyRun() > 1 ? ` · ${dailyRun()} days in a row` : '';
@@ -1401,7 +1400,6 @@ const EXACT = {
 const MUST4 = new Set(['pct-of', 'pct-incdec', 'frac-of', 'ratio-share', 'solve-1', 'expand', 'substitute', 'area', 'angles', 'averages', 'prob', 'rounding', 'negatives', 'bidmas', 'sdt', 'nth-term', 'pythag', 'circles']);
 let MPRES = null, GP_LEN = 40; /* generated paper length: full length by default, since more questions make the grade more reliable */
 const trackSubj = t => (LEARN.SUBJECTS.find(x => x.id === t) || { subj: 'Maths' }).subj;
-const makeMathsPaper = (n = 20) => makePaper('maths', n);
 /* a fresh auto-marked paper for any subject: Maths is calculations only; others skip definitions (those are self-marked) */
 function makePaper(track = 'maths', n = 20) {
   const ids = topicsFor(track).filter(id => track === 'maths' ? LEARN.TOPIC[id].type === 'calc' : true); /* definitions come as multiple choice, so they mark themselves */

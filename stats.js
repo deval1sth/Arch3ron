@@ -103,7 +103,7 @@ function activityCard(P, R, st) {
     h('div', { class: 'wk-key muted xs' }, h('span', { class: 'k done' }), 'sets done', h('span', { class: 'k plan' }), 'planned'));
 }
 function gradesTable(st) {
-  const rows = SUBJ.map(s => {
+  const rows = (m => m.length ? m : SUBJ)(SUBJ.filter(s => mySubjects().some(x => x.subj === s))).map(s => { /* only your subjects, as on Predicted grades */
     const p = predict(s), g = S.grades[s] || {}, rep = String(g.cur || (REPORT[s] || ['–'])[0]), aim = aimOf(s), mine = st.papers.filter(x => x.subj === s);
     return { s, rep, p, aim, mine, avg: mine.length ? Math.round(mine.reduce((a, x) => a + pctOf(x), 0) / mine.length) : null };
   });
@@ -166,7 +166,7 @@ function recordsCard() {
 function vNumbers() {
   const P = STAT_PERIODS.some(x => x[0] === STAT_P) ? STAT_P : 'week', R = statRange(P), st = statsFor(R.from, R.to), pv = R.prev && statsFor(R.prev[0], R.prev[1]);
   const sk = streaks(), rd = readiness(), rdWas = readyBefore(R.from), label = STAT_PERIODS.find(x => x[0] === P)[2];
-  const span = P === 'day' ? fmtDate(R.to) : P === 'all' ? `since ${fmtDate(R.from)}` : `${fmtDate(R.from)} to ${fmtDate(R.to)}`;
+  const span = P === 'day' ? fmtDate(R.to) : P === 'all' ? `since ${fmtDate(R.from)}` : R.from === R.to ? `${fmtDate(R.from)} so far` : `${fmtDate(R.from)} to ${fmtDate(R.to)}`; /* Monday's week is one day: not "7 Dec to 7 Dec" */
   const empty = !st.sets && !st.qa && !st.papers.length;
   return h('div', { class: 'stack numbers' },
     hero('Stats', 'Your numbers', `${label}: ${span}.`),

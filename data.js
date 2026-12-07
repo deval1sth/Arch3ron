@@ -19,7 +19,6 @@ const DEFAULT_PLAN = {
 };
 
 const FINISHERS = ['Corbettmaths 5-a-day (Foundation)', '15 min flashcards', 'Homework done the day it was set'];
-const RANKS = ['Initiate', 'Night Owl', 'Shadow', 'Sentinel', 'Warden', 'Legend'];
 const INT = [0, 1, 2, 4, 8, 16];
 const QTYPES = ['Recall', 'Calculation', 'Extended writing', 'Data / graphs', 'Application', 'Exam technique', 'Ran out of time'];
 
