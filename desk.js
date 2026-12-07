@@ -144,7 +144,7 @@ function paintSide() {
   paintDock();
   let el = document.getElementById('side');
   /* the dock and the desk's own session column replace the Today panel, so the timer is never on screen twice */
-  const want = !HALL && TAB !== 'home' && matchMedia('(min-width: 1360px)').matches && !document.body.classList.contains('has-dock') && !document.querySelector('#view .desk');
+  const want = !HALL && !['home', 'today'].includes(TAB) && matchMedia('(min-width: 1360px)').matches && !document.body.classList.contains('has-dock') && !document.querySelector('#view .desk');
   document.body.classList.toggle('has-side', want);
   if (!want) { el?.remove(); return; }
   if (!el) { el = h('aside', { id: 'side', 'aria-label': 'Today' }); document.body.append(el); }

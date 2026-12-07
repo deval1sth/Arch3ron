@@ -160,8 +160,10 @@ main{max-width:1120px;margin:0 auto;padding:clamp(16px,3vw,36px) clamp(16px,4vw,
 .btn:disabled{opacity:.3;cursor:default;transform:none}
 
 .chips{display:flex;gap:8px;flex-wrap:wrap}
+.card p.muted + :is(.chips,.row){margin-top:12px} /* a little air between a setting's description and its buttons */
 .chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:2px 4px 6px;scroll-snap-type:x proximity;mask-image:linear-gradient(90deg,#000 90%,transparent)}
 .chips.scroll::-webkit-scrollbar{display:none}
+@media (min-width:1100px) and (pointer:fine){.chips.scroll{flex-wrap:wrap;overflow:visible;mask-image:none}} /* with a mouse, sideways-scrolling chips hid the last subject behind a fade: wrap them instead */
 .chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:7px 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);white-space:nowrap;cursor:pointer;font-size:14px;font-weight:700;scroll-snap-align:start;transition:background .2s var(--ease),color .2s,border-color .2s,transform .2s var(--ease)}
 .chip:hover{border-color:rgba(var(--y-rgb),.45)}
 .chip:active{transform:scale(.96)}
@@ -500,15 +502,21 @@ main{view-transition-name:page}
 body>header{view-transition-name:hdr}
 nav{view-transition-name:nav}
 ::view-transition-old(root),::view-transition-new(root){animation:none}
-::view-transition-group(page){animation-duration:.2s;animation-timing-function:var(--ease)}
-::view-transition-old(page){animation:pgOutL .12s var(--ease) both}
-::view-transition-new(page){animation:pgInR .2s var(--ease) both}
-html[data-dir="back"]::view-transition-old(page){animation-name:pgOutR}
-html[data-dir="back"]::view-transition-new(page){animation-name:pgInL}
-@keyframes pgOutL{to{opacity:0;transform:translateX(-14px)}}
-@keyframes pgOutR{to{opacity:0;transform:translateX(14px)}}
-@keyframes pgInR{from{opacity:0;transform:translateX(18px)}}
-@keyframes pgInL{from{opacity:0;transform:translateX(-18px)}}
+::view-transition-group(page){animation-duration:.26s;animation-timing-function:var(--ease)}
+/* into a page: the new one glides in from the right over the old, which eases back and fades (a phone-style push); Back reverses it */
+::view-transition-old(page){animation:pgOutL .2s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(page){animation:pgInR .26s var(--ease) both}
+html[data-dir="back"]::view-transition-old(page){animation:pgOutR .18s cubic-bezier(.4,0,1,1) both}
+html[data-dir="back"]::view-transition-new(page){animation:pgInL .26s var(--ease) both}
+/* tab to tab: no sideways travel, just a quick cross-fade with a slight lift, so switching tabs feels instant */
+html[data-dir="tab"]::view-transition-old(page){animation:pgFade .12s linear both}
+html[data-dir="tab"]::view-transition-new(page){animation:pgRise .22s var(--ease) both}
+@keyframes pgOutL{to{opacity:0;transform:translateX(-24px)}}
+@keyframes pgOutR{to{opacity:0;transform:translateX(24px)}}
+@keyframes pgInR{from{opacity:0;transform:translateX(40px)}}
+@keyframes pgInL{from{opacity:0;transform:translateX(-40px)}}
+@keyframes pgFade{to{opacity:0}}
+@keyframes pgRise{from{opacity:0;transform:translateY(8px)}}
 html.vt #view.enter :is(.card,.lcard,.tool,.feat,.quick,.strip,.focus .ring,.begin){animation:none} /* the page slide is the transition; a second per-card fade made content vanish mid-slide */
 .banner.motion{background:var(--y-soft);border-color:var(--line)}.banner.motion .i{color:var(--y)}.banner.motion .row{margin-top:10px}
 /* narrow phones: keep header and the 5-tab nav inside the screen */
@@ -681,6 +689,7 @@ a.btn{color:inherit;text-decoration:none}
 .rules{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .rules li{display:flex;gap:12px;align-items:flex-start}.rules .i{flex:none;color:var(--y);margin-top:2px}
 .btn.wide{width:100%;max-width:420px}
+.t-acc .btn.wide,form .btn.wide{max-width:none} /* a form's submit button spans the form, not two thirds of it */
 
 .mockbar{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:9;padding:10px 16px 12px;border-radius:var(--r-sm);background:var(--glass);border:1px solid rgba(var(--y-rgb),.3);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow-up)}
 .mb-row{display:flex;align-items:baseline;gap:10px}
@@ -1291,13 +1300,13 @@ html.su-open{overflow:hidden}
 
 /* Mocks hub orb ring (plus.js mockOrbs) */
 .orbhub{position:relative;width:min(100%,760px);aspect-ratio:1.3;margin:4px auto 34px;grid-column:1/-1}
-.orb-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:orbFade .6s var(--ease) .45s both}
+.orb-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:orbFade .4s var(--ease) .2s both}
 .orb-lines polygon{fill:none;stroke:var(--line);stroke-width:1.4;stroke-dasharray:2 5;vector-effect:non-scaling-stroke}
-.orb-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:36%;text-align:center;animation:orbFade .5s var(--ease) both}
+.orb-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:36%;text-align:center;animation:orbFade .3s var(--ease) both}
 .orb-bat svg{width:min(150px,80%);height:auto;fill:var(--y);filter:drop-shadow(0 0 22px rgba(var(--y-rgb),.35))}
 .orb-core h1{font:600 clamp(30px,4.4vw,44px)/1.05 Georgia,"Times New Roman",serif;margin:6px 0 4px;color:var(--y2);letter-spacing:-.01em}
 .orb-core p{margin:0;color:var(--m);font-size:13px}
-.orb{position:absolute;transform:translate(-50%,-38px);width:150px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;border:0;background:none;color:var(--t);font:inherit;text-align:center;cursor:pointer;animation:orbIn .45s var(--spring) calc(.12s + var(--i) * 60ms) both}
+.orb{position:absolute;transform:translate(-50%,-38px);width:150px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;border:0;background:none;color:var(--t);font:inherit;text-align:center;cursor:pointer;animation:orbIn .34s var(--spring) calc(.04s + var(--i) * 30ms) both}
 .orb-ball{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;color:var(--c);margin-bottom:5px;
   background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 22%,var(--card)),color-mix(in srgb,var(--c) 9%,var(--card)) 70%);
   border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);box-shadow:0 0 24px color-mix(in srgb,var(--c) 28%,transparent);transition:transform .25s var(--spring),box-shadow .25s var(--ease)}
@@ -1318,6 +1327,7 @@ html.su-open{overflow:hidden}
 .orb b{font-family:var(--head);font-size:15px;font-weight:700;letter-spacing:-.01em}
 .orb small{color:var(--m);font-size:11.5px;line-height:1.3;max-width:170px;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .orb:hover .orb-ball,.orb:focus-visible .orb-ball{transform:scale(1.07);box-shadow:0 0 34px color-mix(in srgb,var(--c) 45%,transparent)}
+#view:not(.enter) :is(.orb,.orb-core,.orb-lines){animation:none} /* orbs pop in when you arrive, not again on every re-render */
 @keyframes orbIn{from{opacity:0;scale:.35}to{opacity:1;scale:1}}
 @keyframes orbFade{from{opacity:0}to{opacity:1}}
 html.rm .orb,html.rm .orb-core,html.rm .orb-lines{animation:none}

@@ -4,7 +4,7 @@
    "Transitions.dev — <name>" comment. Colours and selectors are retuned for Archeron. */
 
 /* Transitions.dev — Tabs sliding (pill follows the active nav tab; JS writes transform + size) */
-:root{--tabs-dur:300ms;--tabs-ease:cubic-bezier(0.22,1,0.36,1)}
+:root{--tabs-dur:260ms;--tabs-ease:cubic-bezier(0.22,1,0.36,1)}
 .t-tabs-pill{position:absolute;top:0;left:0;width:0;height:0;border-radius:16px;
   background:var(--hl);
   transition:transform var(--tabs-dur) var(--tabs-ease),width var(--tabs-dur) var(--tabs-ease),height var(--tabs-dur) var(--tabs-ease);

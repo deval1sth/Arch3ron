@@ -77,6 +77,7 @@ const icon = (n, cls) => {
   s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', `${cls || 'i'} ai ai-${n}`); s.setAttribute('aria-hidden', 'true'); s.innerHTML = ICON_ANIM[n];
   return s;
 };
+const curly = t => String(t).replace(/"([^"\n]*)"/g, '\u201c$1\u201d').replace(/(\w)'(\w)/g, '$1\u2019$2'); /* typeset quotes on cards: “like this”, not "like this" */
 const B = (label, act, cls = '', extra = {}) => h('button', Object.assign({ type: 'button', class: 'btn ' + cls, 'data-act': act }, extra), label);
 const card = (title, right, ...kids) => h('section', { class: 'card' }, (title || right) && h('div', { class: 'card-h' }, title && h('h2', null, title), right), kids);
 const chip = (label, on, act, extra = {}) => h('button', Object.assign({ type: 'button', class: 'chip' + (on ? ' on' : ''), 'data-act': act, 'aria-pressed': String(!!on) }, extra), label);
@@ -1669,8 +1670,8 @@ function vCards() {
     body = [
       h('button', { type: 'button', class: 'flash' + (CD.flip ? ' flipped' : ''), 'data-act': 'flip', 'aria-label': 'Flashcard. Tap to flip' },
         h('div', { class: 'flash-in' },
-          h('div', { class: 'face front' }, h('span', { class: 'deck-n' }, D.name), h('p', null, o.f), h('small', null, 'Say it out loud, then click or press Space')),
-          h('div', { class: 'face back', 'aria-live': 'polite' }, h('span', { class: 'deck-n' }, o.f), h('p', null, o.b)))),
+          h('div', { class: 'face front' }, h('span', { class: 'deck-n' }, D.name), h('p', null, curly(o.f)), h('small', null, 'Say it out loud, then click or press Space')),
+          h('div', { class: 'face back', 'aria-live': 'polite' }, h('span', { class: 'deck-n' }, curly(o.f)), h('p', null, curly(o.b))))),
       h('div', { class: 'row center rate', id: 'rate', hidden: !CD.flip },
         B('Again soon (1)', 'rate', 'ghost', { 'data-ok': 0 }), B('Got it (2)', 'rate', 'primary', { 'data-ok': 1 })),
       h('div', { class: 'boxes', 'aria-label': `Box ${box} of 5` }, [0, 1, 2, 3, 4, 5].map(b => h('i', { class: b <= box ? 'on' : '' }))),
@@ -1764,11 +1765,19 @@ function vMe() {
             h('div', { class: 'hides' }, s.topics.map(t => h('label', { class: 'toggle sm' }, h('input', { type: 'checkbox', checked: !S.hidden[t], 'data-act': 'hide', 'data-topic': t, role: 'switch' }), h('span', null, LEARN.name(t))))), { cls: 'guide' }))),
         card('My grades', null, h('p', { class: 'muted xs' }, 'Saved only on this device. Target % is what you aim for on past papers; it shows on your chart.'),
           h('div', { class: 'tbl' }, h('table', { class: 'edit' }, h('tr', null, h('th', null, 'Subject'), h('th', null, 'Now'), h('th', null, 'Target'), h('th', null, 'Target %')),
-            SUBJ.map(s => h('tr', null, h('td', null, s),
+            (m => m.length ? m : SUBJ)(SUBJ.filter(s => mySubjects().some(x => x.subj === s))).map(s => h('tr', null, h('td', null, s), /* your subjects only; the others keep what they had */
               h('td', null, h('input', { 'data-draft': `grades.${s}.cur`, value: G[s].cur, maxlength: 8, 'aria-label': s + ' current grade' })),
               h('td', null, h('input', { 'data-draft': `grades.${s}.tgt`, value: G[s].tgt, maxlength: 8, 'aria-label': s + ' target grade' })),
               h('td', null, h('input', { type: 'number', min: 0, max: 100, inputmode: 'numeric', 'data-draft': `grades.${s}.pct`, value: G[s].pct, 'aria-label': s + ' target percent' })))))),
-          B('Save grades', 'saveGrades', 'primary'))),
+          B('Save grades', 'saveGrades', 'primary')),
+        card('Backup', h('span', { class: 'muted' }, backupLine()), h('p', { class: 'muted xs' }, 'Progress lives only on this device. Back up weekly: on a phone, choose Save to Files or Google Drive. Restore it on any device.'),
+          h('div', { class: 'row' }, B([icon('download'), 'Download'], 'exp', 'primary'),
+            h('label', { class: 'btn ghost' }, icon('upload'), 'Restore', h('input', { type: 'file', accept: '.json,application/json', 'data-act': 'imp', class: 'sr' }))),
+          RESTORE && !RESTORE.safety && restoreAsk()),
+        card('Safety copies', null, asideRows(), snapRows(), RESTORE && RESTORE.safety && restoreAsk()),
+        typeof rlogCard === 'function' && rlogCard(),
+        card('Install', null, h('p', { class: 'muted xs' }, h('b', null, 'iPhone: '), 'Safari → Share → Add to Home Screen.', h('br'), h('b', null, 'Android: '), 'Chrome menu ⋮ → Install app.')),
+        card('Start over', null, h('p', { class: 'muted xs' }, 'Wipes everything on this device. A safety copy is kept under Safety copies, but download a backup first.'), B('Reset everything', 'reset', 'ghost danger'))),
       h('div', { class: 'stack' },
         card('Focus timer', null,
           h('div', { class: 'chips' }, [[25, 5], [45, 10], [15, 3]].map(([f, b]) => chip(`${f} / ${b} min`, S.timer.focus === f && S.timer.brk === b, 'preset', { 'data-f': f, 'data-b': b }))),
@@ -1792,14 +1801,7 @@ function vMe() {
           h('div', { class: 'chips' }, chip('Show him', S.seb !== false, 'sebShow', { 'data-v': '1' }), chip('Hide him', S.seb === false, 'sebShow', { 'data-v': '0' }))),
         card('Text size', null, h('p', { class: 'muted xs' }, 'Makes guides, questions and sources bigger. The top bar and tabs stay the same.'),
           h('div', { class: 'chips' }, TEXT_SIZES.map(([v, l]) => chip(l, (S.text || 'normal') === v, 'textSize', { 'data-v': v })))),
-        card('Backup', h('span', { class: 'muted' }, backupLine()), h('p', { class: 'muted xs' }, 'Progress lives only on this device. Back up weekly: on a phone, choose Save to Files or Google Drive. Restore it on any device.'),
-          h('div', { class: 'row' }, B([icon('download'), 'Download'], 'exp', 'primary'),
-            h('label', { class: 'btn ghost' }, icon('upload'), 'Restore', h('input', { type: 'file', accept: '.json,application/json', 'data-act': 'imp', class: 'sr' }))),
-          RESTORE && !RESTORE.safety && restoreAsk()),
-        card('Safety copies', null, asideRows(), snapRows(), RESTORE && RESTORE.safety && restoreAsk()),
-        typeof rlogCard === 'function' && rlogCard(),
-        card('Install', null, h('p', { class: 'muted xs' }, h('b', null, 'iPhone: '), 'Safari → Share → Add to Home Screen.', h('br'), h('b', null, 'Android: '), 'Chrome menu ⋮ → Install app.')),
-        card('Start over', null, h('p', { class: 'muted xs' }, 'Wipes everything on this device. A safety copy is kept under Safety copies, but download a backup first.'), B('Reset everything', 'reset', 'ghost danger')), h('p', { class: 'muted xs', style: 'text-align:center' }, '© 2026 Runo304. All rights reserved.'))));
+        h('p', { class: 'muted xs', style: 'text-align:center' }, '© 2026 Runo304. All rights reserved.'))));
 }
 
 /* ---------- shell ---------- */
@@ -1878,7 +1880,7 @@ let ME_FROM = 'tools';
 function go(t, focusSel) {
   if (!VIEWS[t]) return;
   if (t !== TAB) SFX.play('click');
-  const dir = ORDER(t) >= ORDER(TAB) ? 'fwd' : 'back';
+  const isTab = x => TABS.some(y => y[0] === x), dir = isTab(t) && isTab(TAB) ? 'tab' : ORDER(t) >= ORDER(TAB) ? 'fwd' : 'back'; /* tab to tab cross-fades; into a page pushes, out of one pops */
   const from = TAB, fromY = scrollY; /* Back to a list returns to where you were in it, like a phone app; anywhere else starts at the top */
   if (t === 'me' && from !== 'me') ME_FROM = from; /* Settings' Back returns to wherever you opened it from (the countdown chip is on every screen) */
   const back = t === PARENT[from] || (from === 'drill' && t === 'subject') || (from === 'me' && t === ME_FROM);

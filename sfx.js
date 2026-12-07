@@ -27,22 +27,47 @@ const SFX = (() => {
   };
   const bell = (c, dst, f, t, v = .22, d = 1.6) => { tone(c, dst, f, t, d, { v }); tone(c, dst, f * 2.01, t, d * .6, { v: v * .35 }); tone(c, dst, f * 3.02, t, d * .35, { v: v * .15 }); };
 
+  /* 11.15.0 sound set: soft and modern, one key (D major), short, with a touch of room. Marimba and glass instead of
+     game-style square waves, so it feels calm and premium; every sound keeps its old name, so nothing else changes. */
+  const RV = new WeakMap(); /* one small room per audio context */
+  const room = (c, dst) => {
+    let r = RV.get(c); if (r && r.dst === dst) return r.send;
+    const len = Math.round(c.sampleRate * .9), ir = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    const cv = c.createConvolver(), send = c.createGain(), lp = c.createBiquadFilter(); cv.buffer = ir; send.gain.value = .22; lp.type = 'lowpass'; lp.frequency.value = 5200;
+    send.connect(cv).connect(lp).connect(dst); RV.set(c, { dst, send }); return send;
+  };
+  const both = (c, dst) => { const g = c.createGain(); g.connect(dst); g.connect(room(c, dst)); return g; };
+  /* a marimba-like note: the body, a quick bright partial and a soft mallet knock */
+  const mar = (c, dst, f, t, v = .16, d = .55) => { tone(c, dst, f, t, d, { v, a: .003 }); tone(c, dst, f * 3.98, t, d * .18, { v: v * .22, a: .002 }); tone(c, dst, f * 10, t, .02, { v: v * .05, a: .001 }); };
+  /* glass: a pure tone with a slow shimmer partial */
+  const glass = (c, dst, f, t, v = .08, d = 1.1) => { tone(c, dst, f, t, d, { v, a: .006 }); tone(c, dst, f * 2.76, t, d * .45, { v: v * .25, a: .004 }); };
+  /* a soft swell that rises in, for starts */
+  const swell = (c, dst, f, t, v = .05, d = 1) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + d * .45); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(dst); o.start(t); o.stop(t + d + .05); };
+  const N = { D4: 293.66, A4: 440, D5: 587.33, E5: 659.25, Fs5: 739.99, A5: 880, B5: 987.77, D6: 1174.66, E6: 1318.51, Fs6: 1479.98, A6: 1760 };
   const SOUNDS = {
-    /* game-style "coin": two quick square-wave notes, the second rings */
-    correct: (c, o, t) => { tone(c, o, 988, t, .09, { type: 'square', v: .14 }); tone(c, o, 1319, t + .08, .34, { type: 'square', v: .14 }); tone(c, o, 2638, t + .08, .2, { v: .05 }); },
-    /* streaks: a rising run, one note longer for each milestone */
-    combo: (c, o, t, run = 3) => { const ns = [523, 659, 784, 1047, 1319], k = run >= 10 ? 5 : run >= 5 ? 4 : 3;
-      ns.slice(0, k).forEach((f, i) => tone(c, o, f, t + i * .07, .2, { type: 'square', v: .12 })); tone(c, o, ns[k - 1] * 2, t + k * .07, .45, { v: .07 }); },
-    wrong: (c, o, t) => tone(c, o, 330, t, .24, { v: .16, f2: 247 }),
-    reveal: (c, o, t) => hiss(c, o, t, .35, { f: 600, f2: 3000, v: .1, q: .7 }),
-    land: (c, o, t) => tone(c, o, 880, t, .08, { type: 'triangle', v: .13 }),
-    chime: (c, o, t) => { tone(c, o, 1047, t, .5, { v: .1 }); tone(c, o, 1568, t + .09, .6, { v: .08 }); },
-    start: (c, o, t) => bell(c, o, 659, t),
-    rest: (c, o, t) => bell(c, o, 1047, t, .2, 1.2),
-    fanfare: (c, o, t) => { [523, 659, 784].forEach((f, i) => tone(c, o, f, t + i * .11, .18, { type: 'square', v: .11 })); [1047, 1319, 1568].forEach(f => tone(c, o, f, t + .36, .9, { type: 'triangle', v: .08 })); bell(c, o, 784, t + .36, .1); },
-    ach: (c, o, t) => { [1568, 2093, 2637, 3136].forEach((f, i) => tone(c, o, f, t + i * .06, .55, { v: .07 })); hiss(c, o, t, .6, { type: 'highpass', f: 6000, v: .04 }); },
-    flip: (c, o, t) => hiss(c, o, t, .12, { f: 1500, f2: 4000, v: .14, q: .6 }),
-    click: (c, o, t) => tone(c, o, 2200, t, .025, { type: 'triangle', v: .05 })
+    /* right: two quick marimba notes rising a fourth. Each right answer in a row steps one note up the scale (a wrong answer
+       starts it again), so a run climbs and you want the next note: heard, never shown as a counter */
+    correct: (c, o, t, run = 1) => { const st = [0, 2, 4, 5, 7, 9, 11, 12][Math.min(7, Math.max(0, (run || 1) - 1))], k = Math.pow(2, st / 12), b = both(c, o);
+      mar(c, b, N.A5 * k, t, .15); mar(c, b, N.D6 * k, t + .075, .17, .7); },
+    /* a run of right answers: a rising arpeggio, longer for each milestone */
+    combo: (c, o, t, run = 3) => { const b = both(c, o), ns = [N.D5, N.Fs5, N.A5, N.D6, N.Fs6], k = run >= 10 ? 5 : run >= 5 ? 4 : 3;
+      ns.slice(0, k).forEach((f, i) => mar(c, b, f, t + i * .065, .13)); glass(c, b, ns[k - 1] * 2, t + k * .065, .05); },
+    /* not right: one soft low note, falling a touch. Never a buzzer */
+    wrong: (c, o, t) => { const b = both(c, o); tone(c, b, N.D4 * 1.5, t, .3, { v: .12, f2: N.D4 * 1.42, a: .008 }); },
+    reveal: (c, o, t) => hiss(c, both(c, o), t, .4, { f: 500, f2: 2400, v: .06, q: .6 }),
+    land: (c, o, t) => mar(c, both(c, o), N.E6, t, .08, .3),
+    chime: (c, o, t) => { const b = both(c, o); glass(c, b, N.D6, t); glass(c, b, N.A6, t + .09, .06); },
+    /* timer start: a low swell with a bell on top, like something switching on */
+    start: (c, o, t) => { const b = both(c, o); swell(c, b, N.D4, t, .05, .8); swell(c, b, N.A4, t + .05, .035, .8); glass(c, b, N.D6, t + .28, .09, 1.3); },
+    /* time for a rest: two bells stepping down */
+    rest: (c, o, t) => { const b = both(c, o); glass(c, b, N.A5, t, .09, 1.2); glass(c, b, N.D5, t + .16, .08, 1.4); },
+    fanfare: (c, o, t) => { const b = both(c, o); [N.D5, N.Fs5, N.A5].forEach((f, i) => mar(c, b, f, t + i * .09, .13)); [N.D6, N.Fs6, N.A6].forEach(f => glass(c, b, f, t + .3, .045, 1.4)); swell(c, b, N.D4, t + .25, .04, 1.2); },
+    ach: (c, o, t) => { const b = both(c, o); [N.D6, N.Fs6, N.A6, N.D6 * 2].forEach((f, i) => glass(c, b, f, t + i * .055, .05, .9)); hiss(c, b, t, .5, { type: 'highpass', f: 7000, v: .025 }); },
+    flip: (c, o, t) => hiss(c, both(c, o), t, .1, { f: 1200, f2: 3000, v: .09, q: .6 }),
+    /* moving between screens: a barely-there soft tick */
+    click: (c, o, t) => { tone(c, o, 1600, t, .03, { v: .035, f2: 1100, a: .002 }); }
   };
   const on = () => level !== 'off' && !document.hidden;
   function play(name, arg) { if (!on() || !SOUNDS[name]) return; const c = ac(); if (!c || c.state !== 'running') return; SOUNDS[name](c, out, c.currentTime + .01, arg); }
