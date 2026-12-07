@@ -1056,8 +1056,8 @@ function pppBuild(track, k) {
       return !wt || wt.includes(l) || l === 'Core practicals' ? l : (sp.clus && sp.clus[id]) || wt[0]; }; /* a bank topic that spans both papers takes a topic of this paper */
     const noCalc = /^Non-calculator/.test(sp.t), ids = (bank || topicsFor(track).filter(id => LEARN.TOPIC[id].type === 'calc')).filter(id => LEARN.TOPIC[id] && usable(id) && !(noCalc && NEEDS_CALC.test(LEARN.name(id))));
     PPP_CAP = Math.max(6, Math.round(2 * left / Math.max(1, new Set(ids.map(id => pppFam(track, id))).size)));
-    /* Foundation Maths: every question type gets its share of the 51 real AQA papers (pppreal.js, 11.11.0) */
-    if (track === 'maths' && typeof PPPR !== 'undefined' && tierFor('Maths') !== 'H') { items.push(...PPPR.fill(left, noCalc, items, used, sp.minM || 0)); left = 0; }
+    /* Maths: Foundation from the 51 real AQA papers (11.11.0); Higher weighted to the AQA Higher specification (11.14.0) */
+    if (track === 'maths' && typeof PPPR !== 'undefined') { items.push(...PPPR.fill(left, noCalc, items, used, sp.minM || 0, tierFor('Maths') === 'H')); left = 0; }
     /* Foundation Physics: Edexcel topic marks and question kinds from 15 real papers (pppreal.js, 11.11.2) */
     if (PPP_SCIENCE.has(track) && typeof PPPR !== 'undefined' && tierFor(trackSubj(track)) !== 'H') { items.push(...PPPR.fillPhys(k, left, items, used, track)); left = 0; }
     for (let guard = 0; left > 0 && ids.length && guard < 200; guard++) { const bq = pppBank(ids, used, track, left, noCalc); if (!bq) break; bq[0] = clus(bq[3].tid); items.push({ q: bq, m: qMax(bq) }); left -= qMax(bq); }

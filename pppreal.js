@@ -270,7 +270,7 @@ const PPPR = (() => {
 
   /* Families: heading, marks per Paper 1 (non-calculator), marks per Paper 2/3 (calculator), place on the paper (0 = start, 2 = end), sources.
      Rates are total marks ÷ papers from the 51 real papers (17 Paper 1s, 34 Paper 2/3s). 'L:' sources are Learn topics. */
-  const FAM = [
+  const FAM_F = [
     ['Money', 6.6, 5.6, .56, ['money', 'group']], ['Number', 7.6, 2.3, .77, ['arith', 'L:bidmas']], ['Percentages', 3.9, 3.6, .85, ['L:pct-of', 'L:pct-incdec', 'L:pct-change', 'offers', 'offers']],
     ['Averages', 3.4, 3.7, .99, ['L:averages', 'meanTable', 'meanTable', 'meanMissing']], ['Probability', 1.0, 3.0, 1.04, ['L:prob', 'probTable', 'probTable']], ['Measures', 2.8, 3.3, .66, ['units']],
     ['Algebra', 2.3, 3.0, .62, ['L:solve-1', 'L:solve-2']], ['Area', 2.6, 2.7, 1.19, ['L:area', 'lshape', 'carpet', 'carpet']], ['Ratio', 3.4, 2.3, 1.28, ['L:ratio-share', 'L:ratio-simp', 'ratioDiff', 'ratioMoney', 'ratioDiff', 'ratioMoney']],
@@ -284,13 +284,29 @@ const PPPR = (() => {
     ['Graphs', .7, .7, 1.64, ['gradient']], ['Standard form', 1.7, .1, 1.62, ['L:std-form']], ['Statistics', .6, .6, 1.5, ['scatter']], ['Graphs', .5, .7, 1.26, ['exchange']],
     ['Similar shapes', .2, .7, 1.2, ['similar']], ['Percentages', .2, .7, 1.6, ['L:h-revpct']], ['Number', .6, .5, .82, ['L:negatives']], ['Pythagoras', 0, .7, 1.88, ['L:pythag']],
     ['Graphs', .1, .6, .63, ['midpoint']], ['Angles', .4, .3, 1.44, ['L:angles']], ['Indices', .6, .15, 1.0, ['L:h-ind']], ['Compound interest', 0, .35, 1.75, ['L:compound']]];
-  const POS = {}; for (const f of FAM) POS[f[0]] = POS[f[0]] == null ? f[3] : Math.min(POS[f[0]], f[3]);
+  const POS_F = {}; for (const f of FAM_F) POS_F[f[0]] = POS_F[f[0]] == null ? f[3] : Math.min(POS_F[f[0]], f[3]);
+  /* Higher (11.14.0): no catalogue of real Higher papers yet, so family rates are set so each strand gets its share of AQA 8300 Higher's
+     published weighting (Number 15%, Algebra 30%, Ratio 20%, Geometry 20%, Probability and statistics 15%), using the Higher bank topics.
+     shortcut: weights follow the specification, not real Higher papers; re-rate from a real-paper catalogue like the Foundation one when there is one. */
+  const FAM_H = [
+    ['Indices', 2.5, 1, .9, ['L:h-ind', 'L:h-fracind', 'powers']], ['Surds', 2.5, .5, 1.5, ['L:h-surd', 'L:h-rat']], ['Standard form', 1.5, 1, .8, ['L:std-form']],
+    ['Recurring decimals', 1.2, 0, 1.6, ['L:h-recur']], ['Bounds', .5, 2, 1.5, ['L:h-bounds']], ['Fractions', 2, .5, .4, ['L:frac-add', 'L:frac-mul']], ['Number', 1.8, 1, .3, ['factors', 'arith']],
+    ['Algebra', 3, 2, .5, ['L:h-dbl', 'L:h-fact', 'L:expand', 'L:h-expand3']], ['Equations', 2, 2, .6, ['L:solve-2', 'L:h-sim']], ['Quadratics', 3, 3.5, 1.2, ['L:h-quad', 'L:h-qform', 'L:h-fact2', 'L:h-ctsq']],
+    ['Simultaneous equations', 1, 1.5, 1.7, ['L:h-simq']], ['Algebraic fractions', 1.5, 1, 1.6, ['L:h-algfrac']], ['Inequalities', 1, 1.5, 1.2, ['ineq', 'L:h-qineq']],
+    ['Sequences', 1.5, 1.5, .8, ['seqIn', 'L:nth-term', 'L:h-qseq']], ['Functions', 1.5, 1, 1.5, ['L:h-func']], ['Graphs', 2, 2, 1.1, ['gradient', 'L:h-perp', 'L:h-transf', 'L:h-circle']],
+    ['Iteration', 0, 1.5, 1.8, ['L:h-iter']], ['Algebra', 1.5, 1.5, .4, ['L:substitute', 'simplify']],
+    ['Percentages', 1, 2.5, .5, ['L:pct-change', 'L:h-revpct', 'offers']], ['Compound interest', 0, 1.5, 1.2, ['L:compound']], ['Proportion', 2, 1.5, 1.3, ['L:h-prop', 'bestbuy', 'recipe']],
+    ['Ratio', 2.5, 2, .8, ['L:ratio-share', 'ratioDiff', 'ratioMoney']], ['Speed, distance, time', 1, 2, 1.1, ['L:sdt', 'density']], ['Similar shapes', 1.5, 1.5, 1.4, ['similar', 'L:h-simsh']],
+    ['Trigonometry', 1, 2, 1.3, ['trigExact', 'L:h-trig']], ['Sine and cosine rules', 0, 3, 1.8, ['L:h-sine', 'L:h-cosine', 'L:h-areasin']], ['Trigonometry', 0, 1, 1.9, ['L:h-3d']],
+    ['Pythagoras', 1, 1, 1, ['L:pythag']], ['Circles', 2, 2, 1.2, ['circleNC', 'sector', 'L:circles']], ['Angles', 2, 1, .7, ['L:angles']], ['Volume', 1.5, 1.5, 1.1, ['volume']], ['Transformations', 1, .5, .9, ['transform']],
+    ['Probability', 2, 1.5, 1, ['twoEvents', 'venn', 'L:h-cond']], ['Probability', .5, 1, 1.6, ['expected']], ['Statistics', 1, 1.5, 1, ['meanTable', 'scatter']], ['Histograms', 1, 2, 1.5, ['L:h-histo']], ['Averages', 1, 1, .4, ['L:averages']]];
+  const POS_H = {}; for (const f of FAM_H) POS_H[f[0]] = POS_H[f[0]] == null ? f[3] : Math.min(POS_H[f[0]], f[3]);
 
   /* one part from a family source; null if it does not fit what is left */
-  function make(src, nc, left, used) {
+  function make1(src, nc, left, used, hi) {
     if (src.startsWith('L:')) {
       const id = src.slice(2); if (!LEARN.TOPIC[id] || (nc && NEEDS_CALC.test(LEARN.name(id)))) return null;
-      for (let t = 0; t < 20; t++) { const c = LEARN.gen(id, nc && NC_LEVEL1.has(id) ? 1 : undefined); if (!c || !PPP_KINDS.includes(c.kind) || c.kind === 'mcq' || (nc && /…|d\.p\.|s\.f\./.test(c.q + arr(c.steps).join(' '))) || PPP_SEEN.has(c.q) || used.has(qSig(c))) continue;
+      for (let t = 0; t < 20; t++) { const c = LEARN.gen(id, nc && NC_LEVEL1.has(id) ? 1 : hi && LEARN.LEVELLED.has(id) ? ri(2, 3) : undefined); if (!c || !PPP_KINDS.includes(c.kind) || c.kind === 'mcq' || (nc && /…|d\.p\.|s\.f\./.test(c.q + arr(c.steps).join(' '))) || PPP_SEEN.has(c.q) || used.has(qSig(c))) continue;
         const bq = pppBankQ(c, 'maths', left); if (!bq || qMax(bq) > left) continue; used.add(qSig(c)); PPP_SEEN.add(c.q); return bq; }
       return null;
     }
@@ -319,14 +335,15 @@ const PPPR = (() => {
     return (AVG[key] = c ? t / c : 1);
   }
   /* fill the bank marks of a paper so each family gets its real share */
-  function fill(left, nc, items, used, minM = 0) {
+  function fill(left, nc, items, used, minM = 0, hi = false) {
+    const FAM = hi ? FAM_H : FAM_F, POS = hi ? POS_H : POS_F, make = (a, b, c, d) => make1(a, b, c, d, hi);
     const rate = f => nc ? f[1] : f[2], fams = FAM.filter(f => rate(f) > 0 && (!minM || f[4].some(s => avgMarks(s, nc) >= 2.5))), tot = fams.reduce((a, f) => a + rate(f), 0);
     const canLong = f => f[4].some(s => avgMarks(s, nc) >= 2.5);
     const got = new Map(fams.map(f => [f, 0])), out = [], srcDone = new Set();
     for (const it of items) { it.pos = POS[it.q[0]] != null ? POS[it.q[0]] : 1; const f = fams.find(x => x[0] === it.q[0]); if (f) got.set(f, got.get(f) + it.m); } /* written questions already count */
     const total = left + items.reduce((a, it) => a + it.m, 0);
     let long = items.reduce((a, it) => a + (it.m >= 3 ? it.m : 0), 0); /* marks in parts worth 3+ (real papers: half of all marks) */
-    if (!minM) for (const it of takeSets('maths', 0, left)) { const f = fams.find(x => x[0] === it.q[0]); if (f) got.set(f, got.get(f) + it.m); it.b.forEach(sn => srcDone.add(sn)); out.push({ q: it.q, m: it.m, pos: (POS[it.q[0]] != null ? POS[it.q[0]] : 1) + Math.random() * .3 }); left -= it.m; } /* shared-setup questions */
+    if (!minM && !hi) for (const it of takeSets('maths', 0, left)) { const f = fams.find(x => x[0] === it.q[0]); if (f) got.set(f, got.get(f) + it.m); it.b.forEach(sn => srcDone.add(sn)); out.push({ q: it.q, m: it.m, pos: (POS[it.q[0]] != null ? POS[it.q[0]] : 1) + Math.random() * .3 }); left -= it.m; } /* shared-setup questions */
     for (let guard = 0; left > (minM ? minM - 1 : 0) && guard < 400; guard++) {
       /* short of long parts: favour types that have long forms, and try those forms first */
       const short = minM ? true : long < LONG_SHARE * (total - left);
@@ -665,6 +682,7 @@ const PPPR = (() => {
       if (/NaN|undefined|Infinity/.test(g.q + g.s.join(''))) bad.push([k, 'NaN', g.q, g.s.join(' | ')]);
       if (g.a && (typeof g.a.v !== 'number' || !isFinite(g.a.v))) bad.push([k, 'answer', g.q]);
     }
+    for (const [h, , , , srcs] of FAM_H) for (const sn of srcs) if (sn.startsWith('L:') ? !LEARN.TOPIC[sn.slice(2)] : !G[sn]) bad.push([h, 'missing Higher source', sn]);
     /* physics: every family source must exist and build, schemes use (1) per point */
     for (const fams of [...PHYS, ...CHEM, ...BIO]) for (const [h, , srcs] of fams) for (const s of srcs) {
       const name = s.slice(2); if (name.startsWith('L:')) { if (!LEARN.TOPIC[name.slice(2)]) bad.push([h, 'missing bank topic', name]); continue; }
@@ -1051,5 +1069,5 @@ const PPPR = (() => {
     }
     return out;
   }
-  return { FAM, POS, G, P, C, B, PHYS, CHEM, BIO, fill, fillPhys, selfTest };
+  return { FAM: FAM_F, POS: POS_F, FAM_H, G, P, C, B, PHYS, CHEM, BIO, fill, fillPhys, selfTest };
 })();
