@@ -51,7 +51,7 @@ function predictCard() {
         p.n < 3 ? ` Based on ${p.n} paper${p.n > 1 ? 's' : ''}; ${3 - p.n} more makes it reliable.` : ''))),
     none.length > 0 && h('div', { class: 'pr-none' }, h('p', { class: 'muted xs' }, have.length ? 'Not tested yet. Tap one to sit a timed mock:' : 'Tap a subject to sit your first timed mock:'),
       h('div', { class: 'chips' }, none.map(r => EXAMS.some(e => e.subj === r.s) && chip([icon('flame'), r.s], false, 'mockGo', { 'data-subj': r.s })))),
-    h('p', { class: 'muted xs' }, 'A rough guide: it uses recent grade boundaries (Edexcel for Science, AQA for the rest), which change every year. Maths and Science are Foundation tier, so 5 is the top grade.'));
+    h('p', { class: 'muted xs' }, 'A rough guide: it uses recent grade boundaries (Edexcel for Science, AQA-style for the rest), which change every year. Maths and Science are Foundation tier, so 5 is the top grade.'));
 }
 
 /* ---------- Mock hall: timed papers under exam conditions ---------- */
@@ -676,8 +676,8 @@ const SEB_FACTS = [
   ['englit', /christmas carol|scrooge|stave/, 'Dickens wrote A Christmas Carol in about six weeks in 1843, and paid for it to be published himself.'],
   ['englit', /christmas carol|scrooge|stave/, 'When Dickens was 12, his dad was sent to a debtors\' prison and Dickens had to work in a factory sticking labels on pots of boot polish. You can see why he cared so much about poverty.'],
   ['englit', /journey|stanhope|sherriff/, 'R. C. Sherriff served as an officer in the First World War and was wounded at Passchendaele in 1917. He started writing plays to raise money for his rowing club.'],
-  ['englit', /power and conflict|poet|poem/, 'Wilfred Owen, who wrote "Exposure", was killed one week before the First World War ended. His mother got the telegram on Armistice Day, as church bells rang for peace.'],
-  ['englit', /power and conflict|poet|poem/, 'Percy Shelley wrote "Ozymandias" in 1817 as a friendly competition with his friend Horace Smith, who wrote a sonnet on the same subject. Shelley\'s is the one everyone remembers.'],
+  ['englit', /conflict|poet|poem/, 'Wilfred Owen, who wrote "Exposure", was killed one week before the First World War ended. His mother got the telegram on Armistice Day, as church bells rang for peace.'],
+  ['englit', /conflict|poet|poem/, 'Byron based "The Destruction of Sennacherib" (1815) on a story in the Bible, in which an Assyrian army besieging Jerusalem dies in a single night.'],
   ['englit', /essay|literature/, '"Essay" comes from the French "essayer", meaning "to try". So technically every essay is just an attempt. No pressure.'],
   ['englit|englang', null, 'Shakespeare is credited with the earliest recorded uses of hundreds of English words, including "lonely" and "bedroom".'],
   ['englang', /sound/, 'Animal noises change by language. A dog says "woof" in English, "wan wan" in Japanese and "guau" in Spanish.'],
@@ -776,7 +776,7 @@ const planView = withTabs([['today', 'Today'], ['plan', 'Your week']], 'Plan');
 const CLAUDE_URL = 'https://claude.ai/new';
 function fbPrompt(c) {
   const lv = c.levels && c.levels.length ? c.levels.map(([lo, hi, d], i) => `- Level ${c.levels.length - i} (${lo === hi ? lo : `${lo}-${hi}`} marks): ${d}`).join('\n') : '';
-  return [`You are an experienced AQA GCSE ${c.subj} examiner. Mark my answer${c.max ? ` out of ${c.max}` : ''} the way a real examiner would.`,
+  return [`You are an experienced ${/Science|Biology|Chemistry|Physics|English Literature/.test(c.subj || '') ? 'Pearson Edexcel' : 'AQA'} GCSE ${c.subj} examiner. Mark my answer${c.max ? ` out of ${c.max}` : ''} the way a real examiner would.`,
     `\nQuestion:\n${c.question.trim()}`,
     c.source && `\nSource / extract the question is about:\n${c.source.trim()}`,
     lv && `\nMark scheme levels (a summary of how the bands read):\n${lv}`,
@@ -897,7 +897,7 @@ PLUSACT.labLock = () => { try { localStorage.removeItem('archeron-lab'); } catch
    Short parts are fresh every paper (generated, or unused bank questions); longer written parts come from the practice papers, unused ones first. ---------- */
 const PPP_IDS = s => s.split(' ');
 const PPP_SCIENCE = new Set(['biology', 'chemistry', 'physics']);
-const pppBoard = track => PPP_SCIENCE.has(track) ? 'Edexcel' : 'AQA';
+const pppBoard = track => PPP_SCIENCE.has(track) || track === 'englit' ? 'Edexcel' : 'AQA';
 /* Edexcel topic names, as the written questions are labelled. Topic 1 (key concepts) is on both papers of each science. */
 const EDX = {
   b: ['Key concepts in biology', 'Cells and control', 'Genetics', 'Natural selection and genetic modification', 'Health, disease and medicines',
@@ -921,11 +921,12 @@ const PPP_SPEC = {
     PPP_SCI('Paper 6', '2PF: work and power, electricity, magnetism, particles, forces and matter', 'p', [1, 8, 9, 10, 12, 13, 14, 15], 'p-work p-power-e p-ke p-gpe p-spring p-charge p-ohm p-power-vi p-power-ir p-energy-pt p-energy-qv p-density ph-units pr-electric pr-particles pr-forces-waves q2-p-electricity q2-p-particles q2-p-waves-magnets q3-p-practicals q6-p-p6 d-p-electric d-p-particles d-p-forces',
       { 'q2-p-waves-magnets': EDX.p[11], 'pr-forces-waves': EDX.p[8], 'd-p-forces': EDX.p[8], 'p-ke': EDX.p[7], 'p-gpe': EDX.p[7], 'q2-p-particles': EDX.p[13], 'pr-particles': EDX.p[13] })],
   englang: [{ n: 'Paper 1', t: 'Creative reading and writing', mins: 105, marks: 80, qn: '5 questions', fixed: ['el1'] }, { n: 'Paper 2', t: 'Writers\' viewpoints and perspectives', mins: 105, marks: 80, qn: '5 questions', fixed: ['el2'] }],
-  /* built from lit1/lit2 plus the lit3x bank (papers.js), one essay per section like the real AQA papers; SPaG goes on the first essay; unseen poems come as a 24 + 8 pair */
-  englit: [{ n: 'Paper 1', t: 'Macbeth and A Christmas Carol', mins: 105, marks: 64, qn: '2 essays', long: 1, ws: 1, keepOrder: true, spag: [4],
-      sec: [['Section A: Shakespeare', 30, ['lit1', 'lit3x'], ['Macbeth']], ['Section B: The 19th-century novel', 30, ['lit1', 'lit3x'], ['A Christmas Carol']]] },
-    { n: 'Paper 2', t: 'Journey\'s End and poetry', mins: 135, marks: 96, qn: '4 questions', long: 1, ws: 1, keepOrder: true, spag: [4],
-      sec: [['Section A: Modern text', 30, ['lit2', 'lit3x'], ["Journey's End"]], ['Section B: Poetry anthology', 30, ['lit2', 'lit3x'], ['Power and Conflict poetry']], ['Section C: Unseen poetry', 32, ['lit2', 'lit3x'], ['Unseen poetry']]] }],
+  /* Edexcel 1ET0 (Runo's board, from 8 Dec 2026), built from lit1/lit2 plus the lit3x bank (papers.js). Shakespeare and the novel come as an (a) extract + (b) elsewhere pair of 20 + 20;
+     SPaG (8 marks) goes only on the post-1914 essay (spagSec); poetry is the anthology comparison then the unseen comparison, 20 marks each */
+  englit: [{ n: 'Paper 1', t: 'Shakespeare and post-1914 literature', mins: 105, marks: 80, qn: '3 questions, plus SPaG', long: 1, ws: 1, keepOrder: true, spag: [8], spagSec: 'Section B: Post-1914 literature',
+      sec: [['Section A: Shakespeare', 40, ['lit1', 'lit3x'], ['Macbeth']], ['Section B: Post-1914 literature', 32, ['lit1', 'lit3x'], ["Journey's End"]]] },
+    { n: 'Paper 2', t: '19th-century novel and poetry', mins: 135, marks: 80, qn: '4 questions', long: 1, ws: 1, keepOrder: true,
+      sec: [['Section A: 19th-century novel', 40, ['lit2', 'lit3x'], ['A Christmas Carol']], ['Section B, Part 1: Poetry anthology', 20, ['lit2', 'lit3x'], ['Conflict poetry']], ['Section B, Part 2: Unseen poetry', 20, ['lit2', 'lit3x'], ['Unseen poetry']]] }],
   re: [{ n: 'Paper 1', t: 'Christianity and Islam', mins: 105, marks: 102, qn: '4 questions of 5 parts, plus SPaG', fixed: ['re1', 're2'], spag: [3, 3] }, { n: 'Paper 2', t: 'Thematic studies', mins: 105, marks: 99, qn: '4 questions of 5 parts, plus SPaG', fixed: ['re3', 're4'], spag: [3] }],
   geography: [{ n: 'Paper 1', t: 'Living with the physical environment', mins: 90, marks: 88, qn: '3 sections, plus SPaG', ws: .85, spag: [3], sec: [
       ['Section A: The challenge of natural hazards', 30, ['g1', 'g3'], ['Natural hazards', 'Weather and climate'], PPP_IDS('g-tectonics g-weather q2-g-hazards q2-g-climate q3-g-cases-hazards gc-data')],
@@ -1026,9 +1027,9 @@ function pppBuild(track, k) {
   PPP_SEEN = new Set(); PPP_PICK = new Map(); PPP_FAMM = new Map(); PPP_CAP = Infinity; PPP_MCQ = 0;
   const sp = PPP_SPEC[track][k], used = new Set(S.pused || []), g = PPP_G(track), srcFrom = new Set(), out = [];
   let spag = (sp.spag || []).slice();
-  const spagQ = n => ['Spelling, punctuation and grammar', `Mark your answer to the question before for spelling, punctuation and grammar (${n} marks).`, { lv: n === 3 ? PPP_SPAG3 : LV.spag4, look: LOOK.spag }, { same: true }];
-  /* SPaG goes on the first long answer: once per religion on RE Paper 1, once per paper elsewhere */
-  const push = (q, grp, sec, sk = 'paper') => { out.push([q[0], q[1], q[2], Object.assign({}, q[3] || {}, { grp, sec: sec || '' })]); if (q[2].lv && qMax(q) >= 9 && spag.length && !out.some(o => o[3].sk === sk)) out.push(Object.assign(spagQ(spag.shift()), { 3: { same: true, grp, sec: sec || '', sk } })); };
+  const spagQ = n => ['Spelling, punctuation and grammar', `Mark your answer to the question before for spelling, punctuation and grammar (${n} marks).`, { lv: n === 3 ? PPP_SPAG3 : n === 8 ? LV.spag8 : LV.spag4, look: LOOK.spag }, { same: true }];
+  /* SPaG goes on the first long answer: once per religion on RE Paper 1, once per paper elsewhere; only in sp.spagSec when a paper names one (Edexcel Literature) */
+  const push = (q, grp, sec, sk = 'paper') => { out.push([q[0], q[1], q[2], Object.assign({}, q[3] || {}, { grp, sec: sec || '' })]); if (q[2].lv && qMax(q) >= 9 && spag.length && (!sp.spagSec || sec === sp.spagSec) && !out.some(o => o[3].sk === sk)) out.push(Object.assign(spagQ(spag.shift()), { 3: { same: true, grp, sec: sec || '', sk } })); };
   if (sp.fixed) for (const pid of sp.fixed) {
     const p = paperOf(pid); srcFrom.add(pid); let prev = '';
     p.qs.forEach((q, j) => {

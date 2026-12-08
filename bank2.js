@@ -105,35 +105,40 @@ When was the playwright born and when did he serve|Born 1896, served as an offic
 What do the dugout's candles and darkness suggest|The officers' trapped, fragile lives|A party atmosphere;Wealth;Safety
 What is the main theme of the play|The psychological cost of war|The glory of battle;Romance;Comedy of army life
 What class are the officers mostly from|Middle and upper class, public-school educated|Working class;Aristocracy only;Farm labourers`],
-  'q2-poetry': ['englit', 'Power and Conflict: poems and poets', `
-Who wrote Ozymandias|Percy Bysshe Shelley|William Blake;William Wordsworth;Alfred Tennyson
-What is Ozymandias about|The fall of a proud ruler, whose statue lies broken in the desert|A battle in Crimea;A storm on an island;A Duke's portrait
-Who wrote London|William Blake|Percy Shelley;Robert Browning;Ted Hughes
-What is London about|Suffering and the abuse of power in the city|A soldier's memory;A childhood boat trip;A lost homeland
-Who wrote the extract from The Prelude about stealing a boat|William Wordsworth|William Blake;Seamus Heaney;Alfred Tennyson
+  'q2-poetry': ['englit', 'Conflict poetry: poems and poets', `
+Who wrote A Poison Tree|William Blake|Lord Byron;Thomas Hardy;William Wordsworth
+What is A Poison Tree about|Hidden anger that grows until it destroys an enemy|A soldier killing a stranger;A battle in the Crimea;A mother and her daughter
+Who wrote The Destruction of Sennacherib|Lord Byron|William Blake;Alfred Tennyson;Thomas Hardy
+What destroys the Assyrian army in The Destruction of Sennacherib|The Angel of Death, overnight|A storm at sea;The Light Brigade;A famine
+Who wrote the extract from The Prelude about stealing a boat|William Wordsworth|William Blake;Lord Byron;Alfred Tennyson
 What overwhelms the speaker in The Prelude extract|The power of nature (a huge mountain peak)|A storm at sea;A battle;A city crowd
-Who wrote My Last Duchess|Robert Browning|Alfred Tennyson;Percy Shelley;Carol Ann Duffy
-What form is My Last Duchess|A dramatic monologue|A sonnet;A ballad;Free verse
-What is implied about the Duchess|The Duke had her killed because of his jealousy and pride|She left him for another;She is still alive;She was a painter
-Who wrote The Charge of the Light Brigade|Alfred Tennyson|Wilfred Owen;Ted Hughes;Robert Browning
-Which war is The Charge of the Light Brigade about|The Crimean War|The First World War;The Boer War;The Napoleonic Wars
-Who wrote Exposure|Wilfred Owen|Ted Hughes;Simon Armitage;Seamus Heaney
+Who wrote The Man He Killed|Thomas Hardy|Wilfred Owen;Lord Byron;Alfred Tennyson
+What does the speaker of The Man He Killed realise|In other circumstances he and the man he shot could have been friends|He hated the man for years;The man was his brother;He was ordered to spare him
+Who wrote Cousin Kate|Christina Rossetti|Gillian Clarke;Jane Weir;Mary Casey
+What happens in Cousin Kate|A lord leaves the speaker, a cottage girl, and marries her cousin Kate|Kate goes to war;The speaker marries the lord;Kate is sent away by the lord
+Who wrote Exposure|Wilfred Owen|Thomas Hardy;Alfred Tennyson;Lord Byron
 What is the real enemy in Exposure|The freezing weather|German snipers;The officers;Disease
-Who wrote Storm on the Island|Seamus Heaney|Ted Hughes;Imtiaz Dharker;John Agard
-Who wrote Bayonet Charge|Ted Hughes|Wilfred Owen;Simon Armitage;Alfred Tennyson
-Who wrote Remains|Simon Armitage|Ted Hughes;Seamus Heaney;Beatrice Garland
-What is Remains about|A soldier haunted by guilt after killing a looter|A mother waving goodbye;A storm;A refugee's memories
-Who wrote Poppies|Jane Weir|Carol Ann Duffy;Carol Rumens;Imtiaz Dharker
+Who wrote The Charge of the Light Brigade|Alfred, Lord Tennyson|Wilfred Owen;Lord Byron;Thomas Hardy
+Which war is The Charge of the Light Brigade about|The Crimean War|The First World War;The Boer War;The Napoleonic Wars
+Who wrote Half-caste|John Agard|Benjamin Zephaniah;Ciaran Carson;Mary Casey
+What does the speaker of Half-caste challenge|The label "half-caste" and the prejudice behind it|The cost of war;Rich landowners;Life in the trenches
+Who wrote Catrin|Gillian Clarke|Jane Weir;Christina Rossetti;Denise Levertov
+What conflict is Catrin about|The loving struggle between a mother and her daughter as the girl grows up|A war in Vietnam;A riot in Belfast;An argument between two soldiers
+Who wrote the War Photographer poem in the Edexcel anthology|Carole Satyamurti|Carol Ann Duffy;Jane Weir;Gillian Clarke
+What does the photograph in War Photographer show|A small girl carrying a baby, running from a bomb|A soldier charging;A city at night;A ruined statue
+Who wrote Belfast Confetti|Ciaran Carson|John Agard;Benjamin Zephaniah;Thomas Hardy
+What is Belfast Confetti about|A bomb and riot during the Troubles in Northern Ireland|The Crimean War;The Vietnam War;The First World War
+Who wrote The Class Game|Mary Casey|Gillian Clarke;Jane Weir;Christina Rossetti
+What is the speaker of The Class Game proud of|Being working class|Being a soldier;Being rich;Being a poet
+Who wrote Poppies|Jane Weir|Gillian Clarke;Carole Satyamurti;Mary Casey
 Whose point of view is Poppies written from|A mother whose son has left for war|A soldier;A photographer;A pilot
-Who wrote War Photographer|Carol Ann Duffy|Jane Weir;Carol Rumens;Beatrice Garland
-Who wrote Tissue|Imtiaz Dharker|John Agard;Carol Rumens;Jane Weir
-Who wrote The Émigrée|Carol Rumens|Imtiaz Dharker;Beatrice Garland;Carol Ann Duffy
-Who wrote Checking Out Me History|John Agard|Seamus Heaney;Simon Armitage;Ted Hughes
-What is Checking Out Me History about|Being taught British history while Black and Caribbean history is ignored|A Duke's art collection;The Crimean War;A storm
-Who wrote Kamikaze|Beatrice Garland|Carol Rumens;Jane Weir;Imtiaz Dharker
-What does the pilot in Kamikaze do|Turns back instead of completing his mission|Completes his mission;Crashes in a storm;Becomes a hero at home
-Which two poems are best for "the power of nature"|Storm on the Island and Exposure|Ozymandias and London;Poppies and Kamikaze;Tissue and Remains
-Which two poems explore the psychological effects of war|Remains and War Photographer|Ozymandias and London;Tissue and The Émigrée;The Prelude and My Last Duchess`],
+Who wrote No Problem|Benjamin Zephaniah|John Agard;Ciaran Carson;Thomas Hardy
+What does the speaker of No Problem say he is not|"De problem": he rejects racist labels and stereotypes|A soldier;A poet;A stranger
+Who wrote What Were They Like?|Denise Levertov|Carole Satyamurti;Christina Rossetti;Gillian Clarke
+Which war is What Were They Like? about|The Vietnam War|The Crimean War;The First World War;The Boer War
+Which two poems explore racial identity and prejudice|Half-caste and No Problem|Exposure and Poppies;A Poison Tree and Cousin Kate;Catrin and The Prelude extract
+Which two poems show the power of nature over humans|Exposure and The Prelude extract|Half-caste and No Problem;Cousin Kate and Catrin;The Class Game and Poppies
+Which two poems show the human cost of war on civilians|War Photographer and What Were They Like?|The Class Game and Half-caste;Cousin Kate and A Poison Tree;The Prelude extract and Catrin`],
 
   /* ================= ENGLISH LANGUAGE ================= */
   'q2-el-methods': ['englang', 'Language methods: spot the technique', `

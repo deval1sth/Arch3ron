@@ -71,20 +71,20 @@ What does the Colonel's attitude to the raid show|Higher command values orders o
 Why is the moment Osborne leaves his ring and watch so moving|He knows he might not come back|He is getting married;He is going home;He is giving gifts`],
   'q3-poetry-methods': ['englit', 'Poetry: methods and comparison', `
 What is a sonnet|A 14-line poem, often about love or a single idea|A long story poem;A three-line poem;A song with a chorus
-Which Power and Conflict poem is a sonnet|Ozymandias|London;Exposure;Kamikaze
+Which Conflict poem is built from questions and answers|What Were They Like?|Exposure;Poppies;Cousin Kate
 What is enjambment|A sentence running on from one line to the next|A line ending with a full stop;Rhyme in the middle of a line;A repeated line
 What is a caesura|A pause in the middle of a line|A line break;A rhyme scheme;A long poem
 What is a dramatic monologue|A poem spoken by one character to a silent listener|A play;A dialogue;A list poem
 What is free verse|Poetry with no regular rhyme or metre|A sonnet;A ballad;A limerick
 What is a volta|A turning point in a poem|The final line;The title;A repeated chorus
 What is an extended metaphor|A metaphor developed over several lines or the whole poem|A short comparison using "like";Exaggeration;A rhyme
-What is the effect of a regular rhyme scheme in My Last Duchess|Suggests the Duke's control|Shows chaos;Makes it a song;Shows the Duchess speaking
+What is the effect of the rhyming couplets in A Poison Tree|They sound simple, like a nursery rhyme, which makes the deadly ending more shocking|They show chaos;They make it a marching song;They show the speaker is confused
 Why does Exposure repeat "But nothing happens"|To show the boredom and endless waiting of the soldiers|To show victory;To show a battle;To show peace
 How does Tennyson create the rhythm of galloping in The Charge of the Light Brigade|Dactylic metre and repetition|Free verse;Long sentences;Silence
-What does Ozymandias's broken statue symbolise|Human power is temporary and nature outlasts it|Art is useless;Kings are kind;Deserts are beautiful
-Which poems both show the power of nature over humans|The Prelude extract and Storm on the Island|London and Remains;Poppies and Tissue;Kamikaze and Remains
-Which two poems show the power of a ruler or authority|Ozymandias and My Last Duchess|Poppies and Exposure;Storm on the Island and Tissue;Kamikaze and The Émigrée
-Which two poems explore identity and culture|Checking Out Me History and The Émigrée|Exposure and Remains;Ozymandias and London;The Prelude and Bayonet Charge
+What does the apple in A Poison Tree stand for|The deadly result of hidden anger, echoing the forbidden fruit in the Garden of Eden|Friendship;Wealth;Forgiveness
+Which poems both show the power of nature over humans|The Prelude extract and Exposure|Half-caste and No Problem;Poppies and Catrin;The Class Game and Cousin Kate
+Which two poems show conflict between social classes|Cousin Kate and The Class Game|Exposure and Poppies;Catrin and The Prelude extract;Half-caste and What Were They Like?
+Which two poems explore identity and culture|Half-caste and No Problem|Exposure and Poppies;A Poison Tree and The Man He Killed;The Prelude extract and Catrin
 What should you do in the unseen poetry comparison question|Compare how both poets present the theme, with methods|Only write about one poem;Summarise both;Give your opinion only`],
 
   /* ================= ENGLISH LANGUAGE ================= */

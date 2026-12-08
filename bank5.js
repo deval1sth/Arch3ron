@@ -4,13 +4,13 @@
 'use strict';
 Object.assign(BANKS, {
   /* ================= ENGLISH LITERATURE ================= */
-  "el-poem-1": ["englit", "Ozymandias: close reading", `
-What is the main theme of "Ozymandias"?|Human power and achievement do not last|The beauty of nature;The joy of war;The importance of family
-What does the "shattered visage" refer to?|The broken face of the statue|A cracked mirror;A broken vase;A fallen tree
-What do the "vast and trunkless legs" suggest?|The statue has crumbled, leaving only its legs|A mountain range;A great army;A desert storm
-Which words describe the sands around the statue?|"boundless and bare"|"rich and golden";"deep and dark";"wild and stormy"
-Who is the speaker told the story by?|A traveller from an antique land|A king;A sculptor;An old soldier
-What does the statue's "sneer of cold command" show about Ozymandias?|He was arrogant and cruel|He was kind to his people;He was afraid;He was humble
+  "el-poem-1": ["englit", "The Destruction of Sennacherib: close reading", `
+What is the main idea of "The Destruction of Sennacherib"?|Human military power is nothing against the power of God|The glory of a long war;The beauty of the desert;The love of a soldier for his horse
+Which animal does Byron compare the Assyrian army to in the first line?|A wolf attacking a fold of sheep|A lion;An eagle;A snake
+What kills the Assyrian army?|The Angel of Death, who breathes on them in the night|A storm at sea;Another army;A plague of locusts
+How does Byron show the change in the army between night and morning?|Leaves of the forest, green in summer and "withered and strown" after autumn|A fire that burns out;A river running dry;A sunset
+How is the army's power described at the end?|It "melted like snow in the glance of the Lord"|It grew stronger;It marched home;It was buried in sand
+Where does the story of the poem come from?|The Bible (the Second Book of Kings)|A Greek myth;A newspaper report;Shakespeare
 `],
   "el-poem-2": ["englit", "The Charge of the Light Brigade: close reading", `
 Which battle does the poem describe?|The Battle of Balaclava in the Crimean War|Waterloo;Trafalgar;The Somme

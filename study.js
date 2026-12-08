@@ -1077,11 +1077,17 @@ Read it back slowly. Fix full stops, capitals and spellings. Replace one or two 
 
 /* ================= ENGLISH LITERATURE ================= */
 G('lit-essay', 'englit', 'How to write a Literature essay', ['lit-macbeth', 'lit-acc', 'lit-je', 'd-lit-terms'], 'Every Literature question is marked on the same four things. Build your essays around them.', `
+## Your exam (Edexcel 1ET0)
+- Paper 1 (1 hour 45 minutes): Macbeth, then Journey's End.
+- Paper 2 (2 hours 15 minutes): A Christmas Carol, then poetry (the Conflict anthology and two unseen poems).
+- Macbeth and A Christmas Carol: part (a) on an extract (20 marks), then part (b) on the rest of the text (20 marks).
+- Journey's End: one essay (32 marks) plus 8 marks for spelling, punctuation and grammar.
+- Poetry: compare a printed Conflict poem with one you choose (20 marks), then compare two unseen poems (20 marks).
 ## What examiners mark
 - AO1: a clear argument that answers the question, with quotes as evidence.
 - AO2: analysis of the writer's methods (language, form, structure) and their effects.
 - AO3: context (when and why it was written) linked to your argument.
-- AO4: spelling, punctuation and grammar (Macbeth and Journey's End questions only).
+- AO4: spelling, punctuation and grammar (the Journey's End essay only).
 ## Plan in 5 minutes
 Write a one-sentence thesis that answers the question. Choose 3 or 4 points that move through the text (beginning, middle, end) and a quote for each.
 ## The introduction (3 or 4 sentences)
@@ -1095,8 +1101,8 @@ State your thesis and the writer's purpose. No "In this essay I will…".
 - The effect on the audience or reader.
 - A link to context woven into the analysis.
 - A link back to the question.
-## Using the extract AND the whole text
-Questions on Macbeth and A Christmas Carol start with an extract. Spend about a third of your time on the extract and the rest across the whole text.
+## Part (a) and part (b)
+Macbeth and A Christmas Carol each have two separate questions. Part (a) is only about the printed extract: zoom in on language and structure (AO2), with no need for context. Part (b) is about the rest of the text: range across beginning, middle and end, and bring in context (AO1 and AO3). Don't reuse the extract in part (b).
 ## The conclusion
 Return to your thesis and say what the writer's big message is.
 ## Context that actually scores
@@ -1199,30 +1205,32 @@ Sherriff served as an officer in the First World War. The play reflects the real
 ? Why does Stanhope drink? | To cope with the strain and fear of years at the front
 ? Why is the play set in one dugout? | It creates a claustrophobic, trapped atmosphere and focuses on the men`);
 
-G('lit-poetry', 'englit', 'Power and Conflict poetry: comparing poems', ['lit-poems', 'd-lit-terms'], 'You compare a named poem with one you choose from the 15 in the anthology. Then you write about an unseen poem.', `
+G('lit-poetry', 'englit', 'Conflict poetry: comparing poems', ['lit-poems', 'd-lit-terms'], 'You compare a printed poem from the Conflict anthology with one you choose. Then you compare two unseen poems.', `
 ## The 15 poems by theme
-- Power of nature: Ozymandias, The Prelude (extract), Storm on the Island, Exposure.
-- Power of humans and abuse of power: Ozymandias, London, My Last Duchess, Checking Out Me History.
-- Effects of war and conflict: Charge of the Light Brigade, Exposure, Bayonet Charge, Remains, Poppies, War Photographer, Kamikaze.
-- Memory and identity: The Émigrée, Kamikaze, Poppies, Tissue, Checking Out Me History.
+- War and soldiers: The Charge of the Light Brigade, Exposure, The Man He Killed, The Destruction of Sennacherib.
+- War's effect on civilians and families: War Photographer (Satyamurti), What Were They Like?, Poppies, Belfast Confetti.
+- Power of nature: Extract from The Prelude, Exposure.
+- Identity, race and prejudice: Half-caste, No Problem.
+- Class and power: The Class Game, Cousin Kate.
+- Conflict in relationships and inside the mind: A Poison Tree, Cousin Kate, Catrin, The Prelude.
 ## Choosing your second poem
-Pick one with a clear link to the question AND a clear difference in method. Good pairs: Ozymandias + My Last Duchess (arrogant rulers); Exposure + Storm on the Island (nature as enemy); Remains + War Photographer (guilt and memory).
-## Structure for the comparison essay
+The printed poem is given on the paper; your second poem is from memory, so know 4 or 5 poems really well. Pick one with a clear link to the question AND a clear difference in method. Good pairs: Exposure + The Man He Killed (ordinary soldiers); Half-caste + No Problem (racial prejudice); Cousin Kate + The Class Game (class); War Photographer + What Were They Like? (civilians in war); A Poison Tree + Cousin Kate (hidden anger and betrayal).
+## Structure for the anthology comparison (20 marks, about 35 minutes)
 - Introduction: what both poems say about the theme, and the key difference.
 - 3 comparative paragraphs. Each: Poem A's idea + quote + method → "whereas" Poem B's idea + quote + method → why they differ (context or purpose).
 - Conclusion: which poem presents the theme more powerfully, and why.
 ## Methods to discuss
-Form (sonnet, dramatic monologue, free verse); structure (volta, enjambment, caesura, stanza length, ending); language (imagery, semantic fields, verbs, repetition); voice (first person, speaker).
-## Unseen poetry (two questions)
-- Q1 (24 marks): how the poet presents a feeling or idea. Plan: overall meaning → three points with quotes → form and structure → how the poem ends.
-- Q2 (8 marks): compare METHODS in the two unseen poems. Two or three comparisons are enough.
+Form (ballad, dramatic monologue, free verse, question-and-answer); structure (stanzas, refrains, enjambment, caesura, how the poem ends); language (imagery, similes, dialect, repetition, punctuation as imagery in Belfast Confetti); voice (who is speaking, and to whom).
+## Unseen poetry (20 marks, about 45 minutes)
+You compare two poems you have never seen. Compare the ideas AND the methods: language, form and structure, with evidence from both poems. Context is not needed.
 ## Reading an unseen poem
-Read the title, then read it twice. Ask: who is speaking, to whom, about what? What changes? Underline 5 interesting words and one structural feature.
+Read the titles, then read each poem twice. Ask: who is speaking, to whom, about what? What changes? Underline 5 interesting words and one structural feature in each, then link them.
 ! Writing about one poem then the other with no comparison. Compare in every paragraph.
+! Writing only about the printed poem in the anthology question: you must compare it with a second poem.
 * "Both poets… however, while… in contrast…"
-? Give two poems about the power of nature | Storm on the Island and Exposure (also The Prelude, Ozymandias)
-? What is a dramatic monologue? | A poem spoken by one character to a silent listener, revealing their personality (e.g. My Last Duchess)
-? What is the unseen comparison question worth? | 8 marks`);
+? Give two Conflict poems about racial prejudice | Half-caste and No Problem
+? What is a dramatic monologue? | A poem spoken by one character to a silent listener, revealing their personality (e.g. The Man He Killed)
+? What is the unseen comparison worth? | 20 marks`);
 
 /* ================= GEOGRAPHY ================= */
 G('g-hazards', 'geography', 'Natural hazards: earthquakes, volcanoes and storms', ['g-tectonics', 'g-weather', 'd-g-terms'], 'Why hazards happen, why some places suffer more, and the case studies you need.', `

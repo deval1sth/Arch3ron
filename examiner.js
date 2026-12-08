@@ -609,12 +609,12 @@ const EXS = [
     plus: ['A precise quotation.', 'An explained point that answers the question.'],
     xs: ['Spotting punctuation earns nothing on its own. What does the exclamation suggest about her state of mind?'],
     r: 'effect', fix: 'Replace the last sentence: “The frantic exclamation shows she has lost control, a reversal of the woman who once said ‘a little water clears us of this deed’.”' },
-  { id: 'l-ozy', s: 'englit', tx: 'poe', t: 'Power and Conflict', q: 'How does Shelley present power in “Ozymandias”? (One paragraph from a student’s essay.)', m: 6, lvOnly: true,
+  { id: 'l-ozy', s: 'englit', tx: 'poe', t: 'Conflict poetry', q: 'How does Byron present power in “The Destruction of Sennacherib”? (One paragraph from a student’s essay.)', m: 6, lvOnly: true,
     lv: EX_LIT, look: EX_LITLOOK, has: [0, 1, 2, 3], mark: 5,
-    a: 'Shelley describes the statue’s “[[+|sneer of cold command]]”. [[+|The harsh sounds of “sneer” and “cold command” make the king seem cruel, yet the sneer survives only as broken stone in an empty desert, so his power has become a joke.]] [[+|Writing in 1818, Shelley may be warning the tyrants of his own time that their power will not last either.]]',
-    why: 'Level 5. Thoughtful, developed analysis of sound and irony, with context linked to Shelley’s purpose. Level 6 needs this throughout, with a more critical, exploratory argument.',
-    plus: ['A judicious quotation.', 'Analyses sound and irony, not just meaning.', 'Context woven into the poet’s purpose.'], xs: [],
-    r: 'level', fix: 'Already strong. Level 6 would weigh alternatives, e.g. that the sculptor “mocked” the king, so art outlasts power.' },
+    a: 'Byron opens with the simile “[[+|The Assyrian came down like the wolf on the fold]]”. [[+|Comparing the army to a wolf and its victims to sheep makes its power seem savage and unstoppable, yet by the end that power has “melted like snow”, so the opening simile sets up a complete reversal.]] [[+|Byron took the story from the Bible, where the army’s destruction shows that God’s power is greater than any human army.]]',
+    why: 'Level 5. Thoughtful, developed analysis of imagery and structure, with context linked to Byron’s purpose. Level 6 needs this throughout, with a more critical, exploratory argument.',
+    plus: ['A judicious quotation.', 'Analyses imagery and structure, not just meaning.', 'Context woven into the poet’s purpose.'], xs: [],
+    r: 'level', fix: 'Already strong. Level 6 would weigh alternatives, e.g. whether the galloping rhythm makes the army’s fall feel like a celebration or a tragedy.' },
 
   /* ---------------- English Language ---------------- */
   { id: 'el-struct', s: 'englang', t: 'Reading: structure', src: 'market', q: 'How has the writer structured the extract to interest you as a reader?', m: 8,

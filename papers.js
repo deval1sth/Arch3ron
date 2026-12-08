@@ -28,6 +28,19 @@ const LV = {
     [13, 16, 'Clear, sustained response explaining methods and effects.'], [9, 12, 'Explained response with some comment on methods.'], [5, 8, 'Supported comments; some awareness of methods.'], [1, 4, 'Simple comments; little on methods.']],
   spag4: [[4, 4, 'High: consistently accurate spelling and punctuation; wide range of vocabulary and sentence structures.'], [2, 3, 'Intermediate: considerable accuracy; good range of vocabulary and sentences.'],
     [1, 1, 'Threshold: reasonable accuracy; meaning is not seriously affected by errors.']],
+  /* Edexcel 1ET0 (English Literature): five levels; wording is Archeron's own summary, not the board's */
+  lit20a: [[17, 20, 'Level 5: perceptive, detailed analysis of language, form and structure in the extract; precise subject terms; well-chosen references.'], [13, 16, 'Level 4: sustained analysis of how language, form and structure create meaning; relevant terms used well.'],
+    [9, 12, 'Level 3: clear explanation of the writer\'s methods and their effects; relevant terms; apt references.'], [5, 8, 'Level 2: some comment on methods, with some terms and references.'], [1, 4, 'Level 1: simple comments; few references; little on methods.']],
+  lit20b: [[17, 20, 'Level 5: assured, critical response across the whole text; apt references integrated; context woven into the argument.'], [13, 16, 'Level 4: sustained, thoughtful response; well-chosen references; context clearly linked to the argument.'],
+    [9, 12, 'Level 3: clear, relevant response; references support points; context relevant.'], [5, 8, 'Level 2: some knowledge of the text; some references; some awareness of context.'], [1, 4, 'Level 1: simple response; little reference to the text or context.']],
+  lit32: [[26, 32, 'Level 5: assured, critical argument; apt, precise references; context fully integrated into the argument.'], [20, 25, 'Level 4: sustained, thoughtful argument; well-chosen references; context clearly linked.'],
+    [13, 19, 'Level 3: clear, relevant argument; references support points; relevant context.'], [7, 12, 'Level 2: some understanding; some references; some awareness of context.'], [1, 6, 'Level 1: simple response; few references; little context.']],
+  spag8: [[6, 8, 'High: consistently accurate spelling, punctuation and grammar; a wide range of vocabulary and sentence structures used with control.'], [3, 5, 'Intermediate: considerable accuracy; a good range of vocabulary and sentence structures.'],
+    [1, 2, 'Threshold: reasonable accuracy; meaning is not seriously affected by errors.']],
+  poem20: [[17, 20, 'Level 5: a perceptive comparison throughout; detailed analysis of language, form and structure in both poems; context integrated.'], [13, 16, 'Level 4: a sustained comparison; methods analysed in both poems; context clearly linked.'],
+    [9, 12, 'Level 3: a clear comparison with relevant references; methods explained; some relevant context.'], [5, 8, 'Level 2: some comparison; some comment on methods; some references.'], [1, 4, 'Level 1: simple links between the poems; little on methods.']],
+  unseen20: [[17, 20, 'Level 5: a perceptive comparison of ideas and methods in both poems; detailed, precise analysis.'], [13, 16, 'Level 4: a sustained comparison; methods analysed in both poems with well-chosen references.'],
+    [9, 12, 'Level 3: a clear comparison; methods explained with relevant references from both poems.'], [5, 8, 'Level 2: some comparison; some comment on methods in one or both poems.'], [1, 4, 'Level 1: simple comments; links between the poems are basic.']],
   geo6: [[5, 6, 'Thorough, detailed explanation; every point developed; specific detail where needed.'], [3, 4, 'Clear explanation with some development and some detail.'], [1, 2, 'Basic points with little development.']],
   geo9: [[7, 9, 'Detailed, balanced evaluation with specific case-study facts and a clear, justified conclusion.'], [4, 6, 'Clear explanation with some evaluation and some case-study detail; a partly supported conclusion.'],
     [1, 3, 'Basic points; little evaluation; generic or no case study.']],
@@ -42,6 +55,10 @@ const LOOK = {
   writing: ['Planned for about 5 minutes first', 'Strong opening, a clear shift or turning point, a deliberate ending', 'Ambitious vocabulary chosen for effect', 'A range of devices (senses, imagery, contrast, repetition)', 'Paragraphs used deliberately, including a one-line paragraph for impact', 'About 450 to 650 words'],
   tech: ['Every sentence correctly ended (no comma splices)', 'At least three kinds of punctuation beyond full stops and commas (; : — ? ! " ")', 'Varied sentence openings and lengths, including a short sentence for effect', 'Checked their/there/they\'re, your/you\'re, its/it\'s', 'Standard English throughout'],
   lit: ['A clear argument (thesis) that answers the question', 'Close analysis of the extract: words, imagery, sentence forms', 'Wrote about the whole text, not just the extract', 'Short, embedded quotes', 'Named the writer\'s methods and their effects', 'Context linked to the argument, not bolted on'],
+  ext: ['Stayed inside the extract (Edexcel part (a) marks analysis of the extract only)', 'Short, embedded quotes from the extract', 'Analysed language: word choices, imagery, sentence forms', 'Analysed structure: how the extract opens, builds and ends', 'Used subject terms accurately', 'Explained effects on the audience or reader'],
+  whole: ['A clear argument (thesis) that answers the question', 'Covered the whole text: beginning, middle and end', 'References or short quotes from across the text', 'Context linked to the argument, not bolted on', 'Explained why the writer does this (their purpose)'],
+  anth: ['Compared the poems throughout, not one then the other', 'Quotes from both poems', 'Analysed poetic devices, language, form and structure', 'Context of each poem linked to the comparison', 'Both similarities AND differences'],
+  unseen: ['Compared ideas AND methods, not just meanings', 'Quotes from both poems', 'Analysed language, form and structure with subject terms', 'Similarities and differences', 'Comparison words in every paragraph (both, whereas, in contrast)'],
   spag: ['Accurate spelling, including names and key terms', 'Accurate punctuation, including apostrophes and quotation marks', 'A range of vocabulary and sentence structures', 'Meaning always clear'],
   re: ['Developed arguments FOR the statement', 'Developed arguments AGAINST (a different view)', 'Religious teachings or sources used as evidence', 'Chains of reasoning ("this means…, so…")', 'A justified conclusion that weighs up both sides', 'Key terms used accurately']
 };
@@ -129,20 +146,37 @@ To cry 'Hold, hold!'
 
 (Check the wording against your own edition; editions differ slightly.)`];
 const SRC_ACC = ['A Christmas Carol, Stave 1. The narrator introduces Scrooge.', `Oh! But he was a tight-fisted hand at the grindstone, Scrooge! a squeezing, wrenching, grasping, scraping, clutching, covetous, old sinner! Hard and sharp as flint, from which no steel had ever struck out generous fire; secret, and self-contained, and solitary as an oyster. The cold within him froze his old features, nipped his pointed nose, shrivelled his cheek, stiffened his gait; made his eyes red, his thin lips blue; and spoke out shrewdly in his grating voice. A frosty rime was on his head, and on his eyebrows, and his wiry chin. He carried his own low temperature always about with him; he iced his office in the dog-days; and didn't thaw it one degree at Christmas.`];
-const SRC_OZY = ['Ozymandias, by Percy Bysshe Shelley (1818)', `I met a traveller from an antique land,
-Who said—"Two vast and trunkless legs of stone
-Stand in the desert. . . . Near them, on the sand,
-Half sunk a shattered visage lies, whose frown,
-And wrinkled lip, and sneer of cold command,
-Tell that its sculptor well those passions read
-Which yet survive, stamped on these lifeless things,
-The hand that mocked them, and the heart that fed;
-And on the pedestal, these words appear:
-My name is Ozymandias, King of Kings;
-Look on my Works, ye Mighty, and despair!
-Nothing beside remains. Round the decay
-Of that colossal Wreck, boundless and bare
-The lone and level sands stretch far away."`];
+const SRC_SENN = ['The Destruction of Sennacherib, by Lord Byron (1815)', `The Assyrian came down like the wolf on the fold,
+And his cohorts were gleaming in purple and gold;
+And the sheen of their spears was like stars on the sea,
+When the blue wave rolls nightly on deep Galilee.
+
+Like the leaves of the forest when Summer is green,
+That host with their banners at sunset were seen:
+Like the leaves of the forest when Autumn hath blown,
+That host on the morrow lay withered and strown.
+
+For the Angel of Death spread his wings on the blast,
+And breathed in the face of the foe as he passed;
+And the eyes of the sleepers waxed deadly and chill,
+And their hearts but once heaved, and for ever grew still!
+
+And there lay the steed with his nostril all wide,
+But through it there rolled not the breath of his pride;
+And the foam of his gasping lay white on the turf,
+And cold as the spray of the rock-beating surf.
+
+And there lay the rider distorted and pale,
+With the dew on his brow, and the rust on his mail:
+And the tents were all silent, the banners alone,
+The lances unlifted, the trumpet unblown.
+
+And the widows of Ashur are loud in their wail,
+And the idols are broke in the temple of Baal;
+And the might of the Gentile, unsmote by the sword,
+Hath melted like snow in the glance of the Lord!
+
+(Check the punctuation against your anthology; printings differ slightly.)`];
 const SRC_REM = ['Unseen poem 1: Remember, by Christina Rossetti (1862)', `Remember me when I am gone away,
 Gone far away into the silent land;
 When you can no more hold me by the hand,
@@ -215,16 +249,19 @@ EXAMS.push(
     ['Writing: technical accuracy', 'Mark the article you wrote for the previous question for technical accuracy.', { lv: LV.tech16, look: LOOK.tech }, { same: true }]] },
 
   /* ---------------- English Literature ---------------- */
-  { id: 'lit1', g: 'English Literature', subj: 'English Literature', name: 'English Literature practice paper 1 (Macbeth and A Christmas Carol)', mins: 105, src: { M: SRC_MAC, C: SRC_ACC }, qs: [
-    ['Macbeth', 'Starting with this speech, explore how Shakespeare presents Lady Macbeth as a powerful woman. Write about how Shakespeare presents Lady Macbeth in this speech, and how he presents her in the play as a whole.', { lv: LV.lit30, look: LOOK.lit.concat(['Context: Jacobean expectations of women, the supernatural, King James I', 'Tracked her change across the play, e.g. the sleepwalking in Act 5']) }, { src: 'M', mins: 50 }],
-    ['Spelling, punctuation and grammar', 'Mark your Macbeth essay for spelling, punctuation and grammar (4 marks).', { lv: LV.spag4, look: LOOK.spag }, { same: true }],
-    ['A Christmas Carol', 'Starting with this extract, explore how Dickens presents Scrooge as cold and isolated from other people. Write about how Dickens presents Scrooge in this extract, and how he presents Scrooge\'s relationships with others in the novella as a whole.', { lv: LV.lit30, look: LOOK.lit.concat(['Context: Victorian poverty, the Poor Law, Dickens\'s message to readers', 'Tracked Scrooge\'s transformation by Stave 5']) }, { src: 'C', mins: 50 }]] },
-  { id: 'lit2', g: 'English Literature', subj: 'English Literature', name: 'English Literature practice paper 2 (Journey\'s End and poetry)', mins: 135, src: { O: SRC_OZY, R: SRC_REM, S: SRC_S71 }, qs: [
-    ['Journey\'s End', 'How does Sherriff present the effects of the war on Stanhope in Journey\'s End? Write about what Stanhope is like and how he is affected by the war, and how Sherriff presents Stanhope by the ways he writes. (Use quotes from your own copy, checked word for word.)', { lv: LV.lit30, look: LOOK.lit.filter((_, i) => i !== 1).concat(['Used stage directions as well as dialogue', 'Context: Sherriff\'s own war service, shell shock, life in the trenches', 'Compared Stanhope with Raleigh, Osborne or Hibbert']) }, { mins: 45 }],
-    ['Spelling, punctuation and grammar', 'Mark your Journey\'s End essay for spelling, punctuation and grammar (4 marks).', { lv: LV.spag4, look: LOOK.spag }, { same: true }],
-    ['Power and Conflict poetry', 'Compare how poets present the effects of power in "Ozymandias" and in one other poem from "Power and conflict".', { lv: LV.lit30, look: ['Compared the poems throughout, not one then the other', 'Chose a strong second poem (e.g. My Last Duchess, London, Tissue, Storm on the Island)', 'Quotes from both poems', 'Analysed form and structure (sonnet, volta, enjambment, dramatic monologue)', 'Context: Shelley\'s Romanticism and dislike of tyranny', 'Both similarities AND differences'] }, { src: 'O', mins: 45 }],
-    ['Unseen poetry', 'In "Remember", how does the poet present the speaker\'s feelings about being remembered after death?', { lv: LV.lit24, look: ['A clear answer about the speaker\'s feelings', 'Short, embedded quotes', 'Close language analysis', 'Form and structure: sonnet, the turn at "Yet"', 'Showed how the feelings change through the poem', 'A personal interpretation'] }, { src: 'R', mins: 30, pair: 'r1' }],
-    ['Unseen poetry', 'In both "Remember" and "Sonnet 71" the speakers describe how they want to be remembered after death. What are the similarities and/or differences between the ways the poets present these feelings?', { lv: [[7, 8, 'Exploratory comparison of methods, with precise subject terms.'], [5, 6, 'Thoughtful comparison of methods and their effects.'], [3, 4, 'Relevant comparison of methods, with some explanation.'], [1, 2, 'Simple comments on methods in one or both poems.']], look: ['Compared METHODS, not just meanings', 'Quotes from both poems', 'Similarities and differences', 'Subject terms (sonnet, imperative, rhyme, volta, imagery)'] }, { src: ['R', 'S'], mins: 15, pairOf: 'r1' }]] },
+  /* Edexcel 1ET0 layout (Runo's board, from 8 Dec 2026). Paper 1: Shakespeare, an extract question (a) and a whole-play question (b), 20 marks each;
+     then the post-1914 text, one essay of 32 marks plus 8 for SPaG. Paper 2: the 19th-century novel as (a) + (b); then poetry: the anthology
+     comparison (named poem printed) and the unseen comparison, 20 marks each. */
+  { id: 'lit1', g: 'English Literature', subj: 'English Literature', name: 'English Literature practice paper 1 (Macbeth and Journey\'s End)', mins: 105, src: { M: SRC_MAC }, qs: [
+    ['Macbeth', 'Explore how Shakespeare presents Lady Macbeth as a powerful woman in this extract. Refer closely to the language and structure of the extract in your answer.', { lv: LV.lit20a, look: LOOK.ext.concat(['The commands and imperatives ("Come, you spirits", "unsex me here")', 'Dark imagery of night, smoke and hell']) }, { src: 'M', mins: 25, pair: 'm1', n: '1(a)' }],
+    ['Macbeth', 'In this extract, Lady Macbeth calls on dark powers to help her. Explain the importance of power elsewhere in the play. In your answer you must consider how power is shown and why it is important, and refer to the context of the play.', { lv: LV.lit20b, look: LOOK.whole.concat(['Macbeth\'s ambition for the crown and how he keeps it', 'Context: the Divine Right of Kings, King James I, the Gunpowder Plot']) }, { mins: 30, pairOf: 'm1', n: '1(b)' }],
+    ['Journey\'s End', 'Explore how Sherriff presents the effects of the war on Stanhope in Journey\'s End. You must refer to the context of the play in your answer. (Use quotes from your own copy, checked word for word.)', { lv: LV.lit32, look: LOOK.whole.concat(['Used stage directions as well as dialogue', 'Context: Sherriff\'s own war service, shell shock, life in the trenches', 'Compared Stanhope with Raleigh, Osborne or Hibbert']) }, { mins: 45, n: '2' }],
+    ['Spelling, punctuation and grammar', 'Mark your Journey\'s End essay for spelling, punctuation and grammar (8 marks).', { lv: LV.spag8, look: LOOK.spag }, { same: true, n: '2' }]] },
+  { id: 'lit2', g: 'English Literature', subj: 'English Literature', name: 'English Literature practice paper 2 (A Christmas Carol and poetry)', mins: 135, src: { C: SRC_ACC, B: SRC_SENN, R: SRC_REM, S: SRC_S71 }, qs: [
+    ['A Christmas Carol', 'Explore how Dickens presents Scrooge as cold and isolated in this extract. Refer closely to the language and structure of the extract in your answer.', { lv: LV.lit20a, look: LOOK.ext.concat(['The list of adjectives ("squeezing, wrenching, grasping…")', 'Cold and weather imagery ("solitary as an oyster", "frosty rime")']) }, { src: 'C', mins: 25, pair: 'c1', n: '1(a)' }],
+    ['A Christmas Carol', 'In this extract, Scrooge is shown to be cut off from other people. Explain how Scrooge\'s relationships with others change elsewhere in the novel. In your answer you must consider how they change and why this is important, and refer to the context of the novel.', { lv: LV.lit20b, look: LOOK.whole.concat(['Fred, Bob Cratchit, Belle and the charity collectors', 'Context: Victorian poverty, the Poor Law, Dickens\'s message to readers', 'Tracked the change by Stave 5']) }, { mins: 30, pairOf: 'c1', n: '1(b)' }],
+    ['Conflict poetry', 'Re-read "The Destruction of Sennacherib". Choose one other poem from the Conflict anthology. Compare how power is presented in "The Destruction of Sennacherib" and your chosen poem. In your answer, consider the poetic devices, language, form and structure, and the context of each poem.', { lv: LV.poem20, look: LOOK.anth.concat(['A strong second poem (e.g. Exposure, The Charge of the Light Brigade, Cousin Kate)', 'Byron\'s similes (wolf on the fold, leaves of the forest) and galloping rhythm', 'Context: the Bible story in 2 Kings; Byron\'s poem of 1815']) }, { src: 'B', mins: 35, n: '2' }],
+    ['Unseen poetry', 'Compare the ways the poets present the speakers\' feelings about being remembered after death in "Remember" and "Sonnet 71". In your answer, compare the ideas in the poems and the poets\' use of language, form and structure. Use evidence from both poems.', { lv: LV.unseen20, look: LOOK.unseen.concat(['Both sonnets: Rossetti\'s turn at "Yet", Shakespeare\'s final couplet', 'Imperatives in both ("Remember me", "No longer mourn")']) }, { src: ['R', 'S'], mins: 45, n: '3' }]] },
 
   /* ---------------- Geography ---------------- */
   { id: 'g1', g: 'Geography', subj: 'Geography', name: 'Geography practice paper 1 (physical environment)', mins: 50, qs: [
@@ -390,7 +427,7 @@ const EXAM_LINK = {
   'English Language|Retrieval': ['el-papers'], 'English Language|Language analysis': ['el-devices', 'd-el-terms'], 'English Language|Structure': ['el-devices', 'd-el-terms'],
   'English Language|Evaluation': ['el-papers'], 'English Language|Summary': ['el-papers'], 'English Language|Comparison': ['el-papers'], 'English Language|Writing: content and organisation': ['d-el-terms'],
   'English Literature|Macbeth': ['lit-macbeth', 'q-mac'], 'English Literature|A Christmas Carol': ['lit-acc', 'q-acc'], 'English Literature|Journey\'s End': ['lit-je', 'q-je'],
-  'English Literature|Power and Conflict poetry': ['lit-poems', 'd-lit-terms'], 'English Literature|Unseen poetry': ['d-lit-terms'],
+  'English Literature|Conflict poetry': ['lit-poems', 'd-lit-terms'], 'English Literature|Unseen poetry': ['d-lit-terms'],
   'Geography|Natural hazards': ['g-tectonics', 'g-weather', 'd-g-terms'], 'Geography|Weather and climate': ['g-weather'], 'Geography|The living world': ['g-living'],
   'Geography|Coasts and rivers': ['g-coasts-rivers'], 'Geography|Urban issues': ['g-urban', 'gc-density'], 'Geography|Changing economic world': ['gc-natinc', 'd-g-terms'], 'Geography|Resource management': ['d-g-terms'],
   'Business|Business in the real world': ['bs-enterprise', 'd-bs-terms'], 'Business|Finance': ['bs-finance', 'bz-profit', 'bz-breakeven', 'bz-margins', 'bz-cash'],
@@ -495,10 +532,18 @@ EXAMS.push(
    copy first, so no quote is ever learned from a typo. Unseen poems are short, out of copyright and printed in full.
    bank: true keeps this out of the papers list and timed mocks (paperFits); PPP draws on it by topic. */
 EXAMS.push((() => {
-  const own = (topic, q, extra) => [topic, q + ' (Read the passage in your own copy first.)', { lv: LV.lit30, look: LOOK.lit.concat(extra) }, { mins: 50 }];
-  const je = (q, extra) => ["Journey's End", q + ' (Use quotes from your own copy, checked word for word.)', { lv: LV.lit30, look: LOOK.lit.filter((_, i) => i !== 1).concat(['Used stage directions as well as dialogue'], extra) }, { mins: 45 }];
-  const pc = (poem, focus, pair) => ['Power and Conflict poetry', `Compare how poets present ${focus} in "${poem}" and in one other poem from "Power and conflict".`, { lv: LV.lit30, look: ['Compared the poems throughout, not one then the other', `Chose a strong second poem (e.g. ${pair})`, 'Quotes from both poems', 'Analysed language, form and structure and their effects', 'Context linked to the comparison', 'Both similarities AND differences'] }, { mins: 45 }];
-  const UC8 = [[7, 8, 'Exploratory comparison of methods, with precise subject terms.'], [5, 6, 'Thoughtful comparison of methods and their effects.'], [3, 4, 'Relevant comparison of methods, with some explanation.'], [1, 2, 'Simple comments on methods in one or both poems.']];
+  /* Edexcel 1ET0 (8 Dec 2026): each Shakespeare and novel item becomes an (a) extract question and a (b) elsewhere-in-the-text question, 20 marks each */
+  let pairN = 0;
+  const own = (topic, q, extra) => {
+    const m = q.match(/^Starting with (.*), explore how (Shakespeare|Dickens) (presents|uses) (.*?)\. Write about/), work = topic === 'Macbeth' ? 'play' : 'novel', id = 'x' + (++pairN);
+    const [, passage, who, verb, focus] = m;
+    return [[topic, `Read ${passage} in your own copy. Explore how ${who} ${verb} ${focus} in this extract. Refer closely to the language and structure of the extract in your answer.`, { lv: LV.lit20a, look: LOOK.ext }, { mins: 25, pair: id }],
+      [topic, `Explain how ${who} ${verb} ${focus} elsewhere in the ${work}. In your answer you must consider how this is shown and why it is important, and refer to the context of the ${work}.`, { lv: LV.lit20b, look: LOOK.whole.concat(extra) }, { mins: 30, pairOf: id }]];
+  };
+  const je = (q, extra) => ["Journey's End", q + ' You must refer to the context of the play in your answer. (Use quotes from your own copy, checked word for word.)', { lv: LV.lit32, look: LOOK.whole.concat(['Used stage directions as well as dialogue'], extra) }, { mins: 45 }];
+  /* the named poem is printed on the real paper: printed here when it is out of copyright, otherwise read from your anthology */
+  const pc = (poem, focus, pair, src) => ['Conflict poetry', `${src ? 'Re-read' : 'Read'} "${poem}"${src ? '' : ' in your anthology'}. Choose one other poem from the Conflict anthology. Compare how ${focus} ${/^the effects/.test(focus) ? "are" : "is"} presented in "${poem}" and your chosen poem. In your answer, consider the poetic devices, language, form and structure, and the context of each poem.`, { lv: LV.poem20, look: LOOK.anth.concat([`A strong second poem (e.g. ${pair})`]) }, src ? { src, mins: 35 } : { mins: 35 }];
+  const un = (a, b, focus, src, extra) => ['Unseen poetry', `Compare the ways the poets present ${focus} in "${a}" and "${b}". In your answer, compare the ideas in the poems and the poets' use of language, form and structure. Use evidence from both poems.`, { lv: LV.unseen20, look: LOOK.unseen.concat(extra) }, { src, mins: 45 }];
   return { id: 'lit3x', g: 'English Literature', subj: 'English Literature', bank: true, name: 'English Literature question bank', mins: 50,
     src: {
       U1: ['I Wandered Lonely as a Cloud, by William Wordsworth (1807)', `I wandered lonely as a cloud
@@ -566,37 +611,85 @@ And into my garden stole,
 When the night had veiled the pole;
 In the morning glad I see
 My foe outstretched beneath the tree.`],
-      U4: ['The Sick Rose, by William Blake (1794)', `O Rose, thou art sick.
-The invisible worm,
-That flies in the night
-In the howling storm,
+      U5: ['London, by William Blake (1794)', `I wander through each chartered street,
+Near where the chartered Thames does flow,
+And mark in every face I meet
+Marks of weakness, marks of woe.
 
-Has found out thy bed
-Of crimson joy,
-And his dark secret love
-Does thy life destroy.`] },
+In every cry of every man,
+In every infant's cry of fear,
+In every voice, in every ban,
+The mind-forged manacles I hear.
+
+How the chimney-sweeper's cry
+Every blackening church appals;
+And the hapless soldier's sigh
+Runs in blood down palace walls.
+
+But most through midnight streets I hear
+How the youthful harlot's curse
+Blasts the new-born infant's tear,
+And blights with plagues the marriage hearse.`],
+      U6: ['Composed upon Westminster Bridge, September 3, 1802, by William Wordsworth', `Earth has not anything to show more fair:
+Dull would he be of soul who could pass by
+A sight so touching in its majesty:
+This City now doth, like a garment, wear
+The beauty of the morning; silent, bare,
+Ships, towers, domes, theatres, and temples lie
+Open unto the fields, and to the sky;
+All bright and glittering in the smokeless air.
+Never did sun more beautifully steep
+In his first splendour, valley, rock, or hill;
+Ne'er saw I, never felt, a calm so deep!
+The river glideth at his own sweet will:
+Dear God! the very houses seem asleep;
+And all that mighty heart is lying still!`],
+      H: ['The Man He Killed, by Thomas Hardy (1902)', `Had he and I but met
+By some old ancient inn,
+We should have sat us down to wet
+Right many a nipperkin!
+
+But ranged as infantry,
+And staring face to face,
+I shot at him as he at me,
+And killed him in his place.
+
+I shot him dead because—
+Because he was my foe,
+Just so: my foe of course he was;
+That's clear enough; although
+
+He thought he'd 'list, perhaps,
+Off-hand like—just as I—
+Was out of work—had sold his traps—
+No other reason why.
+
+Yes; quaint and curious war is!
+You shoot a fellow down
+You'd treat if met where any bar is,
+Or help to half-a-crown.`] },
     qs: [
-      own('Macbeth', "Starting with Act 1 Scene 7, from \"If it were done when 'tis done\" to the end of Macbeth's soliloquy, explore how Shakespeare presents Macbeth's doubts about killing Duncan. Write about how Shakespeare presents Macbeth in this speech, and how he presents Macbeth's ambition in the play as a whole.", ['Ambition as a "vaulting" force that overreaches', 'Context: the Divine Right of Kings, regicide as a sin against God', 'Tracked how his doubts disappear by Act 3 and Act 4']),
-      own('Macbeth', 'Starting with Act 1 Scene 7, from "We will proceed no further in this business" to the end of the scene, explore how Shakespeare presents the relationship between Macbeth and Lady Macbeth. Write about the relationship in this extract, and in the play as a whole.', ['Lady Macbeth questioning his manhood to persuade him', 'How the relationship changes: he stops confiding in her by Act 3', 'Context: Jacobean ideas about gender and marriage']),
-      own('Macbeth', "Starting with Act 1 Scene 3, from the witches greeting Macbeth (\"All hail, Macbeth!\") to Banquo's warning about \"instruments of darkness\", explore how Shakespeare presents the supernatural. Write about the supernatural in this extract, and in the play as a whole.", ["The witches' equivocation and paradox", "Banquo's reaction contrasted with Macbeth's", 'Context: King James I and witchcraft (Daemonologie)']),
-      own('Macbeth', 'Starting with Act 2 Scene 1, from "Is this a dagger which I see before me" to the end of the scene, explore how Shakespeare presents Macbeth\'s state of mind. Write about Macbeth\'s state of mind in this speech, and in the play as a whole.', ['Hallucination and the blurring of reality', 'Dark imagery of night, witchcraft and murder', 'Links to the ghost of Banquo and to his later despair']),
-      own('Macbeth', 'Starting with Act 5 Scene 1, the sleepwalking scene, explore how Shakespeare presents guilt. Write about how Shakespeare presents guilt in this extract, and in the play as a whole.', ["Lady Macbeth's broken prose, compared with her confident verse in Act 1", 'Blood and washing imagery ("Out, damned spot")', "Macbeth's guilt too: \"Sleep no more\", Banquo's ghost"]),
-      own('Macbeth', "Starting with Act 1 Scene 2, the Captain's report of the battle, explore how Shakespeare presents violence. Write about how violence is presented in this extract, and in the play as a whole.", ['"Brave Macbeth": violence first presented as heroic', 'How violence becomes murder and tyranny later', "Context: loyalty to the king and the soldier's role"]),
-      own('Macbeth', "Starting with Act 3 Scene 1, Banquo's soliloquy (\"Thou hast it now\") and Macbeth's \"To be thus is nothing\", explore how Shakespeare presents Banquo as different from Macbeth. Write about Banquo in this extract, and in the play as a whole.", ["Banquo as a foil: he resists the witches' temptation", "Macbeth's fear of Banquo's \"royalty of nature\" and his heirs", 'Context: King James I was said to descend from Banquo']),
-      own('Macbeth', 'Starting with Act 4 Scene 3, from Ross telling Macduff his family has been killed to the end of the scene, explore how Shakespeare presents masculinity. Write about how masculinity is presented in this extract, and in the play as a whole.', ['"But I must also feel it as a man": grief as part of being a man', "Contrast with Lady Macbeth's idea of manhood in Act 1", 'Macduff as a just avenger']),
-      own('Macbeth', "Starting with Act 5 Scene 5, from Macbeth hearing of the Queen's death to the end of his \"Tomorrow, and tomorrow, and tomorrow\" speech, explore how Shakespeare presents Macbeth's feelings near the end of the play. Write about Macbeth in this extract, and how he changes across the play.", ['Nihilism: life as "a tale told by an idiot"', 'Theatre and shadow imagery', 'Contrast with the ambitious Macbeth of Act 1']),
-      own('Macbeth', 'Starting with Act 4 Scene 3, where Malcolm and Macduff describe Scotland under Macbeth, explore how Shakespeare presents kingship. Write about kingship in this extract, and in the play as a whole.', ['The "king-becoming graces" Malcolm lists', 'Duncan and Edward the Confessor as good kings; Macbeth as a tyrant', 'Context: the Divine Right of Kings and the Great Chain of Being']),
-      own('Macbeth', "Starting with Act 1 Scene 4, from Duncan's \"There's no art to find the mind's construction in the face\" to Macbeth's \"Stars, hide your fires\", explore how Shakespeare presents appearance and reality. Write about this theme in this extract, and in the play as a whole.", ['Dramatic irony: Duncan trusts Macbeth just after being betrayed by Cawdor', 'Light and dark imagery in "Stars, hide your fires"', "\"Look like the innocent flower, but be the serpent under't\" (Act 1 Scene 5)"]),
-      own('A Christmas Carol', 'Starting with Stave 1, where the two gentlemen collect for charity ("Are there no prisons?"), explore how Dickens presents attitudes to the poor. Write about this extract, and the novella as a whole.', ['Scrooge echoing harsh views of the time: "decrease the surplus population"', 'Context: the 1834 Poor Law and workhouses', "How Scrooge's words are thrown back at him later"]),
-      own('A Christmas Carol', "Starting with Stave 1, from Marley's Ghost explaining his chain (\"I wear the chain I forged in life\") to his warning about the three spirits, explore how Dickens presents regret. Write about regret in this extract, and in the novella as a whole.", ['The chain as a symbol of greed and selfishness', '"Mankind was my business": social responsibility', 'Gothic elements and their effect on Scrooge']),
-      own('A Christmas Carol', "Starting with Stave 2, Fezziwig's Christmas party, explore how Dickens presents employers and their responsibilities. Write about this extract, and the novella as a whole.", ["Fezziwig's generosity and its effect on his workers", 'Contrast with how Scrooge treats Bob Cratchit', "Context: working conditions and Dickens's own childhood work"]),
-      own('A Christmas Carol', 'Starting with Stave 2, from Belle releasing Scrooge from their engagement ("Another idol has displaced me") to the end of that scene, explore how Dickens presents the effects of greed. Write about this extract, and the novella as a whole.', ['The "golden" idol: money replacing love', "Scrooge's pain as he watches the past", 'How the past begins his transformation']),
-      own('A Christmas Carol', "Starting with Stave 3, the Cratchits' Christmas dinner, explore how Dickens presents family. Write about this extract, and the novella as a whole.", ['Happiness despite poverty', "Fred's family and Christmas at his house", "Scrooge's isolation compared with family warmth"]),
-      own('A Christmas Carol', "Starting with Stave 3, from Scrooge asking whether Tiny Tim will live to the Ghost repeating Scrooge's words about the \"surplus population\", explore how Dickens uses Tiny Tim. Write about this extract, and the novella as a whole.", ['Tiny Tim as a symbol of the vulnerable poor', "Scrooge's words used against him", 'Stave 5: "to Tiny Tim, who did NOT die, he was a second father"']),
-      own('A Christmas Carol', 'Starting with Stave 3, the end of the stave where the Ghost shows Scrooge the children Ignorance and Want, explore how Dickens presents the dangers of ignoring poverty. Write about this extract, and the novella as a whole.', ['Ignorance and Want as allegorical figures', '"Beware this boy": a warning to readers', "Context: Dickens's campaigning against child poverty and lack of education"]),
-      own('A Christmas Carol', 'Starting with Stave 4, Scrooge at his own gravestone, explore how Dickens presents fear. Write about this extract, and the novella as a whole.', ['The silent Ghost of Christmas Yet to Come and the Gothic setting', "Scrooge's pleading and promises", 'Fear as what finally changes him']),
-      own('A Christmas Carol', 'Starting with Stave 5, from Scrooge waking up ("I am as light as a feather") to his meeting with the boy in the street, explore how Dickens presents Scrooge\'s transformation. Write about this extract, and the novella as a whole.', ['Similes and exclamations showing joy', 'Contrast with the "tight-fisted" Scrooge of Stave 1', 'Redemption and the Christian message of Christmas']),
-      own('A Christmas Carol', "Starting with Stave 1, Fred's visit to Scrooge's office, explore how Dickens presents the spirit of Christmas. Write about this extract, and the novella as a whole.", ['Fred\'s speech: Christmas as "a kind, forgiving, charitable, pleasant time"', 'Scrooge\'s "Bah! Humbug!"', 'Christmas values across the novella']),
+      ...own('Macbeth', "Starting with Act 1 Scene 7, from \"If it were done when 'tis done\" to the end of Macbeth's soliloquy, explore how Shakespeare presents Macbeth's doubts about killing Duncan. Write about how Shakespeare presents Macbeth in this speech, and how he presents Macbeth's ambition in the play as a whole.", ['Ambition as a "vaulting" force that overreaches', 'Context: the Divine Right of Kings, regicide as a sin against God', 'Tracked how his doubts disappear by Act 3 and Act 4']),
+      ...own('Macbeth', 'Starting with Act 1 Scene 7, from "We will proceed no further in this business" to the end of the scene, explore how Shakespeare presents the relationship between Macbeth and Lady Macbeth. Write about the relationship in this extract, and in the play as a whole.', ['Lady Macbeth questioning his manhood to persuade him', 'How the relationship changes: he stops confiding in her by Act 3', 'Context: Jacobean ideas about gender and marriage']),
+      ...own('Macbeth', "Starting with Act 1 Scene 3, from the witches greeting Macbeth (\"All hail, Macbeth!\") to Banquo's warning about \"instruments of darkness\", explore how Shakespeare presents the supernatural. Write about the supernatural in this extract, and in the play as a whole.", ["The witches' equivocation and paradox", "Banquo's reaction contrasted with Macbeth's", 'Context: King James I and witchcraft (Daemonologie)']),
+      ...own('Macbeth', 'Starting with Act 2 Scene 1, from "Is this a dagger which I see before me" to the end of the scene, explore how Shakespeare presents Macbeth\'s state of mind. Write about Macbeth\'s state of mind in this speech, and in the play as a whole.', ['Hallucination and the blurring of reality', 'Dark imagery of night, witchcraft and murder', 'Links to the ghost of Banquo and to his later despair']),
+      ...own('Macbeth', 'Starting with Act 5 Scene 1, the sleepwalking scene, explore how Shakespeare presents guilt. Write about how Shakespeare presents guilt in this extract, and in the play as a whole.', ["Lady Macbeth's broken prose, compared with her confident verse in Act 1", 'Blood and washing imagery ("Out, damned spot")', "Macbeth's guilt too: \"Sleep no more\", Banquo's ghost"]),
+      ...own('Macbeth', "Starting with Act 1 Scene 2, the Captain's report of the battle, explore how Shakespeare presents violence. Write about how violence is presented in this extract, and in the play as a whole.", ['"Brave Macbeth": violence first presented as heroic', 'How violence becomes murder and tyranny later', "Context: loyalty to the king and the soldier's role"]),
+      ...own('Macbeth', "Starting with Act 3 Scene 1, Banquo's soliloquy (\"Thou hast it now\") and Macbeth's \"To be thus is nothing\", explore how Shakespeare presents Banquo as different from Macbeth. Write about Banquo in this extract, and in the play as a whole.", ["Banquo as a foil: he resists the witches' temptation", "Macbeth's fear of Banquo's \"royalty of nature\" and his heirs", 'Context: King James I was said to descend from Banquo']),
+      ...own('Macbeth', 'Starting with Act 4 Scene 3, from Ross telling Macduff his family has been killed to the end of the scene, explore how Shakespeare presents masculinity. Write about how masculinity is presented in this extract, and in the play as a whole.', ['"But I must also feel it as a man": grief as part of being a man', "Contrast with Lady Macbeth's idea of manhood in Act 1", 'Macduff as a just avenger']),
+      ...own('Macbeth', "Starting with Act 5 Scene 5, from Macbeth hearing of the Queen's death to the end of his \"Tomorrow, and tomorrow, and tomorrow\" speech, explore how Shakespeare presents Macbeth's feelings near the end of the play. Write about Macbeth in this extract, and how he changes across the play.", ['Nihilism: life as "a tale told by an idiot"', 'Theatre and shadow imagery', 'Contrast with the ambitious Macbeth of Act 1']),
+      ...own('Macbeth', 'Starting with Act 4 Scene 3, where Malcolm and Macduff describe Scotland under Macbeth, explore how Shakespeare presents kingship. Write about kingship in this extract, and in the play as a whole.', ['The "king-becoming graces" Malcolm lists', 'Duncan and Edward the Confessor as good kings; Macbeth as a tyrant', 'Context: the Divine Right of Kings and the Great Chain of Being']),
+      ...own('Macbeth', "Starting with Act 1 Scene 4, from Duncan's \"There's no art to find the mind's construction in the face\" to Macbeth's \"Stars, hide your fires\", explore how Shakespeare presents appearance and reality. Write about this theme in this extract, and in the play as a whole.", ['Dramatic irony: Duncan trusts Macbeth just after being betrayed by Cawdor', 'Light and dark imagery in "Stars, hide your fires"', "\"Look like the innocent flower, but be the serpent under't\" (Act 1 Scene 5)"]),
+      ...own('A Christmas Carol', 'Starting with Stave 1, where the two gentlemen collect for charity ("Are there no prisons?"), explore how Dickens presents attitudes to the poor. Write about this extract, and the novella as a whole.', ['Scrooge echoing harsh views of the time: "decrease the surplus population"', 'Context: the 1834 Poor Law and workhouses', "How Scrooge's words are thrown back at him later"]),
+      ...own('A Christmas Carol', "Starting with Stave 1, from Marley's Ghost explaining his chain (\"I wear the chain I forged in life\") to his warning about the three spirits, explore how Dickens presents regret. Write about regret in this extract, and in the novella as a whole.", ['The chain as a symbol of greed and selfishness', '"Mankind was my business": social responsibility', 'Gothic elements and their effect on Scrooge']),
+      ...own('A Christmas Carol', "Starting with Stave 2, Fezziwig's Christmas party, explore how Dickens presents employers and their responsibilities. Write about this extract, and the novella as a whole.", ["Fezziwig's generosity and its effect on his workers", 'Contrast with how Scrooge treats Bob Cratchit', "Context: working conditions and Dickens's own childhood work"]),
+      ...own('A Christmas Carol', 'Starting with Stave 2, from Belle releasing Scrooge from their engagement ("Another idol has displaced me") to the end of that scene, explore how Dickens presents the effects of greed. Write about this extract, and the novella as a whole.', ['The "golden" idol: money replacing love', "Scrooge's pain as he watches the past", 'How the past begins his transformation']),
+      ...own('A Christmas Carol', "Starting with Stave 3, the Cratchits' Christmas dinner, explore how Dickens presents family. Write about this extract, and the novella as a whole.", ['Happiness despite poverty', "Fred's family and Christmas at his house", "Scrooge's isolation compared with family warmth"]),
+      ...own('A Christmas Carol', "Starting with Stave 3, from Scrooge asking whether Tiny Tim will live to the Ghost repeating Scrooge's words about the \"surplus population\", explore how Dickens uses Tiny Tim. Write about this extract, and the novella as a whole.", ['Tiny Tim as a symbol of the vulnerable poor', "Scrooge's words used against him", 'Stave 5: "to Tiny Tim, who did NOT die, he was a second father"']),
+      ...own('A Christmas Carol', 'Starting with Stave 3, the end of the stave where the Ghost shows Scrooge the children Ignorance and Want, explore how Dickens presents the dangers of ignoring poverty. Write about this extract, and the novella as a whole.', ['Ignorance and Want as allegorical figures', '"Beware this boy": a warning to readers', "Context: Dickens's campaigning against child poverty and lack of education"]),
+      ...own('A Christmas Carol', 'Starting with Stave 4, Scrooge at his own gravestone, explore how Dickens presents fear. Write about this extract, and the novella as a whole.', ['The silent Ghost of Christmas Yet to Come and the Gothic setting', "Scrooge's pleading and promises", 'Fear as what finally changes him']),
+      ...own('A Christmas Carol', 'Starting with Stave 5, from Scrooge waking up ("I am as light as a feather") to his meeting with the boy in the street, explore how Dickens presents Scrooge\'s transformation. Write about this extract, and the novella as a whole.', ['Similes and exclamations showing joy', 'Contrast with the "tight-fisted" Scrooge of Stave 1', 'Redemption and the Christian message of Christmas']),
+      ...own('A Christmas Carol', "Starting with Stave 1, Fred's visit to Scrooge's office, explore how Dickens presents the spirit of Christmas. Write about this extract, and the novella as a whole.", ['Fred\'s speech: Christmas as "a kind, forgiving, charitable, pleasant time"', 'Scrooge\'s "Bah! Humbug!"', 'Christmas values across the novella']),
       je("How does Sherriff present Raleigh's feelings about Stanhope and how they change during the play?", ["Raleigh's hero-worship from school", "The letter scene and Stanhope's fear of being exposed", "Raleigh's death and the end of their relationship"]),
       je('How does Sherriff present Osborne as important to the other officers?', ['Osborne as "Uncle", a calm father figure', 'His conversation with Raleigh before the raid (Alice in Wonderland)', 'The effect of his death on Stanhope']),
       je("How does Sherriff present fear in Journey's End?", ['Hibbert and his "neuralgia"', "Stanhope's drinking as a way of coping with fear", 'The tension before the attack']),
@@ -606,19 +699,20 @@ Does thy life destroy.`] },
       je("How does Sherriff present friendship in Journey's End?", ["Stanhope and Osborne's trust", 'Stanhope and Raleigh at the end', 'Comradeship between officers of different backgrounds']),
       je('How does Sherriff use the setting of the dugout to present life at the front?', ['Stage directions describing the dark, cramped dugout', 'Candles, the steps up to the trench and sounds offstage', 'The final collapse of the dugout']),
       je('How does Sherriff present Stanhope as a leader?', ['His care for his men and his officers', 'His strictness, e.g. with Hibbert', 'The strain of command and his drinking']),
-      pc('Remains', 'the effects of conflict on soldiers', 'Bayonet Charge, Exposure, War Photographer'),
-      pc('Storm on the Island', 'the power of nature', 'Exposure, The Prelude: stealing the boat, Ozymandias'),
-      pc('Poppies', 'loss and grief', 'War Photographer, Kamikaze, Remains'),
-      pc('The Émigrée', 'memory', 'Kamikaze, Remains, The Prelude: stealing the boat'),
-      pc('Checking Out Me History', 'identity', 'The Émigrée, Kamikaze, Tissue'),
-      pc('My Last Duchess', 'power and control', 'Ozymandias, London, Tissue'),
-      pc('The Charge of the Light Brigade', 'the reality of war', 'Bayonet Charge, Exposure, Remains'),
-      pc('Exposure', 'suffering in war', 'The Charge of the Light Brigade, Bayonet Charge, Remains'),
-      pc('Bayonet Charge', 'fear in conflict', 'Exposure, Remains, Kamikaze'),
-      pc('War Photographer', 'guilt', 'Remains, Kamikaze, Poppies'),
-      pc('London', 'the abuse of power', 'Ozymandias, My Last Duchess, Checking Out Me History'),
-      ['Unseen poetry', 'In "I Wandered Lonely as a Cloud", how does the poet present the speaker\'s feelings about nature?', { lv: LV.lit24, look: ["A clear answer about the speaker's feelings", 'Personification of the daffodils ("dancing", "jocund company")', 'Loneliness at the start, joy at the end', 'Memory: "that inward eye" in the final stanza', 'Form and structure: regular rhyme and metre, four stanzas', 'A personal interpretation'] }, { src: 'U1', mins: 30, pair: 'u1' }],
-      ['Unseen poetry', 'In both "I Wandered Lonely as a Cloud" and "Adlestrop" the speakers remember a moment in nature. What are the similarities and/or differences between the ways the poets present these moments?', { lv: UC8, look: ['Compared METHODS, not just meanings', 'Quotes from both poems', 'Lively movement in the daffodils against stillness in Adlestrop', 'Endings that widen out: memory in one, the birds of two counties in the other'] }, { src: ['U1', 'U2'], mins: 15, pairOf: 'u1' }],
-      ['Unseen poetry', 'In "A Poison Tree", how does the poet present anger?', { lv: LV.lit24, look: ['A clear answer about how anger is presented', 'The extended metaphor of the tree growing', 'The contrast between telling and hiding anger in stanza 1', 'The apple and the ending: hidden anger destroys', 'Simple rhyming couplets that make it sound like a warning or fable', 'A personal interpretation'] }, { src: 'U3', mins: 30, pair: 'u3' }],
-      ['Unseen poetry', 'In both "A Poison Tree" and "The Sick Rose" something hidden causes harm. What are the similarities and/or differences between the ways the poet presents this?', { lv: UC8, look: ['Compared METHODS, not just meanings', 'Quotes from both poems', 'Symbols: the tree and apple; the rose and the "invisible worm"', 'Secrecy and night in both poems; short lines in The Sick Rose'] }, { src: ['U3', 'U4'], mins: 15, pairOf: 'u3' }]] };
+      pc('A Poison Tree', 'anger', 'The Man He Killed, Cousin Kate, The Destruction of Sennacherib', 'U3'),
+      pc('The Man He Killed', 'the effects of war on ordinary soldiers', 'Exposure, The Charge of the Light Brigade, A Poison Tree', 'H'),
+      pc('Extract from The Prelude', 'the power of nature', 'Exposure, The Destruction of Sennacherib, A Poison Tree'),
+      pc('Exposure', 'suffering in war', 'The Man He Killed, The Charge of the Light Brigade, War Photographer'),
+      pc('The Charge of the Light Brigade', 'the reality of war', 'Exposure, The Man He Killed, The Destruction of Sennacherib'),
+      pc('Cousin Kate', 'betrayal', 'A Poison Tree, Catrin, The Class Game'),
+      pc('Poppies', 'loss and grief', 'War Photographer, What Were They Like?, Catrin'),
+      pc('Catrin', 'conflict within a family', 'Poppies, Cousin Kate, A Poison Tree'),
+      pc('Half-caste', 'identity', 'No Problem, The Class Game, Belfast Confetti'),
+      pc('No Problem', 'prejudice', 'Half-caste, The Class Game, Cousin Kate'),
+      pc('The Class Game', 'social class', 'Cousin Kate, Half-caste, No Problem'),
+      pc('War Photographer', 'the suffering of civilians in war', 'What Were They Like?, Belfast Confetti, Poppies'),
+      pc('Belfast Confetti', 'the confusion of conflict', 'War Photographer, Exposure, What Were They Like?'),
+      pc('What Were They Like?', 'the effects of war on a people and their culture', 'War Photographer, Belfast Confetti, The Destruction of Sennacherib'),
+      un('I Wandered Lonely as a Cloud', 'Adlestrop', 'a remembered moment in nature', ['U1', 'U2'], ['Lively movement in the daffodils against stillness in Adlestrop', 'Endings that widen out: memory in one, the birds of two counties in the other']),
+      un('London', 'Composed upon Westminster Bridge', 'the city of London', ['U5', 'U6'], ["Blake's repetition (\"every\", \"marks\") against Wordsworth's sonnet of calm", 'Sounds of suffering in one, silence and sleep in the other'])]};
 })());

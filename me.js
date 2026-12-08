@@ -33,10 +33,10 @@ const ME = (() => {
   ].map(([group, id, name, tracks, grade, f]) => ({ group, id, name, tracks, grade, ...f }));
   const byId = Object.fromEntries(CAT.map(c => [c.id, c]));
   const BOARDS = ['AQA', 'Edexcel', 'OCR', 'WJEC Eduqas', 'CCEA'];
-  const defBoard = id => ['combined', 'biology', 'chemistry', 'physics'].includes(id) ? 'Edexcel' : 'AQA'; /* the board Archeron's questions are written for */
+  const defBoard = id => ['combined', 'biology', 'chemistry', 'physics', 'englit'].includes(id) ? 'Edexcel' : 'AQA'; /* the board Archeron's questions are written for */
   /* set texts and religions the banks cover, by the topic-id fragments that belong to them */
-  const TEXTS = [['mac', 'Macbeth', 'Shakespeare'], ['acc', 'A Christmas Carol', '19th-century novel'], ['je', "Journey's End", 'Modern text'], ['poe', 'Power and Conflict', 'Poetry anthology']];
-  const NOT_YET = { Shakespeare: 'Romeo and Juliet, The Tempest, Much Ado…', '19th-century novel': 'Jekyll and Hyde, Frankenstein…', 'Modern text': 'An Inspector Calls, Blood Brothers…', 'Poetry anthology': 'Love and Relationships…' };
+  const TEXTS = [['mac', 'Macbeth', 'Shakespeare'], ['acc', 'A Christmas Carol', '19th-century novel'], ['je', "Journey's End", 'Modern text'], ['poe', 'Conflict poetry', 'Poetry anthology']];
+  const NOT_YET = { Shakespeare: 'Romeo and Juliet, The Tempest, Much Ado…', '19th-century novel': 'Jekyll and Hyde, Frankenstein…', 'Modern text': 'An Inspector Calls, Blood Brothers…', 'Poetry anthology': 'Relationships, Time and Place, Belonging…' };
   const RELIG = [['chr', 'Christianity'], ['isl', 'Islam']], RELIG_NOT = 'Judaism, Buddhism, Hinduism, Sikhism';
   const topicText = id => { const m = id.match(/(mac|acc|je|poe)/); return m && m[1]; };
   const topicRelig = id => { const m = id.match(/-(chr|isl)/); return m && m[1]; };

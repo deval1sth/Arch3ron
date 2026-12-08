@@ -594,22 +594,22 @@ The cook who serves the officers|Mason|Trotter;Hibbert;Hardy
 Officer killed during the raid|Osborne|Raleigh;Stanhope;Hibbert
 Book Osborne is reading|Alice's Adventures in Wonderland|Great Expectations;Treasure Island;The Pilgrim's Progress
 Character who dies at the end of the play|Raleigh|Stanhope;Trotter;Mason`],
-  'lit-poems': ['englit', 'Power and Conflict: poets', `
-Ozymandias|Percy Bysshe Shelley
-London|William Blake
+  'lit-poems': ['englit', 'Conflict poetry: poets', `
+A Poison Tree|William Blake
+The Destruction of Sennacherib|Lord Byron
 Extract from The Prelude|William Wordsworth
-My Last Duchess|Robert Browning
-The Charge of the Light Brigade|Alfred, Lord Tennyson
+The Man He Killed|Thomas Hardy
+Cousin Kate|Christina Rossetti
 Exposure|Wilfred Owen
-Storm on the Island|Seamus Heaney
-Bayonet Charge|Ted Hughes
-Remains|Simon Armitage
+The Charge of the Light Brigade|Alfred, Lord Tennyson
+Half-caste|John Agard
+Catrin|Gillian Clarke
+War Photographer|Carole Satyamurti
+Belfast Confetti|Ciaran Carson
+The Class Game|Mary Casey
 Poppies|Jane Weir
-War Photographer|Carol Ann Duffy
-Tissue|Imtiaz Dharker
-The Emigrée|Carol Rumens
-Checking Out Me History|John Agard
-Kamikaze|Beatrice Garland`]
+No Problem|Benjamin Zephaniah
+What Were They Like?|Denise Levertov`]
 };
 
 /* Prompts for the plan builders (original wording) */
@@ -617,7 +617,7 @@ const PROMPTS = {
   macbeth: ['How does Shakespeare present ambition in Macbeth?', 'How does Shakespeare present Lady Macbeth as a powerful woman?', 'How does Shakespeare present guilt in Macbeth?', 'How does Shakespeare use the supernatural in Macbeth?', 'How does Shakespeare present Macbeth as a tyrant?', 'How does Shakespeare present loyalty and betrayal?'],
   acc: ["How does Dickens present Scrooge's transformation?", 'How does Dickens present poverty in A Christmas Carol?', 'How does Dickens present the importance of family?', 'How does Dickens present the Cratchit family?', 'How does Dickens present social responsibility?'],
   je: ['How does Sherriff present Stanhope as a leader?', 'How does Sherriff present the horrors of war?', 'How does Sherriff present friendship in the trenches?', 'How does Sherriff present fear and courage?', 'How does Sherriff present class differences?'],
-  poetry: ["Compare how poets present the effects of conflict in 'Remains' and one other poem.", "Compare how poets present the power of nature in 'Storm on the Island' and one other poem.", "Compare how poets present memory in 'Poppies' and one other poem.", "Compare how poets present power in 'Ozymandias' and one other poem."],
+  poetry: ["Compare how the effects of war on soldiers are presented in 'Exposure' and one other Conflict poem.", "Compare how prejudice is presented in 'Half-caste' and one other Conflict poem.", "Compare how loss is presented in 'Poppies' and one other Conflict poem.", "Compare how power is presented in 'The Destruction of Sennacherib' and one other Conflict poem.", "Compare how betrayal is presented in 'Cousin Kate' and one other Conflict poem."],
   re: ["'Euthanasia should be legal.'", "'The death penalty is never right.'", "'War can never be justified.'", "'Religious people should be pacifists.'", "'Divorce is always wrong.'", "'Humans should care for the planet because it belongs to God.'", "'Prayer is the most important practice for Christians.'", "'Hajj is the most important of the Five Pillars.'", "'Abortion is always wrong.'", "'The main aim of punishment should be to reform the offender.'"],
   writing1: ['Write a description of a crowded railway station.', "Write a story that begins: 'The lights went out at exactly midnight.'", 'Write a description of a beach in winter.', 'Write a story about someone who takes a risk.', 'Write a description of a city waking up at dawn.', 'Write a story set during a storm.'],
   writing2: ["'Homework should be banned.' Write an article for a newspaper giving your view.", "'Teenagers spend too much time on their phones.' Write a speech giving your view.", "'Zoos should be closed.' Write a letter to your local council giving your view.", "'Everyone should do a year of volunteering after school.' Write an article giving your view.", "'Social media does more harm than good.' Write a speech for your school assembly."]
