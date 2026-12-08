@@ -159,7 +159,7 @@ vast|extremely large|A vast desert lay ahead of us.
 expanse|a wide, open area|An expanse of white snow covered the field.`],
 
   /* ---------- English Literature: evaluative vocabulary for essays (third item = subject). Examples use Runo's texts:
-     Macbeth, A Christmas Carol, Journey's End and the Power and Conflict poems. Single words only, so they can be spelled. ---------- */
+     Macbeth, A Christmas Carol, Journey's End and the Edexcel Conflict poems (Runo's Literature is Edexcel 1ET0, not AQA). Single words only, so they can be spelled. ---------- */
   'v-lit-methods': ['What the writer does', `
 conveys|gets an idea or feeling across to the reader|Dickens conveys Scrooge's isolation by calling him "solitary as an oyster".
 evokes|brings a feeling or image into the reader's mind|Ross's description of darkness in the daytime evokes a world thrown out of its natural order.
@@ -234,6 +234,120 @@ hubris|extreme pride that leads to a downfall|Macbeth's hubris shows when he bel
 patriotism|love of and loyalty to your country|Early in the war, patriotism led many young men like Raleigh to sign up eagerly.
 trauma|deep shock and distress caused by a terrible experience|Sherriff, who fought on the Western Front, shows the trauma that drives Stanhope to drink.
 propaganda|information spread to persuade people, often misleading|Wartime propaganda made the war seem glorious, unlike the dugout in Journey's End.
-tyranny|cruel and unfair rule|Shelley mocks tyranny in "Ozymandias", where a proud king's statue lies in ruins.
-transience|the quality of lasting only a short time|"Ozymandias" shows the transience of human power.`, 'englit'],
+tyranny|cruel and unfair rule|Macduff's cry "Bleed, bleed, poor country!" shows Scotland suffering under Macbeth's tyranny.
+transience|the quality of lasting only a short time|In "The Destruction of Sennacherib", Byron shows the transience of power: an army "gleaming in purple and gold" lies "withered and strown" the next day.`, 'englit'],
+
+  /* 11.13.5: six more sets Runo asked for ("a wider range of vocab"). Every example is written as an essay-ready sentence about the
+     set texts, so learning the word also shows how to use it. The word must be the first thing its stem matches (learn.js blankOut). */
+  'v-lit-people': ['Pinning down characters', `
+avaricious|greedy for money and possessions|Belle leaves the young Scrooge because he has grown avaricious: a "golden" idol has replaced her.
+parsimonious|extremely unwilling to spend money|Scrooge is so parsimonious that he keeps the coal-box in his own room, so Bob's fire looks like "one coal".
+misanthropic|disliking and avoiding other people|At first Scrooge is misanthropic, warning "all human sympathy to keep its distance".
+penitent|sorry for doing wrong and wanting to change|A penitent Scrooge begs at his own grave: "I will honour Christmas in my heart, and try to keep it all the year."
+benevolent|kind and generous, wanting to do good|Fezziwig is a benevolent employer whose party costs little but makes his workers very happy.
+tyrannical|ruling in a cruel and unfair way|As king, Macbeth becomes tyrannical, and Malcolm says Scotland "sinks beneath the yoke".
+duplicitous|deceitful; acting one way while secretly thinking another|Macbeth turns duplicitous, deciding "False face must hide what the false heart doth know."
+paranoid|constantly suspicious and afraid that others are against you|Once king, Macbeth is paranoid about Banquo: "O, full of scorpions is my mind, dear wife!"
+tormented|suffering great mental pain|Lady Macbeth is tormented by guilt as she sleepwalks, crying "Out, damned spot!"
+insatiable|impossible to satisfy|Macbeth's ambition is insatiable: even the crown cannot make him feel safe.
+stoic|enduring pain or hardship calmly, without complaining|Osborne stays stoic before the raid, chatting with Raleigh about the New Forest as if nothing were wrong.
+jaded|tired and no longer enthusiastic after too much of something|After years at the front, Stanhope is jaded and worn out, relying on whisky to keep going.
+naive|lacking experience, so too trusting or innocent|Raleigh arrives naive, delighted to serve under his school hero and unaware of how much the war has changed Stanhope.
+callous|cruel and not caring about the suffering of others|Macbeth is callous when he orders the deaths of Macduff's "wife, his babes".
+complicit|involved with others in doing something wrong|Lady Macbeth is complicit in Duncan's murder: she drugs the guards and returns the daggers herself.
+volatile|likely to change mood suddenly and explosively|Stanhope's temper is volatile: he even threatens to shoot Hibbert.
+steadfast|firmly loyal and unchanging|Macduff stays steadfast in his loyalty to Scotland, even after losing his family.`, 'englit'],
+
+  'v-lit-ideas': ['Big ideas and themes', `
+duality|having two sides or natures that seem opposite|Shakespeare explores Macbeth's duality: "brave Macbeth" the war hero is also a murderer.
+dichotomy|a sharp division between two opposite things|Dickens builds the novella on a dichotomy between the comfortable rich and the struggling poor.
+redemption|being saved from sin or from a bad way of life|Scrooge's redemption suggests that even the hardest heart can change.
+retribution|punishment for doing wrong|Macbeth's death at Macduff's hands can be read as retribution for his crimes.
+catalyst|something that makes an important change happen|The witches' prophecy is the catalyst that turns Macbeth's ambition into action.
+microcosm|a small place or group that represents something much bigger|The dugout is a microcosm of the Western Front, squeezing the whole war into one cramped room.
+futility|pointlessness; having no useful result|The raid shows the futility of war: Osborne dies so that one young German soldier can be captured for questioning.
+mortality|the fact that everyone must die|At his own neglected grave, Scrooge is forced to face his mortality.
+culpability|responsibility for something wrong|Critics debate Lady Macbeth's culpability: she plans the murder, but Macbeth commits it.
+fatalism|the belief that events are fixed and cannot be changed|Macbeth briefly shows fatalism when he says, "If chance will have me king, why, chance may crown me."
+masculinity|the qualities seen as typical of men|Lady Macbeth attacks Macbeth's masculinity: "When you durst do it, then you were a man."
+camaraderie|trust and friendship among people facing something together|The officers' camaraderie, shared over Mason's meals and Trotter's jokes, helps them endure the waiting.
+complacency|feeling so safe or satisfied that you ignore danger|Duncan's complacency proves fatal: he praises the "pleasant seat" of the castle where he will be murdered.
+conscience|the inner sense of right and wrong|Macbeth's conscience torments him straight after the murder: "Will all great Neptune's ocean wash this blood / Clean from my hand?"
+disillusionment|the disappointment of finding something is not as good as you believed|In "Exposure", Owen's disillusionment shows in the soldiers' question, "What are we doing here?"
+sacrilege|treating something holy with disrespect|Macduff treats regicide as sacrilege, a crime against God as well as against the king.`, 'englit'],
+
+  'v-lit-terms': ['Naming the technique', `
+soliloquy|a speech in which a character alone on stage speaks their thoughts aloud|In his "Is this a dagger" soliloquy, Macbeth reveals thoughts that no other character hears.
+aside|a short comment to the audience that the other characters on stage do not hear|Macbeth's aside, "Stars, hide your fires", reveals his "black and deep desires" while Duncan suspects nothing.
+stichomythia|fast dialogue in which characters swap short lines|After the murder, the stichomythia of "Did not you speak?" "When?" "Now." shows the couple's panic.
+trochaic|using a rhythm of a stressed beat followed by an unstressed one|The witches' trochaic chant, "Double, double toil and trouble", sounds like a spell.
+monologue|a long speech by one speaker|"Cousin Kate" is a dramatic monologue: a cottage maiden tells her own story of being used and cast aside by a lord.
+exposition|the opening part of a story or play, introducing the characters and situation|In the exposition, Dickens tells us that Marley "was dead: to begin with" and introduces Scrooge's meanness.
+denouement|the final part of a story, where loose ends are tied up|In the denouement, Malcolm restores order and invites everyone to see him "crowned at Scone".
+cyclical|ending in a way that returns to how it began|Macbeth has a cyclical structure: it opens with a traitor executed and closes with another traitor killed.
+motif|an image or idea repeated through a text|Sleep is a recurring motif, from "Macbeth does murder sleep" to Lady Macbeth's sleepwalking.
+refrain|a line repeated at intervals in a poem|In "Exposure", the refrain "But nothing happens" stresses the soldiers' endless, pointless waiting.
+volta|a turning point in a poem, especially a sonnet|In "Cousin Kate", the volta comes with "Yet I've a gift you have not got", as the speaker turns to her son with defiant pride.
+enjambment|running a sentence on from one line of poetry to the next without a pause|In "Poppies", the enjambment in "All my words / flattened, rolled, turned into felt" lets the mother's feelings spill over the line break.
+caesura|a pause in the middle of a line of poetry|In "The Man He Killed", the caesura in "Just so: my foe of course he was" sounds like the speaker trying to convince himself.
+sibilance|repeated "s" sounds close together|Owen's sibilance in "Sudden successive flights of bullets streak the silence" mimics the hiss of gunfire.
+anaphora|repeating a word or phrase at the start of lines or clauses|Blake's anaphora in "A Poison Tree", starting line after line with "And", shows his anger growing step by step.
+asyndeton|a list with no "and" or other joining words|Dickens's asyndeton, "squeezing, wrenching, grasping, scraping, clutching", piles up Scrooge's greed.
+hyperbole|deliberate exaggeration for effect|Scrooge's hyperbole that every merry idiot "should be boiled with his own pudding" shows his fury at Christmas.`, 'englit'],
+
+  'v-lit-verbs': ['Sharper verbs than “shows”', `
+foregrounds|puts something at the front, making it the main focus|Dickens foregrounds Scrooge's greed in the very first stave, before any ghost appears.
+accentuates|makes something more noticeable|The dim candlelight of the dugout accentuates the officers' sense of being trapped underground.
+encapsulates|sums something up perfectly in a small space|"Bah! Humbug!" encapsulates Scrooge's contempt for Christmas in just two words.
+invites|encourages the reader or audience to think or feel something|Dickens invites the reader to judge Scrooge long before he has spoken a word.
+interrogates|questions something closely and critically|Dickens interrogates Victorian attitudes to the poor, asking who is responsible for them.
+lampoons|mocks someone publicly to make them look ridiculous|Shakespeare's drunken Porter lampoons the "equivocator" who could not lie his way into heaven.
+alludes|refers to something without saying it directly|Lady Macbeth's "be the serpent under't" alludes to the serpent in the Garden of Eden.
+echoes|repeats something earlier or reminds us of it|Macbeth's first line, "So foul and fair a day I have not seen", echoes the witches before he has even met them.
+complicates|makes something less simple by adding another side to it|Stanhope's tenderness as Raleigh dies complicates our view of him as a hard, drunken commander.
+dehumanises|takes away someone's human qualities|Macbeth dehumanises the murderers he hires, comparing them to "mongrels, spaniels, curs".
+humanises|makes someone seem human and real, so we feel for them|Shakespeare humanises Macduff as he grieves for his family: "I must also feel it as a man."
+glorifies|presents something as heroic and admirable, often more than it deserves|"The Charge of the Light Brigade" glorifies the soldiers' sacrifice, calling them the "Noble six hundred".
+vilifies|describes someone as wicked or evil|Malcolm vilifies Macbeth and his wife as "this dead butcher and his fiend-like queen".
+elevates|raises someone or something to a higher status|The Captain's report in Act 1 elevates Macbeth to a war hero who "unseamed" the rebel Macdonwald.
+diminishes|makes something seem smaller or less important|Byron diminishes the mighty Assyrian army, which "Hath melted like snow in the glance of the Lord!"
+dramatises|turns something into a gripping scene for an audience|Sherriff dramatises the slow, tense wait for the German attack.
+galvanises|shocks or excites someone into taking action|Lady Macbeth's mockery galvanises Macbeth into committing the murder.`, 'englit'],
+
+  'v-lit-tone': ['Naming the tone', `
+elegiac|sad and mournful, like a lament|"Poppies" has an elegiac tone as a mother remembers her son leaving home.
+sardonic|grimly mocking|Scrooge's sardonic reply to his nephew, "What reason have you to be merry? You're poor enough", mocks Fred's cheerfulness.
+scathing|harshly and bitterly critical|Macduff is scathing about Macbeth: "Not in the legions / Of horrid hell can come a devil more damned".
+reverent|showing deep respect|Tennyson's reverent tone asks the reader to "Honour the charge they made!"
+defiant|boldly refusing to give in|Macbeth stays defiant to the end: "Lay on, Macduff".
+jubilant|full of great joy, especially after a change or success|A jubilant Scrooge cries, "I am as light as a feather, I am as happy as an angel".
+triumphant|celebrating a victory|Macduff's triumphant entrance with Macbeth's head brings the play's violence to an end.
+resigned|calmly accepting something bad that cannot be changed|Before the raid, Osborne seems resigned, leaving his ring and watch with Stanhope in case he does not return.
+detached|emotionally distant and cool|Macbeth sounds strangely detached when told of his wife's death: "She should have died hereafter."
+colloquial|informal, like everyday speech|Hardy's colloquial phrases, such as "Off-hand like" and "sold his traps", make the speaker sound like an ordinary working man.
+wry|dryly and quietly humorous|Dickens's narrator opens with wry humour, wondering what is "particularly dead about a door-nail".
+indignant|angry about something unfair|The Ghost of Christmas Present is indignant at Scrooge's cruelty, throwing his own phrase "decrease the surplus population" back at him.
+contemptuous|showing that you think someone is worthless|Lady Macbeth is contemptuous of her husband's fear: "Infirm of purpose! Give me the daggers."
+solemn|serious and dignified|The final Spirit keeps a solemn silence, only pointing as it leads Scrooge towards his grave.
+urgent|needing action straight away; pressing|Carson makes "Belfast Confetti" urgent from its very first word: "Suddenly".
+incredulous|unable or unwilling to believe something|An incredulous Scrooge tells Marley's ghost it may be "an undigested bit of beef".
+nihilistic|believing that life has no meaning or purpose|Macbeth's "Tomorrow, and tomorrow, and tomorrow" speech is nihilistic: life is "a tale told by an idiot... signifying nothing".`, 'englit'],
+
+  'v-lit-argue': ['Steering your argument', `
+conversely|in the opposite way|Macbeth grows more ruthless as the play goes on; conversely, Lady Macbeth falls apart.
+whereas|while on the other hand (comparing two different things)|Macbeth acts on the witches' prophecies, whereas Banquo warns that they may "win us to our harm".
+albeit|although (followed by a short phrase)|Macbeth is a tyrant, albeit a tormented one.
+admittedly|it is true that (used to accept a point before arguing against it)|Admittedly, Stanhope drinks heavily, but Sherriff presents it as his way of coping with fear.
+ultimately|in the end, after everything else|Ultimately, Sherriff suggests that no one in the dugout can escape the war.
+paradoxically|in a way that seems to contradict itself but is true|Paradoxically, the more power Macbeth gains, the less safe he feels.
+inevitably|in a way that cannot be avoided|Inevitably, the German attack that the officers have dreaded all along arrives.
+simultaneously|at the same time|The Ghost of Christmas Present is simultaneously jolly and stern.
+inherently|as a basic, permanent part of something|Shakespeare suggests that killing a king is inherently unnatural, so nature itself rebels.
+increasingly|more and more|Macbeth becomes increasingly isolated as the thanes desert him for Malcolm.
+initially|at first|Initially, Raleigh is overjoyed to be in Stanhope's company.
+consequently|as a result|Macbeth murders Duncan in his sleep; consequently, he can never sleep peacefully again.
+thereby|by doing this; as a result of that action|Scrooge sends the Cratchits a prize turkey, thereby proving that his change is real.
+undeniably|in a way that no one can argue with|Undeniably, Owen wrote from experience: he served as an officer on the Western Front.
+superficially|on the surface only|Superficially, the officers' chatter is light-hearted, but it hides their terror.
+symbolically|in a way that represents a bigger idea|Symbolically, the collapse of the dugout at the end buries a whole generation of young men.`, 'englit'],
 };
