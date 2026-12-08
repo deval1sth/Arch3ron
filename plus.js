@@ -134,14 +134,14 @@ function vWeek() {
   if (DRAFT.wk == null) DRAFT.wk = S.notes[wkKey] || '';
   const days = Array.from({ length: 7 }, (_, i) => { const k = addDays(i - 6), dt = parseKey(k); return { k, d: DAYN[dt.getDay()], done: setsOn(k), plan: daySets(dt.getDay()), q: (S.days[k] || {}).qa || 0 }; });
   const top = Math.max(1, ...days.map(d => Math.max(d.done, d.plan))), best = days.reduce((a, d) => d.done > a.done ? d : a, days[0]);
-  const delta = (a, b, unit = '') => b == null || a == null ? null : h('small', { class: 'trend ' + (a > b ? 'up' : a < b ? 'down' : '') }, a === b ? 'same as last week' : `${a > b ? '▲' : '▼'} ${Math.abs(a - b)}${unit} on last week`);
+  const delta = (a, b, unit = '') => b == null || a == null || a <= b ? null : h('small', { class: 'trend up' }, `▲ ${a - b}${unit} on last week`); /* rises only (Runo, 8 Dec 2026) */
   const tile = (v, l, d) => h('div', { class: 'tile' }, h('b', null, v), h('span', null, l), d);
-  const verdict = !wk.sets && !wk.n ? 'A quiet week. One set tomorrow restarts the run.' : wk.sets > pv.sets ? 'Stronger than last week. Keep the pressure on.' : wk.sets === pv.sets ? 'Steady. Same output as last week.' : 'A lighter week than the last. Plan next week now so it bounces back.';
+  const verdict = !wk.sets && !wk.n ? 'A quiet week. Rest counts too: one set whenever you feel ready.' : wk.sets > pv.sets ? 'More than last week. Nice work.' : `${wk.sets} set${wk.sets === 1 ? '' : 's'} this week, all of it banked.`;
   const mk = SUBJ.map(s => ({ s, p: predict(s), aim: aimOf(s) })).filter(r => EXAMS.some(e => e.subj === r.s)).sort((a, b) => (a.p ? a.p.pc - boundFor(a.s, a.aim) : -99) - (b.p ? b.p.pc - boundFor(b.s, b.aim) : -99))[0], subjMock = mk && mk.s;
   const goals = [
     [`Hit ${Math.max(weekTarget(), wk.sets)} sets`, `This week: ${wk.sets}. Your plan: ${weekTarget()}.`, null],
-    subjMock && [`One timed mock in ${subjMock}`, mk.p ? `Furthest from its aim: ${boundFor(mk.s, mk.aim) - mk.p.pc}% short of a ${mk.aim}.` : 'Not tested yet. A mock shows where you really stand.', B([icon('flame'), 'Book it now'], 'mockGo', 'ghost sm', { 'data-subj': subjMock })],
-    S.queue.length ? [`Clear ${Math.min(5, S.queue.length)} topics from your fix queue`, `${S.queue.length} waiting. Each one is marks you have already lost once.`, B([icon('wrench'), 'Open'], 'go', 'ghost sm', { 'data-tab': 'fix' })]
+    subjMock && [`One timed mock in ${subjMock}`, mk.p ? 'The subject with the most room to grow right now.' : 'Not tested yet. A mock shows where you really stand.', B([icon('flame'), 'Book it now'], 'mockGo', 'ghost sm', { 'data-subj': subjMock })],
+    S.queue.length ? [`Clear ${Math.min(5, S.queue.length)} topics from your fix queue`, 'Each one you fix is marks back in the bank.', B([icon('wrench'), 'Open'], 'go', 'ghost sm', { 'data-tab': 'fix' })]
       : [`Answer ${Math.max(100, wk.n + 20)} questions`, `This week: ${wk.n}.`, null]].filter(Boolean);
   return h('div', { class: 'stack narrow' },
     hero('Stats', 'Weekly review', verdict),
@@ -776,7 +776,7 @@ const planView = withTabs([['today', 'Today'], ['plan', 'Your week']], 'Plan');
 const CLAUDE_URL = 'https://claude.ai/new';
 function fbPrompt(c) {
   const lv = c.levels && c.levels.length ? c.levels.map(([lo, hi, d], i) => `- Level ${c.levels.length - i} (${lo === hi ? lo : `${lo}-${hi}`} marks): ${d}`).join('\n') : '';
-  return [`You are an experienced ${/Science|Biology|Chemistry|Physics|English Literature/.test(c.subj || '') ? 'Pearson Edexcel' : 'AQA'} GCSE ${c.subj} examiner. Mark my answer${c.max ? ` out of ${c.max}` : ''} the way a real examiner would.`,
+  return [`You are an experienced ${/Science|Biology|Chemistry|Physics|English/.test(c.subj || '') ? 'Pearson Edexcel' : 'AQA'} GCSE ${c.subj} examiner. Mark my answer${c.max ? ` out of ${c.max}` : ''} the way a real examiner would.`,
     `\nQuestion:\n${c.question.trim()}`,
     c.source && `\nSource / extract the question is about:\n${c.source.trim()}`,
     lv && `\nMark scheme levels (a summary of how the bands read):\n${lv}`,
@@ -897,7 +897,7 @@ PLUSACT.labLock = () => { try { localStorage.removeItem('archeron-lab'); } catch
    Short parts are fresh every paper (generated, or unused bank questions); longer written parts come from the practice papers, unused ones first. ---------- */
 const PPP_IDS = s => s.split(' ');
 const PPP_SCIENCE = new Set(['biology', 'chemistry', 'physics']);
-const pppBoard = track => PPP_SCIENCE.has(track) || track === 'englit' ? 'Edexcel' : 'AQA';
+const pppBoard = track => PPP_SCIENCE.has(track) || track === 'englit' || track === 'englang' ? 'Edexcel' : 'AQA';
 /* Edexcel topic names, as the written questions are labelled. Topic 1 (key concepts) is on both papers of each science. */
 const EDX = {
   b: ['Key concepts in biology', 'Cells and control', 'Genetics', 'Natural selection and genetic modification', 'Health, disease and medicines',
@@ -920,7 +920,8 @@ const PPP_SPEC = {
   physics: [PPP_SCI('Paper 5', '1PF: motion and forces, energy, waves, light, radioactivity', 'p', [1, 2, 3, 4, 5, 6], 'p-weight p-speed p-accel p-newton2 p-ke p-gpe p-wave ph-units pr-energy pr-particles pr-forces-waves q2-p-energy q2-p-forces q2-p-waves-magnets q2-p-particles q3-p-practicals q6-p-p5 d-p-energy d-p-forces d-p-waves d-p-particles', { 'q2-p-particles': EDX.p[5], 'pr-particles': EDX.p[5], 'd-p-particles': EDX.p[5] }),
     PPP_SCI('Paper 6', '2PF: work and power, electricity, magnetism, particles, forces and matter', 'p', [1, 8, 9, 10, 12, 13, 14, 15], 'p-work p-power-e p-ke p-gpe p-spring p-charge p-ohm p-power-vi p-power-ir p-energy-pt p-energy-qv p-density ph-units pr-electric pr-particles pr-forces-waves q2-p-electricity q2-p-particles q2-p-waves-magnets q3-p-practicals q6-p-p6 d-p-electric d-p-particles d-p-forces',
       { 'q2-p-waves-magnets': EDX.p[11], 'pr-forces-waves': EDX.p[8], 'd-p-forces': EDX.p[8], 'p-ke': EDX.p[7], 'p-gpe': EDX.p[7], 'q2-p-particles': EDX.p[13], 'pr-particles': EDX.p[13] })],
-  englang: [{ n: 'Paper 1', t: 'Creative reading and writing', mins: 105, marks: 80, qn: '5 questions', fixed: ['el1'] }, { n: 'Paper 2', t: 'Writers\' viewpoints and perspectives', mins: 105, marks: 80, qn: '5 questions', fixed: ['el2'] }],
+  /* Edexcel 1EN0 (Runo's board, from 8 Dec 2026) */
+  englang: [{ n: 'Paper 1', t: 'Fiction and imaginative writing', mins: 105, marks: 64, qn: '5 questions', fixed: ['el1'] }, { n: 'Paper 2', t: 'Non-fiction and transactional writing', mins: 120, marks: 96, qn: '8 questions', fixed: ['el2'] }],
   /* Edexcel 1ET0 (Runo's board, from 8 Dec 2026), built from lit1/lit2 plus the lit3x bank (papers.js). Shakespeare and the novel come as an (a) extract + (b) elsewhere pair of 20 + 20;
      SPaG (8 marks) goes only on the post-1914 essay (spagSec); poetry is the anthology comparison then the unseen comparison, 20 marks each */
   englit: [{ n: 'Paper 1', t: 'Shakespeare and post-1914 literature', mins: 105, marks: 80, qn: '3 questions, plus SPaG', long: 1, ws: 1, keepOrder: true, spag: [8], spagSec: 'Section B: Post-1914 literature',
@@ -946,7 +947,7 @@ const PPP_SPEC = {
       ['Section C: case study (Pedal & Pour)', 36, ['bs1'], null, PPP_IDS('bs-marketing bs-finance bz-breakeven bz-arr q2-bs-marketing q3-bs-scenarios'), 1]] }]
 };
 const PPP_NOTE = {
-  englang: 'Same format as the real paper: 5 questions on an unseen source. This app has one source per paper, so the questions repeat: leave a few weeks between sittings.',
+  englang: 'Same format as the real Edexcel paper, on unseen sources written for Archeron. This app has one set of sources per paper, so the questions repeat: leave a few weeks between sittings.',
   englit: 'Same format as the real papers, with new essay questions each time. Extract questions name the passage: read it in your own copy first.',
   re: 'The 1-mark questions are new each time. The longer questions repeat once you have done them, like redoing a past paper.',
   geography: 'Paper 3 uses AQA\'s pre-release booklet and your own fieldwork, so it cannot be generated here. Section C covers coasts and rivers.'
@@ -1036,7 +1037,7 @@ function pppBuild(track, k) {
       let qq = q;
       const fresh = PPP_FRESH[q[0]];
       if (fresh && qMax(q) === 1 && /^Which one/.test(q[1])) { const b = pppBank(PPP_IDS(fresh).filter(id => LEARN.TOPIC[id] && usable(id)), used, track, 1); if (b && b[3].auto && b[3].auto.kind === 'mcq') { b[0] = q[0]; qq = b; } }
-      const grp = qX(q).same ? prev : track === 're' ? pid + q[0] : pid + j; prev = grp;
+      const grp = qX(q).same ? prev : track === 're' ? pid + q[0] : qX(q).qg ? pid + qX(q).qg : pid + j; prev = grp; /* qg: parts of one numbered question, e.g. Edexcel Language 7(a) and 7(b) */
       if (!qX(q).same || !out.length) push(qq, grp, '', pid); else out.push([q[0], q[1], q[2], Object.assign({}, q[3], { grp })]);
     });
   } else sp.sec.forEach(([title, marks, wps, wt, bank, ws], si) => {
@@ -1126,7 +1127,8 @@ function pppBuild(track, k) {
     if (newQ) { num++; part = 0; q[3].g0 = true; }
     const bk = q[3].blk;
     if (edx && bk && !newQ && last[3].blk === bk) sub++; else { part++; sub = edx && bk && bsz[bk] > 1 ? 1 : 0; }
-    q[3].n = label(num, part, sizes[q[3].grp] > 1 || sub > 0) + (sub ? `(${['i', 'ii', 'iii', 'iv', 'v', 'vi'][sub - 1]})` : ''); last = q;
+    const either = /^\d+ or \d+$/.test(q[3].n || '') ? q[3].n : ''; /* Edexcel Language writing: "5 or 6", the last question on a whole fixed paper */
+    q[3].n = either || label(num, part, sizes[q[3].grp] > 1 || sub > 0) + (sub ? `(${['i', 'ii', 'iii', 'iv', 'v', 'vi'][sub - 1]})` : ''); last = q;
   }
   S.pused = [...used].slice(-4000);
   const qs = out.map(q => [q[0], q[1], q[2], Object.fromEntries(Object.entries(q[3]).filter(([key, v]) => key !== 'grp' && key !== 'sk' && key !== 'set' && key !== 'blk' && v !== '' && v != null && v !== false))]);

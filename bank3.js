@@ -108,16 +108,16 @@ What is an imperative sentence|A command, such as "Close the door."|A question;A
 What is emotive language|Words chosen to make the reader feel strong emotion|Technical vocabulary;Neutral facts;Slang
 What is direct address|Speaking straight to the reader as "you"|Third-person narration;A quotation;A heading`],
   'q3-el-reading': ['englang', 'Reading questions: what each one wants', `
-In Paper 1 Question 2, what do you analyse|How the writer uses language in one section|The structure of the whole text;Your own story;Whether you agree
-How long should you spend on Paper 1 Question 2|About 10 minutes|About 1 minute;About 45 minutes;About 30 minutes
-In Paper 1 Question 4, what do you do|Evaluate a statement about the text, with your own opinion and evidence|Find four facts;Write a story;Summarise both sources
-How many marks is Paper 1 Question 4|20|8;4;40
-In Paper 2 Question 1, what do you do|Choose four true statements from a list|Write an essay;Compare two texts;Write a speech
-In Paper 2 Question 2, what do you write|A summary of differences or similarities between the two sources|An analysis of language;A story;A letter
-In Paper 2 Question 3, what do you analyse|How language is used in one source|Structure of both sources;Your opinion;A comparison
-How many marks is Paper 2 Question 4|16|8;4;20
-What kinds of texts are in Paper 2|Non-fiction: one modern and one from the 19th century|Two novels;Two poems;A play and a poem
-What kind of text is in Paper 1|An extract from a 20th or 21st century novel or short story|A newspaper article;A speech;A poem
+In Paper 1 Question 3, what do you analyse|How the writer uses language and structure in a set part of the extract|Your own story;Whether you agree;Both texts together
+How long should you spend on Paper 1 Question 3|About 10 minutes|About 1 minute;About 45 minutes;About 30 minutes
+In Paper 1 Question 4, what do you do|Evaluate how successfully the writer does something, with evidence|Find four facts;Write a story;Summarise both texts
+How many marks is Paper 1 Question 4|15|8;4;40
+In Paper 2 Questions 1 and 2, what do you do|Find short details in Text 1|Write an essay;Compare two texts;Write a speech
+In Paper 2 Question 7(a), what do you write|What the two texts have in common on one topic (synthesis)|An analysis of language;A story;A letter
+In Paper 2 Question 3, what do you analyse|How language and structure are used in Text 1|Structure of both texts;Your opinion;A comparison
+How many marks is Paper 2 Question 7(b)|14|8;4;20
+What kinds of texts are in Paper 2|Two non-fiction texts, one from the 20th century and one from the 21st|Two novels;Two poems;A play and a poem
+What kind of text is in Paper 1|An extract from a 19th-century novel or short story|A newspaper article;A speech;A poem
 What does "inference" mean|Working out what is suggested but not directly stated|Copying a quote;Counting words;Finding the title
 What makes a good analytical paragraph|Point, short quote, method, effect on the reader|A long quotation and a summary;Retelling the story;Listing techniques
 What does "explore the effect on the reader" mean|Explain what the reader thinks, feels or imagines because of the method|Say whether you liked it;Describe the reader;Count the techniques

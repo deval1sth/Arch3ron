@@ -41,6 +41,19 @@ const LV = {
     [9, 12, 'Level 3: a clear comparison with relevant references; methods explained; some relevant context.'], [5, 8, 'Level 2: some comparison; some comment on methods; some references.'], [1, 4, 'Level 1: simple links between the poems; little on methods.']],
   unseen20: [[17, 20, 'Level 5: a perceptive comparison of ideas and methods in both poems; detailed, precise analysis.'], [13, 16, 'Level 4: a sustained comparison; methods analysed in both poems with well-chosen references.'],
     [9, 12, 'Level 3: a clear comparison; methods explained with relevant references from both poems.'], [5, 8, 'Level 2: some comparison; some comment on methods in one or both poems.'], [1, 4, 'Level 1: simple comments; links between the poems are basic.']],
+  /* Edexcel 1EN0 (English Language): levels by question size; wording is Archeron's own summary, not the board's */
+  e6: [[5, 6, 'Level 3: explores language AND structure in detail; well-chosen references; accurate subject terms.'], [3, 4, 'Level 2: clear comments on language and/or structure; relevant references; some terms.'], [1, 2, 'Level 1: simple comments; little on how language or structure work.']],
+  e15a: [[13, 15, 'Level 5: perceptive, detailed analysis of language AND structure; precise references; how they interest and engage readers is explored.'], [10, 12, 'Level 4: sustained analysis of language and structure with well-chosen references.'],
+    [7, 9, 'Level 3: clear explanation of language and structure, with relevant references and terms.'], [4, 6, 'Level 2: some comment on language and/or structure; some references.'], [1, 3, 'Level 1: simple comments; little reference to the text.']],
+  e15: [[13, 15, 'Level 5: perceptive, critical evaluation of how successfully the writer achieves the effect; precise, well-chosen references.'], [10, 12, 'Level 4: sustained, thoughtful evaluation with well-chosen references.'],
+    [7, 9, 'Level 3: clear evaluation of the writer\'s methods; relevant references.'], [4, 6, 'Level 2: some evaluation, mostly explaining what happens; some references.'], [1, 3, 'Level 1: simple comments; little evaluation.']],
+  s6: [[5, 6, 'Level 3: perceptive similarities drawn together from both texts; apt evidence from each.'], [3, 4, 'Level 2: clear similarities with relevant evidence from both texts.'], [1, 2, 'Level 1: simple similarities; little evidence, or only one text used.']],
+  c14: [[12, 14, 'Level 5: perceptive comparison of ideas AND perspectives, and how they are conveyed, across both whole texts.'], [9, 11, 'Level 4: sustained, detailed comparison of ideas and perspectives, with well-chosen references.'],
+    [6, 8, 'Level 3: clear comparison of ideas and perspectives with relevant references.'], [3, 5, 'Level 2: some comparison; references from both texts.'], [1, 2, 'Level 1: simple links between the texts.']],
+  w24: [[20, 24, 'Level 5: compelling and fully matched to purpose, form and audience; ambitious vocabulary; inventive, controlled structure.'], [15, 19, 'Level 4: effective and well matched to purpose and audience; varied vocabulary and devices; secure paragraphs.'],
+    [10, 14, 'Level 3: clear and appropriate; some well-chosen vocabulary and devices; logical paragraphs.'], [5, 9, 'Level 2: some awareness of purpose and audience; simple vocabulary; some paragraphs.'], [1, 4, 'Level 1: basic communication; limited organisation.']],
+  w16: [[13, 16, 'Level 5: sentences always accurate and varied for effect; wide range of punctuation used precisely; ambitious words spelled correctly.'], [10, 12, 'Level 4: secure sentences and punctuation with a range of forms; spelling mostly accurate, including harder words.'],
+    [7, 9, 'Level 3: mostly secure sentences; a range of punctuation, mostly accurate; spelling of common words accurate.'], [4, 6, 'Level 2: some control of sentences and punctuation; frequent spelling errors in harder words.'], [1, 3, 'Level 1: limited control; errors often affect meaning.']],
   geo6: [[5, 6, 'Thorough, detailed explanation; every point developed; specific detail where needed.'], [3, 4, 'Clear explanation with some development and some detail.'], [1, 2, 'Basic points with little development.']],
   geo9: [[7, 9, 'Detailed, balanced evaluation with specific case-study facts and a clear, justified conclusion.'], [4, 6, 'Clear explanation with some evaluation and some case-study detail; a partly supported conclusion.'],
     [1, 3, 'Basic points; little evaluation; generic or no case study.']],
@@ -75,27 +88,6 @@ const EXAM_HOW = {
 };
 
 /* ---------------- sources (original texts, or public domain) ---------------- */
-const SRC_STORM = ['Source: an original story extract written for this paper', `The storm had been building since noon. By four o'clock the sky over Harrow Point had turned the colour of a bruise, and the sea, which all morning had lain flat and grey as a sheet of tin, began to heave itself against the rocks.
-
-Elsie stood at the kitchen window with her palms pressed to the cold glass. Her father had gone out in the boat at first light to check the lobster pots off Gull Rock. He had promised to be back by three.
-
-The clock on the mantelpiece ticked. It was a small, bossy sound, and she hated it.
-
-Outside, the wind found every gap in the old cottage. It whistled under the door and moaned in the chimney like something trapped. A gust hit the window so hard that the glass shivered in its frame, and Elsie stepped back, her breath leaving a ghost on the pane.
-
-She told herself what she had told herself a hundred times before: he knows these waters. He has been fishing them for thirty years. He will come round the headland any minute now, the little red boat bouncing on the swell, and he will laugh at her for worrying.
-
-But the headland stayed empty.
-
-At half past four she lit the storm lantern and pulled on her father's oilskin coat. It swallowed her; the sleeves hung past her fingers and it smelled of salt and tobacco and him. She pushed open the door and the wind snatched it from her hand, slamming it back against the wall.
-
-The path down to the harbour was a river of mud. Rain drove sideways into her face, needle-sharp, and the lantern swung wildly, throwing its weak yellow light first on the hedge, then on the sky, then on nothing at all. Twice she slipped and fell to her knees. Twice she got up.
-
-At the harbour wall she stopped. Below her, the sea was a living thing: black, enormous, roaring. Waves the size of houses rose out of the darkness, paused, and then smashed into the stone with a sound like gunfire. Spray burst over the wall and soaked her to the skin.
-
-And then, between one wave and the next, she saw it. A pinprick of light, far out beyond the rocks. It flickered. It vanished. It came back.
-
-Elsie lifted the lantern high above her head and began, with all the strength she had, to swing it from side to side.`];
 const SRC_SWIM_A = ['Source A: a modern newspaper column (original, written for this paper)', `Why I swim in the sea in January
 
 There is a moment, about four seconds after you walk into the North Sea in January, when your body simply refuses to believe what is happening. Your lungs snatch at the air. Your skin screams. Every sensible part of your brain shouts one word: out.
@@ -111,20 +103,34 @@ Of course, it is not for everyone. Cold water is genuinely dangerous, and nobody
 So this Sunday, at seven o'clock, I will be back on that beach. The water will be eight degrees. I will gasp, and swear, and wonder why I do this to myself.
 
 And then I will smile.`];
-const SRC_SWIM_B = ['Source B: a letter written for this paper in the style of 1858, from Harriet to her sister, at a seaside town where her doctor sent her', `My dearest Louisa,
+/* Edexcel 1EN0 sources (8 Dec 2026). Paper 1 uses 19th-century fiction and Paper 2 a 20th- and a 21st-century non-fiction text. These are original, written for Archeron in the style of their period, so every word can be trusted. */
+const SRC_E1 = ['Source: an original extract written for this paper in the style of a 19th-century novel. Mary Ashworth, a young governess, is travelling to her new post.', `It was past nine o'clock when the carriage turned off the high road, and the last light had long since drained from the sky. Mary Ashworth sat very upright, her small trunk at her feet, and watched the dark shapes of the moor go by: a gate, a stunted thorn, a wall of loose grey stones that seemed to run on for ever. The driver had not spoken a word since Hollinsby. Once, when she asked him how far they had still to go, he had only lifted his whip towards the hills and grunted, as though the distance were not a thing that could be measured in miles.
 
-You asked me to tell you everything about the sea-bathing, and so I shall, though I warn you it is not the delightful amusement the guide-books promise.
+The wind rose as they climbed. It came in long, low gusts that rocked the carriage on its springs and set the lamps swinging, so that their yellow light leapt across the road and fell back again. Rain followed, thin at first, then heavier, rattling against the glass like a handful of gravel flung by a careless hand. Mary drew her cloak about her and told herself, very firmly, that she was not afraid. She was nineteen years old; she had a letter of engagement in her pocket and two shillings in her purse; she was a sensible young woman, and sensible young women did not tremble at weather.
 
-Each morning at seven, Mama and I are marched down to the beach, where a row of bathing-machines stands waiting like so many ugly wooden huts upon wheels. One climbs inside, removes one's clothing in a space hardly larger than a wardrobe, and puts on a flannel gown so heavy and shapeless that I am certain it was designed by someone who wished us to drown. A horse then drags the whole contraption into the water, with a great jolting and creaking, until the sea is up to the steps.
+Thornmere House appeared all at once, as the road crested the hill. It stood alone in a hollow of the moor, a long, low building of blackened stone, and in all its many windows there burned a single light. Mary looked at that light for a long moment. It did not look like a welcome. It looked like an eye that had opened to see who was coming, and had not yet decided whether to close again.
 
-And then, Louisa, comes the dipper. She is a vast, red-faced woman with arms like a blacksmith, and her whole employment is to seize young ladies and plunge them beneath the waves. I protested that I should prefer to enter the water gradually. She laughed, said, "It does you good, miss," and pushed my head under before I could draw breath.
+The carriage stopped. The driver climbed down, dragged her trunk from the step and set it in the mud of the yard; then, without waiting to be paid, he turned the horses and was gone, the rattle of the wheels swallowed almost at once by the wind. Mary stood alone before the great door. She lifted her hand to the iron knocker, and as she did so she heard, from somewhere deep inside the house, the slow, unhurried sound of footsteps coming down a flight of stone stairs.
 
-The cold is beyond anything you can imagine. I came up gasping and spluttering, my hair plastered to my face, and was dipped twice more for good measure. Dr Hadley insists that this treatment will strengthen my nerves and improve my complexion. At present it has only improved my vocabulary, though I dare not repeat the words in a letter.
+The footsteps stopped. The door did not open.
 
-I confess the sea air does make me sleep soundly, and the walks along the cliffs are very fine. But if I am ever well again, it will be in spite of the dipper, not because of her.
+And then, quite clearly, a voice on the other side said her name.`];
+const SRC_E2A = ['Text 1: an original magazine article written for this paper in the style of 1937, by a member of a seaside swimming club', `The Boxing Day Swim
 
-Your loving and half-frozen sister,
-Harriet`];
+Every Boxing Day, at eleven o'clock precisely, some forty men and women of the Northcliffe Winter Bathing Club walk into the North Sea. I have been one of them for eleven years, and I am still asked, by friends who ought to know better, whether I have taken leave of my senses.
+
+The answer is no. I have merely taken leave of my overcoat.
+
+Let me describe the scene for those who have spent Boxing Day sensibly, in an armchair beside the fire. The beach is grey, the sky is grey, and the sea is a colour that has no proper name at all. A crowd of several hundred spectators, wrapped to the ears in scarves, lines the promenade. Small boys are lifted on to their fathers' shoulders. A brass band, its fingers blue, plays something cheerful and slightly out of tune. Then the whistle blows, and we run.
+
+I will not pretend that the first moment is pleasant. The cold strikes like a blow from a shovel. It drives every thought out of your head but one, and that thought is not fit to print in a family magazine. But a strange thing happens after half a minute or so: the pain gives way to a fierce, tingling warmth, and you find yourself shouting and laughing with people you have never met.
+
+The doctors, I am told, are divided on the matter. Old Dr Pemberton, who has watched our swim for twenty years, declares that it will be the death of us all. Yet he is always on the promenade with a flask of brandy, and I notice he has never once been called upon to open his bag.
+
+Afterwards there is tea, and hot pies, and the tremendous satisfaction of having done something entirely unnecessary. We collect a few pounds for the cottage hospital. We shake hands. We go home to bed.
+
+Why do we do it? I have given up trying to explain. Come to Northcliffe on Boxing Day and see for yourself. But bring a towel.`];
+const SRC_E2B = ['Text 2: an original 21st-century newspaper column written for this paper', SRC_SWIM_A[1]];
 const SRC_MAC = ['Macbeth, Act 1 Scene 5. Lady Macbeth has just heard that King Duncan will stay at her castle tonight.', `LADY MACBETH
 The raven himself is hoarse
 That croaks the fatal entrance of Duncan
@@ -228,25 +234,33 @@ const reSet = (beliefs, mcq, two, contrast, five, twelve) => [
 
 EXAMS.push(
   /* ---------------- English Language ---------------- */
-  { id: 'el1', g: 'English Language', subj: 'English Language', name: 'English Language practice paper 1 (fiction and creative writing)', mins: 105, src: { A: SRC_STORM }, qs: [
-    ['Retrieval', 'Read again the first four paragraphs of the source, up to "the glass shivered in its frame". List four things from this part of the source about the weather.', { any: ['The storm had been building since noon', 'The sky had turned the colour of a bruise', 'The sea began to heave against the rocks (it had been flat in the morning)', 'The wind found every gap / whistled under the door / moaned in the chimney', 'A gust hit the window so hard the glass shivered'], max: 4 }, { src: 'A', mins: 5 }],
-    ['Language analysis', 'Look in detail at the two paragraphs beginning "The path down to the harbour" and "At the harbour wall". How does the writer use language to describe the storm? You could include the writer\'s choice of words and phrases, language features and techniques, and sentence forms.', lang(LV.q8, ['Commented on sentence forms, e.g. "Twice she got up."']), { src: 'A', mins: 10 }],
-    ['Structure', 'You now need to think about the whole of the source. How has the writer structured the text to interest you as a reader? You could write about what the writer focuses your attention on at the beginning, how and why the focus changes as the source develops, and any other structural features that interest you.',
-      { lv: LV.q8, look: ['Commented on the opening and what the reader is shown first', 'Tracked shifts in focus: window → path → sea → the light', 'Explained the effect of single-line paragraphs ("But the headland stayed empty.")', 'Explained the effect of the ending (a cliffhanger)', 'Covered the whole text, not one part', 'Used structural terms (focus, shift, tension, contrast)'] }, { src: 'A', mins: 10 }],
-    ['Evaluation', 'Focus this part of your answer on the source from "At half past four" to the end. A student said: "In this part of the story, the writer makes Elsie seem incredibly brave, and the ending leaves the reader full of hope." To what extent do you agree? In your response, you could consider your own impressions of Elsie, evaluate how the writer creates hope at the end, and support your response with references to the text.',
-      { lv: LV.eval20, look: ['Gave your own view on the statement (agree, partly agree)', 'Covered BOTH parts: Elsie\'s bravery AND the hopeful ending', 'Quotes from the right section as evidence', 'Explained the writer\'s methods, not just what happens', 'Considered another reading, e.g. hope mixed with fear', 'Stayed within the section the question names'] }, { src: 'A', mins: 20 }],
-    ['Writing: content and organisation', 'Your school is creating a collection of creative writing. Either: write a description of a place during a storm. Or: write a story about someone waiting for a person to come home. (24 marks for content and organisation; the next question marks the same writing for technical accuracy.)', { lv: LV.content24, look: LOOK.writing }, { mins: 45 }],
-    ['Writing: technical accuracy', 'Mark the writing you did for the previous question for technical accuracy (spelling, punctuation, grammar and sentence forms).', { lv: LV.tech16, look: LOOK.tech }, { same: true }]] },
-  { id: 'el2', g: 'English Language', subj: 'English Language', name: 'English Language practice paper 2 (viewpoints and perspectives)', mins: 105, src: { A: SRC_SWIM_A, B: SRC_SWIM_B }, qs: [
-    ['Retrieval', 'Read again Source A from the beginning to "laughing at nothing". Choose four statements below which are TRUE.\nA  The writer swims every Sunday morning.\nB  The writer has been cold-water swimming for ten years.\nC  The writer started after a friend took her to the beach.\nD  The writer felt confident the first time she went in.\nE  The beach is near Whitby.\nF  The writer\'s lungs snatch at the air when she goes in.\nG  The writer swims in the afternoon.\nH  The writer felt worse after her first swim.', ['A', 'C', 'E', 'F'], { src: 'A', mins: 5 }],
-    ['Summary', 'You need to refer to Source A and Source B for this question. Use details from both sources. Write a summary of the differences between how the two writers experience the cold sea.',
-      { lv: LV.q8, look: ['Clear differences between the two writers', 'Evidence from BOTH sources', 'Inferences: what the details suggest, not just what they say', 'Comparison words (whereas, however, in contrast)', 'Stayed focused on the cold sea'] }, { src: ['A', 'B'], mins: 10 }],
-    ['Language analysis', 'You now need to refer only to Source B. How does the writer use language to describe the experience of sea-bathing?', lang(LV.q12, ['Commented on humour and exaggeration, e.g. the dipper "with arms like a blacksmith"']), { src: 'B', mins: 15 }],
-    ['Comparison', 'For this question, you need to refer to the whole of Source A, together with the whole of Source B. Compare how the writers convey their different attitudes to swimming in the cold sea. In your answer, you could compare their different attitudes, compare the methods they use to convey their attitudes, and support your response with references to both texts.',
-      { lv: LV.q16, look: ['Compared attitudes (perspectives), not just content', 'Compared the methods each writer uses', 'Quotes from both sources', 'Comparison words throughout', 'Considered how the time period shapes each view', 'Covered the whole of each source, including the endings'] }, { src: ['A', 'B'], mins: 20 }],
-    ['Writing: content and organisation', '"Modern life keeps us indoors and glued to our screens. Schools should make every student spend at least one hour outdoors each day." Write an article for a broadsheet newspaper in which you explain your point of view on this statement. (24 marks for content and organisation; the next question marks the same writing for technical accuracy.)',
-      { lv: LV.content24, look: ['Clear viewpoint from the first paragraph', 'Article features: headline, strapline or subheadings', 'Persuasive devices: rhetorical questions, anecdote, statistics, direct address, groups of three', 'A counter-argument raised and then rebutted', 'Paragraphs linked with discourse markers', 'An ending that returns to the opening idea'] }, { mins: 45 }],
-    ['Writing: technical accuracy', 'Mark the article you wrote for the previous question for technical accuracy.', { lv: LV.tech16, look: LOOK.tech }, { same: true }]] },
+  /* Edexcel 1EN0 layout (Runo's board, from 8 Dec 2026). Paper 1: 19th-century fiction, Q1 1 + Q2 2 + Q3 6 + Q4 15, then imaginative writing 40 (24 + 16).
+     Paper 2: Text 1 (20th century) Q1 1 + Q2 2 + Q3 15; Text 2 (21st century) Q4 1 + Q5 2 + Q6 15; both texts Q7(a) 6 + Q7(b) 14; transactional writing 40. */
+  { id: 'el1', g: 'English Language', subj: 'English Language', name: 'English Language practice paper 1 (fiction and imaginative writing)', mins: 105, src: { A: SRC_E1 }, qs: [
+    ['Retrieval', 'From the first paragraph, identify a phrase which shows that the driver is unfriendly.', { any: ['"had not spoken a word since Hollinsby"', '"only lifted his whip towards the hills and grunted"'], max: 1 }, { src: 'A', mins: 2, n: '1' }],
+    ['Retrieval', 'From the second paragraph, give two ways in which the writer shows that the weather is getting worse.', { any: ['The wind rose / came in long, low gusts', 'The gusts rocked the carriage', 'The lamps swung about', 'Rain followed', 'The rain became heavier', 'The rain rattled against the glass'], max: 2 }, { src: 'A', mins: 3, n: '2' }],
+    ['Language and structure', 'In the third paragraph, beginning "Thornmere House appeared all at once", how does the writer use language and structure to make the house seem threatening? Support your views with reference to the text.',
+      { lv: LV.e6, look: ['Language: the house "alone in a hollow", "blackened stone"', 'The single light compared to an eye that has "not yet decided whether to close again"', 'Structure: the house appears "all at once", then the focus narrows to one window', 'The short sentence "It did not look like a welcome."', 'Subject terms used accurately (simile, personification, short sentence)'] }, { src: 'A', mins: 10, n: '3' }],
+    ['Evaluation', 'In this extract, there is an attempt to build tension. Evaluate how successfully this is achieved. Support your views with detailed reference to the text.',
+      { lv: LV.e15, look: ['A clear judgement on how successful the writer is', 'The silent driver, then the driver leaving "without waiting to be paid"', 'The worsening storm and Mary trying to tell herself she is not afraid', 'The footsteps, then the one-line paragraphs at the end', 'The ending: a voice says her name, but the door stays shut', 'Precise quotes from across the whole extract'] }, { src: 'A', mins: 25, n: '4' }],
+    ['Writing: content and organisation', 'Answer ONE question. Either: Write about a time when you, or someone you know, arrived somewhere new. Your response could be real or imagined. Or: Write a story with the title "The Light in the Window". (24 marks for content and organisation; the next part marks the same writing for technical accuracy.)', { lv: LV.w24, look: LOOK.writing }, { mins: 55, n: '5 or 6' }],
+    ['Writing: technical accuracy', 'Mark the writing you did for the previous question for technical accuracy (spelling, punctuation, grammar and sentence forms).', { lv: LV.w16, look: LOOK.tech }, { same: true, n: '5 or 6' }]] },
+  { id: 'el2', g: 'English Language', subj: 'English Language', name: 'English Language practice paper 2 (non-fiction and transactional writing)', mins: 120, src: { A: SRC_E2A, B: SRC_E2B }, qs: [
+    ['Retrieval', 'From the first paragraph of Text 1, identify how many members of the club take part in the Boxing Day swim.', { any: ['About forty ("some forty men and women")'], max: 1 }, { src: 'A', mins: 1, n: '1' }],
+    ['Retrieval', 'From the paragraph of Text 1 beginning "Let me describe the scene", give two details which show that the day is cold.', { any: ['The spectators are wrapped to the ears in scarves', "The band's fingers are blue", 'The beach and the sky are grey', 'People have spent the day beside the fire'], max: 2 }, { src: 'A', mins: 2, n: '2' }],
+    ['Language and structure', 'Analyse how the writer of Text 1 uses language and structure to interest and engage readers. Support your views with detailed reference to the text.',
+      { lv: LV.e15a, look: ['Humour: "I have merely taken leave of my overcoat"', 'The simile "like a blow from a shovel" and the shift to "a fierce, tingling warmth"', 'Direct address and the invitation at the end ("bring a towel")', 'Structure: the scene-setting, the plunge, the doctor, the tea, the question "Why do we do it?"', 'Short sentences and one-line paragraphs for effect', 'Effects on readers explained, with subject terms'] }, { src: 'A', mins: 15, n: '3' }],
+    ['Retrieval', 'From the first paragraph of Text 2, identify one effect the cold water has on the writer\'s body.', { any: ['Their lungs snatch at the air', 'Their skin screams'], max: 1 }, { src: 'B', mins: 1, n: '4' }],
+    ['Retrieval', 'From the paragraph of Text 2 beginning "It started by accident", give two ways the writer felt after the first swim.', { any: ['Wide awake', 'Ridiculously happy', 'Laughing at nothing', 'Like a different person'], max: 2 }, { src: 'B', mins: 2, n: '5' }],
+    ['Evaluation', 'In Text 2, the writer tries to persuade readers that cold-water swimming is worth trying. Evaluate how successfully this is achieved. Support your views with detailed reference to the text.',
+      { lv: LV.e15, look: ['A clear judgement on how persuasive the writer is', 'The vivid, honest opening ("Your lungs snatch at the air")', 'The personal story of a "difficult year" and the change it made', 'The balance: admitting it is "genuinely dangerous"', 'The contrast with screens and staying "wrapped up warm"', 'The short final line "And then I will smile."'] }, { src: 'B', mins: 15, n: '6' }],
+    ['Synthesis', 'The two texts both describe swimming in the cold sea. What similarities are there between the experiences of the two writers? Use evidence from both texts to support your answer.',
+      { lv: LV.s6, look: ['Both find the first moment shocking or painful', 'Both feel happy and alive afterwards', 'Both enjoy the company of other swimmers', 'Both go at a set time (eleven on Boxing Day; seven on Sundays)', 'Evidence from BOTH texts for each similarity'] }, { src: ['A', 'B'], mins: 7, n: '7(a)', qg: '7' }],
+    ['Comparison', 'Compare how the writers of Text 1 and Text 2 present ideas and perspectives about swimming in the cold sea. Support your answer with detailed reference to the texts.',
+      { lv: LV.c14, look: ['Compared ideas AND perspectives, not just content', 'Text 1: a cheerful, joking tradition watched by crowds; Text 2: a personal, healing escape from modern life', 'Different attitudes to danger: the doctor joke against "genuinely dangerous"', 'Compared methods: humour, direct address, short sentences', 'Considered how the time each was written shapes its view', 'Comparison words in every paragraph'] }, { src: ['A', 'B'], mins: 17, n: '7(b)', qg: '7' }],
+    ['Writing: content and organisation', 'Answer ONE question. Either: "Young people today spend far too much time indoors." Write an article for a newspaper in which you give your views on this statement. Or: Write the text of a speech for a school assembly in which you persuade students to try a new and challenging activity. (24 marks for content and organisation; the next part marks the same writing for technical accuracy.)',
+      { lv: LV.w24, look: ['Clear viewpoint from the first paragraph', 'Form features: a headline and subheadings for an article; a greeting and direct address for a speech', 'Persuasive devices: rhetorical questions, anecdote, statistics, direct address, groups of three', 'A counter-argument raised and then rebutted', 'Paragraphs linked with discourse markers', 'An ending that returns to the opening idea'] }, { mins: 45, n: '8 or 9' }],
+    ['Writing: technical accuracy', 'Mark the writing you did for the previous question for technical accuracy.', { lv: LV.w16, look: LOOK.tech }, { same: true, n: '8 or 9' }]] },
 
   /* ---------------- English Literature ---------------- */
   /* Edexcel 1ET0 layout (Runo's board, from 8 Dec 2026). Paper 1: Shakespeare, an extract question (a) and a whole-play question (b), 20 marks each;
@@ -424,8 +438,8 @@ const EXAM_LINK = {
   'Physics|Electricity and circuits': ['pr-electric', 'p-ohm', 'p-charge', 'p-power-vi', 'p-power-ir', 'p-energy-pt', 'p-energy-qv', 'd-p-electric', 'q6-p-p6'],
   'Physics|Magnetism and the motor effect': ['pr-forces-waves', 'd-p-waves', 'q6-p-p6'], 'Physics|Electromagnetic induction': ['pr-electric', 'q6-p-p6'],
   'Physics|Particle model': ['pr-particles', 'p-density', 'd-p-particles', 'q6-p-p6'], 'Physics|Forces and matter': ['p-spring', 'q6-p-p6'], 'Physics|Core practicals': ['q3-p-practicals'],
-  'English Language|Retrieval': ['el-papers'], 'English Language|Language analysis': ['el-devices', 'd-el-terms'], 'English Language|Structure': ['el-devices', 'd-el-terms'],
-  'English Language|Evaluation': ['el-papers'], 'English Language|Summary': ['el-papers'], 'English Language|Comparison': ['el-papers'], 'English Language|Writing: content and organisation': ['d-el-terms'],
+  'English Language|Retrieval': ['el-papers'], 'English Language|Language and structure': ['el-devices', 'd-el-terms'], 'English Language|Language analysis': ['el-devices', 'd-el-terms'], 'English Language|Structure': ['el-devices', 'd-el-terms'],
+  'English Language|Evaluation': ['el-papers'], 'English Language|Summary': ['el-papers'], 'English Language|Synthesis': ['el-papers'], 'English Language|Comparison': ['el-papers'], 'English Language|Writing: content and organisation': ['d-el-terms'],
   'English Literature|Macbeth': ['lit-macbeth', 'q-mac'], 'English Literature|A Christmas Carol': ['lit-acc', 'q-acc'], 'English Literature|Journey\'s End': ['lit-je', 'q-je'],
   'English Literature|Conflict poetry': ['lit-poems', 'd-lit-terms'], 'English Literature|Unseen poetry': ['d-lit-terms'],
   'Geography|Natural hazards': ['g-tectonics', 'g-weather', 'd-g-terms'], 'Geography|Weather and climate': ['g-weather'], 'Geography|The living world': ['g-living'],

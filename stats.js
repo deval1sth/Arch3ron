@@ -64,7 +64,7 @@ const readyBefore = k => { const ks = Object.keys(S.readyLog).filter(x => x < k)
 function stTrend(cur, prev, vs, unit = '') {
   if (!vs || cur == null || prev == null || (!cur && !prev)) return null;
   const d = Math.round((cur - prev) * 10) / 10;
-  return h('small', { class: 'trend ' + (d > 0 ? 'up' : d < 0 ? 'down' : '') }, d === 0 ? `same as ${vs}` : `${d > 0 ? '▲' : '▼'} ${Math.abs(d)}${unit} on ${vs}`);
+  return d > 0 ? h('small', { class: 'trend up' }, `▲ ${d}${unit} on ${vs}`) : null; /* rises only: Runo found red "down on last week" arrows demotivating (8 Dec 2026) */
 }
 const stTile = (v, l, sub) => h('div', { class: 'tile' }, h('b', null, v), h('span', null, l), sub);
 function stBars(rows, colourOf, fmt = n => String(n)) {
@@ -175,16 +175,16 @@ function vNumbers() {
     h('section', { class: 'card st-head' },
       empty && h('p', { class: 'muted' }, P === 'day' ? 'Nothing logged yet today. One set on Focus starts the numbers moving.' : 'Nothing logged in this period yet. Every set, question and paper you do shows up here.'),
       h('div', { class: 'tiles st-tiles' },
-        stTile(String(st.sets), st.sets === 1 ? 'set' : 'sets', st.plan ? h('small', null, `of ${st.plan} planned`) : stTrend(st.sets, pv && pv.sets, R.vs)),
+        stTile(String(st.sets), st.sets === 1 ? 'set' : 'sets', stTrend(st.sets, pv && pv.sets, R.vs)),
         stTile(fmtHours(st.mins), 'focused', stTrend(Math.round(st.mins / 6) / 10, pv && Math.round(pv.mins / 6) / 10, R.vs, 'h')),
         stTile(st.qa.toLocaleString('en-GB'), 'questions', stTrend(st.qa, pv && pv.qa, R.vs)),
         stTile(st.acc == null ? '–' : st.acc + '%', 'right', stTrend(st.acc, pv && pv.acc, R.vs, '%')),
         stTile(String(st.papers.length), st.papers.length === 1 ? 'paper' : 'papers', st.avg != null ? h('small', null, `average ${st.avg}%`) : null),
-        stTile(`${sk.cur}`, 'day streak', h('small', null, P === 'day' ? `best ${sk.best}` : `${st.active} of ${st.keys.length} days studied`)),
+        stTile(`${sk.cur}`, 'day streak', h('small', null, P === 'day' ? `best ${sk.best}` : `${st.active} day${st.active === 1 ? '' : 's'} studied`)),
         stTile(String(st.fix), st.fix === 1 ? 'topic fixed' : 'topics fixed', h('small', null, `${st.mistakes} mistake${st.mistakes === 1 ? '' : 's'} logged`)),
-        stTile(rd.pct + '%', 'mock ready', P === 'all' || rdWas == null ? null : h('small', { class: 'trend ' + (rd.pct > rdWas ? 'up' : rd.pct < rdWas ? 'down' : '') },
-          rd.pct === rdWas ? `no change since ${P === 'day' ? 'yesterday' : P === 'week' ? 'Monday' : 'the 1st'}` : `${rd.pct > rdWas ? '▲' : '▼'} ${Math.abs(rd.pct - rdWas)}% since ${P === 'day' ? 'yesterday' : P === 'week' ? 'Monday' : 'the 1st'}`))),
-      h('p', { class: 'muted xs' }, `${R.prev ? `Arrows compare with the same stretch of ${R.vs}. ` : ''}Focused = ${[[st.mins - st.pmins - st.amins - st.lmins, 'sets'], [st.pmins, 'papers'], [st.amins, 'practice outside sets'], [st.lmins, 'logged by you']].filter(x => x[0] > 0).map(x => `${fmtHours(x[0])} ${x[1]}`).join(' + ') || 'sets, papers, practice outside sets and time you log'}.`)),
+        stTile(rd.pct + '%', 'mock ready', P === 'all' || rdWas == null || rd.pct <= rdWas ? null : h('small', { class: 'trend up' },
+          `▲ ${rd.pct - rdWas}% since ${P === 'day' ? 'yesterday' : P === 'week' ? 'Monday' : 'the 1st'}`))),
+      h('p', { class: 'muted xs' }, `${R.prev ? `Green arrows show where you're up on the same stretch of ${R.vs}. ` : ''}Focused = ${[[st.mins - st.pmins - st.amins - st.lmins, 'sets'], [st.pmins, 'papers'], [st.amins, 'practice outside sets'], [st.lmins, 'logged by you']].filter(x => x[0] > 0).map(x => `${fmtHours(x[0])} ${x[1]}`).join(' + ') || 'sets, papers, practice outside sets and time you log'}.`)),
     timeLogCard(st, R),
     activityCard(P, R, st),
     gradesTable(st),

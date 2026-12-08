@@ -520,19 +520,20 @@ Aim of punishment: putting others off committing crime|Deterrence
 Aim of punishment: helping the offender change|Reformation
 Execution as a legal punishment|Capital punishment`],
 
-  /* ---------------- English Language (AQA) ---------------- */
+  /* ---------------- English Language (Edexcel 1EN0) ---------------- */
   'el-papers': ['englang', 'The exam papers', `
-Paper 1, Question 1 asks you to…|List four things from a set part of the text
-Paper 1, Question 2 is about…|How the writer uses language
-Paper 1, Question 3 is about…|How the writer structures the text
-Paper 1, Question 4 asks you to…|Evaluate a statement about the text
-Paper 1, Question 5 is…|Descriptive or narrative writing
-Paper 2, Question 1 asks you to…|Choose four true statements
-Paper 2, Question 2 asks you to…|Summarise differences or similarities
-Paper 2, Question 4 asks you to…|Compare the writers' perspectives
-Paper 2, Question 5 is…|Writing to present a viewpoint
-Length of each English Language paper|1 hour 45 minutes|1 hour;2 hours 15 minutes;1 hour 30 minutes
-Marks for Question 5 on each paper|40|20;16;24`],
+Paper 1, Questions 1 and 2 ask you to…|Find short details in the 19th-century extract
+Paper 1, Question 3 is about…|How the writer uses language and structure (6 marks)
+Paper 1, Question 4 asks you to…|Evaluate how successfully the writer does something (15 marks)
+Paper 1, Question 5 or 6 is…|Imaginative writing: a story or a description
+Paper 2, Question 3 is about…|Language and structure in Text 1 (15 marks)
+Paper 2, Question 6 asks you to…|Evaluate how successfully Text 2 does something (15 marks)
+Paper 2, Question 7(a) asks you to…|Find what the two texts have in common (6 marks)
+Paper 2, Question 7(b) asks you to…|Compare the writers' ideas and perspectives (14 marks)
+Paper 2, Question 8 or 9 is…|Transactional writing, such as an article, letter or speech
+Length of English Language Paper 1|1 hour 45 minutes|1 hour;2 hours 15 minutes;1 hour 30 minutes
+Length of English Language Paper 2|2 hours|1 hour 45 minutes;1 hour 30 minutes;2 hours 15 minutes
+Marks for the writing section on each paper|40|20;16;24`],
   'el-devices': ['englang', 'Language and structure terms', `
 Comparison using 'like' or 'as'|Simile
 Saying something is something else|Metaphor
@@ -625,9 +626,9 @@ const PROMPTS = {
 
 /* How-to guides for English Language questions (general study advice) */
 const LANG_GUIDES = [
-  ['Language (P1 Q2, P2 Q3)', ['Pick three short quotes', 'Name the method: metaphor, verb choice, sentence type…', 'Zoom in on one key word and its connotations', 'Explain the effect on the reader, not just what it means']],
-  ['Structure (P1 Q3)', ['Track the focus: what are we looking at at the start, middle and end?', 'Spot the shifts: time, place, character, mood', 'Say why the writer opens and ends where they do', 'Talk about the whole text, not single words']],
-  ['Evaluate (P1 Q4)', ['Decide how far you agree with the statement', 'Back each point with a quote', 'Analyse the methods behind the effect', 'Finish with your own clear judgement']],
-  ['Compare (P2 Q4)', ["Identify each writer's view or feeling", 'Use comparison words: whereas, similarly, however', 'Compare the methods each writer uses', 'Keep both texts in every paragraph']],
-  ['Writing (Q5)', ['Plan for 5 minutes: hook, 4–5 paragraph ideas, ending', 'Vary sentence openers and lengths', 'Use a few ambitious words, not every sentence', 'Save 5 minutes to check spelling and punctuation']]
+  ['Language (P1 Q3, P2 Q3)', ['Pick three short quotes', 'Name the method: metaphor, verb choice, sentence type…', 'Zoom in on one key word and its connotations', 'Explain the effect on the reader, not just what it means']],
+  ['Structure (P1 Q3, P2 Q3)', ['Track the focus: what are we looking at at the start, middle and end?', 'Spot the shifts: time, place, character, mood', 'Say why the writer opens and ends where they do', 'Cover language AND structure: both are in the question']],
+  ['Evaluate (P1 Q4, P2 Q6)', ['Use the words of the question: how successfully does the writer do it?', 'Back each point with a quote', 'Analyse the methods behind the effect', 'Give a clear judgement, e.g. "very successful, because…"']],
+  ['Compare (P2 Q7)', ['7(a): find what both texts have in common, with a detail from each', "7(b): identify each writer's ideas and perspective", 'Use comparison words: whereas, similarly, however', 'Compare the methods each writer uses, with both texts in every paragraph']],
+  ['Writing (P1 Q5/6, P2 Q8/9)', ['Plan for 5 minutes: hook, 4–5 paragraph ideas, ending', 'Vary sentence openers and lengths', 'Use a few ambitious words, not every sentence', 'Save 5 minutes to check spelling and punctuation']]
 ];

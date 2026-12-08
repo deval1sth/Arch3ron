@@ -48,8 +48,8 @@ SQ('nth-term', 'Finding the nth term', ['Find the difference between the terms',
 SQ('bidmas', 'BIDMAS: what to do first', ['Brackets', 'Indices (powers and roots)', 'Division and multiplication, left to right', 'Addition and subtraction, left to right']);
 
 /* ---------------- English Language ---------------- */
-SQ('el-papers', 'Language Paper 1, question by question', ['Q1: list four things (4 marks)', 'Q2: how language is used (8 marks)', 'Q3: how the text is structured (8 marks)', 'Q4: evaluate a statement (20 marks)', 'Q5: descriptive or narrative writing (40 marks)']);
-SQ('el-papers', 'Language Paper 2, question by question', ['Q1: choose four true statements (4 marks)', 'Q2: summarise the differences (8 marks)', 'Q3: how language is used (12 marks)', 'Q4: compare the writers\' viewpoints (16 marks)', 'Q5: viewpoint writing (40 marks)']);
+SQ('el-papers', 'Language Paper 1, question by question', ['Q1: find one detail (1 mark)', 'Q2: find two details (2 marks)', 'Q3: language and structure (6 marks)', 'Q4: evaluate how successful the writer is (15 marks)', 'Q5 or Q6: imaginative writing (40 marks)']);
+SQ('el-papers', 'Language Paper 2, question by question', ['Q1 and Q2: find details in Text 1 (1 + 2 marks)', 'Q3: language and structure in Text 1 (15 marks)', 'Q4 and Q5: find details in Text 2 (1 + 2 marks)', 'Q6: evaluate Text 2 (15 marks)', 'Q7(a) and (b): synthesise, then compare both texts (6 + 14 marks)', 'Q8 or Q9: transactional writing (40 marks)']);
 SQ('d-el-terms', 'A classic story shape', ['Exposition: set the scene and the character', 'Rising action: a problem appears', 'Climax: the most tense moment', 'Falling action: the consequences', 'Resolution: how it ends']);
 
 /* ---------------- English Literature ---------------- */
@@ -101,7 +101,7 @@ SQ('h-quad', 'Solving a quadratic by factorising', ['Rearrange so one side is 0'
 SQ('circles', 'Area of a circle from its diameter', ['Halve the diameter to get the radius', 'Square the radius', 'Multiply by π', 'Round, and add square units']);
 SQ('pct-incdec', 'Increasing by a percentage with a multiplier', ['Add the percentage to 100', 'Divide by 100 to get the multiplier', 'Multiply the amount by the multiplier', 'Round money to 2 decimal places']);
 SQ('averages', 'The mean from a frequency table', ['Multiply each value by its frequency', 'Add up those totals', 'Add up the frequencies', 'Divide the first total by the second']);
-SQ('el-papers', 'Language Paper 1: timing it', ['Read the source and questions (about 15 minutes)', 'Q1 (about 5 minutes)', 'Q2 (about 10 minutes)', 'Q3 (about 10 minutes)', 'Q4 (about 20 minutes)', 'Q5 (about 45 minutes)']);
+SQ('el-papers', 'Language Paper 1: timing it', ['Read the extract and questions (about 10 minutes)', 'Q1 and Q2 (about 5 minutes)', 'Q3 (about 10 minutes)', 'Q4 (about 25 minutes)', 'Q5 or Q6: plan and write (about 45 minutes)', 'Check your writing (about 5 minutes)']);
 SQ('q3-mac-scenes', 'Macbeth, Act 1', ['The witches meet on the heath', 'The Captain describes Macbeth\'s bravery', 'The witches give their prophecies', 'Macbeth is told he is Thane of Cawdor', 'Lady Macbeth reads his letter', 'Duncan arrives at Inverness']);
 SQ('q2-acc-plot', 'Stave 2: what the Ghost of Christmas Past shows', ['Scrooge as a lonely boy at school', 'His sister Fan coming to take him home', 'Fezziwig\'s Christmas party', 'Belle ending their engagement', 'Belle\'s happy family, years later']);
 SQ('q2-acc-plot', 'Stave 3: what the Ghost of Christmas Present shows', ['A great feast in Scrooge\'s room', 'The Cratchits\' Christmas dinner', 'Christmas in the mines, a lighthouse and at sea', 'Fred\'s party', 'Ignorance and Want']);

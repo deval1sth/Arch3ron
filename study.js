@@ -993,59 +993,56 @@ Electromagnet: a coil of wire (solenoid) around an iron core; stronger with more
 ? Give two ways to make an electromagnet stronger | More current; more turns (or an iron core)`);
 
 /* ================= ENGLISH LANGUAGE ================= */
-G('el-paper1', 'englang', 'Language Paper 1: every question, step by step', ['el-papers', 'el-devices', 'd-el-terms'], 'Paper 1 is 1 hour 45 minutes, 80 marks, one fiction extract. Spend about 15 minutes reading, then time each question by its marks.', `
+G('el-paper1', 'englang', 'Language Paper 1: every question, step by step', ['el-papers', 'el-devices', 'd-el-terms'], 'Edexcel Paper 1 is 1 hour 45 minutes and 64 marks: one 19th-century fiction extract, then your own imaginative writing.', `
 ## Timing plan
-Read the source and questions: 15 min. Q1: 5 min. Q2: 10 min. Q3: 10 min. Q4: 20 min. Q5: 45 min (5 planning, 35 writing, 5 checking).
-## Q1: list four things (4 marks)
-Only use the lines the question gives. Write four short, separate facts, copied or in your own words. Do not analyse.
-## Q2: language (8 marks)
-How does the writer use language to describe…? Three short paragraphs, each built like this:
+Read the extract and questions: 10 min. Q1 and Q2: 5 min together. Q3: 10 min. Q4: 25 min. Writing (Q5 or Q6): 50 min (5 planning, 40 writing, 5 checking).
+## Reading 19th-century fiction
+Long sentences, old-fashioned words and formal dialogue are normal. Read it once for the story, then again with the questions in mind. Work out a hard word from the sentence around it; you never need every word.
+## Q1 (1 mark) and Q2 (2 marks): find it
+Only use the lines the question names. Q1 asks you to identify one phrase or detail; Q2 asks for two. Copy short quotations or put them in your own words. No analysis needed.
+## Q3: language AND structure (6 marks)
+How does the writer use language and structure to show…? Two or three short paragraphs, each built like this:
 - Point: what impression the writer creates.
 - Evidence: a short quotation (one to five words).
-- Method: name it if you can (verb, adjective, metaphor, simile, personification, sentence form).
-- Zoom: pick one word and explore its connotations.
+- Method: name it if you can (verb, adjective, simile, personification, short sentence, shift in focus).
 - Effect: what the reader thinks or feels, and why.
-> The writer makes the sea seem alive and dangerous. The verb "heave" suggests something huge and straining, like a creature breathing, so the reader senses its power is barely held back.
-## Q3: structure (8 marks)
-How the WHOLE text is built, not individual words. Track the focus: what are we shown at the beginning, how does it shift, and how does it end? Use terms: opening, shift in focus, zooming in, flashback, dialogue, one-line paragraph, climax, cyclical ending, tension. Always say WHY the writer made that choice (to build tension, to introduce a character, to create a contrast).
-## Q4: evaluation (20 marks)
-A statement to agree or disagree with. Give your opinion clearly ("I strongly agree"), then 3 or 4 paragraphs that each take one part of the statement, give evidence, and analyse HOW the writer creates that effect. Consider a slightly different reading for the top band. Stay inside the lines named.
-## Q5: descriptive or narrative writing (40 marks)
-24 marks for content and organisation, 16 for technical accuracy. See the Writing guide.
-! Writing about structure in Q2 or language in Q3. Each question has its own focus.
-! Spending 30 minutes on Q4 and rushing Q5. Q5 is half the paper.
-* Q2 and Q3 reward depth more than length. Three well-explored points beat six thin ones.
-? How many marks is Paper 1 Q5 worth? | 40 (24 content, 16 technical accuracy)
-? What is Q3 about? | Structure: how the whole text is organised and how the focus changes
-? How long should you spend on Q4? | About 20 minutes`);
+Cover structure as well as language: how the section opens, where the focus moves, a short sentence or paragraph for impact.
+> The writer makes the house seem watchful. The single light is compared to "an eye that had opened", so the reader feels Mary is being looked at before she has even arrived.
+## Q4: evaluation (15 marks)
+"In this extract, there is an attempt to… Evaluate how successfully this is achieved." Give a clear judgement ("The writer is highly successful in…"), then 3 or 4 paragraphs that each take a different method, quote it, explain HOW it creates the effect and judge how well it works. Range across the whole extract, beginning to end.
+## Writing: Q5 or Q6 (40 marks)
+Choose ONE: Q5 often gives two pictures as ideas; Q6 gives a title or opening. Both are imaginative writing (a story, or a description of an experience). 24 marks for content and organisation, 16 for technical accuracy. See the Writing guide.
+! Retelling the extract in Q4 instead of judging how well the writer creates the effect.
+! Spending too long on reading and rushing the writing: it is 40 of the 64 marks.
+* Q3 is only 6 marks: two or three sharp points beat a page of thin ones.
+? How many marks is the Paper 1 writing worth? | 40 (24 content and organisation, 16 technical accuracy)
+? What does Q3 ask about? | How the writer uses language AND structure in a named section
+? What does Q4 ask you to do? | Evaluate how successfully the writer creates an effect, with detailed references`);
 
-G('el-paper2', 'englang', 'Language Paper 2: viewpoints and perspectives', ['el-papers', 'el-devices', 'd-el-terms'], 'Paper 2 pairs two non-fiction sources, one modern and one from the 19th century. It rewards comparing, not just describing.', `
+G('el-paper2', 'englang', 'Language Paper 2: non-fiction and transactional writing', ['el-papers', 'el-devices', 'd-el-terms'], 'Edexcel Paper 2 is 2 hours and 96 marks: two non-fiction texts on the same topic, one from the 20th century and one from the 21st, then your own transactional writing.', `
 ## Timing plan
-Read: 15 min. Q1: 5 min. Q2: 10 min. Q3: 15 min. Q4: 20 min. Q5: 45 min.
-## Q1: true statements (4 marks)
-Shade four true statements from a list about Source A. Check each one against the lines given.
-## Q2: summary of differences (8 marks)
-Facts and inferences about the two sources, on the topic named. For each difference:
-- State the difference.
-- Evidence from Source A and what it suggests (inference).
-- Evidence from Source B and what it suggests.
-> Whereas the modern writer feels "wide awake" and happy after the cold water, suggesting the swim is a release, Harriet is "half-frozen", implying it is a punishment she endures.
-Use comparative words: whereas, however, similarly, in contrast, on the other hand.
-## Q3: language (12 marks)
-Like Paper 1 Q2 but on one source, often the older one. Three or four developed analytical paragraphs.
-## Q4: compare perspectives (16 marks)
-Compare the writers' ATTITUDES and the METHODS they use to show them, across both whole sources. Each paragraph: the attitude in A + method + quote → the attitude in B + method + quote → why they differ (purpose, audience, era).
-## Q5: viewpoint writing (40 marks)
-An article, letter, speech or essay arguing a view. Match the form (headline for an article, "Dear…" for a letter), the audience and the purpose. Plan 5 or 6 paragraphs: hook, argument 1, argument 2, counter-argument then rebuttal, argument 3, powerful ending that links back to the start.
+Read both texts: 10 min. Q1 and Q2: 3 min. Q3: 15 min. Q4 and Q5: 3 min. Q6: 15 min. Q7(a): 7 min. Q7(b): 17 min. Writing (Q8 or Q9): 45 min.
+## Q1, Q2, Q4, Q5: find it (1 or 2 marks each)
+Q1 and Q2 are about Text 1; Q4 and Q5 about Text 2. Stay inside the lines given; short quotations or your own words.
+## Q3: language and structure in Text 1 (15 marks)
+"Analyse how the writer uses language and structure to interest and engage readers." Four developed paragraphs. Mix language (word choice, imagery, humour, direct address) with structure (the opening, shifts in focus or tone, short paragraphs, the ending). Always say how each choice engages the reader.
+## Q6: evaluation of Text 2 (15 marks)
+"The writer attempts to… Evaluate how successfully this is achieved." A clear judgement, then 3 or 4 points across the whole text: method + quote + how well it works for the reader.
+## Q7(a): similarities (6 marks)
+What similarities are there between… Two or three similarities, each with evidence from BOTH texts. Facts and simple inferences; no language analysis needed.
+## Q7(b): compare ideas and perspectives (14 marks)
+Compare what each writer thinks and feels, and HOW they show it. Each paragraph: Text 1's view + method + quote → "whereas" Text 2's view + method + quote → why they differ (when each was written, purpose, audience).
+## Writing: Q8 or Q9 (40 marks)
+Transactional writing: an article, letter, speech, review, report or leaflet text. Match the form (a headline for an article, "Dear…" for a letter, a greeting for a speech), the audience and the purpose. Plan 5 or 6 paragraphs: hook, argument 1, argument 2, counter-argument then rebuttal, argument 3, a powerful ending that links back to the start.
 Persuasive devices: direct address, rhetorical questions, facts and statistics (invented ones are allowed), anecdote, expert opinion, lists of three, emotive language, hyperbole.
-! Summarising only one source in Q2.
-! Comparing what the sources are ABOUT instead of the writers' attitudes in Q4.
-* Q4 sentence starter: "Both writers… however, while Writer A… Writer B…"
-? Which question asks you to compare attitudes? | Question 4 (16 marks)
-? What does Q2 need from both sources? | Evidence and inferences showing a difference
+! Writing about only one text in Q7(a) or Q7(b).
+! Comparing what the texts are ABOUT instead of the writers' ideas and perspectives in Q7(b).
+* Q7(b) sentence starter: "Both writers… however, while the writer of Text 1… the writer of Text 2…"
+? Which question compares the writers' ideas and perspectives? | Question 7(b) (14 marks)
+? What does Q7(a) need from both texts? | Evidence of each similarity from Text 1 AND Text 2
 ? Name four persuasive devices | Rhetorical question, statistic, anecdote, direct address (also lists of three, emotive language)`);
 
-G('el-writing', 'englang', 'Question 5: writing that scores highly', ['d-el-terms', 'v-sight', 'v-sound', 'v-move', 'v-mood', 'v-nature'], 'Q5 is worth 40 of the 80 marks on each paper. A plan, a shape and accurate sentences are what move you up the bands.', `
+G('el-writing', 'englang', 'Writing that scores highly (Section B)', ['d-el-terms', 'v-sight', 'v-sound', 'v-move', 'v-mood', 'v-nature'], 'The writing is worth 40 marks on each paper: imaginative writing on Paper 1, transactional writing on Paper 2. A plan, a shape and accurate sentences are what move you up the levels.', `
 ## Plan for 5 minutes
 Decide your ending first, then your shape. Note 5 or 6 paragraph ideas and 5 ambitious words you will use.
 ## A shape for description (Paper 1)

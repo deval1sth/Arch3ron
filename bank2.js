@@ -167,13 +167,13 @@ What is a complex sentence|A main clause plus at least one subordinate clause|Tw
 What effect do long, flowing sentences with many commas often create|A slow, detailed or overwhelming feeling|Shock and surprise;Confusion only;A happy ending
 What does "zooming in" mean in structure questions|The writer narrows focus from a wide scene to a small detail|The writer uses a long word;The story speeds up;Dialogue starts
 What is a minor sentence|A sentence without a main verb, such as "Silence."|A sentence in brackets;A question;A list
-In Paper 1 Question 3, what are you analysing|How the whole extract is structured|Language in one paragraph;Your own creative writing;Whether you agree
-In Paper 2 Question 4, what do you compare|The writers' perspectives and how they convey them|Only the facts in each text;Spelling and grammar;Which text is longer
-How many marks is Paper 1 Question 5 (creative writing) worth|40|16;20;24
-How is the 40 marks for Question 5 split|24 for content and organisation, 16 for technical accuracy|20 and 20;30 and 10;All for ideas
-How many marks is Paper 1 Question 1 worth|4|8;12;2
-What does Paper 2 Question 5 ask you to write|A viewpoint piece such as an article, letter or speech|A story;A poem;A summary
-What should every Question 5 answer start with|A short plan|The longest paragraph;A quotation;A title only`],
+In Paper 1 Question 3, what are you analysing|How the writer uses language and structure in a set part of the extract|Your own creative writing;Whether you agree;Both texts together
+In Paper 2 Question 7(b), what do you compare|The writers' ideas and perspectives and how they get them across|Only the facts in each text;Spelling and grammar;Which text is longer
+How many marks is the Paper 1 imaginative writing (Question 5 or 6) worth|40|16;20;24
+How are the 40 writing marks split|24 for content and organisation, 16 for technical accuracy|20 and 20;30 and 10;All for ideas
+How many marks is Paper 1 Question 1 worth|1|4;8;2
+What does Paper 2 Question 8 or 9 ask you to write|A transactional piece such as an article, letter or speech|A story;A poem;A summary
+What should every writing answer start with|A short plan|The longest paragraph;A quotation;A title only`],
   'q2-el-writing': ['englang', 'Writing for audience and purpose', `
 What is the usual layout feature of a formal letter|"Dear…" with a matching sign-off like "Yours sincerely"|A headline;Bullet points only;Stage directions
 How should a speech usually address the audience|Directly, with "you" and "we"|In the third person only;With footnotes;With no punctuation
