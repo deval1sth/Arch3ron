@@ -6,13 +6,16 @@ const SFX = (() => {
   const VOL = { off: 0, quiet: .35, normal: .8 };
   let ctx = null, out = null, nb = null, level = 'quiet', scratch = null;
   function ac() {
+    // iOS mutes Web Audio in Silent mode unless the page says it is media playback
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); out = ctx.createGain(); out.connect(ctx.destination); }
     out.gain.value = VOL[level];
-    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    if (ctx.state !== 'running') ctx.resume() /* iOS uses 'interrupted' after the app was in the background */.catch(() => {});
     return ctx;
   }
   const wake = () => { if (level !== 'off') ac(); };
-  addEventListener('pointerdown', wake, { capture: true, passive: true }); addEventListener('keydown', wake, { capture: true });
+  // iOS only unlocks audio on touchend/click, not pointerdown
+  for (const ev of ['pointerdown', 'touchend', 'click']) addEventListener(ev, wake, { capture: true, passive: true }); addEventListener('keydown', wake, { capture: true });
 
   /* building blocks; each takes the context and destination so the self-test can render them offline */
   const tone = (c, dst, f, t, d, { type = 'sine', v = .3, f2 = 0, a = .005 } = {}) => {
