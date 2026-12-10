@@ -2305,3 +2305,10 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   try { if (sessionStorage.getItem('archeron-updated')) { sessionStorage.removeItem('archeron-updated'); setTimeout(() => toast('Archeron updated to the latest version'), 1200); } } catch (e) {}
 }
 window.ARCHERON_OK = true;
+/* iPad: when the on-screen keyboard opens it shrinks the visual viewport; keep the field being typed in above it */
+if (window.visualViewport) visualViewport.addEventListener('resize', () => {
+  const f = document.activeElement;
+  if (!f || !f.matches || !f.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select')) return;
+  const r = f.getBoundingClientRect();
+  if (r.bottom > visualViewport.height - 8 || r.top < 0) f.scrollIntoView({ block: 'center', behavior: 'auto' });
+});

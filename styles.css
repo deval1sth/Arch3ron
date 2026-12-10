@@ -1462,3 +1462,14 @@ html.rm .ai *{animation:none !important}
 .rd-paper small{color:var(--m);font-size:13px}.rd-paper .row{margin-top:6px}
 @keyframes rdPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 html.rm .rd-score{animation:none}
+/* iPad and other touch screens: fingers need 44px targets, and Safari zooms into any field under 16px when it is focused */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (pointer:coarse){
+  .btn.sm,.btn.link,.chip,.t-acc-head,.st-seg button{min-height:44px}
+  .cd-chip,.rd-chip,.srch-b,.mini-t,.lan-chip{height:44px;min-width:44px}
+  .btn.icon-only{min-width:44px;min-height:44px}
+  .links a{display:inline-block;padding:11px 0}
+  .tg-b{min-height:44px}
+  .exdot::before{inset:-7px}
+  .dock-notes textarea{font-size:16px}
+}
