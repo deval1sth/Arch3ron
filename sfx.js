@@ -6,8 +6,8 @@ const SFX = (() => {
   const VOL = { off: 0, quiet: .35, normal: .8 };
   let ctx = null, out = null, nb = null, level = 'quiet', scratch = null;
   function ac() {
-    // iOS mutes Web Audio in Silent mode unless the page says it is media playback
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    // 'ambient' mixes with Spotify etc.; 'playback' stopped other apps' music (iPad, 10 Dec)
+    try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
     if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); out = ctx.createGain(); out.connect(ctx.destination); }
     out.gain.value = VOL[level];
     if (ctx.state !== 'running') ctx.resume() /* iOS uses 'interrupted' after the app was in the background */.catch(() => {});
