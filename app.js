@@ -329,7 +329,7 @@ function freeSpace() { try { const old = Object.keys(localStorage).filter(k => k
 /* warn again whenever saving fails after it had started working, not just once per visit */
 function save() {
   const json = JSON.stringify(S);
-  if (store(K, json) || (storeErr === 'full' && freeSpace() && store(K, json))) { saveWarned = false; if (S.xp || Object.keys(S.items).length) SNAPS.day(json); return; }
+  if (store(K, json) || (storeErr === 'full' && freeSpace() && store(K, json))) { saveWarned = false; if (S.xp || Object.keys(S.items).length) SNAPS.day(json); if (typeof syncDirty === 'function') syncDirty(); return; } /* sync.js: sends it up 30 s later, when sync is on */
   /* still full: the review log (forecast.js) is the one thing that can shrink without losing progress */
   const L = S.tc && S.tc.rlog;
   if (storeErr === 'full' && Array.isArray(L) && L.length > 100) { L.splice(0, Math.ceil(L.length / 2)); if (store(K, JSON.stringify(S))) { saveWarned = false; return; } }
@@ -802,7 +802,7 @@ function noticeLine() {
     return h('div', { class: 'notice' }, icon('shield'), h('span', { class: 'grow' }, 'Some saved progress was kept to one side because the app could not fully read it. It is safe.'),
       B('See it', 'go', 'primary sm', { 'data-tab': 'me' }));
   const since = daysSince(S.lastBackup), worth = lifeSets() + S.scores.length + Object.keys(S.items).length >= 5;
-  if (worth && !(since != null && since < 7) && !((daysSince(S.backupSnooze) ?? 99) < 3))
+  if (worth && !(since != null && since < 7) && !((daysSince(S.backupSnooze) ?? 99) < 3) && !(typeof SYNC !== 'undefined' && SYNC.on())) /* synced: it lives on GitHub too */
     return h('div', { class: 'notice' }, icon('shield'), h('span', { class: 'grow' }, since == null ? 'Back up your progress: it only lives on this device' : `Last backup ${since} days ago`),
       B('Back up', 'exp', 'primary sm'), B('Later', 'backupLater', 'link sm'));
   if (MQ_REDUCED.matches && S.motion === 'auto' && !S.motionHint)
@@ -1774,6 +1774,7 @@ function vMe() {
           h('div', { class: 'row' }, B([icon('download'), 'Download'], 'exp', 'primary'),
             h('label', { class: 'btn ghost' }, icon('upload'), 'Restore', h('input', { type: 'file', accept: '.json,application/json', 'data-act': 'imp', class: 'sr' }))),
           RESTORE && !RESTORE.safety && restoreAsk()),
+        typeof syncCard === 'function' && syncCard(),
         card('Safety copies', null, asideRows(), snapRows(), RESTORE && RESTORE.safety && restoreAsk()),
         typeof rlogCard === 'function' && rlogCard(),
         card('Install', null, h('p', { class: 'muted xs' }, h('b', null, 'iPhone: '), 'Safari → Share → Add to Home Screen.', h('br'), h('b', null, 'Android: '), 'Chrome menu ⋮ → Install app.')),
@@ -2156,8 +2157,8 @@ ACT.impNo = () => { RESTORE = null; render(); };
 
 /* ---------- Safety copies (Settings): saves the app set aside, and SNAPS copies ---------- */
 function restoreAsk() {
-  return h('div', { class: 'notice' }, icon('upload'), h('span', { class: 'grow' }, `${RESTORE.name}: ${RESTORE.days} study day${RESTORE.days === 1 ? '' : 's'}, ${RESTORE.items} topic${RESTORE.items === 1 ? '' : 's'} practised. Replace this device's progress with it?`),
-    B('Replace', 'impYes', 'primary sm'), B('Cancel', 'impNo', 'link sm'));
+  return h('div', { class: 'notice' }, icon('upload'), h('span', { class: 'grow' }, `${RESTORE.name}: ${RESTORE.days} study day${RESTORE.days === 1 ? '' : 's'}, ${RESTORE.items} topic${RESTORE.items === 1 ? '' : 's'} practised. Merge adds it to this device's progress; Replace swaps this device's progress for it.`),
+    typeof ACT.impMerge === 'function' && B('Merge', 'impMerge', 'primary sm'), B('Replace', 'impYes', 'ghost sm'), B('Cancel', 'impNo', 'link sm'));
 }
 function asideKeys() { try { return Object.keys(localStorage).filter(k => k.startsWith(K + '-unreadable-')).sort().reverse(); } catch (e) { return []; } }
 function whenTxt(ms) { const d = new Date(ms); return fmtDate(dkey(d)) + ', ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }

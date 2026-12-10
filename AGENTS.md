@@ -4,7 +4,7 @@ Three agents work in this repo at once: Claude Code, Codex and Antigravity. Read
 
 ## The project
 Archeron is Runo's offline GCSE revision PWA (mocks around 11 January 2027), live at https://deval1sth.github.io/Arch3ron/ from `main`.
-Plain HTML/CSS/JS: no build step, no backend, no network calls, no chart libraries, no franchise assets. There is no node or python on this PC, so test in a browser (e.g. the local server on port 8765).
+Plain HTML/CSS/JS: no build step, no backend, no network calls (one exception Runo asked for on 10 Dec 2026: optional sync in sync.js talks to api.github.com, and only after the user types in a repository and token on that device; the token never goes into the save or backups), no chart libraries, no franchise assets. There is no node or python on this PC, so test in a browser (e.g. the local server on port 8765).
 
 ## Feature freeze (until Runo's real GCSEs end, about June 2027)
 Runo's time goes on revising, not on new features. Until the real exams are over:
