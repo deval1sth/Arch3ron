@@ -96,7 +96,7 @@ html.rm .ord-placed{animation:none}
 .at-list{display:flex;flex-direction:column}
 .at-row{display:flex;align-items:center;gap:12px;width:100%;padding:11px 2px;border:0;border-top:1px solid var(--line2);background:none;color:var(--t);font:inherit;text-align:left;cursor:pointer;min-height:56px}
 .at-row:first-child{border-top:0}
-.at-row:hover b{color:var(--y2)}
+@media (hover:hover){.at-row:hover b{color:var(--y2)}}
 .at-row:active{transform:scale(.99)}
 .at-ic{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--y-soft);color:var(--y2)}
 .at-ic .i{width:19px;height:19px}
@@ -156,7 +156,7 @@ html.rm .bite{animation:none}
 .wf-ans.no{background:rgba(var(--y-rgb),.16);color:var(--y2);text-decoration:underline;text-decoration-style:dotted}
 .tg{display:inline-flex;gap:6px;margin:0 2px;vertical-align:baseline;flex-wrap:wrap}
 .tg-b{padding:3px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:inherit;font-weight:700;color:var(--t);cursor:pointer}
-.tg-b:hover{border-color:var(--y);background:var(--y-soft)}
+@media (hover:hover){.tg-b:hover{border-color:var(--y);background:var(--y-soft)}}
 .feed-end{margin:0;text-align:center}
 
 /* long topic names wrap instead of pushing the card wider than a small phone */

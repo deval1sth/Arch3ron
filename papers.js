@@ -80,7 +80,7 @@ const EXAM_HOW = {
   Biology: 'One mark per idea. Use the key words from the mark scheme and learn the ones you miss.',
   Chemistry: 'One mark per idea. Equations and calculations need every step; units matter.',
   Physics: 'Write the equation, substitute, then answer with units. That is where the marks are.',
-  'English Language': 'Time each question as in the exam: Q1 5 min, Q2 10, Q3 10, Q4 20, Q5 45 (5 of them planning). Spend the most time where the most marks are.',
+  'English Language': 'Time it like the exam. Paper 1: Q1 and Q2 5 min, Q3 10, Q4 25, then 50 on Q5 or Q6 (5 of them planning). Paper 2: about 70 min on Q1 to Q7, then 50 on Q8 or Q9. Spend the most time where the most marks are.',
   'English Literature': 'Plan for 5 minutes, then write about 50 minutes per essay. Embed short quotes, name methods, and tie context to your argument.',
   Geography: 'Short questions are one mark per point. For 6 and 9-markers, use a named case study with facts and figures, and end with a judgement.',
   Business: 'Apply every point to the business in the case study, then build chains: "this means… which leads to…". Always make a decision on 9-markers.',

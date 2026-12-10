@@ -109,7 +109,8 @@ function deskWorking(M, title, meta) {
 /* The dock lives outside #view, so the board keeps playing while the question re-renders around it. */
 let DOCK_Q = null, dockSaveT = 0;
 function paintDock() {
-  const want = deskMode() && !!document.querySelector('#view .qcard');
+  /* iPad landscape (under 1360px) keeps the question wide: the board and notes stay behind their buttons */
+  const want = deskMode() && !!document.querySelector('#view .qcard') && !(document.documentElement.classList.contains('ipad') && innerWidth < 1360);
   let el = document.getElementById('dock');
   document.body.classList.toggle('has-dock', want);
   if (!want) { if (BOARD.isInline()) BOARD.close(true); el?.remove(); DOCK_Q = null; return; }
