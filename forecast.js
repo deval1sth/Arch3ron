@@ -12,9 +12,31 @@ const fcR = (t, s) => Math.pow(1 + FC_FAC * Math.max(0, t) / s, -FC_DEC);
 const fcGain = (s, r) => s * (1 + Math.exp(1.8722) * 6 * Math.pow(s, -0.1666) * (Math.exp(0.796 * (1 - r)) - 1));
 /* one right answer is about FSRS's first "good" (2.3 days); each further one in a row multiplies it about 2.5 times */
 function fcStab(m) {
-  if (!m[2]) return 0.4;
+  const C = fcCalib();
+  if (!m[2]) return 0.4 * C.miss;
   const s = Math.min(365, 2.3 * Math.pow(2.5, m[2] - 1));
-  return m[1] / m[0] < 0.5 ? s * 0.7 : s;
+  return Math.min(365, (m[1] / m[0] < 0.5 ? s * 0.7 : s) * C.right);
+}
+/* Fitted to this profile's own review log (11.16.6): replays every fact answered again on a later day, compares what the
+   model predicted with what really happened, and scales stability so the two match, separately for facts last got right and
+   facts last missed. Small samples are pulled towards the defaults (weight n / (n + 20)). Runo, 11 Dec 2026, 300 reviews:
+   the defaults predicted 74% for known facts (really 91%) and 63% for missed ones (really 36%); fitted, 90% and 45%. */
+let FC_CAL = null;
+function fcCalib() {
+  const L = (S.tc && Array.isArray(S.tc.rlog)) ? S.tc.rlog : [];
+  if (FC_CAL && FC_CAL.len === L.length && FC_CAL.who === S) return FC_CAL;
+  const st = {}, right = [], miss = [];
+  for (const line of L) {
+    if (typeof line !== 'string' || /^(c|l|p|T):/.test(line)) continue;
+    const f = line.split(','), k = f[0], d = +f[1], ok = f[2] === '1' && f[12] !== 's'; if (!k || !Number.isFinite(d)) continue;
+    const m = st[k]; if (m && d > m[3]) (m[2] > 0 ? right : miss).push([d - m[3], m.slice(), ok]);
+    const x = st[k] || (st[k] = [0, 0, 0, 0]), first = x[3] !== d; x[0]++; if (ok) { x[1]++; if (x[2] === 0 || first) x[2]++; } else x[2] = 0; x[3] = d;
+  }
+  const base = m => !m[2] ? 0.4 : Math.min(365, (m[1] / m[0] < 0.5 ? 0.7 : 1) * 2.3 * Math.pow(2.5, m[2] - 1));
+  const fit = (obs, lo, hi) => { if (obs.length < 30) return 1; let best = 1, bv = -Infinity;
+    for (let k = lo; k <= hi; k *= 1.05) { let v = 0; for (const [t, m, ok] of obs) { const p = Math.min(.995, Math.max(.005, fcR(t, base(m) * k))); v += Math.log(ok ? p : 1 - p); } if (v > bv) { bv = v; best = k; } }
+    return Math.exp(obs.length / (obs.length + 20) * Math.log(best)); };
+  return (FC_CAL = { len: L.length, who: S, right: fit(right, .5, 15), miss: fit(miss, .1, 2), n: right.length + miss.length });
 }
 const FC_SOLID = 0.85, FC_SOON = 10; /* solid = at least 85% likely to come back on the day; the top-up line reviews 10 days before */
 let FC_IX = null;
@@ -329,6 +351,7 @@ function rlogCard() {
   return card('Memory calibration', h('span', { class: 'muted' }, `${all.toLocaleString('en-GB')} answer${all === 1 ? '' : 's'} logged`),
     h('p', { class: 'muted xs' }, 'Archeron records every answer it marks itself (not the ones you mark yourself), so the memory model can be fitted to how you forget. It stays on this device until you export it.'),
     h('p', { class: 'muted xs' }, use >= need ? `${use} repeat reviews: enough for a first calibration.` : `${use} of about ${need} repeat reviews needed for a first calibration. Facts seen again on a later day count.`),
+    (() => { const C = fcCalib(); return C.right !== 1 || C.miss !== 1 ? h('p', { class: 'muted xs' }, `Mock-day memory now uses your own forgetting rate, from ${C.n} repeat reviews: facts you got right last time ${C.right >= 1.95 ? `stay about ${Math.round(C.right)} times longer than` : C.right >= 1.05 ? `stay about ${Math.round((C.right - 1) * 100)}% longer than` : C.right <= .95 ? 'fade a little sooner than' : 'last about as long as'} the standard model expects${C.miss < 0.95 ? ', and facts you missed fade sooner' : ''}. It updates as you keep revising.`) : null; })(),
     h('div', { class: 'row' }, B([icon('download'), 'Export review log'], 'rlogExport', 'ghost', { disabled: !all })));
 }
 ACT.rlogExport = () => {
