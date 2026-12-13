@@ -266,6 +266,26 @@ const PPPR = (() => {
     midpoint() {
       const [x1, y1, x2, y2] = [ri(-4, 6), ri(-4, 6), ri(-4, 8), ri(-4, 8)]; if ((x1 + x2) % 2 || (y1 + y2) % 2) return null;
       return Q(`A is (${x1}, ${y1}) and B is (${x2}, ${y2}).\nWork out the coordinates of the midpoint of AB.`, [`B1 (${(x1 + x2) / 2}, ${(y1 + y2) / 2})`]);
+    },
+    /* Edexcel-style angle questions worth 2 to 3 marks, reasons marked C1 (13 Dec 2026: the 1-mark Learn questions alone gave about 1 angles mark a paper, real papers about 4) */
+    anglesR() {
+      const f = ri(0, 3);
+      if (f === 0) { const a = 2 * ri(10, 70), b = (180 - a) / 2;
+        return Q(`ABC is an isosceles triangle with AB = AC.\nAngle BAC = ${a}°.\nWork out the size of angle ABC.\nGive reasons for your answer.`,
+          [`M1 180 − ${a} (= ${180 - a})`, `A1 ${b}°`, 'C1 for both reasons: angles in a triangle add up to 180°, and base angles of an isosceles triangle are equal']); }
+      if (f === 1) { const p = ri(35, 80), q = ri(30, 75); if (p + q > 150) return null;
+        return Q(`ABC is a triangle.\nThe side BC is extended to D, so that BCD is a straight line.\nAngle ABC = ${p}° and angle BAC = ${q}°.\nWork out the size of angle ACD.\nGive a reason for each stage of your working.`,
+          [`M1 180 − ${p} − ${q} (= ${180 - p - q}, angle ACB)`, `A1 ${p + q}°`, 'C1 for reasons: angles in a triangle add up to 180°, and angles on a straight line add up to 180° (or: the exterior angle of a triangle equals the sum of the two opposite interior angles)']); }
+      if (f === 2) { const a = ri(35, 145); if (a === 90) return null;
+        return Q(`PQ and RS are parallel straight lines.\nA straight line crosses PQ at X and RS at Y.\nP and S are on opposite sides of the line XY.\nAngle PXY = ${a}°.\nWork out the size of angle XYS.\nGive a reason for your answer.`,
+          [`B1 ${a}°`, 'C1 alternate angles are equal ("Z angles" scores 0)']); } /* no auto answer on these three: the reasons need the full answer box */
+      const x = ri(20, 40), k = 180 - 4 * x;
+      return Q(`The sizes of the angles in a triangle are x°, 2x° and (x + ${k})°.\nWork out the value of x.`, [`M1 x + 2x + x + ${k} = 180`, `M1 4x = ${180 - k}`, `A1 ${x}`], num(x));
+    },
+    polygon() {
+      const [s, nm] = pick([[5, 'pentagon'], [6, 'hexagon'], [8, 'octagon'], [9, null], [10, 'decagon'], [12, null]]), e = 360 / s, poly = nm ? 'regular ' + nm : `regular polygon with ${s} sides`;
+      if (Math.random() < .5) return Q(`Work out the size of each interior angle of a ${poly}.`, [`M1 360 ÷ ${s} (= ${e}) or (${s} − 2) × 180 (= ${(s - 2) * 180})`, `A1 ${180 - e}°`], num(180 - e, (180 - e) + '°', { suf: '°' }));
+      return Q(`Each exterior angle of a regular polygon is ${e}°.\nWork out the number of sides of the polygon.`, [`M1 360 ÷ ${e}`, `A1 ${s}`], num(s));
     }
   };
 
@@ -276,7 +296,7 @@ const PPPR = (() => {
     ['Money', 4.0, 4.3, 0.73, ['money', 'group']], ['Number', 6.3, 2.9, 0.99, ['arith', 'L:bidmas']], ['Percentages', 4.4, 4.1, 1.07, ['L:pct-of', 'L:pct-incdec', 'L:pct-change', 'offers', 'offers']],
     ['Averages', 4.0, 4.3, 1.25, ['L:averages', 'meanTable', 'meanTable', 'meanMissing']], ['Probability', 3.7, 3.2, 1.12, ['L:prob', 'probTable', 'probTable']], ['Measures', 2.0, 2.1, 0.81, ['units']],
     ['Algebra', 2.7, 2.9, 1.40, ['L:solve-1', 'L:solve-2']], ['Area', 2.5, 3.2, 1.32, ['L:area', 'lshape', 'carpet', 'carpet']], ['Ratio', 5.3, 3.3, 1.32, ['L:ratio-share', 'L:ratio-simp', 'ratioDiff', 'ratioMoney', 'ratioDiff', 'ratioMoney']],
-    ['Fractions', 1.8, 1.1, 0.81, ['L:frac-of', 'L:frac-add', 'L:frac-mul']], ['Algebra', 2.1, 3.3, 1.07, ['simplify', 'L:expand', 'L:h-dbl', 'L:h-fact']], ['Angles', 3.4, 3.2, 1.20, ['L:angles']],
+    ['Fractions', 1.8, 1.1, 0.81, ['L:frac-of', 'L:frac-add', 'L:frac-mul']], ['Algebra', 2.1, 3.3, 1.07, ['simplify', 'L:expand', 'L:h-dbl', 'L:h-fact']], ['Angles', 3.4, 3.2, 1.20, ['L:angles', 'anglesR']],
     ['Sequences', 1.1, 1.7, 1.06, ['L:nth-term', 'seqIn']], ['Speed, distance, time', 1.8, 2.6, 1.51, ['L:sdt', 'density']], ['Volume', 1.1, 1.4, 1.15, ['volume', 'fill']],
     ['Circles', 1.0, 1.3, 1.57, ['circleNC', 'sector', 'L:circles']], ['Statistics', 2.9, 1.5, 0.75, ['charts']], ['Shapes', 0.3, 0.8, 0.76, ['shapes']], ['Algebra', 1.7, 1.1, 0.99, ['L:substitute']],
     ['Scale and bearings', 0.3, 1.2, 0.92, ['scale']], ['Proportion', 1.5, 0.6, 1.12, ['recipe']], ['Inequalities', 0.5, 1.0, 1.48, ['ineq']], ['Probability', 0.3, 0.5, 1.71, ['twoEvents']],
@@ -285,7 +305,7 @@ const PPPR = (() => {
     ['Trigonometry', 0.1, 0.8, 1.88, ['trigExact', 'L:h-trig']], ['Probability', 0.2, 0.3, 1.89, ['expected']], ['Indices', 2.0, 0.9, 1.05, ['powers']], ['Probability', 1.3, 1.5, 1.30, ['venn']],
     ['Graphs', 0.4, 0.2, 1.92, ['gradient']], ['Standard form', 0.8, 1.2, 1.68, ['L:std-form']], ['Statistics', 0.5, 0.5, 1.48, ['scatter']], ['Graphs', 0.4, 1.1, 1.29, ['exchange']],
     ['Similar shapes', 0.1, 0.4, 1.67, ['similar']], ['Percentages', 0.2, 0.3, 1.6, ['L:h-revpct']], ['Number', 0.2, 0.2, 0.22, ['L:negatives']], ['Pythagoras', 0.3, 0.5, 1.83, ['L:pythag']],
-    ['Graphs', 0.3, 0.1, 0.71, ['midpoint']], ['Angles', 0.7, 0.2, 1.90, ['L:angles']], ['Indices', 0.5, 0.1, 1.44, ['L:h-ind']], ['Compound interest', 0, 1.0, 1.59, ['L:compound']]];
+    ['Graphs', 0.3, 0.1, 0.71, ['midpoint']], ['Angles', 0.7, 0.2, 1.90, ['polygon', 'L:angles']], ['Indices', 0.5, 0.1, 1.44, ['L:h-ind']], ['Compound interest', 0, 1.0, 1.59, ['L:compound']]];
   const POS_F = {}; for (const f of FAM_F) POS_F[f[0]] = POS_F[f[0]] == null ? f[3] : Math.min(POS_F[f[0]], f[3]);
   /* Higher (11.14.0): no catalogue of real Higher papers yet, so family rates are set so each strand gets its share of AQA 8300 Higher's
      published weighting (Number 15%, Algebra 30%, Ratio 20%, Geometry 20%, Probability and statistics 15%), using the Higher bank topics.
@@ -698,7 +718,7 @@ const PPPR = (() => {
     for (const k of Object.keys(G)) for (let i = 0; i < n; i++) for (const nc of [true, false]) {
       let g; try { g = G[k](nc); } catch (e) { bad.push([k, 'threw', e.message]); continue; }
       if (!g) continue;
-      if (!g.q || !g.s.length || g.s.some(l => !/^[BMA]1 /.test(l))) bad.push([k, 'shape', g.q]);
+      if (!g.q || !g.s.length || g.s.some(l => !/^[BMAPC]1 /.test(l))) bad.push([k, 'shape', g.q]);
       if (/NaN|undefined|Infinity/.test(g.q + g.s.join(''))) bad.push([k, 'NaN', g.q, g.s.join(' | ')]);
       if (g.a && (typeof g.a.v !== 'number' || !isFinite(g.a.v))) bad.push([k, 'answer', g.q]);
     }
