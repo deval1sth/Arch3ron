@@ -1428,7 +1428,7 @@ Object.assign(PLUSACT, {
    About 1 part in 6 on the real 1SC0 papers is built on a figure ("Figure 3 shows ..."). A question carries a small flat description
    (numbers and short labels only, so a restored backup cannot inject anything) and this draws it as SVG, on screen and in print.
    Types: graph (one or two lines or plotted points), circuit (series or parallel), wave (lettered arrows), shells (electron shells),
-   cyl (measuring cylinder readings); maths (11.17.10): tri, par (parallel lines), poly, lsh (L-shape), circ, cub (cuboid). Unknown or broken descriptions draw nothing. */
+   cyl (measuring cylinder readings); maths (11.17.10): tri, par (parallel lines), poly, lsh (L-shape), circ, cub (cuboid), bar (bar chart), picto (pictogram); scatter graphs use graph with pts. Unknown or broken descriptions draw nothing. */
 function figSVG(f) {
   f = f && typeof f === 'object' ? f : {};
   const E = s => String(s == null ? '' : s).slice(0, 60).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -1561,6 +1561,24 @@ function figSVG(f) {
     else if (k === 2) { c = [140, 150]; s += `<path d="M${c[0] - r} ${c[1]}A${r} ${r} 0 0 1 ${c[0] + r} ${c[1]}Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="${c[0]}" cy="${c[1]}" r="2.5" fill="currentColor"/>` + T(c[0] + r / 2, c[1] + 18, f.lab); }
     else { c = [90, 170]; s += `<path d="M${c[0]} ${c[1]}V${c[1] - r * 1.4}A${r * 1.4} ${r * 1.4} 0 0 1 ${c[0] + r * 1.4} ${c[1]}Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M${c[0]} ${c[1] - 12}h12v12" fill="none" stroke="currentColor" stroke-width="1.2"/>` + T(c[0] + r * .7, c[1] + 18, f.lab); }
     return s + NAD(W, H) + '</svg>';
+  }
+  if (f.t === 'bar') {
+    const lab = (Array.isArray(f.lab) ? f.lab : []).slice(0, 8), v = A(f.v).slice(0, lab.length), mx = N(f.max), st = N(f.step); if (!v.length || !(mx > 0 && st > 0) || mx / st > 25 || v.some(x => x < 0 || x > mx)) return '';
+    const W = 380, H = 260, L = 50, R = 14, Tp = 16, B = 44, py = y => H - B - y / mx * (H - B - Tp), bw = (W - L - R) / v.length;
+    let s = open(W, H) + '<g stroke="currentColor" stroke-opacity=".18" stroke-width="1">';
+    for (let y = st; y <= mx + 1e-9; y += st) s += `<line x1="${L}" y1="${fmt(py(y))}" x2="${W - R}" y2="${fmt(py(y))}"/>`;
+    s += '</g>' + v.map((y, i) => `<rect x="${fmt(L + i * bw + bw * .2)}" y="${fmt(py(y))}" width="${fmt(bw * .6)}" height="${fmt(py(0) - py(y))}" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.4"/>` + T(L + i * bw + bw / 2, H - B + 16, lab[i], 'middle', 11)).join('');
+    s += `<path d="M${L} ${Tp - 4}V${fmt(py(0))}H${W - R}" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
+    for (let y = 0; y <= mx + 1e-9; y += st * (mx / st > 12 ? 2 : 1)) s += T(L - 6, py(y) + 4, fmt(y), 'end', 11);
+    return s + T((L + W - R) / 2, H - 8, f.xl, 'middle', 12) + `<text transform="translate(13 ${fmt((Tp + H - B) / 2)}) rotate(-90)" text-anchor="middle" font-size="12" fill="currentColor">${E(f.yl)}</text></svg>`;
+  }
+  if (f.t === 'picto') {
+    const lab = (Array.isArray(f.lab) ? f.lab : []).slice(0, 6), v = A(f.v).slice(0, lab.length); if (!v.length || v.some(x => x < 0 || x > 8 || (x * 2) % 1)) return '';
+    const W = 380, rh = 34, H = 40 + rh * v.length + 40, L = 100, sym = (x, y, half) => half ? `<path d="M${x} ${y - 11}A11 11 0 0 0 ${x} ${y + 11}Z" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.4"/>`
+      : `<circle cx="${x}" cy="${y}" r="11" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.4"/>`;
+    let s = open(W, H) + `<path d="M${L - 8} 20V${20 + rh * v.length}" stroke="currentColor" stroke-width="1.2"/>`;
+    v.forEach((n_, i) => { const y = 20 + rh * i + rh / 2; s += T(L - 14, y + 4, lab[i], 'end', 12); for (let k = 0; k < Math.ceil(n_); k++) s += sym(L + 14 + k * 28, y, n_ - k === .5); });
+    const ky = H - 22; return s + T(L - 14, ky + 4, 'Key:', 'end', 12) + sym(L + 14, ky, false) + T(L + 32, ky + 4, 'represents ' + fmt(N(f.k)) + ' ' + (f.u || ''), 'start', 12) + '</svg>';
   }
   if (f.t === 'cub') {
     const W = 340, H = 230, fw = 170, fh = 100, dx = 60, dy = -40, x = 50, y = 90;

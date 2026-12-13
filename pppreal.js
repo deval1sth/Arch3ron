@@ -69,11 +69,12 @@ const PPPR = (() => {
     },
     charts() {
       const f = ri(0, 2), who = name();
-      if (f === 0) { const k = pick([2, 4, 6, 8, 10, 12, 20]), s = ri(2, 6) + pick([0, .5]); return Q(`In a pictogram, one symbol represents ${k} people.\nOne row has ${n(s)} symbols.\nHow many people does that row show?`, [`B1 ${n(s * k)}`], num(s * k)); }
+      if (f === 0) { const k = pick([2, 4, 6, 8, 10, 12, 20]), lab = ['Monday', 'Tuesday', 'Wednesday', 'Thursday'], v = lab.map(() => ri(2, 6) + pick([0, .5])), i = ri(0, 3), s = v[i];
+        return Q(`The pictogram shows the number of people who visited a library on four days.\nOne whole circle represents ${k} people.\nHow many people visited on ${lab[i]}?`, [`B1 ${n(s * k)}`], num(s * k), { t: 'picto', lab, v, k, u: 'people' }); }
       if (f === 1) { const fr = [ri(2, 9), ri(3, 12), ri(2, 10), ri(1, 6)], t = fr.reduce((a, b, i) => a + b * i, 0);
         return Q(`${who} records the number of goals scored in some matches.\n\nGoals: 0, 1, 2, 3\nNumber of matches: ${fr.join(', ')}\n\nWork out the total number of goals scored.`, [`M1 0×${fr[0]} + 1×${fr[1]} + 2×${fr[2]} + 3×${fr[3]}`, `A1 ${t}`], num(t)); }
       const lab = ["Mon", "Tue", "Wed", "Thu", "Fri"], v = lab.map(() => 5 * ri(2, 14)), i = ri(0, 4), j = ri(0, 4); if (v[i] <= v[j]) return null;
-      return Q(`A table shows the number of visitors to a museum.\n\n${lab.map((d, k) => `${d}: ${v[k]}`).join('   ')}\n\nHow many more visitors were there on ${lab[i]} than on ${lab[j]}?`, [`B1 ${v[i] - v[j]}`], num(v[i] - v[j]));
+      return Q(`The bar chart shows the number of visitors to a museum on five days.\nHow many more visitors were there on ${lab[i]} than on ${lab[j]}?`, [`M1 reads ${v[i]} and ${v[j]}`, `A1 ${v[i] - v[j]}`], num(v[i] - v[j]), { t: 'bar', lab, v, max: 80, step: 5, xl: 'Day', yl: 'Number of visitors' });
     },
     meanTable() {
       const fr = [ri(1, 6), ri(2, 8), ri(2, 8), ri(1, 5)], x = [1, 2, 3, 4], N = fr.reduce((a, b) => a + b), S = fr.reduce((a, b, i) => a + b * x[i], 0);
@@ -93,8 +94,10 @@ const PPPR = (() => {
     scatter() {
       const [a, b, c] = pick([['the temperature', 'the number of ice creams sold', 'positive'], ['the age of a car', 'its value', 'negative'], ['the hours of revision', 'the test score', 'positive'],
         ['the outside temperature', 'the amount of gas used for heating', 'negative'], ['the shoe size of a student', 'their maths score', 'no']]);
-      return Q(`A scatter graph shows ${a} and ${b}.\n${c === 'positive' ? `As ${a} goes up, ${b} goes up.` : c === 'negative' ? `As ${a} goes up, ${b} goes down.` : 'The points are spread out with no pattern.'}\nWrite down the type of correlation.`,
-        [`B1 ${c === 'no' ? 'no correlation' : c} (a description such as "${c === 'negative' ? 'inverse' : 'they both go up'}" or a strength alone scores B0)`]);
+      const xs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(x => x - .3 + Math.random() * .6), ys = xs.map(x => Math.max(.5, Math.min(9.5, c === 'positive' ? .9 * x + ri(-1, 1) : c === 'negative' ? 10 - .9 * x + ri(-1, 1) : ri(1, 9))));
+      const cap = s => s.replace(/^the /, '').replace(/^its /, 'value').replace(/^their /, '').replace(/^./, ch => ch.toUpperCase()).slice(0, 40), fig = { t: 'graph', pts: 1, xs, ys, xmax: 11, ymax: 10, xstep: 1, ystep: 1, xl: cap(a), yl: cap(b) };
+      return Q(`A scatter graph shows ${a} and ${b}.\n${c === 'positive' ? `As ${a} goes up, ${b} goes up.` : c === 'negative' ? `As ${a} goes up, ${b} goes down.` : 'The points are spread out with no pattern.'}\nWrite down the type of correlation shown by the scatter graph.`,
+        [`B1 ${c === 'no' ? 'no correlation' : c} (a description such as "${c === 'negative' ? 'inverse' : 'they both go up'}" or a strength alone scores B0)`], null, fig);
     },
     shapes() {
       const f = ri(0, 3);
