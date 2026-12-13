@@ -1435,7 +1435,7 @@ function figSVG(f) {
   const N = v => { v = +v; return isFinite(v) ? v : 0; }, A = v => (Array.isArray(v) ? v : []).map(N);
   const fmt = v => String(Math.round(v * 1000) / 1000);
   const T = (x, y, s, a = 'middle', sz = 12, extra = '') => `<text x="${fmt(x)}" y="${fmt(y)}" text-anchor="${a}" font-size="${sz}" fill="currentColor" ${extra}>${E(s)}</text>`;
-  const open = (w, h) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg" role="img" font-family="inherit" stroke-linecap="round" stroke-linejoin="round">`;
+  const open = (w, h) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="--w:${w}" xmlns="http://www.w3.org/2000/svg" role="img" font-family="inherit" stroke-linecap="round" stroke-linejoin="round">`;
   if (f.t === 'graph') {
     const xs = A(f.xs), ys = A(f.ys), y2 = A(f.ys2); if (!xs.length || xs.length !== ys.length) return '';
     const W = 380, H = 260, L = 54, R = 14, Tp = 14, B = 46, xmax = N(f.xmax) || Math.max(...xs), ymax = N(f.ymax) || Math.max(...ys, ...y2), xst = N(f.xstep) || xmax / 5, yst = N(f.ystep) || ymax / 5;

@@ -269,7 +269,7 @@ main{max-width:1120px;margin:0 auto;padding:clamp(16px,3vw,36px) clamp(16px,4vw,
 .qcard{padding:clamp(20px,4vw,30px)}
 .qtext{margin:4px 0 18px;font-size:clamp(19px,3.2vw,24px);font-weight:600;line-height:1.4;text-wrap:pretty}
 .qtext.quote{font-size:clamp(21px,3.8vw,26px);font-style:italic;font-weight:500;color:var(--hi)}
-.fig{margin:0 0 18px}.fig svg{max-width:100%;height:auto;color:var(--hi)}
+.fig{margin:0 0 18px}.fig svg{width:calc(var(--w,360) * 1px);max-width:100%;height:auto;color:var(--hi)}@media (min-width:700px){.fig svg{width:calc(var(--w,360) * 1.35px)}}
 .answer{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .answer input{font-size:22px;font-weight:600;min-height:56px;padding:10px 16px;font-variant-numeric:tabular-nums}
 .adorn{font-size:18px;font-weight:600;color:var(--m);white-space:nowrap}
