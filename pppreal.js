@@ -1,9 +1,9 @@
 /* Archeron · real-paper PPP Maths (11.11.0, Runo's request: "exactly like real").
-   Foundation practice papers whose marks per question type match 51 real AQA 8300 papers. Runo's board is Edexcel 1MA1 (found 13 Dec 2026):
-   same content and format (3 x 80 marks, Paper 1 non-calculator), so the AQA mix is kept until it is re-rated from Edexcel papers. The 51 papers (2017 June to 2025 November + Specimen,
-   catalogued 29 Nov 2026 in 4rcher0n/maths-patterns-work/types.json). Paper 1 uses the non-calculator rates, Papers 2 and 3 the calculator
+   Edexcel 1MA1 Foundation practice papers whose marks per question type match the 45 real 1MA1F papers in Runo's PPP folder (2017 June to
+   2025 June, 15 series; re-rated 13 Dec 2026 from keyword tags of 1,809 parts, about 80% accurate; drawing and plotting marks, about 10 a paper,
+   left out). The first version (11.11.0) used 51 AQA 8300 papers, catalogued in 4rcher0n/maths-patterns-work/types.json. Paper 1 uses the non-calculator rates, Papers 2 and 3 the calculator
    rates. No personal weighting: the fix queue and drills train weak spots; these papers rehearse the real mix, order and mark sizes.
-   Exam-style generators here are paper-only (not Learn topics). Mark schemes are written AQA-style, one tick per mark (M1 / A1 / B1),
+   Exam-style generators here are paper-only (not Learn topics). Mark schemes give one tick per mark (M1 / A1 / B1, codes Edexcel uses too),
    with the "does not score" habits from the real mark schemes. Plotting and drawing are left out: they cannot be done on a screen. */
 'use strict';
 const PPPR = (() => {
@@ -270,21 +270,22 @@ const PPPR = (() => {
   };
 
   /* Families: heading, marks per Paper 1 (non-calculator), marks per Paper 2/3 (calculator), place on the paper (0 = start, 2 = end), sources.
-     Rates are total marks ÷ papers from the 51 real papers (17 Paper 1s, 34 Paper 2/3s). 'L:' sources are Learn topics. */
+     Rates are total marks ÷ papers from the 45 real Edexcel 1MA1F papers (15 Paper 1s, 30 Paper 2/3s). Rows the keyword tags barely found
+     (trigonometry, expected outcomes, reverse percentages, negatives) have a small floor so they still turn up. 'L:' sources are Learn topics. */
   const FAM_F = [
-    ['Money', 6.6, 5.6, .56, ['money', 'group']], ['Number', 7.6, 2.3, .77, ['arith', 'L:bidmas']], ['Percentages', 3.9, 3.6, .85, ['L:pct-of', 'L:pct-incdec', 'L:pct-change', 'offers', 'offers']],
-    ['Averages', 3.4, 3.7, .99, ['L:averages', 'meanTable', 'meanTable', 'meanMissing']], ['Probability', 1.0, 3.0, 1.04, ['L:prob', 'probTable', 'probTable']], ['Measures', 2.8, 3.3, .66, ['units']],
-    ['Algebra', 2.3, 3.0, .62, ['L:solve-1', 'L:solve-2']], ['Area', 2.6, 2.7, 1.19, ['L:area', 'lshape', 'carpet', 'carpet']], ['Ratio', 3.4, 2.3, 1.28, ['L:ratio-share', 'L:ratio-simp', 'ratioDiff', 'ratioMoney', 'ratioDiff', 'ratioMoney']],
-    ['Fractions', 3.6, 1.9, .59, ['L:frac-of', 'L:frac-add', 'L:frac-mul']], ['Algebra', 2.2, 2.6, .79, ['simplify', 'L:expand', 'L:h-dbl', 'L:h-fact']], ['Angles', 2.2, 2.6, .86, ['L:angles']],
-    ['Sequences', 1.7, 2.8, 1.09, ['L:nth-term', 'seqIn']], ['Speed, distance, time', 1.5, 2.7, 1.74, ['L:sdt', 'density']], ['Volume', 1.7, 2.2, 1.26, ['volume', 'fill']],
-    ['Circles', 2.8, 1.5, 1.52, ['circleNC', 'sector', 'L:circles']], ['Statistics', 1.7, 1.8, .32, ['charts']], ['Shapes', 1.9, 1.6, .80, ['shapes']], ['Algebra', 1.4, 1.9, .87, ['L:substitute']],
-    ['Scale and bearings', .2, 1.9, .97, ['scale']], ['Proportion', 1.8, 1.1, 1.44, ['recipe']], ['Inequalities', 1.5, 1.1, 1.05, ['ineq']], ['Probability', .8, 1.3, 1.33, ['twoEvents']],
-    ['Number', .9, 1.3, .47, ['factors']], ['Transformations', 1.2, 1.1, 1.10, ['transform']], ['Number', 1.6, .8, .64, ['order']], ['Rounding', 1.4, .8, .96, ['L:rounding']],
-    ['Number', 1.1, .9, .56, ['placeval']], ['Proportion', .2, 1.4, .85, ['bestbuy']], ['Graphs', 1.1, .8, 1.64, ['table']], ['Measures', .8, 1.0, .48, ['time']], ['Statistics', .1, 1.3, 1.29, ['pie']],
-    ['Trigonometry', .8, .9, 2.0, ['trigExact', 'L:h-trig']], ['Probability', .4, 1.0, 1.89, ['expected']], ['Indices', .4, 1.0, .63, ['powers']], ['Probability', .6, .9, 1.47, ['venn']],
-    ['Graphs', .7, .7, 1.64, ['gradient']], ['Standard form', 1.7, .1, 1.62, ['L:std-form']], ['Statistics', .6, .6, 1.5, ['scatter']], ['Graphs', .5, .7, 1.26, ['exchange']],
-    ['Similar shapes', .2, .7, 1.2, ['similar']], ['Percentages', .2, .7, 1.6, ['L:h-revpct']], ['Number', .6, .5, .82, ['L:negatives']], ['Pythagoras', 0, .7, 1.88, ['L:pythag']],
-    ['Graphs', .1, .6, .63, ['midpoint']], ['Angles', .4, .3, 1.44, ['L:angles']], ['Indices', .6, .15, 1.0, ['L:h-ind']], ['Compound interest', 0, .35, 1.75, ['L:compound']]];
+    ['Money', 4.0, 4.3, 0.73, ['money', 'group']], ['Number', 6.3, 2.9, 0.99, ['arith', 'L:bidmas']], ['Percentages', 4.4, 4.1, 1.07, ['L:pct-of', 'L:pct-incdec', 'L:pct-change', 'offers', 'offers']],
+    ['Averages', 4.0, 4.3, 1.25, ['L:averages', 'meanTable', 'meanTable', 'meanMissing']], ['Probability', 3.7, 3.2, 1.12, ['L:prob', 'probTable', 'probTable']], ['Measures', 2.0, 2.1, 0.81, ['units']],
+    ['Algebra', 2.7, 2.9, 1.40, ['L:solve-1', 'L:solve-2']], ['Area', 2.5, 3.2, 1.32, ['L:area', 'lshape', 'carpet', 'carpet']], ['Ratio', 5.3, 3.3, 1.32, ['L:ratio-share', 'L:ratio-simp', 'ratioDiff', 'ratioMoney', 'ratioDiff', 'ratioMoney']],
+    ['Fractions', 1.8, 1.1, 0.81, ['L:frac-of', 'L:frac-add', 'L:frac-mul']], ['Algebra', 2.1, 3.3, 1.07, ['simplify', 'L:expand', 'L:h-dbl', 'L:h-fact']], ['Angles', 3.4, 3.2, 1.20, ['L:angles']],
+    ['Sequences', 1.1, 1.7, 1.06, ['L:nth-term', 'seqIn']], ['Speed, distance, time', 1.8, 2.6, 1.51, ['L:sdt', 'density']], ['Volume', 1.1, 1.4, 1.15, ['volume', 'fill']],
+    ['Circles', 1.0, 1.3, 1.57, ['circleNC', 'sector', 'L:circles']], ['Statistics', 2.9, 1.5, 0.75, ['charts']], ['Shapes', 0.3, 0.8, 0.76, ['shapes']], ['Algebra', 1.7, 1.1, 0.99, ['L:substitute']],
+    ['Scale and bearings', 0.3, 1.2, 0.92, ['scale']], ['Proportion', 1.5, 0.6, 1.12, ['recipe']], ['Inequalities', 0.5, 1.0, 1.48, ['ineq']], ['Probability', 0.3, 0.5, 1.71, ['twoEvents']],
+    ['Number', 2.1, 2.4, 0.92, ['factors']], ['Transformations', 0.9, 0.4, 1.53, ['transform']], ['Number', 0.7, 0.4, 0.30, ['order']], ['Rounding', 1.5, 1.5, 1.18, ['L:rounding']],
+    ['Number', 0.2, 0.4, 0.31, ['placeval']], ['Proportion', 0.5, 0.7, 0.83, ['bestbuy']], ['Graphs', 1.5, 1.8, 1.46, ['table']], ['Measures', 0.7, 1.9, 0.77, ['time']], ['Statistics', 0.3, 0.4, 1.01, ['pie']],
+    ['Trigonometry', 0.1, 0.8, 1.88, ['trigExact', 'L:h-trig']], ['Probability', 0.2, 0.3, 1.89, ['expected']], ['Indices', 2.0, 0.9, 1.05, ['powers']], ['Probability', 1.3, 1.5, 1.30, ['venn']],
+    ['Graphs', 0.4, 0.2, 1.92, ['gradient']], ['Standard form', 0.8, 1.2, 1.68, ['L:std-form']], ['Statistics', 0.5, 0.5, 1.48, ['scatter']], ['Graphs', 0.4, 1.1, 1.29, ['exchange']],
+    ['Similar shapes', 0.1, 0.4, 1.67, ['similar']], ['Percentages', 0.2, 0.3, 1.6, ['L:h-revpct']], ['Number', 0.2, 0.2, 0.22, ['L:negatives']], ['Pythagoras', 0.3, 0.5, 1.83, ['L:pythag']],
+    ['Graphs', 0.3, 0.1, 0.71, ['midpoint']], ['Angles', 0.7, 0.2, 1.90, ['L:angles']], ['Indices', 0.5, 0.1, 1.44, ['L:h-ind']], ['Compound interest', 0, 1.0, 1.59, ['L:compound']]];
   const POS_F = {}; for (const f of FAM_F) POS_F[f[0]] = POS_F[f[0]] == null ? f[3] : Math.min(POS_F[f[0]], f[3]);
   /* Higher (11.14.0): no catalogue of real Higher papers yet, so family rates are set so each strand gets its share of AQA 8300 Higher's
      published weighting (Number 15%, Algebra 30%, Ratio 20%, Geometry 20%, Probability and statistics 15%), using the Higher bank topics.
@@ -315,7 +316,7 @@ const PPPR = (() => {
     for (let t = 0; t < 20; t++) { const g = G[src](nc); if (!g || g.s.length > left || PPP_SEEN.has(g.q)) continue; PPP_SEEN.add(g.q); return [null, minus(g.q), g.s.map(minus), g.a ? { auto: g.a } : {}]; }
     return null;
   }
-  /* "Is she correct?": one per paper, as on 37 of 51 real papers. Turns a worked number question into a claim to check. */
+  /* "Is she correct?": one per paper, as on 30 of the 45 Edexcel papers (and 37 of 51 AQA ones). Turns a worked number question into a claim to check. */
   function claim(it) {
     const q = it.q, a = qX(q).auto; if (!a || a.kind !== 'num' || typeof a.v !== 'number' || it.m < 2) return false;
     const who = name(), right = Math.random() < .35, wrong = cl(a.v * pick([10, 0.1, 2])) === a.v ? a.v + 1 : cl(a.v * pick([10, 0.1, 2])), said = right ? a.v : wrong;
@@ -325,7 +326,7 @@ const PPPR = (() => {
     return true;
   }
   /* average marks a source gives (sampled once, without using up questions), so a paper short of long parts can try long forms first */
-  const LONG_SHARE = .5, AVG = {};
+  const LONG_SHARE = .48, AVG = {}; /* 48% of marks on real 1MA1F papers are in parts worth 3 or more */
   function avgMarks(src, nc) {
     const key = src + (nc ? '|nc' : ''); if (key in AVG) return AVG[key];
     let t = 0, c = 0;

@@ -979,7 +979,7 @@ const PPP_SPEC = {
       ['Section C: case study (Pedal & Pour)', 36, ['bs1'], null, PPP_IDS('bs-marketing bs-finance bz-breakeven bz-arr q2-bs-marketing q3-bs-scenarios'), 1]] }]
 };
 const PPP_NOTE = {
-  maths: 'Same length, marks, time and calculator rules as the real Edexcel papers. The mix of question types comes from 51 real AQA papers, which test the same Foundation content. In the 2027 exams Pearson gives you a formulae sheet.',
+  maths: 'Same length, marks, time and calculator rules as the real Edexcel papers. The mix of question types matches 45 real Edexcel Foundation papers (2017 to 2025). In the 2027 exams Pearson gives you a formulae sheet.',
   englang: 'Same format as the real Edexcel paper. Each paper has three sets of sources that come round in turn, the one you have gone longest without first. Most are real extracts (Collins, Brontë, Scott, Jack London); the rest were written for Archeron.',
   englit: 'Same format as the real papers, with new essay questions each time. Extract questions name the passage: read it in your own copy first.',
   re: 'The 1-mark questions are new each time. The longer questions repeat once you have done them, like redoing a past paper.',
@@ -1098,7 +1098,7 @@ function pppBuild(track, k) {
       return !wt || wt.includes(l) || l === 'Core practicals' ? l : (sp.clus && sp.clus[id]) || wt[0]; }; /* a bank topic that spans both papers takes a topic of this paper */
     const noCalc = /^Non-calculator/.test(sp.t), ids = (bank || topicsFor(track).filter(id => LEARN.TOPIC[id].type === 'calc')).filter(id => LEARN.TOPIC[id] && usable(id) && !(noCalc && NEEDS_CALC.test(LEARN.name(id))));
     PPP_CAP = Math.max(6, Math.round(2 * left / Math.max(1, new Set(ids.map(id => pppFam(track, id))).size)));
-    /* Maths: Foundation mix from the 51 real AQA papers (11.11.0; Runo is Edexcel 1MA1, same content and format, from 13 Dec 2026); Higher weighted to the AQA Higher specification (11.14.0) */
+    /* Maths: Foundation mix from 45 real Edexcel 1MA1F papers (re-rated 13 Dec 2026; 11.11.0 used 51 AQA papers); Higher weighted to the AQA Higher specification (11.14.0) */
     if (track === 'maths' && typeof PPPR !== 'undefined') { items.push(...PPPR.fill(left, noCalc, items, used, sp.minM || 0, tierFor('Maths') === 'H')); left = 0; }
     /* Science: Edexcel topic marks and question kinds from real Foundation papers (11.11.2); Higher adds the HT-only content (11.14.1) */
     if (PPP_SCIENCE.has(track) && typeof PPPR !== 'undefined') { items.push(...PPPR.fillPhys(k, left, items, used, track, tierFor(trackSubj(track)) === 'H')); left = 0; }
