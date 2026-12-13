@@ -492,6 +492,8 @@ function fixRanked() {
     return { x, lost: l, method: fixMethod(x.id), score: (fixMethod(x.id) ? 6 : 0) + 3 * l + (PL[x.id] >= since ? 2 : 0) + 4 * (1 - (a == null ? .5 : a)) + 1.5 * ((x.st || 1) - 1) }; }).sort((a, b) => b.score - a.score);
 }
 /* Fix queue: topics where marks were lost come back in Focus and mixed practice until they climb the fix ladder */
+/* a weak topic on a paper adds the 3 skills behind it you are weakest at and have not mastered, not every linked skill */
+const fixPick = ids => ids.filter(id => LEARN.TOPIC[id] && stars(id) < 3).sort((a, b) => (accOf(a) ?? .5) - (accOf(b) ?? .5)).slice(0, 3);
 function addFix(ids, why, paper) {
   let n = 0;
   if (paper) { /* topics that lost marks on a paper get extra practice for 3 weeks, even after they leave the fix queue (pickTopic) */
@@ -500,9 +502,11 @@ function addFix(ids, why, paper) {
     for (const id of new Set(ids)) if (LEARN.TOPIC[id]) PL[id] = dkey();
     for (const id of Object.keys(PL)) if (!(PL[id] >= old)) delete PL[id];
   }
-  for (const id of new Set(ids)) if (LEARN.TOPIC[id] && !S.hidden[id] && !S.queue.some(x => x.id === id)) { S.queue.push({ id, why, date: dkey(), st: 1, r: 0, w: 0 }); n++; }
-  if (S.queue.length > 40) S.queue = S.queue.slice(-40);
-  return n;
+  const added = [];
+  for (const id of new Set(ids)) if (LEARN.TOPIC[id] && !S.hidden[id] && !S.queue.some(x => x.id === id)) { const x = { id, why, date: dkey(), st: 1, r: 0, w: 0 }; S.queue.push(x); added.push(x); }
+  /* over 40: the lowest-ranked go (fixRanked), not the oldest, which used to drop a topic part-way up the ladder */
+  if (S.queue.length > 40) { const keep = new Set(fixRanked().slice(0, 40).map(o => o.x)); S.queue = S.queue.filter(x => keep.has(x)); }
+  return added.filter(x => S.queue.includes(x)).length;
 }
 /* share of a topic's seen facts that are due for review today, by the same rule as learn.js choose(); cached until the next answer */
 const DUE_C = { d: '', v: {} };
@@ -1477,8 +1481,8 @@ const EXACT = {
     if (typeof rlogPush === 'function') p.qs.forEach((q, k) => { if (done[k]) rlogPush(`p:${E.pid}:${k + 1},${today()},${qScore(q, E.got[k], E.lv[k])},${qMax(q)},${String(q[0]).replace(/[,\r\n]+/g, ';')},${timed ? 1 : 0}`); }); /* review log: marks per question */
     if (prevBest >= 0 && pc > prevBest) { S.stat.improve++; toast(`${pc}% · a personal best in ${p.subj}!`, 'big'); } else toast(`${pc}% saved. Every paper sharpens you.`);
     CHART.add(p.subj); xp(25); dayEv('paper');
-    const g = groupOf(p), lostIds = p.qs.filter((q, k) => done[k] && qX(q).tid && qScore(q, E.got[k], E.lv[k]) < qMax(q)).map(q => qX(q).tid);
-    const added = tps.filter(t => t.got / t.max < .75).reduce((a, t) => a + addFix(EXAM_LINK[g + '|' + t.topic] || [], `${t.got}/${t.max} on ${t.topic} (${p.name})`, true), 0) + (lostIds.length ? addFix([...new Set(lostIds)], `Lost marks on ${p.name}`, true) : 0);
+    const g = groupOf(p), lostIds = p.qs.filter((q, k) => done[k] && (qX(q).tid || (qX(q).auto && qX(q).auto.id)) && qScore(q, E.got[k], E.lv[k]) < qMax(q)).map(q => qX(q).tid || qX(q).auto.id); /* the exact skill of each part lost */
+    const added = tps.filter(t => t.got / t.max < .75).reduce((a, t) => a + addFix(fixPick(EXAM_LINK[g + '|' + t.topic] || []), `${t.got}/${t.max} on ${t.topic} (${p.name})`, true), 0) + (lostIds.length ? addFix([...new Set(lostIds)], `Lost marks on ${p.name}`, true) : 0);
     if (added) setTimeout(() => toast(`${added} topic${added > 1 ? 's' : ''} added to your fix queue`), 1600);
     EXRES = { name, got, max, tp: tps, subj: p.subj, timed, mins: p.mins, used, marked: n, total: p.qs.length, ppp: !!p.ppp, self, sid: sc.id };
     S.exam = null; DRAFT.ex = ''; save(); go(p.ppp ? 'ppp' : 'exam');

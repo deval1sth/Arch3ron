@@ -170,6 +170,7 @@ const SYNC = (() => {
         if (rem && json === rem.json) { await setBase(rem.sha, json); break; }
         const sha = await put(json, rem && rem.sha);
         if (sha) { await setBase(sha, json); break; }
+        if (tries === 2) throw 'Your other device kept saving at the same moment, so this one has not uploaded yet. It tries again when you next save or open the app.'; /* was reported as synced */
       }
       st.err = ''; st.at = Date.now(); keep();
     } catch (e) { st.err = typeof e === 'string' ? e : 'Could not reach GitHub. Sync will try again later.'; }
