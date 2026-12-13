@@ -1613,7 +1613,7 @@ function vStats() {
       h('p', { class: 'muted xs' }, `${allL.toLocaleString('en-GB')} of ${allT.toLocaleString('en-GB')} facts, definitions, equations and skills learned. In each subject, the faint bar shows what you have tried; the bright bar shows what you have learned.`),
       h('div', { class: 'tiles' },
         tile(Object.values(S.skill).reduce((a, k) => a + k.n, 0).toLocaleString('en-GB'), 'questions answered'),
-        tile(wk.pc == null ? '–' : wk.pc + '%', 'right this week', wk.pc != null && prev.pc != null ? (wk.pc >= prev.pc ? `up ${wk.pc - prev.pc} from last week` : `down ${prev.pc - wk.pc} from last week`) : `${wk.n} answered`),
+        tile(wk.pc == null ? '–' : wk.pc + '%', 'right this week', wk.pc != null && prev.pc != null ? (wk.pc > prev.pc ? `up ${wk.pc - prev.pc} from last week` : `${wk.n} answered`) /* rises only (Runo, 8 Dec 2026) */ : `${wk.n} answered`),
         tile(S.queue.length, 'in the fix queue'))),
     predictCard(),
     card('Last 28 days', h('span', { class: 'muted' }, `${acts.reduce((a, b) => a + b, 0)} questions`),

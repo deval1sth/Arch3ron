@@ -44,7 +44,7 @@ function predictCard() {
     have.map(({ s, p, aim }) => h('div', { class: 'pr-row' + (typeof p.g === 'number' && p.g >= aim ? ' ok' : '') },
       h('div', { class: 'pr-h' },
         h('div', { class: 'grow' }, h('b', null, s), h('small', null, `${p.pc}% average`,
-          p.last != null && h('span', { class: 'trend ' + (p.last >= 0 ? 'up' : 'down') }, ` ${p.last >= 0 ? '▲' : '▼'} ${Math.abs(p.last)}% last paper`))),
+          p.last > 0 && h('span', { class: 'trend up' }, ` ▲ ${p.last}% last paper`))), /* rises only (Runo, 8 Dec 2026) */
         medal(p.g, typeof p.g === 'number' && p.g >= aim ? 'won' : '')),
       ladder(s, p.pc, aim),
       h('p', { class: 'pr-f muted xs' }, p.next ? `${p.next.need}% more gets you a ${p.next.g}.` : 'Top grade on this tier.',
@@ -242,7 +242,7 @@ function vReady() {
     h('section', { class: 'card rd-hero' },
       h('div', { class: 'rd-ring', style: `--p:${R.pct}`, role: 'img', 'aria-label': `${R.pct}% ready` }, h('div', null, h('b', null, R.pct + '%'), h('small', null, 'ready'))),
       h('h2', null, readyTier(R.pct)),
-      h('p', { class: 'muted' }, d == null ? 'Your score is tracked daily from today, so you can watch it climb.' : d > 0 ? `Up ${d} points in the last week.` : d < 0 ? `Down ${-d} points in the last week. Old weak spots creep back; a few fixes win them back.` : 'Level with last week.',
+      h('p', { class: 'muted' }, d == null ? 'Your score is tracked daily from today, so you can watch it climb.' : d > 0 ? `Up ${d} point${d === 1 ? '' : 's'} in the last week.` : d < 0 ? 'Old weak spots creep back between reviews; a few fixes win them back.' : 'Level with last week.', /* rises only (Runo, 8 Dec 2026) */
         days > 0 ? ` ${days} days to your mocks.` : ''),
       have.length > 1 && h('div', { class: 'rd-spark', 'aria-hidden': 'true' }, log.map(v => h('i', { style: v == null ? 'opacity:0' : `height:${Math.max(6, v / Math.max(...have) * 100)}%`, title: `${v}%` })))),
     card('Biggest wins', h('span', { class: 'muted' }, 'points you would gain'), R.wins.length
@@ -952,7 +952,7 @@ const PPP_SPEC = {
     PPP_SCI('Paper 6', '2PF: work and power, electricity, magnetism, particles, forces and matter', 'p', [1, 8, 9, 10, 12, 13, 14, 15], 'p-work p-power-e p-ke p-gpe p-spring p-charge p-ohm p-power-vi p-power-ir p-energy-pt p-energy-qv p-density ph-units pr-electric pr-particles pr-forces-waves q2-p-electricity q2-p-particles q2-p-waves-magnets q3-p-practicals q6-p-p6 d-p-electric d-p-particles d-p-forces',
       { 'q2-p-waves-magnets': EDX.p[11], 'pr-forces-waves': EDX.p[8], 'd-p-forces': EDX.p[8], 'p-ke': EDX.p[7], 'p-gpe': EDX.p[7], 'q2-p-particles': EDX.p[13], 'pr-particles': EDX.p[13] })],
   /* Edexcel 1EN0 (Runo's board, from 8 Dec 2026) */
-  englang: [{ n: 'Paper 1', t: 'Fiction and imaginative writing', mins: 105, marks: 64, qn: '5 questions', fixed: ['el1'] }, { n: 'Paper 2', t: 'Non-fiction and transactional writing', mins: 120, marks: 96, qn: '8 questions', fixed: ['el2'] }],
+  englang: [{ n: 'Paper 1', t: 'Fiction and imaginative writing', mins: 105, marks: 64, qn: '5 questions', fixed: ['el1'], rot: ['el1', 'el3', 'el5'] }, { n: 'Paper 2', t: 'Non-fiction and transactional writing', mins: 120, marks: 96, qn: '8 questions', fixed: ['el2'], rot: ['el2', 'el4', 'el6'] }],
   /* Edexcel 1ET0 (Runo's board, from 8 Dec 2026), built from lit1/lit2 plus the lit3x bank (papers.js). Shakespeare and the novel come as an (a) extract + (b) elsewhere pair of 20 + 20;
      SPaG (8 marks) goes only on the post-1914 essay (spagSec); poetry is the anthology comparison then the unseen comparison, 20 marks each */
   englit: [{ n: 'Paper 1', t: 'Shakespeare and post-1914 literature', mins: 105, marks: 80, qn: '3 questions, plus SPaG', long: 1, ws: 1, keepOrder: true, spag: [8], spagSec: 'Section B: Post-1914 literature',
@@ -978,7 +978,7 @@ const PPP_SPEC = {
       ['Section C: case study (Pedal & Pour)', 36, ['bs1'], null, PPP_IDS('bs-marketing bs-finance bz-breakeven bz-arr q2-bs-marketing q3-bs-scenarios'), 1]] }]
 };
 const PPP_NOTE = {
-  englang: 'Same format as the real Edexcel paper, on unseen sources written for Archeron. This app has one set of sources per paper, so the questions repeat: leave a few weeks between sittings.',
+  englang: 'Same format as the real Edexcel paper. Each paper has three sets of sources that come round in turn, the one you have gone longest without first. Most are real extracts (Collins, Brontë, Scott, Jack London); the rest were written for Archeron.',
   englit: 'Same format as the real papers, with new essay questions each time. Extract questions name the passage: read it in your own copy first.',
   re: 'The 1-mark questions are new each time. The longer questions repeat once you have done them, like redoing a past paper.',
   geography: 'Paper 3 uses AQA\'s pre-release booklet and your own fieldwork, so it cannot be generated here. Section C covers coasts and rivers.'
@@ -1055,6 +1055,13 @@ function pppPool(pid) {
   const keep = p.subj === 'Maths' ? null : new Set(p.qs.map(q => q[0]));
   return hp.qs.map((q, j) => ({ q, pid: hp.id, sig: `w|${hp.id}|${j}` })).filter(o => !keep || keep.has(o.q[0]));
 }
+/* whole fixed papers taken in turn (Edexcel Language, 11 Dec 2026): first one never built or sat, else the one built longest ago. A built paper is remembered in S.pused as 'rot:<id>' */
+function pppRot(ids, used) {
+  const have = ids.filter(id => paperOf(id)), sat = id => S.scores.some(x => String(x.paper || '').startsWith(paperOf(id).name)), age = [...used].filter(x => x.startsWith('rot:'));
+  const pid = have.find(id => !used.has('rot:' + id) && !sat(id)) || have.slice().sort((a, b) => age.indexOf('rot:' + a) - age.indexOf('rot:' + b))[0] || ids[0];
+  used.delete('rot:' + pid); used.add('rot:' + pid);
+  return pid;
+}
 function pppBuild(track, k) {
   PPP_SEEN = new Set(); PPP_PICK = new Map(); PPP_FAMM = new Map(); PPP_CAP = Infinity; PPP_MCQ = 0;
   const sp = PPP_SPEC[track][k], used = new Set(S.pused || []), g = PPP_G(track), srcFrom = new Set(), out = [];
@@ -1062,7 +1069,7 @@ function pppBuild(track, k) {
   const spagQ = n => ['Spelling, punctuation and grammar', `Mark your answer to the question before for spelling, punctuation and grammar (${n} marks).`, { lv: n === 3 ? PPP_SPAG3 : n === 8 ? LV.spag8 : LV.spag4, look: LOOK.spag }, { same: true }];
   /* SPaG goes on the first long answer: once per religion on RE Paper 1, once per paper elsewhere; only in sp.spagSec when a paper names one (Edexcel Literature) */
   const push = (q, grp, sec, sk = 'paper') => { out.push([q[0], q[1], q[2], Object.assign({}, q[3] || {}, { grp, sec: sec || '' })]); if (q[2].lv && qMax(q) >= 9 && spag.length && (!sp.spagSec || sec === sp.spagSec) && !out.some(o => o[3].sk === sk)) out.push(Object.assign(spagQ(spag.shift()), { 3: { same: true, grp, sec: sec || '', sk } })); };
-  if (sp.fixed) for (const pid of sp.fixed) {
+  if (sp.fixed) for (const pid of sp.rot ? [pppRot(sp.rot, used)] : sp.fixed) {
     const p = paperOf(pid); srcFrom.add(pid); let prev = '';
     p.qs.forEach((q, j) => {
       let qq = q;

@@ -186,7 +186,7 @@ const GUIDES = {
 };
 
 const VIDEO = { maths: 'Corbettmaths', biology: 'Cognito GCSE biology', chemistry: 'Cognito GCSE chemistry', physics: 'Cognito GCSE physics',
-  englit: 'Mr Bruff', englang: 'Mr Bruff AQA English Language', geography: 'GCSE geography AQA', business: 'GCSE business AQA', re: 'GCSE RE AQA' };
+  englit: 'Mr Bruff', englang: 'Mr Bruff Edexcel English Language', geography: 'GCSE geography AQA', business: 'GCSE business AQA', re: 'GCSE RE AQA' };
 
 const SITES = {
   maths: [['Corbettmaths', 'https://corbettmaths.com/contents/', 'Videos, worksheets and 5-a-day for every topic'], ['Maths Genie', 'https://www.mathsgenie.co.uk/', 'Foundation questions sorted by grade, with answers'], ['BBC Bitesize', 'https://www.bbc.co.uk/search?q=Bitesize+GCSE+maths', 'Short notes and quick tests']],

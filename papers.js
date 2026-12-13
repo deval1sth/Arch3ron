@@ -131,6 +131,202 @@ Afterwards there is tea, and hot pies, and the tremendous satisfaction of having
 
 Why do we do it? I have given up trying to explain. Come to Northcliffe on Boxing Day and see for yourself. But bring a towel.`];
 const SRC_E2B = ['Text 2: an original 21st-century newspaper column written for this paper', SRC_SWIM_A[1]];
+/* 11 Dec 2026: more Edexcel 1EN0 sources, so English Language papers come round in turn (plus.js PPP_SPEC englang rot). Paper 1 extracts are real 19th-century fiction and
+   each Paper 2 Text 1 real 20th-century non-fiction, copied from Project Gutenberg (public domain: Scott's journal tidied of the e-book's italics marks and footnote numbers, its
+   misprinted "March 11" restored to 21; Jack London abridged at […]). Each Paper 2 Text 2 is original, written for Archeron. Glossaries are Archeron's, as on real papers. */
+const SRC_E3 = ['Source: from The Woman in White by Wilkie Collins, first published in 1859 to 1860. Walter Hartright, a young drawing teacher, is walking home to London late at night. The next day he leaves for a new job at Limmeridge House in Cumberland, teaching two young ladies to paint.', `I wound my way down slowly over the heath, enjoying the divine stillness of the scene, and admiring the soft alternations of light and shade as they followed each other over the broken ground on every side of me. So long as I was proceeding through this first and prettiest part of my night walk my mind remained passively open to the impressions produced by the view; and I thought but little on any subject—indeed, so far as my own sensations were concerned, I can hardly say that I thought at all.
+
+But when I had left the heath and had turned into the by-road, where there was less to see, the ideas naturally engendered by the approaching change in my habits and occupations gradually drew more and more of my attention exclusively to themselves. By the time I had arrived at the end of the road I had become completely absorbed in my own fanciful visions of Limmeridge House, of Mr. Fairlie, and of the two ladies whose practice in the art of water-colour painting I was so soon to superintend.
+
+I had now arrived at that particular point of my walk where four roads met—the road to Hampstead, along which I had returned, the road to Finchley, the road to West End, and the road back to London. I had mechanically turned in this latter direction, and was strolling along the lonely high-road—idly wondering, I remember, what the Cumberland young ladies would look like—when, in one moment, every drop of blood in my body was brought to a stop by the touch of a hand laid lightly and suddenly on my shoulder from behind me.
+
+I turned on the instant, with my fingers tightening round the handle of my stick.
+
+There, in the middle of the broad bright high-road—there, as if it had that moment sprung out of the earth or dropped from the heaven—stood the figure of a solitary Woman, dressed from head to foot in white garments, her face bent in grave inquiry on mine, her hand pointing to the dark cloud over London, as I faced her.
+
+I was far too seriously startled by the suddenness with which this extraordinary apparition stood before me, in the dead of night and in that lonely place, to ask what she wanted. The strange woman spoke first.
+
+“Is that the road to London?” she said.
+
+I looked attentively at her, as she put that singular question to me. It was then nearly one o’clock. All I could discern distinctly by the moonlight was a colourless, youthful face, meagre and sharp to look at about the cheeks and chin; large, grave, wistfully attentive eyes; nervous, uncertain lips; and light hair of a pale, brownish-yellow hue. There was nothing wild, nothing immodest in her manner: it was quiet and self-controlled, a little melancholy and a little touched by suspicion; not exactly the manner of a lady, and, at the same time, not the manner of a woman in the humblest rank of life. The voice, little as I had yet heard of it, had something curiously still and mechanical in its tones, and the utterance was remarkably rapid. She held a small bag in her hand: and her dress—bonnet, shawl, and gown all of white—was, so far as I could guess, certainly not composed of very delicate or very expensive materials. Her figure was slight, and rather above the average height—her gait and actions free from the slightest approach to extravagance. This was all that I could observe of her in the dim light and under the perplexingly strange circumstances of our meeting. What sort of a woman she was, and how she came to be out alone in the high-road, an hour after midnight, I altogether failed to guess. The one thing of which I felt certain was, that the grossest of mankind could not have misconstrued her motive in speaking, even at that suspiciously late hour and in that suspiciously lonely place.
+
+“Did you hear me?” she said, still quietly and rapidly, and without the least fretfulness or impatience. “I asked if that was the way to London.”
+
+“Yes,” I replied, “that is the way: it leads to St. John’s Wood and the Regent’s Park. You must excuse my not answering you before. I was rather startled by your sudden appearance in the road; and I am, even now, quite unable to account for it.”
+
+“You don’t suspect me of doing anything wrong, do you? I have done nothing wrong. I have met with an accident—I am very unfortunate in being here alone so late. Why do you suspect me of doing wrong?”
+
+She spoke with unnecessary earnestness and agitation, and shrank back from me several paces. I did my best to reassure her.
+
+“Pray don’t suppose that I have any idea of suspecting you,” I said, “or any other wish than to be of assistance to you, if I can. I only wondered at your appearance in the road, because it seemed to me to be empty the instant before I saw you.”
+
+Glossary
+superintend: supervise
+apparition: a ghostly figure
+meagre: thin
+misconstrued: misunderstood`];
+const SRC_E5 = ['Source: from Jane Eyre by Charlotte Brontë, published in 1847. Jane, a ten-year-old orphan, lives with her aunt, Mrs Reed, who dislikes her. After fighting back when her cousin John hit her, Jane has been locked in the "red-room" as a punishment. Her uncle, Mr Reed, died in this room nine years before.', `Daylight began to forsake the red-room; it was past four o’clock, and the beclouded afternoon was tending to drear twilight. I heard the rain still beating continuously on the staircase window, and the wind howling in the grove behind the hall; I grew by degrees cold as a stone, and then my courage sank. My habitual mood of humiliation, self-doubt, forlorn depression, fell damp on the embers of my decaying ire. All said I was wicked, and perhaps I might be so; what thought had I been but just conceiving of starving myself to death? That certainly was a crime: and was I fit to die? Or was the vault under the chancel of Gateshead Church an inviting bourne? In such vault I had been told did Mr. Reed lie buried; and led by this thought to recall his idea, I dwelt on it with gathering dread. I could not remember him; but I knew that he was my own uncle—my mother’s brother—that he had taken me when a parentless infant to his house; and that in his last moments he had required a promise of Mrs. Reed that she would rear and maintain me as one of her own children. Mrs. Reed probably considered she had kept this promise; and so she had, I dare say, as well as her nature would permit her; but how could she really like an interloper not of her race, and unconnected with her, after her husband’s death, by any tie? It must have been most irksome to find herself bound by a hard-wrung pledge to stand in the stead of a parent to a strange child she could not love, and to see an uncongenial alien permanently intruded on her own family group.
+
+A singular notion dawned upon me. I doubted not—never doubted—that if Mr. Reed had been alive he would have treated me kindly; and now, as I sat looking at the white bed and overshadowed walls—occasionally also turning a fascinated eye towards the dimly gleaming mirror—I began to recall what I had heard of dead men, troubled in their graves by the violation of their last wishes, revisiting the earth to punish the perjured and avenge the oppressed; and I thought Mr. Reed’s spirit, harassed by the wrongs of his sister’s child, might quit its abode—whether in the church vault or in the unknown world of the departed—and rise before me in this chamber. I wiped my tears and hushed my sobs, fearful lest any sign of violent grief might waken a preternatural voice to comfort me, or elicit from the gloom some haloed face, bending over me with strange pity. This idea, consolatory in theory, I felt would be terrible if realised: with all my might I endeavoured to stifle it—I endeavoured to be firm. Shaking my hair from my eyes, I lifted my head and tried to look boldly round the dark room; at this moment a light gleamed on the wall. Was it, I asked myself, a ray from the moon penetrating some aperture in the blind? No; moonlight was still, and this stirred; while I gazed, it glided up to the ceiling and quivered over my head. I can now conjecture readily that this streak of light was, in all likelihood, a gleam from a lantern carried by some one across the lawn: but then, prepared as my mind was for horror, shaken as my nerves were by agitation, I thought the swift darting beam was a herald of some coming vision from another world. My heart beat thick, my head grew hot; a sound filled my ears, which I deemed the rushing of wings; something seemed near me; I was oppressed, suffocated: endurance broke down; I rushed to the door and shook the lock in desperate effort. Steps came running along the outer passage; the key turned, Bessie and Abbot entered.
+
+“Miss Eyre, are you ill?” said Bessie.
+
+“What a dreadful noise! it went quite through me!” exclaimed Abbot.
+
+“Take me out! Let me go into the nursery!” was my cry.
+
+“What for? Are you hurt? Have you seen something?” again demanded Bessie.
+
+Glossary
+ire: anger
+chancel: the part of a church near the altar
+bourne: destination
+interloper: an outsider who does not belong
+perjured: people who have broken a solemn promise
+preternatural: supernatural
+herald: a messenger announcing that something is coming`];
+const SRC_E4A = ['Text 1: from the journal of Captain Robert Falcon Scott, written in Antarctica in March 1912 and published in 1913. Scott and four companions had reached the South Pole and were walking the hundreds of miles back to their base. One of them, Edgar Evans, had died a month before. Oates, Wilson and Bowers are the other three.', `Friday, March 16 or Saturday 17.—Lost track of dates, but think the last correct. Tragedy all along the line. At lunch, the day before yesterday, poor Titus Oates said he couldn't go on; he proposed we should leave him in his sleeping-bag. That we could not do, and induced him to come on, on the afternoon march. In spite of its awful nature for him he struggled on and we made a few miles. At night he was worse and we knew the end had come.
+
+Should this be found I want these facts recorded. Oates' last thoughts were of his Mother, but immediately before he took pride in thinking that his regiment would be pleased with the bold way in which he met his death. We can testify to his bravery. He has borne intense suffering for weeks without complaint, and to the very last was able and willing to discuss outside subjects. He did not—would not—give up hope to the very end. He was a brave soul. This was the end. He slept through the night before last, hoping not to wake; but he woke in the morning—yesterday. It was blowing a blizzard. He said, 'I am just going outside and may be some time.' He went out into the blizzard and we have not seen him since.
+
+I take this opportunity of saying that we have stuck to our sick companions to the last. In case of Edgar Evans, when absolutely out of food and he lay insensible, the safety of the remainder seemed to demand his abandonment, but Providence mercifully removed him at this critical moment. He died a natural death, and we did not leave him till two hours after his death. We knew that poor Oates was walking to his death, but though we tried to dissuade him, we knew it was the act of a brave man and an English gentleman. We all hope to meet the end with a similar spirit, and assuredly the end is not far.
+
+I can only write at lunch and then only occasionally. The cold is intense, -40° at midday. My companions are unendingly cheerful, but we are all on the verge of serious frostbites, and though we constantly talk of fetching through I don't think anyone of us believes it in his heart.
+
+We are cold on the march now, and at all times except meals. Yesterday we had to lay up for a blizzard and to-day we move dreadfully slowly. We are at No. 14 pony camp, only two pony marches from One Ton Depôt. We leave here our theodolite, a camera, and Oates' sleeping-bags. Diaries, &c., and geological specimens carried at Wilson's special request, will be found with us or on our sledge.
+
+Sunday, March 18.—To-day, lunch, we are 21 miles from the depot. Ill fortune presses, but better may come. We have had more wind and drift from ahead yesterday; had to stop marching; wind N.W., force 4, temp. -35°. No human being could face it, and we are worn out nearly.
+
+My right foot has gone, nearly all the toes—two days ago I was proud possessor of best feet. These are the steps of my downfall. Like an ass I mixed a small spoonful of curry powder with my melted pemmican—it gave me violent indigestion. I lay awake and in pain all night; woke and felt done on the march; foot went and I didn't know it. A very small measure of neglect and have a foot which is not pleasant to contemplate. Bowers takes first place in condition, but there is not much to choose after all. The others are still confident of getting through—or pretend to be—I don't know! We have the last half fill of oil in our primus and a very small quantity of spirit—this alone between us and thirst. The wind is fair for the moment, and that is perhaps a fact to help. The mileage would have seemed ridiculously small on our outward journey.
+
+Monday, March 19.—Lunch. We camped with difficulty last night, and were dreadfully cold till after our supper of cold pemmican and biscuit and a half a pannikin of cocoa cooked over the spirit. Then, contrary to expectation, we got warm and all slept well. To-day we started in the usual dragging manner. Sledge dreadfully heavy. We are 15 1/2 miles from the depot and ought to get there in three days. What progress! We have two days' food but barely a day's fuel. All our feet are getting bad—Wilson's best, my right foot worst, left all right. There is no chance to nurse one's feet till we can get hot food into us. Amputation is the least I can hope for now, but will the trouble spread? That is the serious question. The weather doesn't give us a chance—the wind from N. to N.W. and -40° temp, to-day.
+
+Wednesday, March 21.—Got within 11 miles of depôt Monday night; had to lay up all yesterday in severe blizzard. To-day forlorn hope, Wilson and Bowers going to depot for fuel.
+
+Thursday, March 22 and 23.—Blizzard bad as ever—Wilson and Bowers unable to start—to-morrow last chance—no fuel and only one or two of food left—must be near the end. Have decided it shall be natural—we shall march for the depot with or without our effects and die in our tracks.
+
+Thursday, March 29.—Since the 21st we have had a continuous gale from W.S.W. and S.W. We had fuel to make two cups of tea apiece and bare food for two days on the 20th. Every day we have been ready to start for our depot 11 miles away, but outside the door of the tent it remains a scene of whirling drift. I do not think we can hope for any better things now. We shall stick it out to the end, but we are getting weaker, of course, and the end cannot be far.
+
+It seems a pity, but I do not think I can write more.
+
+R. SCOTT.
+
+For God's sake look after our people.
+
+Glossary (not part of the journal)
+depot: a store of food and fuel left on the route for the journey home
+pony camp: a camp made on the outward journey, when ponies were pulling the sledges
+theodolite: an instrument for measuring angles, used to work out their position
+pemmican: a mixture of dried meat and fat
+primus: a small paraffin stove; spirit: fuel used to light it
+pannikin: a small metal cup`];
+const SRC_E4B = ['Text 2: an original 21st-century blog post written for this paper. The writer, a modern polar skier, is part of the way through a journey to the South Pole.', `Day 41: Why I Still Ski to the Pole
+
+There is a moment, every morning, when I would give anything to stay in my sleeping bag. It is minus thirty-eight outside the tent. My breath has frozen into a crust of frost on the inside of the hood, and it showers down on my face as soon as I move. Somewhere at the bottom of the bag are my socks, my water bottle and the batteries for my satellite phone, all kept there overnight so that they will still work in the morning.
+
+Then I remember where I am, and I get up.
+
+I am forty-one days into a sixty-day ski journey to the South Pole, pulling a sledge that weighed ninety kilograms when I set off. I am not the first person to do this. I am not even the first person this season. But every one of us out here is following, in one way or another, in the tracks of the men who came first, more than a hundred years ago.
+
+Before I left home, I read Captain Scott's journals again. At school I had thought of them as an adventure story. This time I could hardly get through them. The last entries, written in a tent eleven miles from food and fuel, are among the saddest things I know. What strikes me most is how calm they are. Scott and his companions knew that they were going to die, and he wrote about it almost as if he were describing the weather.
+
+My expedition could not be more different, and I am honest enough to admit it. Every evening I send my position to a support team in Chile. If I break a leg, a plane can reach me within a day or two, weather permitting. My clothes are made of fabrics that did not exist in 1912, and my food is weighed to the gram so that I eat six thousand calories a day. I have a doctor at the end of a phone line. Scott had none of this. When things went wrong for him, nobody was coming.
+
+And yet the ice does not care about any of that. Last week a storm kept me in my tent for two days, the wind roaring so loudly that I could not hear myself think. Two of my fingertips are numb and may stay that way. I have lost eight kilograms. On a bad day I cover twelve miles and feel as if I have run a marathon on a beach.
+
+So why do it? People ask me that constantly, usually in the voice they would use to talk to a madwoman. The honest answer is that out here, life becomes very simple. You eat, you ski, you mend your kit, you sleep. And you notice things: the way the snow squeaks under your skis at minus forty, the rings of light that sometimes circle the sun, the silence, which is so complete that it feels like a sound in itself.
+
+I also think that we need places like this. Antarctica has no native people and no cities, and an international treaty keeps it for peace and science. It reminds us how small we are. The scientists I met at the start of my journey told me how quickly some of its glaciers are melting, and I have come to see this trip as a chance to tell people about that, too.
+
+If all goes well, I will reach the Pole in nineteen days' time. There will be no crowds and no brass band: just a striped pole ringed with flags, a research station and some very cold scientists. I will phone my mum. Then I will fly home, have a long hot bath, and start planning the next one.`];
+const SRC_E6A = ['Text 1: from The People of the Abyss by Jack London, published in 1903 (abridged). London, an American writer, spent the summer of 1902 living among the poorest people in the East End of London so that he could write about their lives.', `“But you can’t do it, you know,” friends said, to whom I applied for assistance in the matter of sinking myself down into the East End of London. “You had better see the police for a guide,” they added, on second thought, painfully endeavouring to adjust themselves to the psychological processes of a madman who had come to them with better credentials than brains.
+
+“But I don’t want to see the police,” I protested. “What I wish to do is to go down into the East End and see things for myself. I wish to know how those people are living there, and why they are living there, and what they are living for. In short, I am going to live there myself.”
+
+“You don’t want to live down there!” everybody said, with disapprobation writ large upon their faces. “Why, it is said there are places where a man’s life isn’t worth tu’pence.”
+
+“The very places I wish to see,” I broke in.
+
+“But you can’t, you know,” was the unfailing rejoinder.
+
+“Which is not what I came to see you about,” I answered brusquely, somewhat nettled by their incomprehension. “I am a stranger here, and I want you to tell me what you know of the East End, in order that I may have something to start on.”
+
+“But we know nothing of the East End. It is over there, somewhere.” And they waved their hands vaguely in the direction where the sun on rare occasions may be seen to rise.
+
+“Then I shall go to Cook’s,” I announced.
+
+“Oh yes,” they said, with relief. “Cook’s will be sure to know.”
+
+But O Cook, O Thomas Cook & Son, path-finders and trail-clearers, living sign-posts to all the world, and bestowers of first aid to bewildered travellers—unhesitatingly and instantly, with ease and celerity, could you send me to Darkest Africa or Innermost Thibet, but to the East End of London, barely a stone’s throw distant from Ludgate Circus, you know not the way!
+
+“You can’t do it, you know,” said the human emporium of routes and fares at Cook’s Cheapside branch. “It is so—hem—so unusual.”
+
+“Consult the police,” he concluded authoritatively, when I had persisted. “We are not accustomed to taking travellers to the East End; we receive no call to take them there, and we know nothing whatsoever about the place at all.”
+
+“Never mind that,” I interposed, to save myself from being swept out of the office by his flood of negations. “Here’s something you can do for me. I wish you to understand in advance what I intend doing, so that in case of trouble you may be able to identify me.”
+
+“Ah, I see! should you be murdered, we would be in position to identify the corpse.”
+
+He said it so cheerfully and cold-bloodedly that on the instant I saw my stark and mutilated cadaver stretched upon a slab where cool waters trickle ceaselessly, and him I saw bending over and sadly and patiently identifying it as the body of the insane American who would see the East End.
+
+[…]
+
+I breathed a sigh of relief. Having burnt my ships behind me, I was now free to plunge into that human wilderness of which nobody seemed to know anything. But at once I encountered a new difficulty in the shape of my cabby, a grey-whiskered and eminently decorous personage who had imperturbably driven me for several hours about the “City.”
+
+“Drive me down to the East End,” I ordered, taking my seat.
+
+“Where, sir?” he demanded with frank surprise.
+
+“To the East End, anywhere. Go on.”
+
+The hansom pursued an aimless way for several minutes, then came to a puzzled stop. The aperture above my head was uncovered, and the cabman peered down perplexedly at me.
+
+“I say,” he said, “wot plyce yer wanter go?”
+
+“East End,” I repeated. “Nowhere in particular. Just drive me around anywhere.”
+
+“But wot’s the haddress, sir?”
+
+“See here!” I thundered. “Drive me down to the East End, and at once!”
+
+It was evident that he did not understand, but he withdrew his head, and grumblingly started his horse.
+
+Nowhere in the streets of London may one escape the sight of abject poverty, while five minutes’ walk from almost any point will bring one to a slum; but the region my hansom was now penetrating was one unending slum. The streets were filled with a new and different race of people, short of stature, and of wretched or beer-sodden appearance. We rolled along through miles of bricks and squalor, and from each cross street and alley flashed long vistas of bricks and misery. Here and there lurched a drunken man or woman, and the air was obscene with sounds of jangling and squabbling. At a market, tottery old men and women were searching in the garbage thrown in the mud for rotten potatoes, beans, and vegetables, while little children clustered like flies around a festering mass of fruit, thrusting their arms to the shoulders into the liquid corruption, and drawing forth morsels but partially decayed, which they devoured on the spot.
+
+Not a hansom did I meet with in all my drive, while mine was like an apparition from another and better world, the way the children ran after it and alongside. And as far as I could see were the solid walls of brick, the slimy pavements, and the screaming streets; and for the first time in my life the fear of the crowd smote me. It was like the fear of the sea; and the miserable multitudes, street upon street, seemed so many waves of a vast and malodorous sea, lapping about me and threatening to well up and over me.
+
+Glossary
+Cook's: Thomas Cook & Son, a famous travel company
+Ludgate Circus: a busy junction in the City of London
+bobbies: police officers
+vernacular: the everyday speech of a place
+hansom: a two-wheeled cab pulled by a horse
+malodorous: bad-smelling`];
+const SRC_E6B = ['Text 2: an original 21st-century newspaper column written for this paper. The writer took part in a charity sleep-out in a city centre.', `I Slept Rough for One Night. Here Is What I Learned.
+
+At ten o'clock last Friday, I unrolled a sheet of cardboard in the doorway of a closed-down bank, climbed into my sleeping bag and tried to get comfortable. I did not succeed. Along the street, sixty other people were doing the same. We were taking part in a sponsored sleep-out to raise money for a homelessness charity, and by the morning we had raised more than twelve thousand pounds. I had also learned how little I knew.
+
+Let me be clear about what this was. It was not homelessness. I had a warm coat, a flask of soup and a fully charged phone. Volunteers with torches walked up and down all night to keep us safe. At seven in the morning I went home, had a shower and slept in my own bed until lunchtime. Nobody who really sleeps on the streets gets to do any of that.
+
+Even so, one night was enough to change the way I see the city I have lived in for twenty years.
+
+The first thing I noticed was the noise. I had imagined that the streets would be quiet after midnight. They are not. Taxis rattle past. Bins are emptied. At two o'clock a group of young men came out of a bar, laughing, and one of them kicked a can that clattered into the doorway beside my head. I did not sleep after that.
+
+The second thing was the cold. It did not arrive all at once. It crept up through the cardboard and into my hips and shoulders, until by four o'clock I could not stop shaking. I kept thinking: what if it were raining? What if this were the fortieth night, and not the first?
+
+But the thing I will remember longest happened just before dawn. A man stopped beside our doorway. He was perhaps fifty, with a neat grey beard and a rucksack that he carried as if it held everything he owned. As it turned out, it did. He looked at the row of us in our brand-new sleeping bags and smiled, not unkindly.
+
+"First time?" he asked.
+
+I admitted that it was.
+
+"It gets easier," he said. "The first night's the worst."
+
+His name was Mark. He had worked as a chef for twenty years, until his marriage ended and he lost his flat. He told me that the hardest thing about sleeping rough was not the cold or the noise, but the way people looked straight through him, as if he were part of the pavement. "After a while, you stop feeling like a person," he said. Then he wished us luck and walked off towards the station, and I realised that I had not even asked him whether he needed anything.
+
+I am not telling you this so that you will think I am brave. I was not. I was cold and frightened for one night, and then it was over. I am telling you because most of us walk past someone like Mark every week, and most of us, most of the time, do not really see him.
+
+So here is what I am asking. Next time you pass someone sitting in a doorway, look at them. Say good morning. If you can, buy them a coffee, or ask what they need. And if you have a little more to give, give it to the charities that help people off the streets for good. One night on the pavement taught me that the cold is bad. The loneliness is worse.`];
 const SRC_MAC = ['Macbeth, Act 1 Scene 5. Lady Macbeth has just heard that King Duncan will stay at her castle tonight.', `LADY MACBETH
 The raven himself is hoarse
 That croaks the fatal entrance of Duncan
@@ -260,6 +456,57 @@ EXAMS.push(
       { lv: LV.c14, look: ['Compared ideas AND perspectives, not just content', 'Text 1: a cheerful, joking tradition watched by crowds; Text 2: a personal, healing escape from modern life', 'Different attitudes to danger: the doctor joke against "genuinely dangerous"', 'Compared methods: humour, direct address, short sentences', 'Considered how the time each was written shapes its view', 'Comparison words in every paragraph'] }, { src: ['A', 'B'], mins: 17, n: '7(b)', qg: '7' }],
     ['Writing: content and organisation', 'Answer ONE question. Either: "Young people today spend far too much time indoors." Write an article for a newspaper in which you give your views on this statement. Or: Write the text of a speech for a school assembly in which you persuade students to try a new and challenging activity. (24 marks for content and organisation; the next part marks the same writing for technical accuracy.)',
       { lv: LV.w24, look: ['Clear viewpoint from the first paragraph', 'Form features: a headline and subheadings for an article; a greeting and direct address for a speech', 'Persuasive devices: rhetorical questions, anecdote, statistics, direct address, groups of three', 'A counter-argument raised and then rebutted', 'Paragraphs linked with discourse markers', 'An ending that returns to the opening idea'] }, { mins: 45, n: '8 or 9' }],
+    ['Writing: technical accuracy', 'Mark the writing you did for the previous question for technical accuracy.', { lv: LV.w16, look: LOOK.tech }, { same: true, n: '8 or 9' }]] },
+  /* more 1EN0 papers (11 Dec 2026): the same layout as el1 and el2 on real extracts (SRC_E3, SRC_E5; Text 1 of SRC_E4A, SRC_E6A). PPP takes each paper in turn (plus.js PPP_SPEC englang rot) */
+  { id: 'el3', g: 'English Language', subj: 'English Language', name: 'English Language practice paper 3: The Woman in White (fiction and imaginative writing)', mins: 105, src: { A: SRC_E3 }, qs: [
+    ['Retrieval', 'From the first paragraph, identify a phrase which shows that the narrator is enjoying his walk.', { any: ['"enjoying the divine stillness of the scene"', '"admiring the soft alternations of light and shade"', '"this first and prettiest part of my night walk"'], max: 1 }, { src: 'A', mins: 2, n: '1' }],
+    ['Retrieval', 'From the paragraph beginning "I looked attentively at her", give two things the narrator notices about the woman\'s appearance. You may use your own words or quotation from the text.', { any: ['A pale ("colourless"), young face', 'Thin ("meagre and sharp") cheeks and chin', 'Large, grave, "wistfully attentive" eyes', 'Nervous, uncertain lips', 'Light, pale brownish-yellow hair', 'Dressed all in white: bonnet, shawl and gown', 'Her clothes did not look expensive', 'A slight figure, rather tall', 'She held a small bag'], max: 2 }, { src: 'A', mins: 3, n: '2' }],
+    ['Language and structure', 'In the three paragraphs from "I had now arrived at that particular point" to "as I faced her", how does the writer use language and structure to show the narrator\'s shock? Support your views with reference to the text.',
+      { lv: LV.e6, look: ['The long, relaxed sentence ("idly wondering") is cut off by "when, in one moment"', 'Hyperbole: "every drop of blood in my body was brought to a stop"', 'The touch is "lightly and suddenly" and "from behind me": he cannot see who it is', 'The one-sentence paragraph "I turned on the instant", gripping his stick', 'Dashes and the repeated "there" hold back the subject, so the woman is revealed last', 'Ghostly details: "as if it had that moment sprung out of the earth", "dressed from head to foot in white"', 'Subject terms used accurately (hyperbole, simile, short paragraph, dashes)'] }, { src: 'A', mins: 10, n: '3' }],
+    ['Evaluation', 'In this extract, there is an attempt to create a sense of mystery. Evaluate how successfully this is achieved. Support your views with detailed reference to the text.',
+      { lv: LV.e15, look: ['A clear judgement on how successful the writer is', 'The calm opening on the heath ("divine stillness") makes the sudden touch more shocking', 'The lonely setting: a crossroads, "nearly one o\'clock", only moonlight to see by', 'The woman seems ghostly: an "apparition", all in white, with a "colourless" face', 'Her strange question about the road to London, and her "curiously still and mechanical" voice', 'The narrator cannot explain her ("I altogether failed to guess"): the road seemed "empty the instant before"', 'Her nervous denials ("I have done nothing wrong") raise questions the extract never answers', 'Precise quotes from across the whole extract'] }, { src: 'A', mins: 25, n: '4' }],
+    ['Writing: content and organisation', 'Answer ONE question. Either: Write about a time when you, or someone you know, were out alone at night. Your response could be real or imagined. Or: Write a story with the title "The Stranger". (24 marks for content and organisation; the next part marks the same writing for technical accuracy.)', { lv: LV.w24, look: LOOK.writing }, { mins: 55, n: '5 or 6' }],
+    ['Writing: technical accuracy', 'Mark the writing you did for the previous question for technical accuracy (spelling, punctuation, grammar and sentence forms).', { lv: LV.w16, look: LOOK.tech }, { same: true, n: '5 or 6' }]] },
+  { id: 'el4', g: 'English Language', subj: 'English Language', name: 'English Language practice paper 4: Antarctic journeys (non-fiction and transactional writing)', mins: 120, src: { A: SRC_E4A, B: SRC_E4B }, qs: [
+    ['Retrieval', 'From the first paragraph of Text 1, identify what Oates suggested the others should do with him.', { any: ['Leave him in his sleeping-bag'], max: 1 }, { src: 'A', mins: 1, n: '1' }],
+    ['Retrieval', 'From the paragraph of Text 1 beginning "Should this be found", give two things the writer admires about Oates. You may use your own words or quotation from the text.', { any: ['His bravery ("He was a brave soul")', 'He suffered intense pain for weeks without complaining', 'He could still talk about other things to the very end', 'He would not give up hope', 'He met his death boldly, thinking of his regiment'], max: 2 }, { src: 'A', mins: 2, n: '2' }],
+    ['Language and structure', 'Analyse how the writer of Text 1 uses language and structure to interest and engage readers. Support your views with detailed reference to the text.',
+      { lv: LV.e15a, look: ['The diary form: dated entries that grow shorter as the men grow weaker', 'Plain statements of terrible events: "He went out into the blizzard and we have not seen him since."', 'Oates\'s understatement: "I am just going outside and may be some time."', 'Figures (miles, temperatures, days of food and fuel) work like a countdown', 'Dashes and missing words in the March 22 and 23 entry show exhaustion', 'Honest, human moments: "Like an ass I mixed a small spoonful of curry powder"', 'The ending: "It seems a pity", the signature, then the plea "For God\'s sake look after our people."'] }, { src: 'A', mins: 15, n: '3' }],
+    ['Retrieval', 'From the first paragraph of Text 2, identify one thing the writer keeps in her sleeping bag overnight.', { any: ['Her socks', 'Her water bottle', 'The batteries for her satellite phone'], max: 1 }, { src: 'B', mins: 1, n: '4' }],
+    ['Retrieval', 'From the paragraph of Text 2 beginning "And yet the ice does not care", give two ways the journey has affected the writer\'s body.', { any: ['Two of her fingertips are numb', 'She has lost eight kilograms', 'She is exhausted: twelve miles feels like a marathon on a beach'], max: 2 }, { src: 'B', mins: 2, n: '5' }],
+    ['Evaluation', 'In Text 2, the writer tries to show readers what a journey to the South Pole is like today. Evaluate how successfully this is achieved. Support your views with detailed reference to the text.',
+      { lv: LV.e15, look: ['A clear judgement on how successful the writer is', 'The vivid opening: minus thirty-eight, frost showering from the hood', 'Facts and figures: day 41 of 60, a ninety-kilogram sledge, six thousand calories a day', 'An honest comparison with Scott: "a plane can reach me" against "nobody was coming"', 'The dangers that remain: the two-day storm, numb fingertips', 'Sensory detail and wonder: snow that "squeaks", silence "like a sound in itself"', 'The light, human ending: phoning her mum, a hot bath, planning the next one'] }, { src: 'B', mins: 15, n: '6' }],
+    ['Synthesis', 'The two texts are both about journeys in Antarctica. What similarities are there between the experiences of the two writers? Use evidence from both texts to support your answer.',
+      { lv: LV.s6, look: ['Both face extreme cold: -40° in Text 1, minus forty in Text 2', 'Both are kept in their tents by storms ("a continuous gale"; "a storm kept me in my tent for two days")', 'Both are harmed by the cold: Scott\'s frostbitten foot; her numb fingertips', 'Both measure progress in miles and in days of food', 'Both think of people at home (Oates\'s "last thoughts were of his Mother"; "I will phone my mum")', 'Evidence from BOTH texts for each similarity'] }, { src: ['A', 'B'], mins: 7, n: '7(a)', qg: '7' }],
+    ['Comparison', 'Compare how the writers of Text 1 and Text 2 present ideas and perspectives about facing danger. Support your answer with detailed reference to the texts.',
+      { lv: LV.c14, look: ['Compared ideas AND perspectives, not just content', 'Text 1: danger met with duty and honour ("the act of a brave man and an English gentleman"); Text 2: danger chosen, managed and openly admitted', 'Text 1: no help can come; Text 2: a plane, a doctor and a support team', 'Tone: Scott\'s calm, factual record of death against her lively, hopeful, humorous voice', 'Purpose: Scott wants the facts "recorded"; she explains why she goes and warns about melting glaciers', 'How the time each was written shapes its view (1912 heroism and sacrifice; 21st-century safety and science)', 'Comparison words in every paragraph'] }, { src: ['A', 'B'], mins: 17, n: '7(b)', qg: '7' }],
+    ['Writing: content and organisation', 'Answer ONE question. Either: "Exploring dangerous places is pointless now that satellites and robots can do it for us." Write an article for a newspaper in which you give your views on this statement. Or: Write a review of a book, film or TV programme about a real-life adventure, for a website for students your age. (24 marks for content and organisation; the next part marks the same writing for technical accuracy.)',
+      { lv: LV.w24, look: ['Clear viewpoint from the first paragraph', 'Form features: a headline and subheadings for an article; for a review, a title, what it is about and a clear verdict', 'Persuasive devices: rhetorical questions, anecdote, facts, direct address, groups of three', 'A counter-argument raised and then answered', 'Paragraphs linked with discourse markers', 'An ending that returns to the opening idea, or a final recommendation'] }, { mins: 45, n: '8 or 9' }],
+    ['Writing: technical accuracy', 'Mark the writing you did for the previous question for technical accuracy.', { lv: LV.w16, look: LOOK.tech }, { same: true, n: '8 or 9' }]] },
+  { id: 'el5', g: 'English Language', subj: 'English Language', name: 'English Language practice paper 5: Jane Eyre (fiction and imaginative writing)', mins: 105, src: { A: SRC_E5 }, qs: [
+    ['Retrieval', 'From the first paragraph, identify a phrase which shows that the weather is bad.', { any: ['"the rain still beating continuously on the staircase window"', '"the wind howling in the grove behind the hall"', '"the beclouded afternoon"'], max: 1 }, { src: 'A', mins: 2, n: '1' }],
+    ['Retrieval', 'From the first paragraph, give two things that Jane knows about her uncle, Mr Reed. You may use your own words or quotation from the text.', { any: ['He was her mother\'s brother', 'He took her into his house when she was a baby with no parents', 'Before he died, he made Mrs Reed promise to bring her up as one of her own children', 'He is buried in the vault under the chancel of Gateshead Church'], max: 2 }, { src: 'A', mins: 3, n: '2' }],
+    ['Language and structure', 'In the second paragraph, from "Shaking my hair from my eyes" to "shook the lock in desperate effort", how does the writer use language and structure to show Jane\'s fear? Support your views with reference to the text.',
+      { lv: LV.e6, look: ['Jane tries to be brave ("tried to look boldly round"), then "at this moment" the light appears', 'A question and a firm "No" show her mind racing to explain it', 'Verbs give the light a life of its own: it "stirred", "glided", "quivered over my head"', 'The older narrator\'s calm explanation (a lantern) against the child\'s terror ("a herald of some coming vision from another world")', 'Short clauses separated by semicolons speed up as panic builds: "My heart beat thick, my head grew hot"', 'The climax, "endurance broke down; I rushed to the door"; subject terms used accurately'] }, { src: 'A', mins: 10, n: '3' }],
+    ['Evaluation', 'In this extract, there is an attempt to create a sense of fear. Evaluate how successfully this is achieved. Support your views with detailed reference to the text.',
+      { lv: LV.e15, look: ['A clear judgement on how successful the writer is', 'The setting: daylight fading, rain "beating continuously", wind "howling", Jane "cold as a stone"', 'Her dark thoughts: "was I fit to die?" and the vault where Mr Reed lies buried', 'The idea of Mr Reed\'s spirit returning "to punish the perjured and avenge the oppressed"', 'The "white bed", the "overshadowed walls" and the "dimly gleaming mirror"', 'The moving light and the panic, then the sudden rescue and the questions that end the extract', 'The older narrator explains what the child could not ("in all likelihood, a gleam from a lantern")', 'Precise quotes from across the whole extract'] }, { src: 'A', mins: 25, n: '4' }],
+    ['Writing: content and organisation', 'Answer ONE question. Either: Write about a time when you, or someone you know, felt that you had been treated unfairly. Your response could be real or imagined. Or: Write a story with the title "Locked In". (24 marks for content and organisation; the next part marks the same writing for technical accuracy.)', { lv: LV.w24, look: LOOK.writing }, { mins: 55, n: '5 or 6' }],
+    ['Writing: technical accuracy', 'Mark the writing you did for the previous question for technical accuracy (spelling, punctuation, grammar and sentence forms).', { lv: LV.w16, look: LOOK.tech }, { same: true, n: '5 or 6' }]] },
+  { id: 'el6', g: 'English Language', subj: 'English Language', name: 'English Language practice paper 6: City streets (non-fiction and transactional writing)', mins: 120, src: { A: SRC_E6A, B: SRC_E6B }, qs: [
+    ['Retrieval', 'From the first paragraph of Text 1, identify who the writer\'s friends tell him to see.', { any: ['The police ("You had better see the police for a guide")'], max: 1 }, { src: 'A', mins: 1, n: '1' }],
+    ['Retrieval', 'From the paragraph of Text 1 beginning "Nowhere in the streets of London", give two things the writer sees in the East End. You may use your own words or quotation from the text.', { any: ['Miles of brick streets and alleys ("miles of bricks and squalor")', 'Drunken men and women', 'Old men and women searching the rubbish for rotten vegetables', 'Children eating rotting fruit at a market', 'Short people who look "wretched or beer-sodden"'], max: 2 }, { src: 'A', mins: 2, n: '2' }],
+    ['Language and structure', 'Analyse how the writer of Text 1 uses language and structure to interest and engage readers. Support your views with detailed reference to the text.',
+      { lv: LV.e15a, look: ['Humour: the repeated "you can\'t do it, you know" and everyone\'s horror at his plan', 'The mock-heroic "O Cook, O Thomas Cook & Son": they can send him to "Darkest Africa" but not to the East End, "barely a stone\'s throw" away', 'Dark comedy: the clerk would "identify the corpse"; the imagined "mutilated cadaver"', 'Dialogue and dialect: the cabman\'s "wot plyce yer wanter go?"', 'Structure: comic scenes with officials, then a sudden shift to the shocking slum', 'Vivid imagery: children "like flies", the crowd like "a vast and malodorous sea"', 'Effects on readers explained, with subject terms'] }, { src: 'A', mins: 15, n: '3' }],
+    ['Retrieval', 'From the first paragraph of Text 2, identify where the writer slept.', { any: ['In the doorway of a closed-down bank'], max: 1 }, { src: 'B', mins: 1, n: '4' }],
+    ['Retrieval', 'From the two paragraphs of Text 2 beginning "The first thing I noticed" and "The second thing", give two things the writer found hard about the night.', { any: ['The noise of taxis and bins', 'A kicked can clattered into the doorway beside her head', 'She could not sleep', 'The cold crept up through the cardboard', 'By four o\'clock she could not stop shaking'], max: 2 }, { src: 'B', mins: 2, n: '5' }],
+    ['Evaluation', 'In Text 2, the writer tries to make readers think differently about people who sleep on the streets. Evaluate how successfully this is achieved. Support your views with detailed reference to the text.',
+      { lv: LV.e15, look: ['A clear judgement on how successful the writer is', 'Honesty: the sleep-out "was not homelessness" (a coat, soup, volunteers, a bed to go home to)', 'Sensory detail of the noise and the cold makes the night real', 'A rhetorical question: "What if this were the fortieth night, and not the first?"', 'The story of Mark, a named man with a past ("a chef for twenty years")', 'Mark\'s words: people "looked straight through him"; "you stop feeling like a person"', 'Direct address, simple things readers can do, and the short final line "The loneliness is worse."'] }, { src: 'B', mins: 15, n: '6' }],
+    ['Synthesis', 'Both writers go to see for themselves how the poorest people in a city live. What similarities are there between the experiences of the two writers? Use evidence from both texts to support your answer.',
+      { lv: LV.s6, look: ['Both choose to see it for themselves, not just read about it', 'Both find that comfortable people look away: friends who "know nothing of the East End"; passers-by who "do not really see him"', 'Both feel afraid (the "fear of the crowd"; "cold and frightened")', 'Both notice the noise of the streets ("jangling and squabbling"; taxis and bins)', 'Both are outsiders: his cab is "like an apparition from another and better world"; she goes home to her own bed', 'Evidence from BOTH texts for each similarity'] }, { src: ['A', 'B'], mins: 7, n: '7(a)', qg: '7' }],
+    ['Comparison', 'Compare how the writers of Text 1 and Text 2 present ideas and perspectives about poverty in cities. Support your answer with detailed reference to the texts.',
+      { lv: LV.c14, look: ['Compared ideas AND perspectives, not just content', 'Text 1 sees the poor as a crowd ("miserable multitudes", "a new and different race of people"); Text 2 shows one man with a name and a past', 'Text 1: shock and disgust at the "squalor"; Text 2: sympathy, and a call to act', 'Methods: comedy and vivid imagery in Text 1; an honest personal story and direct address in Text 2', 'Purpose: London reports what he found; she asks readers to change what they do', 'How the time each was written shapes its view (an outsider exploring "the abyss" in 1902; a 21st-century focus on dignity and help)', 'Comparison words in every paragraph'] }, { src: ['A', 'B'], mins: 17, n: '7(b)', qg: '7' }],
+    ['Writing: content and organisation', 'Answer ONE question. Either: "Everyone has a duty to help people in their community who are struggling." Write an article for a local newspaper in which you give your views on this statement. Or: Your school is holding a fundraising week for a local charity. Write the text of a talk for Year 9 students in which you persuade them to get involved. (24 marks for content and organisation; the next part marks the same writing for technical accuracy.)',
+      { lv: LV.w24, look: ['Clear viewpoint from the first paragraph', 'Form features: a headline and subheadings for an article; a greeting, direct address and a clear call to action for a talk', 'Persuasive devices: rhetorical questions, anecdote, facts, direct address, groups of three', 'A counter-argument raised and then answered', 'Paragraphs linked with discourse markers', 'An ending that returns to the opening idea'] }, { mins: 45, n: '8 or 9' }],
     ['Writing: technical accuracy', 'Mark the writing you did for the previous question for technical accuracy.', { lv: LV.w16, look: LOOK.tech }, { same: true, n: '8 or 9' }]] },
 
   /* ---------------- English Literature ---------------- */
