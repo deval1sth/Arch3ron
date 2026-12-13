@@ -13,7 +13,7 @@ const PPPR = (() => {
   const name = () => pick(['Amira', 'Ben', 'Chloe', 'Dev', 'Ella', 'Femi', 'Grace', 'Hassan', 'Isla', 'Jack', 'Kai', 'Leah', 'Maya', 'Noah', 'Priya', 'Sam', 'Tom', 'Zara']);
   const num = (v, show, x) => Object.assign({ kind: 'num', v: cl(v), show: show || n(v) }, x || {});
   /* a question: q text, s scheme lines (one per mark), a auto answer (optional) */
-  const Q = (q, s, a) => ({ q, s, a });
+  const Q = (q, s, a, fig) => ({ q, s, a, fig }); /* fig: a diagram drawn by figSVG (plus.js) */
 
   const G = {
     money(nc) {
@@ -60,10 +60,10 @@ const PPPR = (() => {
     },
     volume() {
       const f = ri(0, 3), l = ri(3, 12), w = ri(2, 9), h = ri(2, 8);
-      if (f === 0) return Q(`A cuboid is ${l} cm long, ${w} cm wide and ${h} cm high.\nWork out its volume.`, [`M1 ${l} × ${w} × ${h}`, `A1 ${l * w * h} cm³`], num(l * w * h, l * w * h + ' cm³', { suf: 'cm³' }));
+      if (f === 0) return Q(`A cuboid is ${l} cm long, ${w} cm wide and ${h} cm high.\nWork out its volume.`, [`M1 ${l} × ${w} × ${h}`, `A1 ${l * w * h} cm³`], num(l * w * h, l * w * h + ' cm³', { suf: 'cm³' }), { t: 'cub', l: l + ' cm', w: w + ' cm', h: h + ' cm' });
       if (f === 1) { const s = 2, L = 2 * ri(2, 5), W = 2 * ri(2, 4), H = 2 * ri(1, 3), k = (L / s) * (W / s) * (H / s);
         return Q(`A box is a cuboid ${L} cm by ${W} cm by ${H} cm.\nHow many cubes of side ${s} cm fit exactly inside it?`, [`M1 ${L / s} × ${W / s} × ${H / s}, or ${L * W * H} ÷ 8`, `A1 ${k}`], num(k)); }
-      if (f === 2) { const V = l * w * h; return Q(`A cuboid has volume ${V} cm³.\nIts base is ${l} cm by ${w} cm.\nWork out its height.`, [`M1 ${V} ÷ (${l} × ${w})`, `A1 ${h} cm`], num(h, h + ' cm', { suf: 'cm' })); }
+      if (f === 2) { const V = l * w * h; return Q(`A cuboid has volume ${V} cm³.\nIts base is ${l} cm by ${w} cm.\nWork out its height.`, [`M1 ${V} ÷ (${l} × ${w})`, `A1 ${h} cm`], num(h, h + ' cm', { suf: 'cm' }), { t: 'cub', l: l + ' cm', w: w + ' cm', h: 'h' }); }
       const [nm, e] = pick([['triangular prism', [5, 9, 6]], ['cube', [6, 12, 8]], ['square-based pyramid', [5, 8, 5]], ['cuboid', [6, 12, 8]]]), k = ri(0, 2), what = ['faces', 'edges', 'vertices'][k];
       return Q(`How many ${what} does a ${nm} have?`, [`B1 ${e[k]}`], num(e[k]));
     },
@@ -196,7 +196,7 @@ const PPPR = (() => {
     },
     lshape() {
       const L = ri(8, 15), W = ri(5, 10), l = ri(2, L - 3), w = ri(2, W - 2), A = L * W - l * w;
-      return Q(`A rectangle ${L} cm by ${W} cm has a rectangle ${l} cm by ${w} cm cut from one corner.\nWork out the area of the shape that is left.`, [`M1 ${L} × ${W} = ${L * W}, or a correct split into two rectangles`, `M1 ${L * W} − ${l * w}`, `A1 ${A} cm²`], num(A, A + ' cm²', { suf: 'cm²' }));
+      return Q(`A rectangle ${L} cm by ${W} cm has a rectangle ${l} cm by ${w} cm cut from one corner.\nWork out the area of the shape that is left.`, [`M1 ${L} × ${W} = ${L * W}, or a correct split into two rectangles`, `M1 ${L * W} − ${l * w}`, `A1 ${A} cm²`], num(A, A + ' cm²', { suf: 'cm²' }), { t: 'lsh', L, W, l, w, u: 'cm' });
     },
     density() {
       const d = pick([2.5, 2.7, 7.8, 8.5, 0.8, 1.2, 11.3]), V = pick([20, 40, 50, 100, 120, 200]), m = cl(d * V);
@@ -205,13 +205,13 @@ const PPPR = (() => {
     },
     sector(nc) {
       const r = ri(3, 12), k = pick([2, 4]), nm = k === 2 ? 'semicircle' : 'quarter circle';
-      if (nc) return Q(`A ${nm} has radius ${r} cm.\nWork out its area. Give your answer in terms of π.`, [`M1 π × ${r}² ÷ ${k}`, `A1 ${n(r * r / k)}π cm² (a decimal answer scores A0 when it asks for π)`]);
-      const A = Math.PI * r * r / k; return Q(`A ${nm} has radius ${r} cm.\nWork out its area. Give your answer to 1 decimal place.`, [`M1 π × ${r}² (= ${(Math.PI * r * r).toFixed(1)})`, `M1 their area ÷ ${k}`, `A1 ${A.toFixed(1)} cm²`], num(+A.toFixed(1), A.toFixed(1) + ' cm²', { suf: 'cm²', tol: .051 }));
+      if (nc) return Q(`A ${nm} has radius ${r} cm.\nWork out its area. Give your answer in terms of π.`, [`M1 π × ${r}² ÷ ${k}`, `A1 ${n(r * r / k)}π cm² (a decimal answer scores A0 when it asks for π)`], null, { t: 'circ', k, lab: r + ' cm' });
+      const A = Math.PI * r * r / k; return Q(`A ${nm} has radius ${r} cm.\nWork out its area. Give your answer to 1 decimal place.`, [`M1 π × ${r}² (= ${(Math.PI * r * r).toFixed(1)})`, `M1 their area ÷ ${k}`, `A1 ${A.toFixed(1)} cm²`], num(+A.toFixed(1), A.toFixed(1) + ' cm²', { suf: 'cm²', tol: .051 }), { t: 'circ', k, lab: r + ' cm' });
     },
     circleNC() {
       const r = ri(2, 10), area = Math.random() < .5;
       return Q(`A circle has ${area ? 'radius' : 'diameter'} ${area ? r : 2 * r} cm.\nWork out its ${area ? 'area' : 'circumference'}. Give your answer in terms of π.`,
-        area ? [`M1 π × ${r}²`, `A1 ${r * r}π cm² (${2 * r}π uses the diameter: A0)`] : [`M1 π × ${2 * r}`, `A1 ${2 * r}π cm`]);
+        area ? [`M1 π × ${r}²`, `A1 ${r * r}π cm² (${2 * r}π uses the diameter: A0)`] : [`M1 π × ${2 * r}`, `A1 ${2 * r}π cm`], null, { t: 'circ', k: 1, lab: (area ? r : 2 * r) + ' cm', d: area ? 0 : 1 });
     },
     trigExact() {
       const [e, v] = pick([['sin 30°', 0.5], ['cos 60°', 0.5], ['tan 45°', 1], ['cos 90°', 0], ['sin 90°', 1], ['cos 0°', 1], ['sin 0°', 0], ['tan 0°', 0]]);
@@ -246,12 +246,12 @@ const PPPR = (() => {
     carpet() {
       const L = ri(6, 10), W = ri(4, 7), l = ri(2, L - 3), w = ri(1, W - 2), A = L * W - l * w, p = pick([8, 12, 15, 18.50, 22]), t = cl(A * p);
       return Q(`A floor is a ${L} m by ${W} m rectangle with a ${l} m by ${w} m rectangle missing from one corner.\nCarpet costs ${gbp(p)} per square metre.\nWork out the cost of carpet for the whole floor.`,
-        [`M1 ${L} × ${W} (= ${L * W}), or a correct first rectangle in a split`, `M1 ${L * W} − ${l * w} (= ${A} m²)`, `M1 their ${A} × ${p}`, `A1 ${gbp(t)}`], num(t, gbp(t), { pre: '£' }));
+        [`M1 ${L} × ${W} (= ${L * W}), or a correct first rectangle in a split`, `M1 ${L * W} − ${l * w} (= ${A} m²)`, `M1 their ${A} × ${p}`, `A1 ${gbp(t)}`], num(t, gbp(t), { pre: '£' }), { t: 'lsh', L, W, l, w, u: 'm' });
     },
     fill() {
       const l = pick([50, 60, 80, 100]), w = pick([30, 40, 50]), h = pick([20, 25, 40, 50]), V = l * w * h, k = pick([2, 3, 4, 5, 6]); if ((V / 1000) % k) return null;
       return Q(`A fish tank is a cuboid ${l} cm by ${w} cm by ${h} cm.\nWater flows into the empty tank at ${k} litres per minute.\n1 litre = 1000 cm³\nHow many minutes does it take to fill the tank?`,
-        [`M1 ${l} × ${w} × ${h} (= ${V} cm³)`, `M1 their ${V} ÷ 1000 (= ${V / 1000} litres)`, `M1 their ${V / 1000} ÷ ${k}`, `A1 ${V / 1000 / k} minutes`], num(V / 1000 / k, V / 1000 / k + ' minutes', { suf: 'minutes' }));
+        [`M1 ${l} × ${w} × ${h} (= ${V} cm³)`, `M1 their ${V} ÷ 1000 (= ${V / 1000} litres)`, `M1 their ${V / 1000} ÷ ${k}`, `A1 ${V / 1000 / k} minutes`], num(V / 1000 / k, V / 1000 / k + ' minutes', { suf: 'minutes' }), { t: 'cub', l: l + ' cm', w: w + ' cm', h: h + ' cm' });
     },
     offers() {
       const P = pick([60, 80, 90, 120, 150]), p = pick([20, 25, 30, 35]), A = cl(P * (100 - p) / 100), Q2 = cl(P + pick([-6, 6, 9, -9, 12])), B = cl(Q2 * 2 / 3); if (A === B) return null;
@@ -272,19 +272,19 @@ const PPPR = (() => {
       const f = ri(0, 3);
       if (f === 0) { const a = 2 * ri(10, 70), b = (180 - a) / 2;
         return Q(`ABC is an isosceles triangle with AB = AC.\nAngle BAC = ${a}°.\nWork out the size of angle ABC.\nGive reasons for your answer.`,
-          [`M1 180 − ${a} (= ${180 - a})`, `A1 ${b}°`, 'C1 for both reasons: angles in a triangle add up to 180°, and base angles of an isosceles triangle are equal']); }
+          [`M1 180 − ${a} (= ${180 - a})`, `A1 ${b}°`, 'C1 for both reasons: angles in a triangle add up to 180°, and base angles of an isosceles triangle are equal'], null, { t: 'tri', a: [a, b, b], al: [a + '°', '', ''], eq: 1 }); }
       if (f === 1) { const p = ri(35, 80), q = ri(30, 75); if (p + q > 150) return null;
         return Q(`ABC is a triangle.\nThe side BC is extended to D, so that BCD is a straight line.\nAngle ABC = ${p}° and angle BAC = ${q}°.\nWork out the size of angle ACD.\nGive a reason for each stage of your working.`,
-          [`M1 180 − ${p} − ${q} (= ${180 - p - q}, angle ACB)`, `A1 ${p + q}°`, 'C1 for reasons: angles in a triangle add up to 180°, and angles on a straight line add up to 180° (or: the exterior angle of a triangle equals the sum of the two opposite interior angles)']); }
+          [`M1 180 − ${p} − ${q} (= ${180 - p - q}, angle ACB)`, `A1 ${p + q}°`, 'C1 for reasons: angles in a triangle add up to 180°, and angles on a straight line add up to 180° (or: the exterior angle of a triangle equals the sum of the two opposite interior angles)'], null, { t: 'tri', a: [q, p, 180 - p - q], al: [q + '°', p + '°', ''], ext: 'D' }); }
       if (f === 2) { const a = ri(35, 145); if (a === 90) return null;
         return Q(`PQ and RS are parallel straight lines.\nA straight line crosses PQ at X and RS at Y.\nP and S are on opposite sides of the line XY.\nAngle PXY = ${a}°.\nWork out the size of angle XYS.\nGive a reason for your answer.`,
-          [`B1 ${a}°`, 'C1 alternate angles are equal ("Z angles" scores 0)']); } /* no auto answer on these three: the reasons need the full answer box */
+          [`B1 ${a}°`, 'C1 alternate angles are equal ("Z angles" scores 0)'], null, { t: 'par', a, al1: a + '°' }); } /* no auto answer on these three: the reasons need the full answer box */
       const x = ri(20, 40), k = 180 - 4 * x;
-      return Q(`The sizes of the angles in a triangle are x°, 2x° and (x + ${k})°.\nWork out the value of x.`, [`M1 x + 2x + x + ${k} = 180`, `M1 4x = ${180 - k}`, `A1 ${x}`], num(x));
+      return Q(`The sizes of the angles in a triangle are x°, 2x° and (x + ${k})°.\nWork out the value of x.`, [`M1 x + 2x + x + ${k} = 180`, `M1 4x = ${180 - k}`, `A1 ${x}`], num(x), { t: 'tri', a: [2 * x, x + k, x], al: ['2x°', `(x + ${k})°`, 'x°'] });
     },
     polygon() {
       const [s, nm] = pick([[5, 'pentagon'], [6, 'hexagon'], [8, 'octagon'], [9, null], [10, 'decagon'], [12, null]]), e = 360 / s, poly = nm ? 'regular ' + nm : `regular polygon with ${s} sides`;
-      if (Math.random() < .5) return Q(`Work out the size of each interior angle of a ${poly}.`, [`M1 360 ÷ ${s} (= ${e}) or (${s} − 2) × 180 (= ${(s - 2) * 180})`, `A1 ${180 - e}°`], num(180 - e, (180 - e) + '°', { suf: '°' }));
+      if (Math.random() < .5) return Q(`Work out the size of each interior angle of a ${poly}.`, [`M1 360 ÷ ${s} (= ${e}) or (${s} − 2) × 180 (= ${(s - 2) * 180})`, `A1 ${180 - e}°`], num(180 - e, (180 - e) + '°', { suf: '°' }), { t: 'poly', n: s, mark: 1 });
       return Q(`Each exterior angle of a regular polygon is ${e}°.\nWork out the number of sides of the polygon.`, [`M1 360 ÷ ${e}`, `A1 ${s}`], num(s));
     }
   };
@@ -335,7 +335,7 @@ const PPPR = (() => {
     /* Edexcel marks the steps of a word problem as P1 (process) rather than M1 (P1 and M1 are about equally common in 1MA1F mark schemes) */
     const PROCESS = new Set(['money', 'group', 'recipe', 'bestbuy', 'ratioDiff', 'ratioMoney', 'carpet', 'fill', 'offers']);
     const minus = s => s.replace(/(^|[\s(,:])-(\d)/g, '$1−$2'); /* typeset minus signs, as on the paper */
-    for (let t = 0; t < 20; t++) { const g = G[src](nc); if (!g || g.s.length > left || PPP_SEEN.has(g.q)) continue; PPP_SEEN.add(g.q); return [null, minus(g.q), g.s.map(minus).map(l => PROCESS.has(src) ? l.replace(/^M1 /, 'P1 ') : l), g.a ? { auto: g.a } : {}]; }
+    for (let t = 0; t < 20; t++) { const g = G[src](nc); if (!g || g.s.length > left || PPP_SEEN.has(g.q)) continue; PPP_SEEN.add(g.q); return [null, minus(g.q), g.s.map(minus).map(l => PROCESS.has(src) ? l.replace(/^M1 /, 'P1 ') : l), Object.assign(g.a ? { auto: g.a } : {}, g.fig ? { fig: g.fig } : {})]; }
     return null;
   }
   /* "Is she correct?": one per paper, as on 30 of the 45 Edexcel papers (and 37 of 51 AQA ones). Turns a worked number question into a claim to check. */
@@ -344,7 +344,7 @@ const PPPR = (() => {
     const who = name(), right = Math.random() < .35, wrong = cl(a.v * pick([10, 0.1, 2])) === a.v ? a.v + 1 : cl(a.v * pick([10, 0.1, 2])), said = right ? a.v : wrong;
     const shown = (a.pre || '') + n(said) + (a.suf ? ' ' + a.suf : '');
     const lines = q[2].slice(0, it.m - 1).concat(`C1 for the conclusion "${right ? 'Yes' : 'No'}" supported by the correct value ${a.show} ("${right ? 'Yes' : 'No'}" on its own, or a reason with no value, scores 0)`); /* Edexcel: C1 for a conclusion supported by correct figures */
-    it.q = [q[0], `${q[1]}\n\n${who} says the answer is ${shown}.\nIs ${who} correct? You must show how you decide.`, lines, { tid: qX(q).tid }];
+    it.q = [q[0], `${q[1]}\n\n${who} says the answer is ${shown}.\nIs ${who} correct? You must show how you decide.`, lines, Object.assign({ tid: qX(q).tid }, qX(q).fig ? { fig: qX(q).fig } : {})];
     return true;
   }
   /* average marks a source gives (sampled once, without using up questions), so a paper short of long parts can try long forms first */

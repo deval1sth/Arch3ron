@@ -1428,7 +1428,7 @@ Object.assign(PLUSACT, {
    About 1 part in 6 on the real 1SC0 papers is built on a figure ("Figure 3 shows ..."). A question carries a small flat description
    (numbers and short labels only, so a restored backup cannot inject anything) and this draws it as SVG, on screen and in print.
    Types: graph (one or two lines or plotted points), circuit (series or parallel), wave (lettered arrows), shells (electron shells),
-   cyl (measuring cylinder readings). Unknown or broken descriptions draw nothing. */
+   cyl (measuring cylinder readings); maths (11.17.10): tri, par (parallel lines), poly, lsh (L-shape), circ, cub (cuboid). Unknown or broken descriptions draw nothing. */
 function figSVG(f) {
   f = f && typeof f === 'object' ? f : {};
   const E = s => String(s == null ? '' : s).slice(0, 60).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -1499,6 +1499,75 @@ function figSVG(f) {
       for (let l = st; l <= mx + 1e-9; l += st) s += `<path d="M${x} ${fmt(y(l))}h${l % (st * 2) < 1e-9 ? 14 : 8}" stroke="currentColor" stroke-width="1"/>` + (l % (st * 2) < 1e-9 ? T(x - 4, y(l) + 4, fmt(l), 'end', 10) : '');
       s += `<path d="M${x} ${fmt(y(v))}h44" stroke="currentColor" stroke-width="1.8"/>` + (vs.length > 1 ? T(x + 22, bot + 20, i ? 'after' : 'before', 'middle', 11) : ''); });
     return s + T(W - 6, top, 'cm³', 'end', 10) + '</svg>';
+  }
+  /* ---------- maths diagrams (11.17.10): drawn from the numbers in the question, labelled "Diagram NOT accurately drawn" as on Edexcel papers ---------- */
+  const NAD = (W, H) => T(W - 6, H - 6, 'Diagram NOT accurately drawn', 'end', 10, 'font-style="italic" fill-opacity=".75"');
+  const unit = (x, y) => { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+  /* an angle mark at V between the rays to P1 and P2, with its label just outside the arc */
+  const angMark = (V, P1, P2, lab, r = 18) => {
+    const u1 = unit(P1[0] - V[0], P1[1] - V[1]), u2 = unit(P2[0] - V[0], P2[1] - V[1]), cr = u1[0] * u2[1] - u1[1] * u2[0];
+    const b = unit(u1[0] + u2[0], u1[1] + u2[1]), rl = r + 8 + Math.min(18, String(lab || '').length * 3);
+    return `<path d="M${fmt(V[0] + u1[0] * r)} ${fmt(V[1] + u1[1] * r)}A${r} ${r} 0 0 ${cr > 0 ? 1 : 0} ${fmt(V[0] + u2[0] * r)} ${fmt(V[1] + u2[1] * r)}" fill="none" stroke="currentColor" stroke-width="1.3"/>`
+      + (lab ? T(V[0] + b[0] * rl, V[1] + b[1] * rl + 4, lab, 'middle', 12) : '');
+  };
+  const tick = (P, Q) => { const m = [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2], u = unit(Q[0] - P[0], Q[1] - P[1]); return `<path d="M${fmt(m[0] - u[1] * 6)} ${fmt(m[1] + u[0] * 6)}L${fmt(m[0] + u[1] * 6)} ${fmt(m[1] - u[0] * 6)}" stroke="currentColor" stroke-width="1.6"/>`; };
+  const fitPts = (pts, W, H, pad) => { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), sc = Math.min((W - 2 * pad) / (Math.max(...xs) - x0 || 1), (H - 2 * pad - 14) / (Math.max(...ys) - y0 || 1));
+    const ox = (W - (Math.max(...xs) - x0) * sc) / 2; return pts.map(p => [ox + (p[0] - x0) * sc, pad + (p[1] - y0) * sc]); };
+  if (f.t === 'tri') {
+    const a = A(f.a), v = Array.isArray(f.v) ? f.v : ['A', 'B', 'C'], al = Array.isArray(f.al) ? f.al : []; if (a.length !== 3 || a.some(x => !(x > 0 && x < 180)) || Math.abs(a[0] + a[1] + a[2] - 180) > .5) return '';
+    const R = d => d * Math.PI / 180, AB = Math.sin(R(a[2])) / Math.sin(R(a[0])), ext = f.ext ? .5 : 0;
+    /* B at the origin, C at (1, 0), A above: screen y points down */
+    const raw = [[AB * Math.cos(R(a[1])), -AB * Math.sin(R(a[1]))], [0, 0], [1, 0]].concat(ext ? [[1 + ext, 0]] : []);
+    const W = 360, H = 240, P = fitPts(raw, W, H, 34), [pA, pB, pC] = P;
+    let s = open(W, H) + `<path d="M${fmt(pA[0])} ${fmt(pA[1])}L${fmt(pB[0])} ${fmt(pB[1])}L${fmt(P[3] ? P[3][0] : pC[0])} ${fmt(pC[1])}M${fmt(pC[0])} ${fmt(pC[1])}L${fmt(pA[0])} ${fmt(pA[1])}" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
+    const out = (p, l, dx, dy) => T(p[0] + dx, p[1] + dy, l, 'middle', 13, 'font-weight="600"');
+    s += out(pA, v[0], 0, -8) + out(pB, v[1], -10, 16) + out(pC, v[2], ext ? 0 : 10, 16) + (P[3] ? out(P[3], f.ext, 8, 16) : '');
+    const nb = [[pB, pC], [pA, pC], [pA, pB]]; [pA, pB, pC].forEach((p, i) => { if (al[i]) s += angMark(p, nb[i][0], nb[i][1], String(al[i])); });
+    if (P[3] && f.xl) s += angMark(pC, pA, P[3], String(f.xl));
+    if (f.eq) s += tick(pA, pB) + tick(pA, pC);
+    return s + NAD(W, H) + '</svg>';
+  }
+  if (f.t === 'par') {
+    const a = N(f.a); if (!(a > 10 && a < 170)) return '';
+    const W = 380, H = 240, y1 = 60, y2 = 170, X = [190, y1], cot = Math.cos(a * Math.PI / 180) / Math.sin(a * Math.PI / 180), Y = [190 - (y2 - y1) * cot, y2];
+    const u = unit(Y[0] - X[0], Y[1] - X[1]);
+    let s = open(W, H) + `<g stroke="currentColor" stroke-width="1.8" fill="none"><path d="M20 ${y1}H360M20 ${y2}H360"/><path d="M${fmt(X[0] - u[0] * 30)} ${fmt(X[1] - u[1] * 30)}L${fmt(Y[0] + u[0] * 30)} ${fmt(Y[1] + u[1] * 30)}"/>`
+      + [y1, y2].map(y => `<path d="M${a < 90 ? 300 : 80} ${y - 5}l7 5l-7 5"/>`).join('') + '</g>';
+    s += T(12, y1 + 4, 'P', 'middle', 13, 'font-weight="600"') + T(370, y1 + 4, 'Q', 'middle', 13, 'font-weight="600"') + T(12, y2 + 4, 'R', 'middle', 13, 'font-weight="600"') + T(370, y2 + 4, 'S', 'middle', 13, 'font-weight="600"');
+    s += T(X[0] + (cot > 0 ? -12 : 12), X[1] - 8, 'X', 'middle', 13, 'font-weight="600"') + T(Y[0] + (cot > 0 ? 12 : -12), Y[1] + 18, 'Y', 'middle', 13, 'font-weight="600"');
+    s += angMark(X, [20, y1], Y, f.al1 ? String(f.al1) : '') + angMark(Y, X, [360, y2], f.al2 ? String(f.al2) : '');
+    return s + NAD(W, H) + '</svg>';
+  }
+  if (f.t === 'poly') {
+    const n = Math.round(N(f.n)); if (n < 3 || n > 12) return '';
+    const W = 260, H = 240, c = [130, 112], r = 88, P = []; for (let k = 0; k < n; k++) { const t = Math.PI / 2 + Math.PI / n + 2 * Math.PI * k / n; P.push([c[0] + r * Math.cos(t), c[1] + r * Math.sin(t)]); }
+    let s = open(W, H) + `<polygon points="${P.map(p => fmt(p[0]) + ',' + fmt(p[1])).join(' ')}" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
+    if (f.mark) s += angMark(P[0], P[n - 1], P[1], f.al ? String(f.al) : '');
+    return s + NAD(W, H) + '</svg>';
+  }
+  if (f.t === 'lsh') {
+    const L = N(f.L), Wd = N(f.W), l = N(f.l), w = N(f.w), u = E(f.u || 'cm'); if (!(L > l && l > 0 && Wd > w && w > 0)) return '';
+    const W = 360, H = 250, sc = Math.min(270 / L, 170 / Wd), x0 = (W - L * sc) / 2, y0 = 30, X = v => x0 + v * sc, Y = v => y0 + v * sc;
+    /* the missing rectangle is at the top right */
+    let s = open(W, H) + `<path d="M${fmt(X(0))} ${fmt(Y(0))}H${fmt(X(L - l))}V${fmt(Y(w))}H${fmt(X(L))}V${fmt(Y(Wd))}H${fmt(X(0))}Z" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.8"/>`;
+    s += T(X(L / 2), Y(Wd) + 18, fmt(L) + ' ' + u) + T(X(0) - 8, Y(Wd / 2) + 4, fmt(Wd) + ' ' + u, 'end') + T(X(L - l / 2), Y(w) - 8, fmt(l) + ' ' + u) + T(X(L - l) + 8, Y(w / 2) + 4, fmt(w) + ' ' + u, 'start');
+    return s + NAD(W, H) + '</svg>';
+  }
+  if (f.t === 'circ') {
+    const k = [1, 2, 4].includes(N(f.k)) ? N(f.k) : 1, W = 280, H = 230, r = 80, lab = E(f.lab);
+    let s = open(W, H), c;
+    if (k === 1) { c = [140, 108]; s += `<circle cx="${c[0]}" cy="${c[1]}" r="${r}" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="${c[0]}" cy="${c[1]}" r="2.5" fill="currentColor"/>`;
+      s += f.d ? `<path d="M${c[0] - r} ${c[1]}H${c[0] + r}" stroke="currentColor" stroke-width="1.5"/>` + T(c[0], c[1] - 8, f.lab) : `<path d="M${c[0]} ${c[1]}H${c[0] + r}" stroke="currentColor" stroke-width="1.5"/>` + T(c[0] + r / 2, c[1] - 8, f.lab); }
+    else if (k === 2) { c = [140, 150]; s += `<path d="M${c[0] - r} ${c[1]}A${r} ${r} 0 0 1 ${c[0] + r} ${c[1]}Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="${c[0]}" cy="${c[1]}" r="2.5" fill="currentColor"/>` + T(c[0] + r / 2, c[1] + 18, f.lab); }
+    else { c = [90, 170]; s += `<path d="M${c[0]} ${c[1]}V${c[1] - r * 1.4}A${r * 1.4} ${r * 1.4} 0 0 1 ${c[0] + r * 1.4} ${c[1]}Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M${c[0]} ${c[1] - 12}h12v12" fill="none" stroke="currentColor" stroke-width="1.2"/>` + T(c[0] + r * .7, c[1] + 18, f.lab); }
+    return s + NAD(W, H) + '</svg>';
+  }
+  if (f.t === 'cub') {
+    const W = 340, H = 230, fw = 170, fh = 100, dx = 60, dy = -40, x = 50, y = 90;
+    let s = open(W, H) + `<g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M${x} ${y}h${fw}v${fh}h${-fw}Z"/><path d="M${x} ${y}l${dx} ${dy}h${fw}l${-dx} ${-dy}M${x + fw + dx} ${y + dy}v${fh}l${-dx} ${-dy}"/></g>`;
+    s += `<path d="M${x + dx} ${y + dy}v${fh}h${fw}M${x + dx} ${y + dy + fh}l${-dx} ${-dy}" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" stroke-opacity=".6"/>`;
+    s += T(x + fw / 2, y + fh + 18, f.l) + T(x - 8, y + fh / 2 + 4, f.h, 'end') + T(x + fw + dx / 2 + 8, y + fh + dy / 2 + 10, f.w, 'start');
+    return s + NAD(W, H) + '</svg>';
   }
   return '';
 }
