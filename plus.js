@@ -100,17 +100,18 @@ const mockOver = () => !!(S.exam && S.exam.end && Date.now() > S.exam.end);
 /* The report after a paper: grade medal, the ladder, time used */
 function examReport(R) {
   const pc = Math.round(R.got / R.max * 100), g = gradeFor(R.subj, pc), aim = aimOf(R.subj);
-  return h('section', { class: 'card report' },
+  const sc = R.sid && typeof dbView === 'function' && S.scores.find(x => x.id === R.sid); /* Sebastian's debrief (debrief.js) takes over the topic list */
+  return [h('section', { class: 'card report' },
     h('div', { class: 'rp-top' }, medal(g, typeof g === 'number' && g >= aim ? 'won big' : 'big'),
       h('div', { class: 'grow' }, h('p', { class: 'eyebrow' }, R.timed ? 'Mock result' : 'Paper marked'), h('h2', null, `${R.got} / ${R.max} · ${pc}%`), h('p', { class: 'muted xs' }, R.name))),
     ladder(R.subj, pc, aim),
     h('p', { class: 'muted xs' }, typeof g === 'number' && g >= aim ? `At or above your aim of grade ${aim}. Now make it consistent.` : `Grade ${aim} needs about ${boundFor(R.subj, aim)}%: ${Math.max(0, boundFor(R.subj, aim) - pc)}% more. The weakest topics below are where to find it.`),
     R.timed && h('div', { class: 'tiles' }, h('div', { class: 'tile' }, h('b', null, `${R.used}`), h('span', null, 'minutes used'), h('small', null, `of ${R.mins} allowed`)),
       h('div', { class: 'tile' }, h('b', null, (R.used / Math.max(1, R.marked)).toFixed(1)), h('span', null, 'minutes a question'), h('small', null, 'your pace')), h('div', { class: 'tile' }, h('b', null, `${R.marked}`), h('span', null, 'questions marked'), h('small', null, `of ${R.total}`))),
-    h('ul', { class: 'hbars' }, R.tp.slice().sort((a, b) => a.got / a.max - b.got / b.max).map(t => h('li', null, h('div', { class: 'hb-l' }, h('b', null, t.topic)),
+    !sc && h('ul', { class: 'hbars' }, R.tp.slice().sort((a, b) => a.got / a.max - b.got / b.max).map(t => h('li', null, h('div', { class: 'hb-l' }, h('b', null, t.topic)),
       h('div', { class: 'hb-b' }, h('i', { style: `width:${t.got / t.max * 100}%;background:var(--y)` }), h('span', null, `${t.got}/${t.max}`))))),
-    h('p', { class: 'muted xs' }, 'Lost marks are in Past papers → Marks to win back, and weak topics are in your fix queue.'),
-    h('div', { class: 'row' }, B('See the chart', 'go', 'ghost', { 'data-tab': 'papers' }), B('Close', 'exClose', 'link')));
+    !sc && h('p', { class: 'muted xs' }, 'Lost marks are in Past papers → Marks to win back, and weak topics are in your fix queue.'),
+    h('div', { class: 'row' }, B('See the chart', 'go', 'ghost', { 'data-tab': 'papers' }), B('Close', 'exClose', 'link'))), sc && dbView(sc)];
 }
 
 /* ---------- Do this now ---------- */
@@ -741,21 +742,51 @@ PLUSACT.sebFact = el => {
   el.classList.remove(...SEB_MOVES); void el.offsetWidth; el.classList.add(rnd(SEB_MOVES));
 };
 
-/* ---------- One Fix page: topics to retrain, mistakes to redo, marks lost on papers ---------- */
+/* ---------- One Fix page: topics to retrain (the fix ladder, app.js fixStep), mistakes to redo, marks lost on papers ---------- */
 const fixCount = () => S.queue.length + S.mistakes.filter(m => !m.fixed && m.redo <= dkey()).length;
+/* Warm-up, Standard, Exam: the stages behind you filled, the one you are on with its 2 right-in-a-row dots */
+function fixLadder(x) {
+  const st = x.st || 1, r = Math.min(2, x.r || 0);
+  return h('div', { class: 'fl', role: 'img', 'aria-label': `${FIX_ST[st - 1]} stage, ${r} of 2 right in a row` },
+    FIX_ST.map((l, i) => h('span', { class: 'fl-s' + (i + 1 < st ? ' done' : i + 1 === st ? ' on' : '') }, l,
+      i + 1 === st && h('i', { class: 'fl-dots' }, [0, 1].map(j => h('em', { class: j < r ? 'hit' : '' }))))));
+}
+const fixWhy = o => [o.x.why, o.lost ? `${o.lost} mark${o.lost > 1 ? 's' : ''} lost on papers this month` : '', `since ${fmtDate(o.x.date)}`].filter(Boolean).join(' · ');
+const fixGuide = id => STUDY.find(g => g.topics.includes(id));
+function fixTopics() {
+  const R = fixRanked(), top = R.slice(0, 3), rest = R.slice(3), bySubj = {};
+  for (const o of rest) (bySubj[LEARN.trackOf(o.x.id)] = bySubj[LEARN.trackOf(o.x.id)] || []).push(o);
+  const done = (x) => x.st === 3 && x.r >= 2 && x.date === dkey(); /* Exam passed today: it checks back tomorrow */
+  return [
+    card('Fix next', h('span', { class: 'muted' }, 'biggest first'),
+      h('p', { class: 'muted xs' }, 'Ranked by marks lost on recent papers, how often you miss it, and how close it is to fixed. Each one climbs Warm-up, Standard, Exam: 2 right in a row moves it up. A broken method gets re-taught first: more practice will not fix it.'),
+      h('ol', { class: 'fx-next' }, top.map((o, k) => { const g = fixGuide(o.x.id);
+        return h('li', { class: 'fx-in', style: `--d:${k}` },
+          h('div', { class: 'fx-top' }, h('b', null, LEARN.name(o.x.id)), h('span', { class: 'muted xs' }, TRACK_NAME(LEARN.trackOf(o.x.id)))),
+          fixLadder(o.x), h('small', { class: 'muted' }, done(o.x) ? 'Exam level done today. It comes back tomorrow to check it stuck.' : fixWhy(o)),
+          o.method && h('p', { class: 'fx-method' }, h('b', null, 'Method first. '), `${skill(o.x.id).n} tries, ${Math.round(skill(o.x.id).ok / skill(o.x.id).n * 100)}% right: more practice will not fix this. Re-learn the method${g ? ' in the guide' : ''}, then drill: it opens with a worked example.`),
+          h('div', { class: 'row' }, o.method && g ? [B([icon('book'), 'Re-learn the method'], 'guide', 'primary sm', { 'data-id': g.id }), B([icon('play'), 'Drill it'], 'drill', 'ghost sm', { 'data-topic': o.x.id })]
+            : [B([icon('play'), `Drill it · ${FIX_ST[(o.x.st || 1) - 1]}`], 'drill', 'primary sm', { 'data-topic': o.x.id }), g && B([icon('book'), 'Guide'], 'guide', 'ghost sm', { 'data-id': g.id })])); })),
+      h('div', { class: 'row' }, B([icon('play'), 'Today\'s 4 · about 14 questions each'], 'drill', 'primary', { 'data-track': 'fixday' }),
+        S.queue.length > 4 && B('Mix them all', 'drill', 'ghost', { 'data-track': 'fix' }))),
+    rest.length > 0 && card('The rest', h('span', { class: 'muted' }, 'by subject'),
+      Object.entries(bySubj).map(([sid, L]) => acc('fixg-' + sid, h('b', null, TRACK_NAME(sid)), h('ul', { class: 'fx-list' }, L.map(o => h('li', null,
+        h('button', { type: 'button', class: 'fx-row', 'data-act': 'drill', 'data-topic': o.x.id }, h('span', { class: 'grow' }, h('b', null, LEARN.name(o.x.id)), h('small', null, fixWhy(o))),
+          h('span', { class: 'fx-pips', role: 'img', 'aria-label': FIX_ST[(o.x.st || 1) - 1] + ' stage' }, [1, 2, 3].map(i => h('i', { class: i < (o.x.st || 1) ? 'done' : i === (o.x.st || 1) ? 'on' : '' }))),
+          h('small', { class: 'fx-st' }, o.method ? 'Method first' : FIX_ST[(o.x.st || 1) - 1]))))), { cls: '' })))];
+}
 function vFixAll() {
-  const open = S.mistakes.filter(m => !m.fixed).sort((a, b) => a.redo < b.redo ? -1 : 1), M = DRAFT.mis, due = open.filter(m => m.redo <= dkey()).length;
+  const open = S.mistakes.filter(m => !m.fixed).sort((a, b) => a.redo < b.redo ? -1 : 1), M = DRAFT.mis;
+  const ev = d => (S.days[d] && S.days[d].ev && S.days[d].ev.fix) || 0, wk = Array.from({ length: 7 }, (_, i) => ev(addDays(-i))).reduce((a, b) => a + b, 0);
+  const all = Object.keys(S.days).reduce((a, d) => a + ev(d), 0) + S.fixedCount, log = arr(S.tc.fixlog).filter(e => Array.isArray(e) && LEARN.TOPIC[e[0]] && isKey(e[1])).slice(-6).reverse(); /* the log is synced and merged: trust nothing in it */
   return h('div', { class: 'stack narrow' },
     subHero('Mocks', 'Fix', 'mocks', 'Everything you have got wrong, in one place. Each thing you fix is a mark you take back on the day.'),
-    h('div', { class: 'tiles fix-tiles' },
-      h('div', { class: 'tile' }, h('b', null, String(S.queue.length)), h('span', null, 'topics to retrain')),
-      h('div', { class: 'tile' }, h('b', null, String(due)), h('span', null, 'mistakes to redo today')),
-      h('div', { class: 'tile' }, h('b', null, String(S.fixedCount)), h('span', null, 'fixed so far'))),
-    card('Topics to retrain', h('span', { class: 'muted' }, 'added automatically'), S.queue.length
-      ? [h('p', { class: 'muted xs' }, 'From wrong answers in drills, papers, mocks and your weekly review. Get 3 right in a row on a topic to clear it.'),
-        h('ul', { class: 'fixq' }, S.queue.slice().reverse().map(x => h('li', null, h('button', { type: 'button', 'data-act': 'drill', 'data-topic': x.id }, h('b', null, LEARN.name(x.id)), h('small', null, x.why))))),
-        B([icon('play'), 'Work through them all'], 'drill', 'primary', { 'data-track': 'fix' })]
-      : h('p', { class: 'muted' }, 'Nothing to retrain. Topics you keep missing in practice land here by themselves.')),
+    h('div', { class: 'tiles fix-tiles' }, /* progress that can never be lost, not counts of what is left */
+      h('div', { class: 'tile' }, h('b', { 'data-count': wk }, String(wk)), h('span', null, 'fixed this week')),
+      h('div', { class: 'tile' }, h('b', { 'data-count': all }, String(all)), h('span', null, 'fixed in total')),
+      h('div', { class: 'tile' }, h('b', null, String(S.queue.filter(x => x.st === 3).length)), h('span', null, 'at Exam level'))),
+    S.queue.length ? fixTopics() : card('Topics to fix', null, h('p', { class: 'muted' }, 'Nothing to fix. Topics you lose marks on, in practice or on papers, land here by themselves.')),
+    log.length > 0 && card('Recently fixed', null, h('ul', { class: 'fx-log' }, log.map(([id, d]) => h('li', null, icon('check'), h('b', null, LEARN.name(id)), h('small', { class: 'muted' }, fmtDate(d)))))),
     card('Mistakes to redo', h('span', { class: 'muted' }, 'ones you added'), open.length ? fixList(open) : h('p', { class: 'muted' }, 'Nothing waiting. After a paper or homework, add what tripped you up below.'),
       acc('fix-add', h('b', null, 'Add a mistake'), [
         h('div', { class: 'grid2' }, field('Subject', selectSubj('mis.subj', M.subj)), field('Topic', h('input', { 'data-draft': 'mis.topic', value: M.topic, placeholder: 'e.g. Ratio', maxlength: 80 }))),
@@ -1181,7 +1212,7 @@ function vPPP() {
     R && examReport(R), R && R.self && (R.self.total > 0 || Object.keys(R.self.why).length > 0) && selfCard(R.self),
     h('ol', { class: 'ppp-loop' },
       h('li', { class: run ? 'on' : '' }, h('b', null, 'Sit it'), h('small', null, `Real format: the same marks, time and number of questions as the ${pppBoard(T)} paper`)),
-      h('li', { class: corrections ? 'on' : '' }, h('b', null, 'Correct it'), h('small', null, 'Redo each topic you got wrong until you get 3 right in a row')),
+      h('li', { class: corrections ? 'on' : '' }, h('b', null, 'Correct it'), h('small', null, 'Climb each topic you got wrong from Warm-up to Exam level')),
       h('li', null, h('b', null, 'Next paper'), h('small', null, 'New short questions every time, aimed at your weak spots'))),
     corrections > 0 && card('Corrections first', h('span', { class: 'pill' }, `${corrections} to fix`), h('p', { class: 'muted xs' }, 'Doing another paper before fixing these just repeats the same mistakes. Clear them, then sit the next one.'),
       B([icon('wrench'), 'Do the corrections'], 'drill', 'primary', { 'data-track': 'fix' })),

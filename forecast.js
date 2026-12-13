@@ -194,7 +194,7 @@ const RLX = { ctx: '', ans: null, shown: false };
 const rlClean = s => String(s == null ? '' : s).replace(/[,\r\n]+/g, ';').trim().slice(0, 40);
 const rlWhy = (q, id, key) => {
   if (q && q.back) return 'retry';
-  if (DR && DR.track === 'fix') return 'fix';
+  if (DR && /^fix(day)?$/.test(DR.track)) return 'fix';
   if (!key) return id && LEARN.TOPIC[id] && !skill(id).n ? 'new' : '';
   const m = S.items[key]; if (!m) return 'new';
   const T = LEARN.TUNE, gap = today() - m[3] - (m[2] > 0 ? T.grow ** (m[2] - 1) : T.miss); /* the same rule as learn.js choose() */

@@ -212,13 +212,21 @@ function normalize(raw, only, into) {
       score: Math.max(0, +x.score), max: +x.max, ...(num(x.mins) > 0 ? { mins: clamp(Math.round(num(x.mins)), 1, 300) } : {}),
       lost: arr(x.lost).map(obj).map(l => ({ topic: str(l.topic, 60), type: str(l.type || 'Recall', 30), marks: Math.max(0, num(l.marks)) })).filter(l => l.topic && l.marks > 0),
       tp: arr(x.tp).map(obj).map(t => ({ topic: str(t.topic, 60), got: Math.max(0, num(t.got)), max: Math.max(0, num(t.max)) })).filter(t => t.topic && t.max > 0),
-      ...(num(x.qa) > 0 ? { qa: Math.round(num(x.qa)), qr: clamp(Math.round(num(x.qr)), 0, Math.round(num(x.qa))) } : {}) })); /* qa/qr: the answers this paper added to its day on Stats */
+      ...(num(x.qa) > 0 ? { qa: Math.round(num(x.qa)), qr: clamp(Math.round(num(x.qr)), 0, Math.round(num(x.qa))) } : {}), /* qa/qr: the answers this paper added to its day on Stats */
+      /* the debrief's record (see exFinish): one entry per marked part, plus time allowed, seconds per mark, printed, marking agreement */
+      ...(arr(x.qd).length ? { qd: arr(x.qd).slice(0, 300).map(obj).map(q => {
+        const m = clamp(Math.round(num(q.m)), 0, 100), o = { t: str(q.t, 60), y: ['r', 'c', 'w'].includes(q.y) ? q.y : 'r', g: clamp(Math.round(num(q.g)), 0, m), m, n: str(q.n, 10) };
+        if (q.b) o.b = 1; if (WHY.some(w => w[0] === q.w)) o.w = q.w; if (num(q.s) > 0) o.s = clamp(Math.round(num(q.s)), 1, 36000); if (q.k) o.k = str(q.k, 40); if (q.x === 1 || q.x === -1) o.x = q.x;
+        return o; }).filter(q => q.t && q.m > 0) } : {}),
+      ...(num(x.lim) > 0 ? { lim: clamp(Math.round(num(x.lim)), 1, 300) } : {}), ...(num(x.spm) > 0 ? { spm: clamp(num(x.spm), 1, 3600) } : {}), ...(x.pr ? { pr: 1 } : {}),
+      ...(arr(x.mk).length === 2 ? { mk: [clamp(Math.round(num(x.mk[0])), 0, 999), clamp(Math.round(num(x.mk[1])), 0, 999)] } : {}) }));
   });
   part('exam', ['exam'], () => {
     const ex = obj(r.exam), paper = ex.paper ? normPaper(ex.paper) : EXAMS.find(p => p.id === ex.pid); /* in-progress practice paper */
     if (paper && paper.qs.length) s.exam = { pid: paper.id, i: clamp(Math.round(num(ex.i)), 0, paper.qs.length - 1), ans: paper.qs.map((_, k) => str(arr(ex.ans)[k], 12000)),
       got: paper.qs.map((q, k) => qTicks(q).map((_, j) => !!arr(arr(ex.got)[k])[j])), marked: paper.qs.map((_, k) => !!arr(ex.marked)[k]),
-      lv: paper.qs.map((q, k) => q[2].lv ? clamp(Math.round(num(arr(ex.lv)[k], -1)), -1, qMax(q)) : -1), end: Math.max(0, num(ex.end)) };
+      lv: paper.qs.map((q, k) => q[2].lv ? clamp(Math.round(num(arr(ex.lv)[k], -1)), -1, qMax(q)) : -1), end: Math.max(0, num(ex.end)),
+      tq: paper.qs.map((_, k) => clamp(Math.round(num(arr(ex.tq)[k])), 0, 36000)) }; /* seconds on each part (exClock) */
     if (s.exam && ex.paper) Object.assign(s.exam, { paper, ph: ex.ph === 'mark' ? 'mark' : 'sit', why: paper.qs.map((_, k) => WHY.some(w => w[0] === arr(ex.why)[k]) ? arr(ex.why)[k] : ''), used: clamp(Math.round(num(ex.used)), 0, 300), timed: !!ex.timed, printed: !!ex.printed });
   });
   part('plan', ['plan'], () => {
@@ -254,7 +262,8 @@ function normalize(raw, only, into) {
     }
   });
   part('items', ['items'], () => { for (const [k, v] of Object.entries(obj(r.items))) if (Array.isArray(v) && v.length === 4 && v.every(x => Number.isFinite(+x))) s.items[str(k, 16)] = v.map(x => Math.round(+x)); });
-  part('queue', ['queue'], () => { s.queue = arr(r.queue).map(obj).filter(x => LEARN.TOPIC[x.id]).slice(-40).map(x => ({ id: x.id, why: str(x.why, 160), date: isKey(x.date) ? x.date : dkey() })); });
+  part('queue', ['queue'], () => { s.queue = arr(r.queue).map(obj).filter(x => LEARN.TOPIC[x.id]).slice(-40).map(x => ({ id: x.id, why: str(x.why, 160), date: isKey(x.date) ? x.date : dkey(),
+    st: clamp(Math.round(num(x.st, 2)), 1, 3), r: clamp(Math.round(num(x.r)), 0, 9), w: clamp(Math.round(num(x.w)), 0, 9) /* fix ladder stage; saved before 11.17: Standard */ })); });
   part('mp', ['mp'], () => {
     const mp = obj(r.mp); /* generated Maths paper in progress: our own question objects */
     if (Array.isArray(mp.qs) && mp.qs.length && mp.qs.every(q => q && typeof q.q === 'string' && LEARN.TOPIC[q.id]))
@@ -384,11 +393,11 @@ const EMBLEMS = [['bat', 0], ['flame', 0], ['feather', 10], ['moon', 15], ['gem'
 
 /* ---------- subjects, topics and skills (Learn) ---------- */
 const SUBJ_BY = Object.fromEntries(LEARN.SUBJECTS.map(s => [s.id, s]));
-const TRACK_NAME = t => t === 'fix' ? 'Fix queue' : t === 'science' ? 'Science mix' : t === 'all' ? 'All subjects' : (SUBJ_BY[t] || { name: t }).name;
+const TRACK_NAME = t => t === 'fix' ? 'Fix queue' : t === 'fixday' ? 'Today\'s fixes' : t === 'science' ? 'Science mix' : t === 'all' ? 'All subjects' : (SUBJ_BY[t] || { name: t }).name;
 function quoteCards(id) { const deck = { 'q-mac': 'mac', 'q-acc': 'acc', 'q-je': 'je' }[id]; return deck ? cardsOf(deck).filter(c => /^["“'‘]/.test(c.f.trim())) : []; }
 const usable = id => !S.hidden[id] && (LEARN.TOPIC[id].type !== 'quote' || quoteCards(id).length > 0);
 function topicsFor(track) {
-  const ids = track === 'fix' ? S.queue.map(x => x.id) : track === 'all' ? Object.keys(LEARN.TOPIC) : track === 'science' ? ['biology', 'chemistry', 'physics'].flatMap(s => SUBJ_BY[s].topics) : SUBJ_BY[track] ? SUBJ_BY[track].topics : (LEARN.TOPIC[track] ? [track] : []);
+  const ids = track === 'fix' ? S.queue.map(x => x.id) : track === 'fixday' ? fixRanked().slice(0, 4).map(o => o.x.id) : /* 3–4 topics a day, about 14 questions each (Runo's own save, Dec 2026) */ track === 'all' ? Object.keys(LEARN.TOPIC) : track === 'science' ? ['biology', 'chemistry', 'physics'].flatMap(s => SUBJ_BY[s].topics) : SUBJ_BY[track] ? SUBJ_BY[track].topics : (LEARN.TOPIC[track] ? [track] : []);
   return ids.filter(usable);
 }
 const skill = id => S.skill[id] || { n: 0, ok: 0, best: 0, run: 0, rec: [] };
@@ -410,7 +419,10 @@ function levelUp(id, ok) {
 }
 function record(id, ok, key) {
   recordStudyActivity();
-  levelUp(id, ok);
+  /* a right answer at the Warm-up stage of the fix ladder was an easier question (LEARN.gen level 1): like a hinted answer, it
+     counts as right but does not extend your run, earn stars or raise your level, so the stats behind them mean what they did */
+  const easy = ok && TAB === 'drill' && DR && DR.q && DR.q.id === id && DR.q.fl === 1 && (LEARN.trackOf(id) === 'maths' || id.startsWith('p-')); /* fl: the level it was really made at (nextQ) */
+  if (!easy) levelUp(id, ok);
   const k = S.skill[id] = skill(id);
   k.n++; k.rec = [...k.rec, ok].slice(-6);
   /* 11.9.70: the right streak (which sets the gap before a fact comes back) grows at most once a day, so three right answers in
@@ -422,18 +434,45 @@ function record(id, ok, key) {
   const d = ensureDay(dkey()); d.qa = (d.qa || 0) + 1; d.qr = (d.qr || 0) + (ok ? 1 : 0);
   const tr = LEARN.TOPIC[id] && LEARN.TOPIC[id].subject; if (tr) { d.t = d.t || {}; d.t[tr] = (d.t[tr] || 0) + 1; } /* per-subject practice, so priorities can balance */
   if (ok) {
-    k.ok++; k.run++; k.best = Math.max(k.best, k.run); S.learnOk++; if (id.startsWith('q-')) S.quoteOk++;
+    k.ok++; if (!easy) { k.run++; k.best = Math.max(k.best, k.run); } S.learnOk++; if (id.startsWith('q-')) S.quoteOk++;
     const t = LEARN.TOPIC[id]; if (t) { dayEv(t.type); dayEv('s:' + t.subject); }
   } else k.run = 0;
   const qi = S.queue.findIndex(x => x.id === id);
-  /* a topic leaves the fix queue after 3 right in a row on a later day than it went in, so a fix is checked after a gap (11.9.70) */
-  if (ok && qi >= 0 && k.run >= 3) {
-    if (S.queue[qi].date < dkey()) { S.queue.splice(qi, 1); dayEv('fix'); toast(`Fixed: ${LEARN.name(id)} · 3 right in a row`, 'big'); }
-    else if (k.run === 3) toast(`3 right in a row on ${LEARN.name(id)}. It comes back on another day to check it stuck.`);
-  }
+  if (qi >= 0) fixStep(qi, ok);
   save();
 }
-/* Fix queue: topics where marks were lost come back in Focus and mixed practice until you get 3 right in a row */
+/* The fix ladder (11.17): Warm-up, Standard, Exam: easier and harder versions of the same question type (LEARN.gen levels;
+   definitions are written at Exam). 2 right in a row climbs a stage; 2 misses at a stage step back one,
+   quietly. A topic is fixed after 2 right at Exam on a later day than it came in, so a fix is checked after a gap.
+   Hinted answers go through recordHinted (teach.js), not record(), so they never climb. */
+const FIX_ST = ['Warm-up', 'Standard', 'Exam'];
+const fixLv = id => { const x = S.queue.find(o => o.id === id); return x ? x.st || 1 : 0; };
+function fixStep(qi, ok) {
+  const x = S.queue[qi], nm = LEARN.name(x.id);
+  if (!ok) { x.r = 0; x.w = (x.w || 0) + 1; if (x.w >= 2 && x.st > 1) { x.st--; x.w = 0; } return; }
+  x.w = 0; x.r = (x.r || 0) + 1; if (x.r < 2) return;
+  if (x.st < 3) { x.st++; x.r = 0; toast(`${nm}: up to ${FIX_ST[x.st - 1]}`); return; }
+  if (x.date < dkey()) { S.queue.splice(qi, 1); const L = S.tc.fixlog = arr(S.tc.fixlog); L.push([x.id, dkey()]); L.splice(0, Math.max(0, L.length - 200)); dayEv('fix'); toast(`Fixed: ${nm}`, 'big'); }
+  else if (x.r === 2) toast(`${nm}: Exam level done. It comes back on another day to check it stuck.`);
+}
+/* only ever stricter: at Exam a definition is written and a word spelled. No easier format is forced at Warm-up, so the memory
+   model's evidence for a fact (S.items, forecast.js) is never weaker than it was before the ladder */
+function fixFormat(q, id, st) {
+  const T = LEARN.TOPIC[id].type, it = st === 3 && q.key && (T === 'def' || T === 'vocab') && LEARN.itemsOf(id).find(o => o.k === q.key);
+  const f = it && (T === 'def' ? it.q(false) : it.q(.2)); /* vocab: .2 asks for the spelling (learn.js vocabQ) */
+  return f ? Object.assign(f, { id, sub: q.sub }) : q;
+}
+/* a broken method: 15+ tries under 40% right, and the last answers have not turned it round. More practice will not fix it; the
+   method needs re-teaching first (Runo's own save, Dec 2026: 68 tries at 18% on one topic). Drills already open these with a worked example (lowTopic). */
+const fixMethod = id => { const k = skill(id), rec = k.rec.filter(Boolean).length; return k.n >= 15 && k.ok / k.n < .4 && !(k.rec.length >= 4 && rec / k.rec.length >= .67); };
+/* the fix queue in the order to work through it: broken methods first, then marks lost on papers this month, how often it is missed, how close it is to fixed */
+function fixRanked() {
+  const since = addDays(-30), lost = {}, PL = (S.tc && S.tc.plost) || {};
+  for (const sc of S.scores) if (sc.date >= since) for (const q of arr(sc.qd)) if (q.k && q.g < q.m) lost[q.k] = (lost[q.k] || 0) + q.m - q.g;
+  return S.queue.map(x => { const a = accOf(x.id), l = lost[x.id] || 0;
+    return { x, lost: l, method: fixMethod(x.id), score: (fixMethod(x.id) ? 6 : 0) + 3 * l + (PL[x.id] >= since ? 2 : 0) + 4 * (1 - (a == null ? .5 : a)) + 1.5 * ((x.st || 1) - 1) }; }).sort((a, b) => b.score - a.score);
+}
+/* Fix queue: topics where marks were lost come back in Focus and mixed practice until they climb the fix ladder */
 function addFix(ids, why, paper) {
   let n = 0;
   if (paper) { /* topics that lost marks on a paper get extra practice for 3 weeks, even after they leave the fix queue (pickTopic) */
@@ -442,7 +481,7 @@ function addFix(ids, why, paper) {
     for (const id of new Set(ids)) if (LEARN.TOPIC[id]) PL[id] = dkey();
     for (const id of Object.keys(PL)) if (!(PL[id] >= old)) delete PL[id];
   }
-  for (const id of new Set(ids)) if (LEARN.TOPIC[id] && !S.hidden[id] && !S.queue.some(x => x.id === id)) { S.queue.push({ id, why, date: dkey() }); n++; }
+  for (const id of new Set(ids)) if (LEARN.TOPIC[id] && !S.hidden[id] && !S.queue.some(x => x.id === id)) { S.queue.push({ id, why, date: dkey(), st: 1, r: 0, w: 0 }); n++; }
   if (S.queue.length > 40) S.queue = S.queue.slice(-40);
   return n;
 }
@@ -1025,7 +1064,8 @@ function nextQ(sameTopic) {
   const due = !sameTopic && DR.retry && DR.retry.find(r => r.at <= DR.count);
   if (due) { DR.retry = DR.retry.filter(r => r !== due); DR.q = due.q; DR.last = due.q.id; DR.state = 'ask'; return; }
   const id = sameTopic || DR.topic || pickTopic(DR.track, DR.last);
-  DR.q = id && LEARN.gen(id, levelOf(id)); DR.state = 'ask'; DR.last = id;
+  DR.q = id && LEARN.gen(id, fixLv(id) || (LEARN.LEVELLED.has(id) ? levelOf(id) : undefined)); if (DR.q && fixLv(id)) { DR.q = fixFormat(DR.q, id, fixLv(id)); DR.q.fl = fixLv(id); }
+  DR.state = 'ask'; DR.last = id;
   /* the first question in a not-yet-clicked topic each session starts with a different example, worked on the board */
   DR.exSeen = DR.exSeen || [];
   if (DR.q && lowTopic(id) && !DR.exSeen.includes(id) && typeof DEMO !== 'undefined') {
@@ -1071,7 +1111,7 @@ function drillPanel() {
       h('input', { id: 'ans', 'data-draft': 'dr', 'data-enter': '1', value: DRAFT.dr, disabled: st !== 'ask', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', inputmode: q.kind === 'num' ? 'decimal' : 'text', enterkeyhint: 'done', 'aria-label': 'Your answer', placeholder: q.kind === 'coef' ? q.co.map(() => '1').join(' ') : null }),
       q.suf && h('span', { class: 'adorn' }, q.suf));
   return h('section', { class: 'card qcard ' + st },
-    h('div', { class: 'drill-meta' }, h('span', { class: 'pill' }, q.sub || LEARN.name(q.id)), LEARN.LEVELLED.has(q.id) && h('span', { class: 'pill lvl', title: 'Questions get harder as you get them right' }, 'Level ' + levelOf(q.id)), h('span', null, q.back && st === 'ask' ? 'Back again: one to fix' : DR.run >= 3 ? `${DR.run} in a row` : DR.ok ? `${DR.ok} right` : 'Take your time')),
+    h('div', { class: 'drill-meta' }, h('span', { class: 'pill' }, q.sub || LEARN.name(q.id)), fixLv(q.id) ? h('span', { class: 'pill lvl', title: 'Fix queue: Warm-up, Standard, then Exam. 2 right in a row moves you up' }, 'Fix · ' + FIX_ST[fixLv(q.id) - 1]) : LEARN.LEVELLED.has(q.id) && h('span', { class: 'pill lvl', title: 'Questions get harder as you get them right' }, 'Level ' + levelOf(q.id)), h('span', null, q.back && st === 'ask' ? 'Back again: one to fix' : DR.run >= 3 ? `${DR.run} in a row` : DR.ok ? `${DR.ok} right` : 'Take your time')),
     h('p', { class: 'qtext' + (q.kind === 'word' ? ' quote' : '') }, q.q),
     DEMO.picOf(q) && h('div', { class: 'qpic-w' }, PIC.el(DEMO.picOf(q))),
     def && st !== 'ask' && DRAFT.dr.trim() && h('p', { class: 'yours' }, h('b', null, 'You wrote: '), DRAFT.dr.trim()),
@@ -1331,7 +1371,19 @@ function vExamQ() {
       : [done > 0 && !(show && last) && h('div', { class: 'row center' }, B('Finish and save score', 'exFinish', 'link')),
         h('p', { class: 'muted xs center' }, `${done} of ${p.qs.length} marked · ${total} marks so far. Your place is saved if you leave${p.ppp ? '' : ', and you can save a score for just part of a paper'}.`)])));
 }
-function exOpen(i) { S.exam.i = i; DRAFT.ex = S.exam.ans[i] || ''; save(); }
+/* per-part detail (the debrief's score.qd, about 3 KB a paper) stays on the newest 120 papers only: the save lives in localStorage, about 5 MB.
+   Older papers keep their topic scores, so their debrief is the lighter one. */
+const qdTrim = () => S.scores.filter(x => x.qd).slice(0, -120).forEach(x => { delete x.qd; });
+function exOpen(i) { exClock(S.exam); S.exam.i = i; DRAFT.ex = S.exam.ans[i] || ''; save(); }
+/* time on each part while it is being answered (sat, or not yet marked) for the debrief's pace check (debrief.js).
+   stop pauses the clock: leaving the paper or hiding the app. Time away is not counted, and one sitting on a part is capped. */
+function exClock(E, stop) {
+  const p = E && paperOf(E.pid); if (!p || E.printed) return;
+  if (!Array.isArray(E.tq) || E.tq.length !== p.qs.length) E.tq = p.qs.map((_, k) => num(arr(E.tq)[k]));
+  const on = p.ppp ? E.ph !== 'mark' : !E.marked[E.i], now = Date.now();
+  if (on && E.qt) E.tq[E.i] += Math.round(Math.min(Math.max(180, 4 * p.mins * 60 * qMax(p.qs[E.i]) / Math.max(1, marksOf(p))), Math.max(0, now - E.qt) / 1000));
+  E.qt = stop ? 0 : now;
+}
 const EXACT = {
   countWritten(E, i) {
     const q = paperOf(E.pid).qs[i], a = String(E.ans[i] || '').trim();
@@ -1350,18 +1402,19 @@ const EXACT = {
     const E = S.exam, p = paperOf(E.pid); E.ans[E.i] = (DRAFT.ex || '').trim();
     const blank = p.qs.filter((q, k) => !qX(q).same && !E.ans[k]).length;
     if (blank && !mockOver() && !sure(`${blank} part${blank > 1 ? 's are' : ' is'} blank and will score 0. Put your pen down and start marking?`)) return save();
+    exClock(E, true);
     if (E.end) { E.used = Math.max(1, Math.min(p.mins, Math.round((Math.min(Date.now(), E.end) - (E.end - p.mins * 60000)) / 60000))); E.timed = true; E.end = 0; }
     E.ans.forEach((_, i) => EXACT.countWritten(E, i));
     E.ph = 'mark'; E.marked = E.marked.map(() => true); exOpen(0); toast('Pens down. Now mark it like an examiner.'); render(); scrollTo({ top: 0 });
   },
-  exMark() { const E = S.exam; E.ans[E.i] = (DRAFT.ex || '').trim(); EXACT.countWritten(E, E.i); E.marked[E.i] = true; save(); render(); },
+  exMark() { const E = S.exam; exClock(E); E.ans[E.i] = (DRAFT.ex || '').trim(); EXACT.countWritten(E, E.i); E.marked[E.i] = true; save(); render(); },
   exLevel(el) {
-    S.exam.ans[S.exam.i] = (DRAFT.ex || '').trim(); EXACT.countWritten(S.exam, S.exam.i);
+    exClock(S.exam); S.exam.ans[S.exam.i] = (DRAFT.ex || '').trim(); EXACT.countWritten(S.exam, S.exam.i);
     const E = S.exam, [lo, hi] = paperOf(E.pid).qs[E.i][2].lv[+el.dataset.l];
     if (!(E.lv[E.i] >= lo && E.lv[E.i] <= hi)) E.lv[E.i] = Math.floor((lo + hi) / 2);
     E.marked[E.i] = true; save(); render();
   },
-  exMarkSet(el) { const E = S.exam; E.ans[E.i] = (DRAFT.ex || '').trim(); EXACT.countWritten(E, E.i); E.lv[E.i] = +el.dataset.m; E.marked[E.i] = true; save(); render(); },
+  exMarkSet(el) { const E = S.exam; exClock(E); E.ans[E.i] = (DRAFT.ex || '').trim(); EXACT.countWritten(E, E.i); E.lv[E.i] = +el.dataset.m; E.marked[E.i] = true; save(); render(); },
   exGo(el) { if (S.exam.i !== +el.dataset.i && !S.exam.marked[S.exam.i]) S.exam.ans[S.exam.i] = (DRAFT.ex || '').trim(); exOpen(+el.dataset.i); render({ focus: '#exans' }); scrollTo({ top: 0 }); },
   exQuit() { if (!sure('Abandon this paper? Nothing from it will be saved.')) return; S.exam = null; save(); render(); },
   exClose() { EXRES = null; render(); },
@@ -1384,7 +1437,22 @@ const EXACT = {
     const name = p.name + (timed ? ' (timed)' : '') + (n < p.qs.length ? ` (${n} of ${p.qs.length} questions)` : ''), prevBest = Math.max(-1, ...subjPts(p.subj).map(pctOf));
     const used = E.used || (E.end ? Math.max(1, Math.min(p.mins, Math.round((Date.now() - (E.end - p.mins * 60000)) / 60000))) : 0);
     const fullN = p.qs.filter((q, k) => done[k] && qScore(q, E.got[k], E.lv[k]) >= qMax(q)).length; /* parts with full marks */
-    S.scores.push({ id: newId(), date: dkey(), subj: p.subj, paper: name, score: got, max, mins: used || Math.max(1, Math.round(p.mins * n / p.qs.length)), lost: Object.values(lost), tp: tps, qa: n, qr: fullN }); /* mins: time on the paper, counted as focus time on Stats */
+    /* qd: every marked part, for Sebastian's debrief (debrief.js): t topic, y type (r recall, c calculation, w long answer), g/m marks, n its number,
+       b left blank, w why the marks went (PPP), s seconds spent, k its skill id for a drill, x 1 = you marked it too generously, -1 too harshly */
+    const g0 = groupOf(p), lbl = (q, k) => String(qX(q).n || k + 1), qd = [];
+    p.qs.forEach((q, k) => {
+      if (!done[k]) return;
+      const x = qX(q), m = qMax(q), o = { t: String(q[0]).slice(0, 60), y: { Calculation: 'c', 'Extended writing': 'w' }[qType(q)] || (p.subj === 'Maths' ? 'c' : 'r'), /* a 2-mark "Solve" is still a calculation */ g: qScore(q, E.got[k], E.lv[k]), m, n: lbl(q, k) };
+      const id = x.tid || (x.auto && x.auto.id) || (EXAM_LINK[g0 + '|' + q[0]] || [])[0], s = Math.round(num(arr(E.tq)[k]));
+      if (!E.printed && !String((x.same ? E.ans[k - 1] : E.ans[k]) || '').trim()) o.b = 1;
+      if (o.g < m && arr(E.why)[k]) o.w = arr(E.why)[k];
+      if (s > 0) o.s = s; if (id) o.k = id;
+      if (self && self.generous.includes(x.n || k + 1)) o.x = 1; else if (self && self.harsh.includes(x.n || k + 1)) o.x = -1;
+      qd.push(o);
+    });
+    const sc = { id: newId(), date: dkey(), subj: p.subj, paper: name, score: got, max, mins: used || Math.max(1, Math.round(p.mins * n / p.qs.length)), lost: Object.values(lost), tp: tps, qa: n, qr: fullN, /* mins: time on the paper, counted as focus time on Stats */
+      qd, lim: p.mins, spm: Math.round(p.mins * 600 / Math.max(1, marksOf(p))) / 10, ...(E.printed ? { pr: 1 } : {}), ...(self && self.total ? { mk: [self.agree, self.total] } : {}) };
+    S.scores.push(sc); qdTrim();
     { const dd = ensureDay(dkey()); dd.qa = (dd.qa || 0) + n; dd.qr = (dd.qr || 0) + fullN; } /* paper parts count as answers today on Stats, like drill answers; delScore takes them off again */
     if (typeof rlogPush === 'function') p.qs.forEach((q, k) => { if (done[k]) rlogPush(`p:${E.pid}:${k + 1},${today()},${qScore(q, E.got[k], E.lv[k])},${qMax(q)},${String(q[0]).replace(/[,\r\n]+/g, ';')},${timed ? 1 : 0}`); }); /* review log: marks per question */
     if (prevBest >= 0 && pc > prevBest) { S.stat.improve++; toast(`${pc}% · a personal best in ${p.subj}!`, 'big'); } else toast(`${pc}% saved. Every paper sharpens you.`);
@@ -1392,7 +1460,7 @@ const EXACT = {
     const g = groupOf(p), lostIds = p.qs.filter((q, k) => done[k] && qX(q).tid && qScore(q, E.got[k], E.lv[k]) < qMax(q)).map(q => qX(q).tid);
     const added = tps.filter(t => t.got / t.max < .75).reduce((a, t) => a + addFix(EXAM_LINK[g + '|' + t.topic] || [], `${t.got}/${t.max} on ${t.topic} (${p.name})`, true), 0) + (lostIds.length ? addFix([...new Set(lostIds)], `Lost marks on ${p.name}`, true) : 0);
     if (added) setTimeout(() => toast(`${added} topic${added > 1 ? 's' : ''} added to your fix queue`), 1600);
-    EXRES = { name, got, max, tp: tps, subj: p.subj, timed, mins: p.mins, used, marked: n, total: p.qs.length, ppp: !!p.ppp, self };
+    EXRES = { name, got, max, tp: tps, subj: p.subj, timed, mins: p.mins, used, marked: n, total: p.qs.length, ppp: !!p.ppp, self, sid: sc.id };
     S.exam = null; DRAFT.ex = ''; save(); go(p.ppp ? 'ppp' : 'exam');
   }
 };
@@ -1453,6 +1521,7 @@ function mpResults() {
     card(null, null, h('p', { class: 'big-score' }, `${R.score} / ${R.rows.length}`, h('small', null, ` · ${Math.round(R.score / R.rows.length * 100)}% · about a grade ${gradeFor(trackSubj(R.track || 'maths'), Math.round(R.score / R.rows.length * 100))}`)),
       h('p', { class: 'muted' }, R.added ? `${R.added} topic${R.added > 1 ? 's' : ''} you got wrong ${R.added > 1 ? 'are' : 'is'} now in your fix queue.` : R.score === R.rows.length ? 'Full marks. Generate another; it will be different.' : 'Saved to Past papers.'),
       h('div', { class: 'row' }, R.ppp && R.added ? B([icon('wrench'), 'Do the corrections now'], 'drill', 'primary', { 'data-track': 'fix' }) : B([icon('sparkle'), 'New paper'], 'mpNew', 'primary', Object.assign({ 'data-track': R.track || 'maths' }, R.ppp ? { 'data-ppp': '1' } : {})), B('Done', 'mpDone', 'ghost'))),
+    R.sid && typeof dbView === 'function' && S.scores.some(x => x.id === R.sid) && dbView(S.scores.find(x => x.id === R.sid)),
     card('Question by question', null, h('ul', { class: 'mpres' }, R.rows.map((r, k) => h('li', { class: r.ok ? 'ok' : 'no' },
       h('p', null, h('b', null, `${k + 1}. ${r.ok ? '✓' : '✗'} `), r.q.q),
       h('p', { class: 'muted xs' }, `Your answer: ${(r.q.kind === 'mcq' && r.a ? r.q.options[+r.a] : r.a) || '(blank)'}${r.ok ? '' : ` · Correct: ${r.q.show}`}${r.msg ? ` · ${r.msg}` : ''}`),
@@ -1483,10 +1552,15 @@ const MPACT = {
     const tp = {}, lost = {};
     for (const r of rows) { const t = tp[r.q.id] = tp[r.q.id] || { topic: LEARN.name(r.q.id), got: 0, max: 0 }; t.max++; if (r.ok) t.got++; else { const l = lost[r.q.id] = lost[r.q.id] || { topic: LEARN.name(r.q.id), type: track === 'maths' ? 'Calculation' : 'Recall', marks: 0 }; l.marks++; } }
     const score = rows.filter(r => r.ok).length, pc = Math.round(score / rows.length * 100), prevBest = Math.max(-1, ...subjPts(subj).map(pctOf));
-    S.scores.push({ id: newId(), date: dkey(), subj, paper: `${M.ppp ? 'PPP' : 'Generated'} ${tn} paper${rows.length > 20 ? ` (${rows.length} questions)` : ''}`, score, max: rows.length, mins: Math.round(rows.length * 1.5), lost: Object.values(lost), tp: Object.values(tp) });
+    const self = M.self ? selfReport(M, rows) : null; /* before the score: it adds this paper's reasons to S.why */
+    const qd = rows.map((r, k) => Object.assign({ t: LEARN.name(r.q.id).slice(0, 60), y: track === 'maths' ? 'c' : 'r', g: r.ok ? 1 : 0, m: 1, n: String(k + 1), k: r.q.id }, r.a ? {} : { b: 1 },
+      !r.ok && self && M.self.why[k] ? { w: M.self.why[k] } : {}, self && self.generous.includes(k + 1) ? { x: 1 } : self && self.harsh.includes(k + 1) ? { x: -1 } : {})); /* the debrief's per-part record, as in exFinish */
+    const sc = { id: newId(), date: dkey(), subj, paper: `${M.ppp ? 'PPP' : 'Generated'} ${tn} paper${rows.length > 20 ? ` (${rows.length} questions)` : ''}`, score, max: rows.length, mins: Math.round(rows.length * 1.5), lost: Object.values(lost), tp: Object.values(tp),
+      qd, ...(self && self.total ? { mk: [self.agree, self.total] } : {}) };
+    S.scores.push(sc); qdTrim();
     const added = addFix(rows.filter(r => !r.ok).map(r => r.q.id), `Wrong on a generated ${tn} paper`, true);
     if (prevBest >= 0 && pc > prevBest) { S.stat.improve++; toast(`${pc}% · a personal best in ${subj}!`, 'big'); } else toast(`${pc}% saved.`);
-    CHART.add(subj); xp(25); dayEv('paper'); MPRES = { rows, score, added, track, ppp: !!M.ppp, self: M.self ? selfReport(M, rows) : null }; S.mp = null; DRAFT.mp = ''; save(); render(); scrollTo({ top: 0 });
+    CHART.add(subj); xp(25); dayEv('paper'); MPRES = { rows, score, added, track, ppp: !!M.ppp, self, sid: sc.id }; S.mp = null; DRAFT.mp = ''; save(); render(); scrollTo({ top: 0 });
   }
 };
 
@@ -1653,6 +1727,7 @@ function scoresCard() {
     h('i', { class: 'sw', style: `background:${SUBJ_COLOR[s.subj] || 'var(--m)'}` }),
     h('div', { class: 'grow' }, h('b', null, s.subj), h('small', null, [fmtDate(s.date), s.paper].filter(Boolean).join(' · '))),
     h('div', { class: 'num' }, h('b', null, pctOf(s) + '%'), h('small', null, `${s.score}/${s.max}`)),
+    s.tp.length > 0 && typeof vDebrief === 'function' && B(icon('chart'), 'dbOpen', 'ghost icon-only', { 'data-id': s.id, 'aria-label': `Sebastian's debrief: ${s.subj} paper from ${fmtDate(s.date)}`, title: 'Debrief' }),
     B(icon('x'), 'delScore', 'ghost icon-only', { 'data-id': s.id, 'aria-label': `Delete ${s.subj} paper from ${fmtDate(s.date)}` }))))
     : h('p', { class: 'muted' }, 'No papers logged yet. Your first full one is on the plan for Saturday.'));
 }
@@ -1883,6 +1958,7 @@ function go(t, focusSel) {
   if (t !== TAB) SFX.play('click');
   const isTab = x => TABS.some(y => y[0] === x), dir = isTab(t) && isTab(TAB) ? 'tab' : ORDER(t) >= ORDER(TAB) ? 'fwd' : 'back'; /* tab to tab cross-fades; into a page pushes, out of one pops */
   const from = TAB, fromY = scrollY; /* Back to a list returns to where you were in it, like a phone app; anywhere else starts at the top */
+  if (from === 'examq' && t !== 'examq' && S.exam) exClock(S.exam, true); /* leaving a paper pauses its question clock */
   if (t === 'me' && from !== 'me') ME_FROM = from; /* Settings' Back returns to wherever you opened it from (the countdown chip is on every screen) */
   const back = t === PARENT[from] || (from === 'drill' && t === 'subject') || (from === 'me' && t === ME_FROM);
   const swap = () => { SCROLLS[from] = fromY; TAB = t; if (t === 'plan') PD = new Date().getDay(); CHOOSE = false; render({ enter: true }); scrollTo(0, back ? SCROLLS[t] || 0 : 0); };

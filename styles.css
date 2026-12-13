@@ -1497,3 +1497,79 @@ html.ipad body.focusing>header,html.ipad body.focusing nav{opacity:.55}
   html.ipad .resume small{margin:2px 0 6px}
   html.ipad .hero h1{font-size:clamp(28px,3.3vw,40px)}
 }
+
+/* ---------- Sebastian's debrief (debrief.js): what went well, even better if, the numbers ---------- */
+.db-head{padding:0;margin:-4px 0 0}
+.db-h{display:flex;align-items:center;gap:8px;margin:18px 0 10px;font-family:var(--head);font-size:18px;font-weight:800;letter-spacing:-.01em;color:var(--hi)}
+.db-h .i{width:20px;height:20px}.db-h.ok .i{color:var(--g)}.db-h.eb .i{color:var(--ember)}
+.db-www{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.db-www li{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:14px;background:var(--g-soft)}
+.db-www li>.i{flex:none;width:18px;height:18px;margin-top:2px;color:var(--g)}
+.db-www b{display:block;font-weight:700}.db-www small{display:block;margin-top:2px;color:var(--m);font-size:13px;line-height:1.4}
+.db-ebi{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:ebi}
+.db-ebi>li{position:relative;padding:12px 14px 13px 48px;border-radius:16px;background:rgba(var(--em-rgb),.06);border:1px solid rgba(var(--em-rgb),.16)}
+.db-ebi>li::before{counter-increment:ebi;content:counter(ebi);position:absolute;left:13px;top:12px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 13px/1 var(--head);background:rgba(var(--em-rgb),.16);color:var(--ember)}
+.db-t{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.db-lost{flex:none;font-size:12.5px;font-weight:800;color:var(--ember);font-variant-numeric:tabular-nums}
+.db-ebi small{display:block;margin-top:2px;font-size:13px;line-height:1.4}
+.db-fix{margin:9px 0 0;padding:8px 11px;border-left:3px solid var(--y);border-radius:0 10px 10px 0;background:var(--y-soft);font-size:14px;line-height:1.45}
+.db-fix b{color:var(--y2)}
+.db-ebi .row{margin-top:10px}
+.db-reach{margin:8px 0 2px;padding:12px 14px;border-radius:16px;background:rgba(var(--fg-rgb),.03);border:1px solid var(--line2)}
+.db-reach-t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.db-reach-t b{font-family:var(--head);font-size:20px;font-weight:800;color:var(--y2);font-variant-numeric:tabular-nums}
+.db-reach-t small{font-family:var(--font);font-size:13px;font-weight:600;color:var(--m)}
+.db-reach p{margin:0}
+.db-rbar{position:relative;height:12px;margin:10px 0 8px;border-radius:99px;background:rgba(var(--fg-rgb),.07);overflow:hidden}
+.db-rbar i{position:absolute;top:0;bottom:0;left:0}
+.db-rbar .now{background:var(--y);border-radius:99px 0 0 99px}
+.db-rbar .gain{background:repeating-linear-gradient(-45deg,rgba(var(--g-rgb),.9) 0 6px,rgba(var(--g-rgb),.55) 6px 12px);border-radius:0 99px 99px 0}
+.db-tr{font-style:normal;font-size:12px;font-weight:800;margin-left:6px;white-space:nowrap}.db-tr.up{color:var(--g)}.db-tr.dn{color:var(--ember)}
+.db-topics .hb-l b{display:inline}
+.db-sh{font-size:16px;margin:16px 0 8px;flex-wrap:wrap}.db-sh span{font-size:12.5px}
+.db-sub{padding:2px 0 8px}.db-sub>p{margin:8px 0 0}
+.db-more{margin-top:14px;border-top:1px solid var(--line2)}
+.db-more .t-acc{border-bottom:1px solid var(--line2);padding:4px 0}.db-more .t-acc:last-child{border-bottom:0}
+.db-bar{position:relative}
+.db-exp{position:absolute;top:50%;height:16px;width:2px;margin:-8px 0 0 -1px;background:var(--hi);opacity:.5;border-radius:2px}
+.db-pace li.slow .hb-l b{color:var(--ember)}
+.tile b em{font:inherit;font-style:normal}
+.db-pace .hb-b span{white-space:nowrap}
+.db-all{margin-top:6px}.db-all .t-acc-head{justify-content:flex-start}
+/* motion: the first time a debrief draws, it builds itself in order; redraws stay still */
+.db.anim .db-in{animation:dbIn .6s var(--ease) both;animation-delay:calc(var(--d,0) * 70ms)}
+.db.anim .db-bar i{transform-origin:0 50%;animation:dbGrow .9s var(--ease) both;animation-delay:calc(350ms + var(--d,0) * 55ms)}
+.db.anim .db-rbar .now{transform-origin:0 50%;animation:dbGrow 1s var(--ease) .3s both}
+.db.anim .db-rbar .gain{transform-origin:0 50%;animation:dbGrow .7s var(--spring) 1.15s both,dbGlow 1.4s ease-in-out 1.9s 2}
+.db.anim .db-www li>.i,.db.anim .db-ebi>li::before{animation:pop .5s var(--spring) both;animation-delay:calc(var(--d,0) * 70ms + 260ms)}
+.db.anim .db-lost{animation:dbIn .5s var(--ease) both;animation-delay:calc(var(--d,0) * 70ms + 380ms)}
+@keyframes dbIn{from{opacity:0;transform:translateY(10px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes dbGrow{from{transform:scaleX(0)}}
+@keyframes dbGlow{50%{filter:brightness(1.25) drop-shadow(0 0 6px rgba(var(--g-rgb),.7))}}
+html.rm .db *,html.rm .db *::before{animation:none!important}
+
+/* ---------- Fix page: the fix ladder (plus.js fixTopics) ---------- */
+.fx-next{list-style:none;margin:12px 0 14px;padding:0;display:grid;gap:10px}
+.fx-next>li{display:grid;gap:8px;padding:13px 14px;border-radius:16px;border:1px solid var(--line2);background:rgba(var(--fg-rgb),.02)}
+.fx-next>li:first-child{border-color:rgba(var(--y-rgb),.35);background:var(--y-soft)}
+.fx-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.fx-top b{font-size:16px}
+.fl{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.fl-s{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:30px;padding:0 10px;font-size:12.5px;font-weight:650;color:var(--m);background:rgba(var(--fg-rgb),.05);transition:background .5s var(--ease),color .5s var(--ease)}
+.fl-s:first-child{border-radius:10px 4px 4px 10px}.fl-s:last-child{border-radius:4px 10px 10px 4px}
+.fl-s.done{background:rgba(var(--g-rgb),.18);color:var(--g)}
+.fl-s.on{background:var(--card);color:var(--hi);box-shadow:inset 0 0 0 2px var(--y)}
+.fl-dots{display:flex;gap:4px}.fl-dots em{width:8px;height:8px;border-radius:50%;background:rgba(var(--fg-rgb),.14)}.fl-dots em.hit{background:var(--y)}
+.fx-list{list-style:none;margin:0;padding:0 0 6px;display:grid;gap:6px}
+.fx-row{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:none;cursor:pointer;color:inherit;font:inherit}
+.fx-row:hover{background:rgba(var(--fg-rgb),.03)}.fx-row small{display:block;color:var(--m);font-size:12px;margin-top:2px}
+.fx-pips{display:flex;gap:3px}.fx-pips i{width:14px;height:6px;border-radius:3px;background:rgba(var(--fg-rgb),.12)}.fx-pips i.done{background:var(--g)}.fx-pips i.on{background:var(--y)}
+.fx-st{flex:none;min-width:62px;text-align:right;font-size:12px;color:var(--m)}
+.fx-log{list-style:none;margin:0;padding:0;display:grid;gap:8px}.fx-log li{display:flex;align-items:center;gap:8px}.fx-log .i{width:16px;height:16px;color:var(--g)}.fx-log small{margin-left:auto}
+/* motion: only when the page is entered, not on every redraw */
+.enter .fx-in{animation:dbIn .55s var(--ease) both;animation-delay:calc(var(--d,0) * 80ms + 80ms)}
+.enter .fx-in .fl-s{animation:flIn .5s var(--ease) both;animation-delay:calc(var(--d,0) * 80ms + 260ms)}
+.enter .fx-in .fl-s:nth-child(2){animation-delay:calc(var(--d,0) * 80ms + 340ms)}.enter .fx-in .fl-s:nth-child(3){animation-delay:calc(var(--d,0) * 80ms + 420ms)}
+.enter .fl-dots em.hit{animation:pop .45s var(--spring) both;animation-delay:calc(var(--d,0) * 80ms + 600ms)}
+@keyframes flIn{from{opacity:.2;transform:scaleX(.6);transform-origin:0 50%}}
+html.rm .fx-in,html.rm .fx-in *{animation:none!important}
+.fx-method{margin:0;padding:8px 11px;border-left:3px solid var(--ember);border-radius:0 10px 10px 0;background:rgba(var(--em-rgb),.07);font-size:13.5px;line-height:1.45}.fx-method b{color:var(--ember)}

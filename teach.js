@@ -263,7 +263,7 @@ nextQ = function (sameTopic) {
   if (TEST_CTX.has(DR.ctx) || DR.state === 'example' || DR.q.back) return;
   /* 35% quick types (was 20%): the 12-week simulation (sim2, Oct 2026) found more learning per minute at 35% under every
      assumption tested, even with slow match-ups; it rewards even more, but it cannot see that matching is easier than recall */
-  if (!sameTopic && !DR.five && Math.random() < .35) { const alt = quickFor(DR.q.id); if (alt) { DR.q = alt; return; } }
+  if (!sameTopic && !DR.five && fixLv(DR.q.id) !== 3 && Math.random() < .35) { const alt = quickFor(DR.q.id); if (alt) { DR.q = alt; return; } } /* Exam stage of the fix ladder stays exam-style */
   /* at most one "learn this first" card in any three questions, so a brand-new topic is not a wall of cards */
   if (isNewFact(DR.q) && (DR.lastCard == null || DR.count - DR.lastCard >= 3)) { DR.state = 'learn'; DR.lastCard = DR.count; }
 };
