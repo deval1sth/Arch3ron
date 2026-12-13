@@ -312,8 +312,10 @@ const PPPR = (() => {
         const bq = pppBankQ(c, 'maths', left); if (!bq || qMax(bq) > left) continue; used.add(qSig(c)); PPP_SEEN.add(c.q); return bq; }
       return null;
     }
+    /* Edexcel marks the steps of a word problem as P1 (process) rather than M1 (P1 and M1 are about equally common in 1MA1F mark schemes) */
+    const PROCESS = new Set(['money', 'group', 'recipe', 'bestbuy', 'ratioDiff', 'ratioMoney', 'carpet', 'fill', 'offers']);
     const minus = s => s.replace(/(^|[\s(,:])-(\d)/g, '$1−$2'); /* typeset minus signs, as on the paper */
-    for (let t = 0; t < 20; t++) { const g = G[src](nc); if (!g || g.s.length > left || PPP_SEEN.has(g.q)) continue; PPP_SEEN.add(g.q); return [null, minus(g.q), g.s.map(minus), g.a ? { auto: g.a } : {}]; }
+    for (let t = 0; t < 20; t++) { const g = G[src](nc); if (!g || g.s.length > left || PPP_SEEN.has(g.q)) continue; PPP_SEEN.add(g.q); return [null, minus(g.q), g.s.map(minus).map(l => PROCESS.has(src) ? l.replace(/^M1 /, 'P1 ') : l), g.a ? { auto: g.a } : {}]; }
     return null;
   }
   /* "Is she correct?": one per paper, as on 30 of the 45 Edexcel papers (and 37 of 51 AQA ones). Turns a worked number question into a claim to check. */
@@ -321,7 +323,7 @@ const PPPR = (() => {
     const q = it.q, a = qX(q).auto; if (!a || a.kind !== 'num' || typeof a.v !== 'number' || it.m < 2) return false;
     const who = name(), right = Math.random() < .35, wrong = cl(a.v * pick([10, 0.1, 2])) === a.v ? a.v + 1 : cl(a.v * pick([10, 0.1, 2])), said = right ? a.v : wrong;
     const shown = (a.pre || '') + n(said) + (a.suf ? ' ' + a.suf : '');
-    const lines = q[2].slice(0, it.m - 1).concat(`A1 ${right ? 'Yes' : 'No'}, and the correct value ${a.show} stated ("${right ? 'Yes' : 'No'}" on its own, or a reason with no value, scores 0)`);
+    const lines = q[2].slice(0, it.m - 1).concat(`C1 for the conclusion "${right ? 'Yes' : 'No'}" supported by the correct value ${a.show} ("${right ? 'Yes' : 'No'}" on its own, or a reason with no value, scores 0)`); /* Edexcel: C1 for a conclusion supported by correct figures */
     it.q = [q[0], `${q[1]}\n\n${who} says the answer is ${shown}.\nIs ${who} correct? You must show how you decide.`, lines, { tid: qX(q).tid }];
     return true;
   }
