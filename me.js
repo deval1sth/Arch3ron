@@ -200,7 +200,7 @@ const ME = (() => {
     load(b) { D.avail[+b.dataset.w] = +b.dataset.v; err = ''; paint(); },
     photo() { root.querySelector('#su-file').click(); },
     finish() {
-      const me = { name: D.name.trim().slice(0, 24), av: D.av, year: D.year, subs: D.subs.map(s => ({ ...s })), mock: D.mock, exams: D.exams, avail: { ...D.avail }, ok: true };
+      const me = { mx: 1, name: D.name.trim().slice(0, 24), av: D.av, year: D.year, subs: D.subs.map(s => ({ ...s })), mock: D.mock, exams: D.exams, avail: { ...D.avail }, ok: true };
       apply(me, true); close();
       try { sessionStorage.setItem(WHO, active); } catch (e) {}
       location.reload();
@@ -300,11 +300,12 @@ const ME = (() => {
     if (!r || typeof r !== 'object' || !Array.isArray(r.subs)) return null;
     const av = r.av && r.av.k === 'p' && typeof r.av.d === 'string' && r.av.d.length < 200000 && /^data:image\/(jpeg|png|webp);base64,/.test(r.av.d) ? { k: 'p', d: r.av.d }
       : { k: 'a', i: Math.min(23, Math.max(0, Math.round(+(r.av && r.av.i) || 0))) };
-    const subs = r.subs.filter(s => s && byId[s.id]).slice(0, 20).map(s => ({ id: s.id, board: BOARDS.includes(s.board) ? s.board : defBoard(s.id), tier: byId[s.id].tier ? (s.tier === 'Foundation' ? 'Foundation' : 'Higher') : null,
+    const subs = r.subs.filter(s => s && byId[s.id]).slice(0, 20).map(s => ({ id: s.id, board: !r.mx && s.id === 'maths' && s.board === 'AQA' ? 'Edexcel' : BOARDS.includes(s.board) ? s.board : defBoard(s.id), tier: byId[s.id].tier ? (s.tier === 'Foundation' ? 'Foundation' : 'Higher') : null,
       cur: GR(s.cur), tgt: GR(s.tgt), texts: s.id === 'englit' ? (Array.isArray(s.texts) ? s.texts : []).filter(k => TEXTS.some(t => t[0] === k)) : undefined,
       relig: s.id === 're' ? (Array.isArray(s.relig) ? s.relig : []).filter(k => RELIG.some(t => t[0] === k)) : undefined }));
     const avail = {}; for (let w = 0; w < 7; w++) avail[w] = Math.min(3, Math.max(0, Math.round(+(r.avail && r.avail[w]) || 0)));
-    return { name: String(r.name || '').slice(0, 24), av, year: r.year === 10 ? 10 : 11, ok: !!r.ok, subs, mock: DAY.test(r.mock) ? r.mock : defaultsFor(11).mock, exams: DAY.test(r.exams) ? r.exams : defaultsFor(11).exams, avail };
+    /* mx: Maths moved to Edexcel once (Runo's board is Edexcel 1MA1, 13 Dec 2026); after that, a board picked in set-up stays */
+    return { mx: 1, name: String(r.name || '').slice(0, 24), av, year: r.year === 10 ? 10 : 11, ok: !!r.ok, subs, mock: DAY.test(r.mock) ? r.mock : defaultsFor(11).mock, exams: DAY.test(r.exams) ? r.exams : defaultsFor(11).exams, avail };
   }
 
   /* The person who used Archeron before profiles: a first guess at their set-up from what was typed on this device (subjects,
