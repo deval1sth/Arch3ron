@@ -779,20 +779,20 @@ function vFixAll() {
   const open = S.mistakes.filter(m => !m.fixed).sort((a, b) => a.redo < b.redo ? -1 : 1), M = DRAFT.mis;
   const ev = d => (S.days[d] && S.days[d].ev && S.days[d].ev.fix) || 0, wk = Array.from({ length: 7 }, (_, i) => ev(addDays(-i))).reduce((a, b) => a + b, 0);
   const all = Object.keys(S.days).reduce((a, d) => a + ev(d), 0) + S.fixedCount, log = arr(S.tc.fixlog).filter(e => Array.isArray(e) && LEARN.TOPIC[e[0]] && isKey(e[1])).slice(-6).reverse(); /* the log is synced and merged: trust nothing in it */
-  return h('div', { class: 'stack narrow' },
+  return h('div', { class: 'stack narrow w2' },
     subHero('Mocks', 'Fix', 'mocks', 'Everything you have got wrong, in one place. Each thing you fix is a mark you take back on the day.'),
     h('div', { class: 'tiles fix-tiles' }, /* progress that can never be lost, not counts of what is left */
       h('div', { class: 'tile' }, h('b', { 'data-count': wk }, String(wk)), h('span', null, 'fixed this week')),
       h('div', { class: 'tile' }, h('b', { 'data-count': all }, String(all)), h('span', null, 'fixed in total')),
       h('div', { class: 'tile' }, h('b', null, String(S.queue.filter(x => x.st === 3).length)), h('span', null, 'at Exam level'))),
-    S.queue.length ? fixTopics() : card('Topics to fix', null, h('p', { class: 'muted' }, 'Nothing to fix. Topics you lose marks on, in practice or on papers, land here by themselves.')),
-    log.length > 0 && card('Recently fixed', null, h('ul', { class: 'fx-log' }, log.map(([id, d]) => h('li', null, icon('check'), h('b', null, LEARN.name(id)), h('small', { class: 'muted' }, fmtDate(d)))))),
+    h('div', { class: 'twocol' }, h('div', { class: 'twocol-c' }, S.queue.length ? fixTopics() : card('Topics to fix', null, h('p', { class: 'muted' }, 'Nothing to fix. Topics you lose marks on, in practice or on papers, land here by themselves.'))),
+    h('div', { class: 'twocol-c' }, log.length > 0 && card('Recently fixed', null, h('ul', { class: 'fx-log' }, log.map(([id, d]) => h('li', null, icon('check'), h('b', null, LEARN.name(id)), h('small', { class: 'muted' }, fmtDate(d)))))),
     card('Mistakes to redo', h('span', { class: 'muted' }, 'ones you added'), open.length ? fixList(open) : h('p', { class: 'muted' }, 'Nothing waiting. After a paper or homework, add what tripped you up below.'),
       acc('fix-add', h('b', null, 'Add a mistake'), [
         h('div', { class: 'grid2' }, field('Subject', selectSubj('mis.subj', M.subj)), field('Topic', h('input', { 'data-draft': 'mis.topic', value: M.topic, placeholder: 'e.g. Ratio', maxlength: 80 }))),
         field('What went wrong', h('textarea', { rows: 2, 'data-draft': 'mis.note', value: M.note, placeholder: 'e.g. Shared in the wrong order', maxlength: 300 })),
         B('Add · redo in 3 days', 'addMis', 'primary wide')], { open: !open.length })),
-    lostCard());
+    lostCard())));
 }
 
 /* ---------- Stats tab: Overview, Readiness, Learned, This week, Papers ---------- */
@@ -1207,7 +1207,7 @@ function vPPP() {
   const papers = S.scores.filter(x => /^PPP /.test(x.paper)), corrections = S.queue.length, run = S.exam && S.exam.paper;
   const bySubj = {}; for (const p of papers) (bySubj[p.subj] = bySubj[p.subj] || []).push(pctOf(p));
   const T = PPP_SPEC[DRAFT.pppT] ? DRAFT.pppT : sessRank()[0], R = EXRES && EXRES.ppp ? EXRES : null;
-  return h('div', { class: 'stack narrow' },
+  return h('div', { class: 'stack narrow' + (R ? ' w2 w2n' : '') },
     subHero('Mocks', 'PPP mode', 'mocks', 'Pure past papers, done properly: sit a paper in the real exam format, mark it against the mark scheme, then correct every mistake before the next one.'),
     R && examReport(R), R && R.self && (R.self.total > 0 || Object.keys(R.self.why).length > 0) && selfCard(R.self),
     h('ol', { class: 'ppp-loop' },

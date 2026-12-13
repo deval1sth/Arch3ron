@@ -49,6 +49,21 @@ const fmtDate = k => { const d = parseKey(k); return d.getDate() + ' ' + MON[d.g
    cursor only when you tap it. Computers keep the cursor waiting in the answer box. (Runo on the iPad, 13 Dec 2026) */
 const typingBox = e => !!e && !!e.matches && e.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea');
 const kbFocusOk = e => !typingBox(e) || !(document.documentElement.classList.contains('ipad') || matchMedia('(pointer:coarse)').matches);
+/* iPad maths keypad: numbers, fractions, ratios, standard form and linear expressions are typed on keys under the question,
+   so the iPad keyboard never covers it. ABC brings the keyboard back until the app is closed; a hardware keyboard always types. */
+const KP_KINDS = new Set(['num', 'frac', 'ratio', 'sf', 'lin']);
+let KP_OFF = false;
+const kpOn = q => !!q && KP_KINDS.has(q.kind) && document.documentElement.classList.contains('ipad');
+const kpMode = (q, typed) => kpOn(q) && !KP_OFF ? 'none' : typed; /* inputmode: none hides the iPad keyboard, the box still takes a cursor */
+function keypad(q, t) {
+  if (!kpOn(q)) return null;
+  if (KP_OFF) return h('div', { class: 'row kp-back' }, B([icon('grid'), 'Keypad'], 'kp', 'link', { 'data-k': 'pad', 'data-t': t }));
+  const x = q.kind === 'frac' ? ['/', ''] : q.kind === 'ratio' ? [':', ''] : q.kind === 'sf' ? [['×10ⁿ', ' x 10^'], ''] : q.kind === 'lin' ? [q.v || 'x', '+'] : ['', ''];
+  const keys = ['7', '8', '9', ['⌫', 'bs', 'Delete'], '4', '5', '6', ['−', '-', 'Minus'], '1', '2', '3', x[0], '0', '.', x[1], ['ABC', 'abc', 'Use the keyboard']];
+  return h('div', { class: 'kp', role: 'group', 'aria-label': 'Keypad' }, keys.map(k => { const [l, v, a] = Array.isArray(k) ? k : [k, k];
+    return l ? B(l, 'kp', 'kp-k' + (v === 'bs' || v === 'abc' ? ' kp-f' : /^[0-9.]$/.test(v) ? '' : ' kp-x'), { 'data-k': v, 'data-t': t, 'aria-label': a || l }) : h('span', { class: 'kp-gap' }); }));
+}
+document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('.kp')) e.preventDefault(); }); /* a key tap keeps the cursor where it is */
 const isKey = k => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k) && !isNaN(parseKey(k));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const pctOf = s => Math.round(s.score / s.max * 100);
@@ -1112,7 +1127,7 @@ function drillPanel() {
       h('span', { class: 'opt-k' }, 'ABCD'[i]), h('span', null, o))))
     : h('div', { class: 'answer' },
       q.pre && h('span', { class: 'adorn' }, q.pre),
-      h('input', { id: 'ans', 'data-draft': 'dr', 'data-enter': '1', value: DRAFT.dr, disabled: st !== 'ask', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', inputmode: q.kind === 'num' ? 'decimal' : 'text', enterkeyhint: 'done', 'aria-label': 'Your answer', placeholder: q.kind === 'coef' ? q.co.map(() => '1').join(' ') : null }),
+      h('input', { id: 'ans', 'data-draft': 'dr', 'data-enter': '1', value: DRAFT.dr, disabled: st !== 'ask', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', inputmode: kpMode(q, q.kind === 'num' ? 'decimal' : 'text'), enterkeyhint: 'done', 'aria-label': 'Your answer', placeholder: q.kind === 'coef' ? q.co.map(() => '1').join(' ') : null }),
       q.suf && h('span', { class: 'adorn' }, q.suf));
   return h('section', { class: 'card qcard ' + st },
     h('div', { class: 'drill-meta' }, h('span', { class: 'pill' }, q.sub || LEARN.name(q.id)), fixLv(q.id) ? h('span', { class: 'pill lvl', title: 'Fix queue: Warm-up, Standard, then Exam. 2 right in a row moves you up' }, 'Fix · ' + FIX_ST[fixLv(q.id) - 1]) : LEARN.LEVELLED.has(q.id) && h('span', { class: 'pill lvl', title: 'Questions get harder as you get them right' }, 'Level ' + levelOf(q.id)), h('span', null, q.back && st === 'ask' ? 'Back again: one to fix' : DR.run >= 3 ? `${DR.run} in a row` : DR.ok ? `${DR.ok} right` : 'Take your time')),
@@ -1120,6 +1135,7 @@ function drillPanel() {
     DEMO.picOf(q) && h('div', { class: 'qpic-w' }, PIC.el(DEMO.picOf(q))),
     def && st !== 'ask' && DRAFT.dr.trim() && h('p', { class: 'yours' }, h('b', null, 'You wrote: '), DRAFT.dr.trim()),
     answerBox,
+    st === 'ask' && !mcq && !def && keypad(q, 'ans'),
     st === 'ask' && !mcq && q.hint && h('p', { class: 'muted xs' }, q.hint),
     st === 'mark' ? h('div', { class: 'fb mark' },
         h('p', { class: 'fb-h' }, 'Mark it like an examiner'),
@@ -1283,7 +1299,7 @@ function vExam() {
   for (const sc of S.scores) for (const t of sc.tp) { const k = sc.subj + '|' + t.topic; const o = tops[k] = tops[k] || { subj: sc.subj, topic: t.topic, got: 0, max: 0 }; o.got += t.got; o.max += t.max; }
   const topics = Object.values(tops).sort((a, b) => a.got / a.max - b.got / b.max);
   const shown = EXAMS.filter(paperFits).sort((a, b) => !!b.tier - !!a.tier), groups = [...new Set(EXAMS.map(groupOf))].filter(g => shown.some(p => groupOf(p) === g)); /* full papers before 6-mark sets */
-  return h('div', { class: 'stack narrow' },
+  return h('div', { class: 'stack narrow' + (EXRES ? ' w2 w2n' : '') },
     subHero('Mocks', 'Exam practice', 'mocks', 'Write your answer, then mark it against the mark scheme like an examiner. Scores go into Past papers, by paper and by topic.'),
     EXRES && examReport(EXRES),
     run && card('In progress', null, h('p', null, h('b', null, run.name), h('small', { class: 'muted' }, ` · question ${S.exam.i + 1} of ${run.qs.length}`)),
@@ -1356,8 +1372,8 @@ function vExamQ() {
         x.same ? h('p', { class: 'muted' }, 'Nothing to write here: this is marked on your answer to the question before.')
           : a && a.kind === 'mcq' ? [h('p', { class: 'muted xs' }, 'Tick one box.'), h('div', { class: 'mcq' }, a.options.map((o, k) => h('button', { type: 'button', class: 'opt' + (E.ans[i] === String(k) ? ' picked' : ''), 'data-act': 'exPick', 'data-o': k, disabled: mockOver(), 'aria-pressed': String(E.ans[i] === String(k)) }, h('span', { class: 'opt-k' }, 'ABCD'[k]), h('span', null, o))))]
           : opts.length ? [h('p', { class: 'muted xs' }, 'Tick one box.'), h('div', { class: 'mcq' }, opts.map(l => h('button', { type: 'button', class: 'opt' + (E.ans[i] === l[0] ? ' picked' : ''), 'data-act': 'exPick', 'data-v': l[0], disabled: mockOver(), 'aria-pressed': String(E.ans[i] === l[0]) }, h('span', { class: 'opt-k' }, l[0]), h('span', null, l.slice(3).trim()))))]
-          : a ? h('div', { class: 'answer' }, a.pre && h('span', { class: 'adorn' }, a.pre),
-            h('input', { id: 'exans', 'data-draft': 'ex', value: DRAFT.ex || '', disabled: mockOver(), maxlength: 60, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', inputmode: a.kind === 'num' ? 'decimal' : 'text', placeholder: 'Answer', 'aria-label': 'Your answer' }), a.suf && h('span', { class: 'adorn' }, a.suf))
+          : a ? [h('div', { class: 'answer' }, a.pre && h('span', { class: 'adorn' }, a.pre),
+            h('input', { id: 'exans', 'data-draft': 'ex', value: DRAFT.ex || '', disabled: mockOver(), maxlength: 60, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', inputmode: kpMode(a, a.kind === 'num' ? 'decimal' : 'text'), placeholder: 'Answer', 'aria-label': 'Your answer' }), a.suf && h('span', { class: 'adorn' }, a.suf)), !mockOver() && keypad(a, 'exans')]
           : h('textarea', { id: 'exans', class: m >= 9 ? 'long' : '', rows: Math.min(14, 2 + m), 'data-draft': 'ex', value: DRAFT.ex || '', disabled: mockOver(), maxlength: 12000, placeholder: m >= 20 ? 'Write your answer here, or on paper and paste in a summary' : 'Write your answer and working, as you would on the paper', 'aria-label': 'Your answer' }),
         a && a.hint && h('p', { class: 'muted xs' }, a.hint),
         h('div', { class: 'row' }, i > 0 && B('Back', 'exGo', 'ghost', { 'data-i': i - 1 }), last ? B([icon('check'), 'Pens down: mark it'], 'exPppMark', 'primary grow') : B('Next', 'exGo', 'primary grow', { 'data-i': i + 1 }))]
@@ -1510,8 +1526,9 @@ function vMPaper() {
       h('p', { class: 'qtext' }, q.q),
       q.kind === 'mcq' ? h('div', { class: 'mcq' }, q.options.map((o, k) => h('button', { type: 'button', class: 'opt' + (M.ans[i] === String(k) ? ' picked' : ''), 'data-act': 'mpPick', 'data-o': k, 'aria-pressed': String(M.ans[i] === String(k)) }, h('span', { class: 'opt-k' }, String(k + 1)), h('span', null, o)))) :
       h('div', { class: 'answer' }, q.pre && h('span', { class: 'adorn' }, q.pre),
-        h('input', { id: 'mpans', 'data-draft': 'mp', value: DRAFT.mp || '', maxlength: 40, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', inputmode: q.kind === 'num' ? 'decimal' : 'text', enterkeyhint: last ? 'done' : 'next', 'aria-label': 'Your answer' }),
+        h('input', { id: 'mpans', 'data-draft': 'mp', value: DRAFT.mp || '', maxlength: 40, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', inputmode: kpMode(q, q.kind === 'num' ? 'decimal' : 'text'), enterkeyhint: last ? 'done' : 'next', 'aria-label': 'Your answer' }),
         q.suf && h('span', { class: 'adorn' }, q.suf)),
+      q.kind !== 'mcq' && keypad(q, 'mpans'),
       q.hint && h('p', { class: 'muted xs' }, q.hint),
       h('div', { class: 'row' }, i > 0 && B('Back', 'mpGo', 'ghost', { 'data-i': i - 1 }), last ? B('Finish and mark', 'mpFinish', 'primary grow') : B('Next', 'mpGo', 'primary grow', { 'data-i': i + 1 }))),
     h('p', { class: 'muted xs center' }, `${M.ans.filter(Boolean).length} of ${M.qs.length} answered. Your place is saved if you leave.`),
@@ -1519,7 +1536,7 @@ function vMPaper() {
 }
 function mpResults() {
   const R = MPRES;
-  return h('div', { class: 'stack narrow' },
+  return h('div', { class: 'stack narrow w2 w2n' },
     subHero(TRACK_NAME(R.track || 'maths'), 'Generated paper marked', 'exam', null, 'Exam practice'),
     R.self && selfCard(R.self),
     card(null, null, h('p', { class: 'big-score' }, `${R.score} / ${R.rows.length}`, h('small', null, ` · ${Math.round(R.score / R.rows.length * 100)}% · about a grade ${gradeFor(trackSubj(R.track || 'maths'), Math.round(R.score / R.rows.length * 100))}`)),
@@ -2024,6 +2041,16 @@ const ACT = {
     if (full) { xp(20); S.stat.sessions++; toast('Session complete', 'big'); }
     else if (wasFull && !a[j]) { xp(-20); S.stat.sessions = Math.max(0, S.stat.sessions - 1); } /* untick, retick: the completion counts once */
     save(); render({ pulse: `.dot[data-sid="${CSS.escape(s.id)}"][data-j="${j}"]`, burst: a[j] ? (full ? 70 : 24) : 0 });
+  },
+  kp(el) {
+    const t = el.dataset.t, k = el.dataset.k, f = $('#' + t);
+    if (k === 'abc' || k === 'pad') { KP_OFF = k === 'abc'; render(); const g = $('#' + t); if (g && k === 'abc') g.focus(); return; } /* focus inside the tap, so iPadOS opens the keyboard */
+    if (!f || f.disabled) return;
+    const v = f.value, on = f === document.activeElement, a = on ? f.selectionStart : v.length, b = on ? f.selectionEnd : v.length;
+    const nv = k === 'bs' ? (a !== b ? v.slice(0, a) + v.slice(b) : v.slice(0, Math.max(0, a - 1)) + v.slice(b)) : v.slice(0, a) + k + v.slice(b);
+    if (nv.length > (f.maxLength > 0 ? f.maxLength : 60)) return;
+    const pos = k === 'bs' ? (a !== b ? a : Math.max(0, a - 1)) : a + k.length;
+    f.value = nv; f.dispatchEvent(new Event('input', { bubbles: true })); if (on) f.setSelectionRange(pos, pos); /* the input listener keeps DRAFT and the paper's answer in step */
   },
   tgl() {
     if (T.run) { if (T.mode === 'focus') accountFocusTime(Date.now(), true); T.left = Math.max(0, (T.end - Date.now()) / 1000); T.run = false; T.focusSavedAt = 0; }

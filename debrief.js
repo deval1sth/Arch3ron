@@ -255,14 +255,14 @@ function dbView(sc) {
     tiles,
     h('div', { class: 'db-in', style: st() }, h('p', { class: 'fb-h db-sh' }, 'Topics', h('span', { class: 'muted xs' }, 'weakest first · arrows compare with your earlier papers')), tlist),
     more.length > 0 && h('div', { class: 'db-more db-in', style: st() }, more));
-  return [main, nums];
+  return h('div', { class: 'twocol' }, h('div', { class: 'twocol-c' }, main), h('div', { class: 'twocol-c' }, nums)); /* side by side on a wide screen */
 }
 
 function vDebrief() {
   const sc = S.scores.find(x => x.id === DB_SEL);
   if (!sc) return h('div', { class: 'stack narrow' }, subHero('Past papers', 'Debrief', 'papers', null, 'Past papers'), card(null, null, h('p', { class: 'muted' }, 'That paper is no longer saved.')));
   const pc = pctOf(sc), g = gradeFor(sc.subj, pc), aim = aimOf(sc.subj);
-  return h('div', { class: 'stack narrow' }, subHero(fmtDate(sc.date), 'Debrief', 'papers', null, 'Past papers'),
+  return h('div', { class: 'stack narrow w2' }, subHero(fmtDate(sc.date), 'Debrief', 'papers', null, 'Past papers'),
     h('section', { class: 'card report' }, h('div', { class: 'rp-top' }, medal(g, typeof g === 'number' && g >= aim ? 'won big' : 'big'),
       h('div', { class: 'grow' }, h('p', { class: 'eyebrow' }, sc.subj), h('h2', null, `${sc.score} / ${sc.max} · ${pc}%`), h('p', { class: 'muted xs' }, sc.paper))), ladder(sc.subj, pc, aim)),
     dbView(sc));

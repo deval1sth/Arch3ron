@@ -1573,3 +1573,21 @@ html.rm .db *,html.rm .db *::before{animation:none!important}
 @keyframes flIn{from{opacity:.2;transform:scaleX(.6);transform-origin:0 50%}}
 html.rm .fx-in,html.rm .fx-in *{animation:none!important}
 .fx-method{margin:0;padding:8px 11px;border-left:3px solid var(--ember);border-radius:0 10px 10px 0;background:rgba(var(--em-rgb),.07);font-size:13.5px;line-height:1.45}.fx-method b{color:var(--ember)}
+
+/* ---------- iPad maths keypad (app.js keypad): under the answer box, instead of the iPad keyboard ---------- */
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:420px;margin:12px 0 4px}
+.kp-k{min-height:52px;padding:0;border-radius:14px;border:1px solid var(--line2);background:var(--card);color:var(--hi);font:700 22px/1 var(--font);font-variant-numeric:tabular-nums;box-shadow:0 1px 0 var(--line);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.kp-k:active{transform:scale(.95);background:var(--y-soft)}
+.kp-x{background:var(--y-soft);color:var(--y3);font-size:19px}
+.kp-f{background:rgba(var(--fg-rgb),.06);color:var(--m);font-size:17px}
+.kp-gap{min-height:52px}
+.kp-back{margin:6px 0 0}
+/* two columns on a wide screen (iPad landscape, computers): the debrief beside its numbers, your topics beside your fixes.
+   w2n: on a page that only gains a debrief, the rest stays at reading width */
+.twocol,.twocol-c{display:contents}
+@media (min-width:1100px),(min-width:1000px) and (pointer:coarse){
+  .stack.narrow.w2{max-width:1120px}
+  .w2n>:not(.twocol){width:100%;max-width:680px;margin-inline:auto}
+  .twocol{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--gap);align-items:start}
+  .twocol-c{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
+}
