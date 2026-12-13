@@ -1,5 +1,6 @@
 /* Archeron · real-paper PPP Maths (11.11.0, Runo's request: "exactly like real").
-   AQA 8300 Foundation practice papers whose marks per question type match the 51 real papers (2017 June to 2025 November + Specimen,
+   Foundation practice papers whose marks per question type match 51 real AQA 8300 papers. Runo's board is Edexcel 1MA1 (found 13 Dec 2026):
+   same content and format (3 x 80 marks, Paper 1 non-calculator), so the AQA mix is kept until it is re-rated from Edexcel papers. The 51 papers (2017 June to 2025 November + Specimen,
    catalogued 29 Nov 2026 in 4rcher0n/maths-patterns-work/types.json). Paper 1 uses the non-calculator rates, Papers 2 and 3 the calculator
    rates. No personal weighting: the fix queue and drills train weak spots; these papers rehearse the real mix, order and mark sizes.
    Exam-style generators here are paper-only (not Learn topics). Mark schemes are written AQA-style, one tick per mark (M1 / A1 / B1),

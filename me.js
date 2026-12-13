@@ -33,7 +33,7 @@ const ME = (() => {
   ].map(([group, id, name, tracks, grade, f]) => ({ group, id, name, tracks, grade, ...f }));
   const byId = Object.fromEntries(CAT.map(c => [c.id, c]));
   const BOARDS = ['AQA', 'Edexcel', 'OCR', 'WJEC Eduqas', 'CCEA'];
-  const defBoard = id => ['combined', 'biology', 'chemistry', 'physics', 'englit', 'englang'].includes(id) ? 'Edexcel' : 'AQA'; /* the board Archeron's questions are written for */
+  const defBoard = id => ['maths', 'combined', 'biology', 'chemistry', 'physics', 'englit', 'englang'].includes(id) ? 'Edexcel' : 'AQA'; /* the board Archeron's questions are written for */
   /* set texts and religions the banks cover, by the topic-id fragments that belong to them */
   const TEXTS = [['mac', 'Macbeth', 'Shakespeare'], ['acc', 'A Christmas Carol', '19th-century novel'], ['je', "Journey's End", 'Modern text'], ['poe', 'Conflict poetry', 'Poetry anthology']];
   const NOT_YET = { Shakespeare: 'Romeo and Juliet, The Tempest, Much Ado…', '19th-century novel': 'Jekyll and Hyde, Frankenstein…', 'Modern text': 'An Inspector Calls, Blood Brothers…', 'Poetry anthology': 'Relationships, Time and Place, Belonging…' };
@@ -240,7 +240,7 @@ const ME = (() => {
         ${groups.map(g => { const list = CAT.filter(c => c.group === g && (!q || c.name.toLowerCase().includes(q))); return list.length ? `<p class="su-g">${g}</p><div class="su-list">${list.map(c => { const on = !!sub(c.id);
           return `<button type="button" class="su-sub${on ? ' on' : ''}" data-su="subj" data-id="${c.id}" aria-pressed="${on}"><span>${esc(c.name)}</span>${ready(c)}<span class="su-pm" aria-hidden="true">${on ? '✓' : '+'}</span></button>`; }).join('')}</div>` : ''; }).join('')}
         <p class="muted xs">${D.subs.length} picked. Combined Science or separate sciences, not both.</p>`; }
-    if (step === 3) return `<h1>Boards and tiers</h1><p class="muted">Questions in Archeron are written for AQA, and Combined Science for Edexcel. Most of the content overlaps with other boards, but the question styles will not always match your papers.</p>
+    if (step === 3) return `<h1>Boards and tiers</h1><p class="muted">Questions in Archeron are written for Edexcel in Maths, Combined Science and English, and for AQA in the other subjects. Most of the content overlaps with other boards, but the question styles will not always match your papers.</p>
       ${D.subs.map(s => { const c = byId[s.id]; return `<div class="su-card"><b>${esc(c.name)}</b>
         <div class="chips">${BOARDS.map(b => chipB(b, s.board === b, 'board', `data-id="${s.id}" data-v="${b}"`)).join('')}</div>
         ${c.tier ? `<div class="chips">${['Foundation', 'Higher'].map(t => chipB(t, s.tier === t, 'tier', `data-id="${s.id}" data-v="${t}"`)).join('')}</div>${s.tier === 'Higher' && c.tracks.length ? (s.id === 'maths' ? '<p class="muted xs">You also get the Higher-only topics: the quadratic formula, completing the square, the sine and cosine rules, functions, surds and more, plus Higher practice papers.</p>' : '<p class="muted xs">You get Higher practice papers. The quick-fire questions are the ones both tiers share.</p>') : ''}` : ''}

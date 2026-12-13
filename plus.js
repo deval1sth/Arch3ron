@@ -3,12 +3,13 @@
 'use strict';
 
 /* ---------- Grade boundaries ---------- */
-/* Rough boundaries as % of total marks, best grade first: AQA, except Science, which is Edexcel. shortcut: one table per tier from recent years; boundaries move every year. */
+/* Rough boundaries as % of total marks, best grade first: Edexcel for Maths and Science, AQA for the rest. shortcut: one table per tier from recent years; boundaries move every year. */
 const BOUNDS = {
-  maths: [[5, 73], [4, 55], [3, 38], [2, 24], [1, 11]], /* Foundation Maths, capped at 5 */
+  maths: [[5, 74], [4, 61], [3, 45], [2, 28], [1, 12]], /* Edexcel 1MA1 Foundation, capped at 5: mean of June 2026 (181 151 110 69 29) and Nov 2025 (174 143 105 67 29), out of 240 */
+  mathsH: [[9, 87], [8, 75], [7, 62], [6, 49], [5, 35], [4, 21], [3, 14]], /* Edexcel 1MA1 Higher: mean of June 2026 (208 177 146 114 82 50 34) and Nov 2025 (211 182 153 119 85 51 34), out of 240 */
   sci: [[5, 61], [4, 51], [3, 37], [2, 24], [1, 11]], /* Edexcel Combined Science 1SC0 Foundation, per grade (5-5, 4-4 ...): mean of June 2024, 2025 and 2026, out of 360 */
   open: [[9, 80], [8, 72], [7, 63], [6, 55], [5, 47], [4, 38], [3, 28], [2, 18], [1, 9]] };
-const boundsOf = subj => subj === 'Maths' ? BOUNDS.maths : subj === 'Science' ? BOUNDS.sci : BOUNDS.open;
+const boundsOf = subj => subj === 'Maths' ? (tierFor('Maths') === 'H' ? BOUNDS.mathsH : BOUNDS.maths) : subj === 'Science' ? BOUNDS.sci : BOUNDS.open;
 const gradeFor = (subj, pc) => (boundsOf(subj).find(([, p]) => pc >= p) || ['U'])[0];
 const boundFor = (subj, g) => { const b = boundsOf(subj), x = b.find(([gg]) => gg <= g); return x ? x[1] : b[0][1]; };
 function predict(subj) {
@@ -51,7 +52,7 @@ function predictCard() {
         p.n < 3 ? ` Based on ${p.n} paper${p.n > 1 ? 's' : ''}; ${3 - p.n} more makes it reliable.` : ''))),
     none.length > 0 && h('div', { class: 'pr-none' }, h('p', { class: 'muted xs' }, have.length ? 'Not tested yet. Tap one to sit a timed mock:' : 'Tap a subject to sit your first timed mock:'),
       h('div', { class: 'chips' }, none.map(r => EXAMS.some(e => e.subj === r.s) && chip([icon('flame'), r.s], false, 'mockGo', { 'data-subj': r.s })))),
-    h('p', { class: 'muted xs' }, 'A rough guide: it uses recent grade boundaries (Edexcel for Science, AQA-style for the rest), which change every year. Maths and Science are Foundation tier, so 5 is the top grade.'));
+    h('p', { class: 'muted xs' }, 'A rough guide: it uses recent grade boundaries (Edexcel for Maths and Science, AQA for the rest), which change every year. On Foundation tier, 5 is the top grade.'));
 }
 
 /* ---------- Mock hall: timed papers under exam conditions ---------- */
@@ -807,7 +808,7 @@ const planView = withTabs([['today', 'Today'], ['plan', 'Your week']], 'Plan');
 const CLAUDE_URL = 'https://claude.ai/new';
 function fbPrompt(c) {
   const lv = c.levels && c.levels.length ? c.levels.map(([lo, hi, d], i) => `- Level ${c.levels.length - i} (${lo === hi ? lo : `${lo}-${hi}`} marks): ${d}`).join('\n') : '';
-  return [`You are an experienced ${/Science|Biology|Chemistry|Physics|English/.test(c.subj || '') ? 'Pearson Edexcel' : 'AQA'} GCSE ${c.subj} examiner. Mark my answer${c.max ? ` out of ${c.max}` : ''} the way a real examiner would.`,
+  return [`You are an experienced ${/Maths|Science|Biology|Chemistry|Physics|English/.test(c.subj || '') ? 'Pearson Edexcel' : 'AQA'} GCSE ${c.subj} examiner. Mark my answer${c.max ? ` out of ${c.max}` : ''} the way a real examiner would.`,
     `\nQuestion:\n${c.question.trim()}`,
     c.source && `\nSource / extract the question is about:\n${c.source.trim()}`,
     lv && `\nMark scheme levels (a summary of how the bands read):\n${lv}`,
@@ -924,11 +925,11 @@ document.addEventListener('submit', e => {
 PLUSACT.labLock = () => { try { localStorage.removeItem('archeron-lab'); } catch (e) {} go('tools'); };
 
 /* ---------- PPP mode: the paper → mark → correct loop. Papers follow the real format: the same marks, time and number of questions
-   (AQA, except Combined Science, which is Edexcel 1SC0 Foundation: six papers of 60 marks in 1 hour 10 minutes, each on a fixed set of spec topics).
+   (Maths: Edexcel 1MA1, three papers of 80 marks in 1 hour 30 minutes, Paper 1 non-calculator; geography, business and RE: AQA; Combined Science: Edexcel 1SC0 Foundation: six papers of 60 marks in 1 hour 10 minutes, each on a fixed set of spec topics).
    Short parts are fresh every paper (generated, or unused bank questions); longer written parts come from the practice papers, unused ones first. ---------- */
 const PPP_IDS = s => s.split(' ');
 const PPP_SCIENCE = new Set(['biology', 'chemistry', 'physics']);
-const pppBoard = track => PPP_SCIENCE.has(track) || track === 'englit' || track === 'englang' ? 'Edexcel' : 'AQA';
+const pppBoard = track => PPP_SCIENCE.has(track) || track === 'maths' || track === 'englit' || track === 'englang' ? 'Edexcel' : 'AQA';
 /* Edexcel topic names, as the written questions are labelled. Topic 1 (key concepts) is on both papers of each science. */
 const EDX = {
   b: ['Key concepts in biology', 'Cells and control', 'Genetics', 'Natural selection and genetic modification', 'Health, disease and medicines',
@@ -978,6 +979,7 @@ const PPP_SPEC = {
       ['Section C: case study (Pedal & Pour)', 36, ['bs1'], null, PPP_IDS('bs-marketing bs-finance bz-breakeven bz-arr q2-bs-marketing q3-bs-scenarios'), 1]] }]
 };
 const PPP_NOTE = {
+  maths: 'Same length, marks, time and calculator rules as the real Edexcel papers. The mix of question types comes from 51 real AQA papers, which test the same Foundation content. In the 2027 exams Pearson gives you a formulae sheet.',
   englang: 'Same format as the real Edexcel paper. Each paper has three sets of sources that come round in turn, the one you have gone longest without first. Most are real extracts (Collins, Brontë, Scott, Jack London); the rest were written for Archeron.',
   englit: 'Same format as the real papers, with new essay questions each time. Extract questions name the passage: read it in your own copy first.',
   re: 'The 1-mark questions are new each time. The longer questions repeat once you have done them, like redoing a past paper.',
@@ -1096,7 +1098,7 @@ function pppBuild(track, k) {
       return !wt || wt.includes(l) || l === 'Core practicals' ? l : (sp.clus && sp.clus[id]) || wt[0]; }; /* a bank topic that spans both papers takes a topic of this paper */
     const noCalc = /^Non-calculator/.test(sp.t), ids = (bank || topicsFor(track).filter(id => LEARN.TOPIC[id].type === 'calc')).filter(id => LEARN.TOPIC[id] && usable(id) && !(noCalc && NEEDS_CALC.test(LEARN.name(id))));
     PPP_CAP = Math.max(6, Math.round(2 * left / Math.max(1, new Set(ids.map(id => pppFam(track, id))).size)));
-    /* Maths: Foundation from the 51 real AQA papers (11.11.0); Higher weighted to the AQA Higher specification (11.14.0) */
+    /* Maths: Foundation mix from the 51 real AQA papers (11.11.0; Runo is Edexcel 1MA1, same content and format, from 13 Dec 2026); Higher weighted to the AQA Higher specification (11.14.0) */
     if (track === 'maths' && typeof PPPR !== 'undefined') { items.push(...PPPR.fill(left, noCalc, items, used, sp.minM || 0, tierFor('Maths') === 'H')); left = 0; }
     /* Science: Edexcel topic marks and question kinds from real Foundation papers (11.11.2); Higher adds the HT-only content (11.14.1) */
     if (PPP_SCIENCE.has(track) && typeof PPPR !== 'undefined') { items.push(...PPPR.fillPhys(k, left, items, used, track, tierFor(trackSubj(track)) === 'H')); left = 0; }

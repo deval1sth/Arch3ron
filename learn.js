@@ -20,7 +20,7 @@ const LEARN = (() => {
   const fracD = d => { let k; do k = ri(1, d - 1); while (gcd(k, d) !== 1); return [k, d]; }, fracR = (lo, hi) => fracD(ri(lo, hi));
   const byL = (lvl, a, b, c) => lvl === 1 ? a : lvl === 3 ? c : b; /* level 1 easier, 2 (the default) as always, 3 harder */
 
-  /* ---------- Maths: AQA Foundation, weighted to what secures a grade 4 ---------- */
+  /* ---------- Maths: Foundation (Runo sits Edexcel 1MA1; content matches AQA 8300), weighted to what secures a grade 4 ---------- */
   const M = {};
   const T = (id, name, gen) => { M[id] = { name, gen }; };
   const work = (expr, v, steps, dm) => ({ q: `Work out ${expr}`, kind: 'num', v, show: n(v), steps, dm });

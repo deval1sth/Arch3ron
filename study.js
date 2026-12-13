@@ -1,4 +1,4 @@
-/* Archeron · Study: in-depth guides to the hard topics. Written for AQA GCSE (Maths 8300 Foundation; English Language 8700,
+/* Archeron · Study: in-depth guides to the hard topics. Written for GCSE (Maths: Edexcel 1MA1 Foundation; English Language 8700,
    Literature 8702; Geography, Business, RE Spec A) and Edexcel Combined Science 1SC0 at Foundation (core practicals, g = 10 N/kg).
    Markup: "## Heading", "- bullet", "> worked example line", "! common mistake", "* exam tip",
    "? question | answer" (quick check), anything else is a paragraph.
