@@ -45,6 +45,10 @@ const addDays = (n, from) => { const d = from ? parseKey(from) : new Date(); d.s
    saved since 25 Oct 2026 still means the same day. */
 const dayNum = k => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5 + 1; };
 const fmtDate = k => { const d = parseKey(k); return d.getDate() + ' ' + MON[d.getMonth()]; };
+/* touch screens (iPad, phones): focusing a text box opens the on-screen keyboard over the question, so there a box gets the
+   cursor only when you tap it. Computers keep the cursor waiting in the answer box. (Runo on the iPad, 13 Dec 2026) */
+const typingBox = e => !!e && !!e.matches && e.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea');
+const kbFocusOk = e => !typingBox(e) || !(document.documentElement.classList.contains('ipad') || matchMedia('(pointer:coarse)').matches);
 const isKey = k => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k) && !isNaN(parseKey(k));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const pctOf = s => Math.round(s.score / s.max * 100);
@@ -1932,7 +1936,7 @@ function render(o = {}) {
   if (TAB === 'papers') drawChart();
   paintTimer();
   if (fk) { const e = view.querySelector(fk); if (e && !e.disabled) e.focus({ preventScroll: true }); }
-  if (o.focus) { const e = view.querySelector(o.focus); if (e) { e.focus({ preventScroll: true }); revealAboveNav(e); } }
+  if (o.focus) { const e = view.querySelector(o.focus); if (e && kbFocusOk(e)) { e.focus({ preventScroll: true }); revealAboveNav(e); } }
   if (o.pulse) { const e = view.querySelector(o.pulse); if (e) { e.classList.add('pop'); if (o.burst) FXS.burst(e, o.burst); } }
   if (o.recheck) { const e = view.querySelector(o.recheck); if (e) { const on = e.classList.contains('d'); e.classList.toggle('d', !on); void e.offsetWidth; e.classList.toggle('d', on); } }
   if (o.enter) {
@@ -1964,7 +1968,7 @@ function go(t, focusSel) {
   const swap = () => { SCROLLS[from] = fromY; TAB = t; if (t === 'plan') PD = new Date().getDay(); CHOOSE = false; render({ enter: true }); scrollTo(0, back ? SCROLLS[t] || 0 : 0); };
   if (HAS_VT && t !== TAB) { document.documentElement.dataset.dir = dir; document.startViewTransition(swap).ready.catch(() => {}); } /* a quick second tap skips the first slide: that is fine */
   else swap();
-  setTimeout(() => { const f = focusSel && $(focusSel); (f || $('#view')).focus({ preventScroll: true }); }, HAS_VT ? 60 : 0);
+  setTimeout(() => { const f = focusSel && $(focusSel); (f && kbFocusOk(f) ? f : $('#view')).focus({ preventScroll: true }); }, HAS_VT ? 60 : 0);
 }
 
 /* two taps instead of the browser's confirm box: browsers can switch that box off for a site ("prevent this page from
@@ -2027,7 +2031,7 @@ const ACT = {
     saveT(); render();
     /* on a short window the first question can sit below the fold: bring it up instead of the top of the page */
     const qc = T.run && T.mode === 'focus' && $('#view .qcard');
-    if (qc && qc.getBoundingClientRect().bottom > innerHeight) { qc.scrollIntoView({ block: 'center', behavior: REDUCED ? 'auto' : 'smooth' }); $('#view .qcard ' + drFocusSel())?.focus({ preventScroll: true }); }
+    if (qc && qc.getBoundingClientRect().bottom > innerHeight) { qc.scrollIntoView({ block: 'center', behavior: REDUCED ? 'auto' : 'smooth' }); const f = $('#view .qcard ' + drFocusSel()); if (f && kbFocusOk(f)) f.focus({ preventScroll: true }); }
     else scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
   },
   rst() { if (T.mode === 'focus' && T.run && !sure('End this set early? It will not count as a set.')) return; if (T.run && T.mode === 'focus') accountFocusTime(Date.now(), true); T.run = false; T.focusSavedAt = 0; T.mode = 'focus'; T.len = 0; T.rescue = false; T.swap = null; T.left = tTotal(); T.sid = null; saveT(); render(); },
@@ -2386,6 +2390,9 @@ window.ARCHERON_OK = true;
 if (window.visualViewport) visualViewport.addEventListener('resize', () => {
   const f = document.activeElement;
   if (!f || !f.matches || !f.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select')) return;
-  const r = f.getBoundingClientRect();
-  if (r.bottom > visualViewport.height - 8 || r.top < 0) f.scrollIntoView({ block: 'center', behavior: 'auto' });
+  const r = f.getBoundingClientRect(), vv = visualViewport, top = vv.offsetTop, hdr = $('body>header');
+  /* an answer box: show the question with it, from the top of its card, when both fit above the keyboard */
+  const c = f.closest('.qcard'), cr = c && c.getBoundingClientRect(), hb = hdr ? Math.max(0, hdr.getBoundingClientRect().bottom - top) : 0;
+  if (cr && r.bottom - cr.top <= vv.height - hb - 16) { if (cr.top < top + hb + 8 || r.bottom > top + vv.height - 8) scrollBy(0, cr.top - (top + hb + 8)); return; }
+  if (r.bottom > top + vv.height - 8 || r.top < top) f.scrollIntoView({ block: 'center', behavior: 'auto' });
 });

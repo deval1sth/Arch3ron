@@ -436,7 +436,7 @@ function notesOpen(el) {
       h('p', { class: 'lede' }, g.lead), h('article', { class: 'guide-body' }, guideBody(g.body))));
   document.body.append(box); box.querySelector('#nt-x').focus({ preventScroll: true });
 }
-const notesClose = () => { document.getElementById('notes')?.remove(); const a = $('#ans'); if (a && DR && DR.state === 'ask') a.focus({ preventScroll: true }); };
+const notesClose = () => { document.getElementById('notes')?.remove(); const a = $('#ans'); if (a && DR && DR.state === 'ask' && kbFocusOk(a)) a.focus({ preventScroll: true }); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('notes')) { e.preventDefault(); e.stopImmediatePropagation(); notesClose(); } }, true);
 
 /* ---------- the question card, with the extras added in ---------- */
