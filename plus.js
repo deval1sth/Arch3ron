@@ -1435,7 +1435,7 @@ function figSVG(f) {
   const N = v => { v = +v; return isFinite(v) ? v : 0; }, A = v => (Array.isArray(v) ? v : []).map(N);
   const fmt = v => String(Math.round(v * 1000) / 1000);
   const T = (x, y, s, a = 'middle', sz = 12, extra = '') => `<text x="${fmt(x)}" y="${fmt(y)}" text-anchor="${a}" font-size="${sz}" fill="currentColor" ${extra}>${E(s)}</text>`;
-  const open = (w, h) => `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img" font-family="inherit" stroke-linecap="round" stroke-linejoin="round">`;
+  const open = (w, h) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg" role="img" font-family="inherit" stroke-linecap="round" stroke-linejoin="round">`;
   if (f.t === 'graph') {
     const xs = A(f.xs), ys = A(f.ys), y2 = A(f.ys2); if (!xs.length || xs.length !== ys.length) return '';
     const W = 380, H = 260, L = 54, R = 14, Tp = 14, B = 46, xmax = N(f.xmax) || Math.max(...xs), ymax = N(f.ymax) || Math.max(...ys, ...y2), xst = N(f.xstep) || xmax / 5, yst = N(f.ystep) || ymax / 5;
@@ -1549,7 +1549,7 @@ function figSVG(f) {
     const L = N(f.L), Wd = N(f.W), l = N(f.l), w = N(f.w), u = E(f.u || 'cm'); if (!(L > l && l > 0 && Wd > w && w > 0)) return '';
     const W = 360, H = 250, sc = Math.min(270 / L, 170 / Wd), x0 = (W - L * sc) / 2, y0 = 30, X = v => x0 + v * sc, Y = v => y0 + v * sc;
     /* the missing rectangle is at the top right */
-    let s = open(W, H) + `<path d="M${fmt(X(0))} ${fmt(Y(0))}H${fmt(X(L - l))}V${fmt(Y(w))}H${fmt(X(L))}V${fmt(Y(Wd))}H${fmt(X(0))}Z" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.8"/>`;
+    let s = open(W, H) + `<path d="M${fmt(X(0))} ${fmt(Y(0))}H${fmt(X(L - l))}V${fmt(Y(w))}H${fmt(X(L))}V${fmt(Y(Wd))}H${fmt(X(0))}Z" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.8"/>`;
     s += T(X(L / 2), Y(Wd) + 18, fmt(L) + ' ' + u) + T(X(0) - 8, Y(Wd / 2) + 4, fmt(Wd) + ' ' + u, 'end') + T(X(L - l / 2), Y(w) - 8, fmt(l) + ' ' + u) + T(X(L - l) + 8, Y(w / 2) + 4, fmt(w) + ' ' + u, 'start');
     return s + NAD(W, H) + '</svg>';
   }
@@ -1567,15 +1567,15 @@ function figSVG(f) {
     const W = 380, H = 260, L = 50, R = 14, Tp = 16, B = 44, py = y => H - B - y / mx * (H - B - Tp), bw = (W - L - R) / v.length;
     let s = open(W, H) + '<g stroke="currentColor" stroke-opacity=".18" stroke-width="1">';
     for (let y = st; y <= mx + 1e-9; y += st) s += `<line x1="${L}" y1="${fmt(py(y))}" x2="${W - R}" y2="${fmt(py(y))}"/>`;
-    s += '</g>' + v.map((y, i) => `<rect x="${fmt(L + i * bw + bw * .2)}" y="${fmt(py(y))}" width="${fmt(bw * .6)}" height="${fmt(py(0) - py(y))}" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.4"/>` + T(L + i * bw + bw / 2, H - B + 16, lab[i], 'middle', 11)).join('');
+    s += '</g>' + v.map((y, i) => `<rect x="${fmt(L + i * bw + bw * .2)}" y="${fmt(py(y))}" width="${fmt(bw * .6)}" height="${fmt(py(0) - py(y))}" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.4"/>` + T(L + i * bw + bw / 2, H - B + 16, lab[i], 'middle', 11)).join('');
     s += `<path d="M${L} ${Tp - 4}V${fmt(py(0))}H${W - R}" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
     for (let y = 0; y <= mx + 1e-9; y += st * (mx / st > 12 ? 2 : 1)) s += T(L - 6, py(y) + 4, fmt(y), 'end', 11);
     return s + T((L + W - R) / 2, H - 8, f.xl, 'middle', 12) + `<text transform="translate(13 ${fmt((Tp + H - B) / 2)}) rotate(-90)" text-anchor="middle" font-size="12" fill="currentColor">${E(f.yl)}</text></svg>`;
   }
   if (f.t === 'picto') {
     const lab = (Array.isArray(f.lab) ? f.lab : []).slice(0, 6), v = A(f.v).slice(0, lab.length); if (!v.length || v.some(x => x < 0 || x > 8 || (x * 2) % 1)) return '';
-    const W = 380, rh = 34, H = 40 + rh * v.length + 40, L = 100, sym = (x, y, half) => half ? `<path d="M${x} ${y - 11}A11 11 0 0 0 ${x} ${y + 11}Z" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.4"/>`
-      : `<circle cx="${x}" cy="${y}" r="11" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.4"/>`;
+    const W = 380, rh = 34, H = 40 + rh * v.length + 40, L = 100, sym = (x, y, half) => half ? `<path d="M${x} ${y - 11}A11 11 0 0 0 ${x} ${y + 11}Z" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.4"/>`
+      : `<circle cx="${x}" cy="${y}" r="11" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.4"/>`;
     let s = open(W, H) + `<path d="M${L - 8} 20V${20 + rh * v.length}" stroke="currentColor" stroke-width="1.2"/>`;
     v.forEach((n_, i) => { const y = 20 + rh * i + rh / 2; s += T(L - 14, y + 4, lab[i], 'end', 12); for (let k = 0; k < Math.ceil(n_); k++) s += sym(L + 14 + k * 28, y, n_ - k === .5); });
     const ky = H - 22; return s + T(L - 14, ky + 4, 'Key:', 'end', 12) + sym(L + 14, ky, false) + T(L + 32, ky + 4, 'represents ' + fmt(N(f.k)) + ' ' + (f.u || ''), 'start', 12) + '</svg>';
