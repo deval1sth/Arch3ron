@@ -21,7 +21,7 @@ const PPPR = (() => {
       if (f === 0) { const a = pick([1.25, 1.35, 2.40, 0.85, 1.60, 2.15]), ka = ri(2, 4), b = pick([0.45, 0.65, 0.99, 1.20, 3.50]), note = 10 * ri(1, 2), t = cl(ka * a + b);
         if (t >= note) return null;
         return Q(`${who} buys ${ka} sandwiches at ${gbp(a)} each and a drink for ${gbp(b)}.\n${who} pays with a £${note} note.\nWork out how much change ${who} gets.`,
-          [`M1 ${ka} × ${a.toFixed(2)} (= ${gbp(ka * a)})`, `M1 ${note} − their total of ${gbp(t)}`, `A1 ${gbp(note - t)}${gbp(note - t).endsWith("0") ? ` (£${n(note - t)} is A0: money needs 2 decimal places)` : ""}`],
+          [`M1 ${ka} × ${a.toFixed(2)} (= ${gbp(ka * a)})`, `M1 ${note} − their total of ${gbp(t)}`, `A1 ${gbp(note - t)}`],
           num(note - t, gbp(note - t), { pre: '£' })); }
       if (f === 1) { const r = pick([9.60, 10.40, 11.20, 12.00, 12.80]), h = ri(30, 38), o = ri(2, 6), t = cl(r * h + r * 1.5 * o);
         return Q(`${who} is paid ${gbp(r)} an hour for the first ${h} hours worked each week.\nEach extra hour is paid at time and a half.\nOne week ${who} works ${h + o} hours.\nWork out ${who}'s pay for the week.`,
@@ -29,10 +29,11 @@ const PPPR = (() => {
       if (f === 2) { const p = pick([0.80, 1.20, 1.50, 2.40, 3.00]), N = ri(9, 22), free = Math.floor(N / 4), t = cl((N - free) * p);
         return Q(`A shop sells pens for ${gbp(p)} each.\nOffer: buy 3 pens, get a 4th pen free.\n${who} needs ${N} pens.\nWork out the least ${who} pays.`,
           [`M1 ${N} ÷ 4 = ${n(N / 4)}, so ${free} free pens`, `M1 ${N - free} × ${p.toFixed(2)}`, `A1 ${gbp(t)}`], num(t, gbp(t), { pre: '£' })); }
-      const b = pick([20, 25, 30, 50]), p = pick([1.35, 2.70, 3.15, 4.25, 0.65, 1.85]), k = Math.floor(b / p + 1e-9);
+      /* non-calculator: prices you can count up in by hand (1.25, 1.25, ...), not ÷ 4.25 or ÷ 1.35 (14 Dec 2026 audit) */
+      const b = pick([20, 25, 30, 50]), p = pick(nc ? [1.25, 1.50, 1.75, 2.25, 2.50, 0.75, 1.20, 2.40, 3.20] : [1.35, 2.70, 3.15, 4.25, 0.65, 1.85]), k = Math.floor(b / p + 1e-9);
       if (b / p === k) return null;
       return Q(`Tickets cost ${gbp(p)} each.\n${who} has £${b}.\nWhat is the greatest number of tickets ${who} can buy?`,
-        [`M1 ${b} ÷ ${p.toFixed(2)} (= ${n(b / p).slice(0, 6)}…)`, `A1 ${k} (rounding up to ${k + 1} scores A0: ${who} cannot afford it)`], num(k));
+        [nc ? `M1 ${b} ÷ ${p.toFixed(2)}, or counting up in ${gbp(p)}s: ${k} × ${p.toFixed(2)} = ${gbp(k * p)} and ${k + 1} × ${p.toFixed(2)} = ${gbp((k + 1) * p)}` : `M1 ${b} ÷ ${p.toFixed(2)} (= ${n(b / p).slice(0, 6)}…)`, `A1 ${k} (rounding up to ${k + 1} scores A0: ${who} cannot afford it)`], num(k));
     },
     arith(nc) {
       const f = ri(0, 2);
@@ -55,8 +56,9 @@ const PPPR = (() => {
     },
     time() {
       const h = ri(7, 16), m = pick([5, 10, 15, 20, 35, 40, 45, 50, 55]), d = ri(70, 175), e = h * 60 + m + d, t = (x, y) => String(x).padStart(2, '0') + ':' + String(y).padStart(2, '0');
-      return Q(`A train leaves at ${t(h, m)} and arrives at ${t(Math.floor(e / 60), e % 60)}.\nHow many minutes does the journey take?`,
-        [`M1 counting on in steps, eg ${t(h, m)} → ${t(h + 1, 0)} is ${60 - m} minutes`, `A1 ${d} minutes (writing ${Math.floor(d / 60)}.${d % 60} hours is A0)`], num(d, d + ' minutes', { suf: 'minutes' }));
+      const [a, b, c] = pick([['A train leaves', 'arrives', 'the journey take'], ['A bus leaves', 'arrives', 'the journey take'], ['A film starts', 'finishes', 'the film last'], ['A coach leaves', 'arrives', 'the journey take'], ['A football match starts', 'finishes', 'the match last']]);
+      return Q(`${a} at ${t(h, m)} and ${b} at ${t(Math.floor(e / 60), e % 60)}.\nHow many minutes does ${c}?`,
+        [`M1 counting on in steps, eg ${t(h, m)} → ${t(h + 1, 0)} is ${60 - m} minutes`, `A1 ${d} minutes (writing ${Math.floor(d / 60)}.${String(d % 60).padStart(2, '0')} hours is A0)`], num(d, d + ' minutes', { suf: 'minutes' }));
     },
     volume() {
       const f = ri(0, 3), l = ri(3, 12), w = ri(2, 9), h = ri(2, 8);
@@ -79,7 +81,8 @@ const PPPR = (() => {
     meanTable() {
       const fr = [ri(1, 6), ri(2, 8), ri(2, 8), ri(1, 5)], x = [1, 2, 3, 4], N = fr.reduce((a, b) => a + b), S = fr.reduce((a, b, i) => a + b * x[i], 0);
       if ((S * 10) % N) return null;
-      return Q(`Some students were asked how many pets they have.\n\nPets: 1, 2, 3, 4\nFrequency: ${fr.join(', ')}\n\nWork out the mean number of pets.`, [`M1 ${fr.map((f, i) => f + '×' + x[i]).join(' + ')} (= ${S})`, `M1 their ${S} ÷ ${N}`, `A1 ${n(S / N)}`], num(S / N));
+      const [ask, col, what] = pick([['how many pets they have', 'Pets', 'pets'], ['how many brothers and sisters they have', 'Brothers and sisters', 'brothers and sisters'], ['how many books they read last month', 'Books', 'books read'], ['how many hours of sport they did last week', 'Hours', 'hours of sport']]);
+      return Q(`Some students were asked ${ask}.\n\n${col}: 1, 2, 3, 4\nFrequency: ${fr.join(', ')}\n\nWork out the mean number of ${what}.`, [`M1 ${fr.map((f, i) => f + '×' + x[i]).join(' + ')} (= ${S})`, `M1 their ${S} ÷ ${N}`, `A1 ${n(S / N)}`], num(S / N));
     },
     meanMissing() {
       const k = ri(4, 6), m = ri(5, 12), xs = Array.from({ length: k - 1 }, () => ri(2, 18)), miss = k * m - xs.reduce((a, b) => a + b);
@@ -123,11 +126,13 @@ const PPPR = (() => {
     },
     recipe() {
       const p = pick([4, 6, 8]), P = pick([2, 3, 5, 10, 12, 14, 18].filter(x => x !== p)), g = pick([300, 360, 480, 600, 240]); if ((g * P) % p) return null;
-      return Q(`A recipe for ${p} people uses ${g} g of pasta.\nHow much pasta is needed for ${P} people?`, [`M1 ${g} ÷ ${p} (= ${n(g / p)} g per person)`, `A1 ${n(g * P / p)} g`], num(g * P / p, n(g * P / p) + ' g', { suf: 'g' }));
+      const fd = pick(['pasta', 'flour', 'rice', 'butter', 'cheese', 'sugar']);
+      return Q(`A recipe for ${p} people uses ${g} g of ${fd}.\nHow much ${fd} is needed for ${P} people?`, [`M1 ${g} ÷ ${p} (= ${n(g / p)} g per person)`, `A1 ${n(g * P / p)} g`], num(g * P / p, n(g * P / p) + ' g', { suf: 'g' }));
     },
     bestbuy() {
       const a = pick([4, 6, 8]), b = pick([10, 12, 15, 20]), pa = a * pick([0.45, 0.6, 0.75, 0.8]), up = pick([-0.05, 0.05]), pb = cl(b * (pa / a + up)), better = pb / b < pa / a ? b : a;
-      return Q(`A ${a}-pack of yoghurts costs ${gbp(pa)}.\nA ${b}-pack costs ${gbp(pb)}.\nWhich pack is better value? You must show your working.`,
+      const it = pick(['yoghurts', 'batteries', 'cans of cola', 'cartons of juice', 'pens', 'bread rolls']);
+      return Q(`A ${a}-pack of ${it} costs ${gbp(pa)}.\nA ${b}-pack costs ${gbp(pb)}.\nWhich pack is better value? You must show your working.`,
         [`M1 one unit price: ${gbp(pa / a)} or ${gbp(pb / b)} (or another fair comparison)`, `M1 both unit prices`, `A1 the ${better}-pack, with both values shown ("the ${better}-pack" with no working scores 0)`]);
     },
     ineq() {
@@ -147,12 +152,14 @@ const PPPR = (() => {
     },
     venn() {
       const T = ri(25, 40), a = ri(8, 18), b = ri(6, 15), both = ri(2, Math.min(a, b) - 1), nei = T - (a + b - both); if (nei < 1) return null;
-      return Q(`There are ${T} students in a class.\n${a} play football, ${b} play tennis and ${both} play both.\nHow many students play neither?`, [`M1 ${a} + ${b} − ${both} = ${a + b - both}`, `A1 ${nei}`], num(nei));
+      const [v1, v2, v3] = pick([['play football', 'play tennis', 'play'], ['study French', 'study Spanish', 'study'], ['have a cat', 'have a dog', 'have'], ['can swim', 'can ride a bike', 'can do'], ['like tea', 'like coffee', 'like']]);
+      return Q(`There are ${T} students in a class.\n${a} ${v1}, ${b} ${v2} and ${both} ${v3} both.\nHow many students ${v3} neither?`, [`M1 ${a} + ${b} − ${both} = ${a + b - both}`, `A1 ${nei}`], num(nei));
     },
     probTable() {
       const p1 = pick([0.1, 0.15, 0.2, 0.25, 0.3]), p2 = pick([0.15, 0.2, 0.25, 0.35]), rest = cl(1 - p1 - p2), k = pick([2, 3]), x = cl(rest / (1 + k));
       if (rest <= 0 || !Number.isInteger(cl(x * 100))) return null;
-      return Q(`A spinner can land on red, blue, green or yellow.\nP(red) = ${p1} and P(blue) = ${p2}.\nYellow is ${k === 2 ? 'twice' : 'three times'} as likely as green.\nWork out P(green).`,
+      const [o, t1, t2, t3, t4] = pick([['A spinner can land on', 'red', 'blue', 'green', 'yellow'], ['A sweet is taken at random from a bag. It can be', 'strawberry', 'lemon', 'lime', 'orange'], ['A counter is taken at random from a box. It can be', 'red', 'white', 'black', 'purple']]);
+      return Q(`${o} ${t1}, ${t2}, ${t3} or ${t4}.\nP(${t1}) = ${p1} and P(${t2}) = ${p2}.\n${t4[0].toUpperCase() + t4.slice(1)} is ${k === 2 ? 'twice' : 'three times'} as likely as ${t3}.\nWork out P(${t3}).`,
         [`M1 1 − ${p1} − ${p2} = ${n(rest)}`, `M1 ${n(rest)} ÷ ${1 + k}`, `A1 ${n(x)}`], num(x));
     },
     factors() {
@@ -174,7 +181,11 @@ const PPPR = (() => {
         return Q(`What is the value of the digit ${dig} in ${x}?`, [`B1 ${dig} ${nm}, or ${n(+dig / Math.pow(10, k))}`]); }
       const t = ri(-12, 4), c = ri(3, 15), dir = Math.random() < .5; return Q(`The temperature is ${n(t)}°C.\nIt ${dir ? 'rises' : 'falls'} by ${c}°C.\nWhat is the new temperature?`, [`B1 ${n(dir ? t + c : t - c)}°C`], num(dir ? t + c : t - c, n(dir ? t + c : t - c) + '°C', { suf: '°C' }));
     },
-    powers() {
+    powers(nc) {
+      /* calculator papers: a calculator sum like real 2F/3F (not "Work out 7² + 7", which is mental arithmetic) */
+      if (nc === false) { const x = ri(21, 59) / 10, y = ri(2, 9), z = pick([5, 7, 10, 12, 15, 20, 30, 40]), top = cl(x * x + y), v = top / Math.sqrt(z), r = +v.toFixed(2);
+        if (Math.abs(v * 100 - Math.round(v * 100)) > .49) return null; /* too close to a rounding boundary */
+        return Q(`Use your calculator to work out\n(${n(x)}² + ${y}) ÷ √${z}\nGive your answer correct to 2 decimal places.`, [`B1 ${n(top)} or ${Math.sqrt(z).toFixed(3)}… seen`, `B1 ${r.toFixed(2)}`], num(r, r.toFixed(2), { tol: .0051 })); }
       if (Math.random() < .5) { const a = ri(2, 5), b = pick([16, 25, 36, 49, 64, 81, 100]); return Q(`Work out ${a}³ − √${b}`, [`B1 ${a ** 3} or ${Math.sqrt(b)} seen`, `B1 ${a ** 3 - Math.sqrt(b)}`], num(a ** 3 - Math.sqrt(b))); }
       const a = ri(2, 12); return Q(`Work out ${a}² + ${a}`, [`B1 ${a * a + a}`], num(a * a + a));
     },
@@ -183,7 +194,7 @@ const PPPR = (() => {
       if (f === 0) { const k = ri(3, 5); return Q(`Simplify ${Array(k).fill(v).join(' × ')}`, [`B1 ${v}${'⁰¹²³⁴⁵'[k]} (${k}${v} and ${v}${'⁰¹²³⁴⁵'[k - 1]} × ${v} score B0)`]); }
       if (f === 1) { const k = ri(2, 7); return Q(`Simplify ${k}${v} ÷ ${v}`, [`B1 ${k} (${v} or ${k}${v}/${v} scores B0)`]); }
       if (f === 2) { const a = ri(2, 9), b = ri(2, 9); return Q(`Simplify ${a} × ${b}${v}`, [`B1 ${a * b}${v} (${a * b} × ${v} or ${v}${a * b} scores B0)`]); }
-      if (f === 3) { const a = ri(2, 7), b = ri(2, 6), c = ri(1, a - 1), d = ri(1, 5); return Q(`Simplify ${a}x + ${b}y − ${c}x + ${d}y`, [`B1 ${a - c === 1 ? '' : a - c}x`, `B1 + ${b + d}y`]); }
+      if (f === 3) { const a = ri(3, 7), b = ri(2, 6), c = ri(2, a - 1), d = ri(2, 5); return Q(`Simplify ${a}x + ${b}y − ${c}x + ${d}y`, [`B1 ${a - c === 1 ? '' : a - c}x`, `B1 + ${b + d}y`]); } /* no "1x" in the question */
       const a = ri(2, 6), b = ri(2, 6); return Q(`Simplify ${a}${v} × ${b}${v}`, [`B1 ${a * b}${v}²`]);
     },
     seqIn() {
@@ -193,16 +204,16 @@ const PPPR = (() => {
         [`M1 nth term ${nt}, or continuing the sequence near ${N}`, `A1 ${inn ? `Yes, it is term ${(N - c) / d}` : `No, ${nt} = ${N} gives n = ${((N - c) / d).toFixed(2)}…, not a whole number`} ("${inn ? 'Yes' : 'No'}" with no reason scores 0)`]);
     },
     ratioDiff() {
-      const a = ri(2, 5), b = a + ri(1, 4), k = ri(4, 15), diff = (b - a) * k, who = [name(), name()]; if (who[0] === who[1]) return null;
-      return Q(`${who[0]} and ${who[1]} share some sweets in the ratio ${a} : ${b}.\n${who[1]} gets ${diff} more sweets than ${who[0]}.\nHow many sweets are there altogether?`,
-        [`M1 ${b} − ${a} = ${b - a} part${b - a > 1 ? "s" : ""}`, `M1 ${diff} ÷ ${b - a} = ${k} sweets per part`, `A1 ${(a + b) * k}`], num((a + b) * k));
+      const a = ri(2, 5), b = a + ri(1, 4), k = ri(4, 15), diff = (b - a) * k, who = [name(), name()], it = pick(['sweets', 'stickers', 'marbles', 'football cards', 'beads']); if (who[0] === who[1]) return null;
+      return Q(`${who[0]} and ${who[1]} share some ${it} in the ratio ${a} : ${b}.\n${who[1]} gets ${diff} more ${it} than ${who[0]}.\nHow many ${it} are there altogether?`,
+        [`M1 ${b} − ${a} = ${b - a} part${b - a > 1 ? "s" : ""}`, `M1 ${diff} ÷ ${b - a} = ${k} ${it} per part`, `A1 ${(a + b) * k}`], num((a + b) * k));
     },
     lshape() {
       const L = ri(8, 15), W = ri(5, 10), l = ri(2, L - 3), w = ri(2, W - 2), A = L * W - l * w;
       return Q(`A rectangle ${L} cm by ${W} cm has a rectangle ${l} cm by ${w} cm cut from one corner.\nWork out the area of the shape that is left.`, [`M1 ${L} × ${W} = ${L * W}, or a correct split into two rectangles`, `M1 ${L * W} − ${l * w}`, `A1 ${A} cm²`], num(A, A + ' cm²', { suf: 'cm²' }), { t: 'lsh', L, W, l, w, u: 'cm' });
     },
-    density() {
-      const d = pick([2.5, 2.7, 7.8, 8.5, 0.8, 1.2, 11.3]), V = pick([20, 40, 50, 100, 120, 200]), m = cl(d * V);
+    density(nc) {
+      const d = pick([2.5, 2.7, 7.8, 8.5, 0.8, 1.2, 11.3]), V = pick(nc ? [10, 20, 50, 100] : [20, 40, 50, 100, 120, 200]), m = cl(d * V); /* by hand: ÷ 10, 20, 50 or 100 */
       return Math.random() < .5 ? Q(`A block has mass ${n(m)} g and volume ${V} cm³.\nWork out its density.`, [`M1 ${n(m)} ÷ ${V}`, `A1 ${n(d)} g/cm³`], num(d, n(d) + ' g/cm³', { suf: 'g/cm³' }))
         : Q(`A metal has density ${n(d)} g/cm³.\nA piece of it has volume ${V} cm³.\nWork out its mass.`, [`M1 ${n(d)} × ${V}`, `A1 ${n(m)} g`], num(m, n(m) + ' g', { suf: 'g' }));
     },
@@ -222,17 +233,17 @@ const PPPR = (() => {
     },
     table() {
       const m = ri(2, 4) * pick([1, -1]), c = ri(-5, 5), xs = [-1, 0, 1, 2, 3], ys = xs.map(x => m * x + c);
-      return Q(`Complete the table of values for y = ${m === 1 ? '' : m === -1 ? '−' : n(m)}x ${c < 0 ? '− ' + -c : '+ ' + c}\n\nx: ${xs.join(', ')}\ny: ?, ?, ?, ?, ?\n\n(Then, in the exam, you would plot the points and join them with one ruled straight line.)`,
+      return Q(`Complete the table of values for y = ${n(m)}x${c ? (c < 0 ? ' − ' + -c : ' + ' + c) : ''}\n\nx: ${xs.join(', ')}\ny: ?, ?, ?, ?, ?\n\n(Then, in the exam, you would plot the points and join them with one ruled straight line.)`,
         [`B1 at least 3 values correct`, `B1 all correct: ${ys.map(n).join(', ')}`]);
     },
     gradient() {
-      const m = ri(-4, 5) || 2, c = ri(-6, 8);
-      return Math.random() < .5 ? Q(`Write down the gradient of the line y = ${m}x ${c < 0 ? '− ' + -c : '+ ' + c}`, [`B1 ${n(m)}`], num(m))
-        : Q(`A straight line has gradient ${m} and passes through (0, ${c}).\nWrite down the equation of the line.`, [`B1 ${n(m)}x`, `B1 y = ${n(m)}x ${c < 0 ? '− ' + -c : '+ ' + c} (no "y =" scores B1 only)`]);
+      const m = ri(-4, 5) || 2, c = ri(-6, 8), mx = m === 1 ? 'x' : m === -1 ? '−x' : n(m) + 'x', rest = c ? (c < 0 ? ' − ' + -c : ' + ' + c) : ''; /* y = x + 3, not y = 1x + 3 */
+      return Math.random() < .5 ? Q(`Write down the gradient of the line y = ${mx}${rest}`, [`B1 ${n(m)}`], num(m))
+        : Q(`A straight line has gradient ${n(m)} and passes through (0, ${c}).\nWrite down the equation of the line.`, [`B1 ${mx}`, `B1 y = ${mx}${rest} (no "y =" scores B1 only)`]);
     },
-    exchange() {
+    exchange(nc) {
       const r = pick([1.15, 1.2, 1.25, 1.3, 1.4]), cur = pick(['euros', 'dollars']), x = pick([40, 60, 80, 120, 150, 250]);
-      return Math.random() < .5 ? Q(`£1 = ${r} ${cur}.\nChange £${x} to ${cur}.`, [`M1 ${x} × ${r}`, `A1 ${n(x * r)} ${cur}`], num(x * r))
+      return nc || Math.random() < .5 ? Q( /* non-calculator: pounds to euros only (× 1.15 by hand is fine, ÷ 1.15 is not) */`£1 = ${r} ${cur}.\nChange £${x} to ${cur}.`, [`M1 ${x} × ${r}`, `A1 ${n(x * r)} ${cur}`], num(x * r))
         : Q(`£1 = ${r} ${cur}.\nChange ${n(x * r)} ${cur} to pounds.`, [`M1 ${n(x * r)} ÷ ${r}`, `A1 £${x}`], num(x, '£' + x, { pre: '£' }));
     },
     similar() {
@@ -243,27 +254,30 @@ const PPPR = (() => {
     /* the longer problems real papers end a section with: 3 or 4 marks, several steps, no scaffolding */
     group() {
       const ad = pick([12.50, 15, 18.40, 22]), ch = pick([6.50, 8, 9.20, 11]), a = ri(2, 4), c = ri(5 - a, 5), full = cl(a * ad + c * ch), t = cl(full * 0.9);
-      return Q(`Entry to a theme park costs ${gbp(ad)} for an adult and ${gbp(ch)} for a child.\nGroups of 5 or more people get 10% off the total.\n${a} adults and ${c} children go together.\nWork out how much they pay.`,
+      const pl = pick(['a theme park', 'a zoo', 'an adventure park', 'a water park', 'a wildlife park']);
+      return Q(`Entry to ${pl} costs ${gbp(ad)} for an adult and ${gbp(ch)} for a child.\nGroups of 5 or more people get 10% off the total.\n${a} adults and ${c} children go together.\nWork out how much they pay.`,
         [`M1 ${a} × ${ad.toFixed(2)} (= ${gbp(a * ad)})`, `M1 ${c} × ${ch.toFixed(2)} (= ${gbp(c * ch)})`, `M1 their ${gbp(full)} × 0.9, or their total − 10%`, `A1 ${gbp(t)}`], num(t, gbp(t), { pre: '£' }));
     },
     carpet() {
-      const L = ri(6, 10), W = ri(4, 7), l = ri(2, L - 3), w = ri(1, W - 2), A = L * W - l * w, p = pick([8, 12, 15, 18.50, 22]), t = cl(A * p);
-      return Q(`A floor is a ${L} m by ${W} m rectangle with a ${l} m by ${w} m rectangle missing from one corner.\nCarpet costs ${gbp(p)} per square metre.\nWork out the cost of carpet for the whole floor.`,
+      const L = ri(6, 10), W = ri(4, 7), l = ri(2, L - 3), w = ri(1, W - 2), A = L * W - l * w, p = pick([8, 12, 15, 18.50, 22]), t = cl(A * p), fl = pick(['carpet', 'floor tiles', 'laminate flooring', 'wooden flooring']);
+      return Q(`A floor is a ${L} m by ${W} m rectangle with a ${l} m by ${w} m rectangle missing from one corner.\n${fl[0].toUpperCase() + fl.slice(1)} costs ${gbp(p)} per square metre.\nWork out the cost of ${fl} for the whole floor.`,
         [`M1 ${L} × ${W} (= ${L * W}), or a correct first rectangle in a split`, `M1 ${L * W} − ${l * w} (= ${A} m²)`, `M1 their ${A} × ${p}`, `A1 ${gbp(t)}`], num(t, gbp(t), { pre: '£' }), { t: 'lsh', L, W, l, w, u: 'm' });
     },
     fill() {
       const l = pick([50, 60, 80, 100]), w = pick([30, 40, 50]), h = pick([20, 25, 40, 50]), V = l * w * h, k = pick([2, 3, 4, 5, 6]); if ((V / 1000) % k) return null;
-      return Q(`A fish tank is a cuboid ${l} cm by ${w} cm by ${h} cm.\nWater flows into the empty tank at ${k} litres per minute.\n1 litre = 1000 cm³\nHow many minutes does it take to fill the tank?`,
+      const tk = pick(['fish tank', 'water tank', 'water trough', 'storage tank']);
+      return Q(`A ${tk} is a cuboid ${l} cm by ${w} cm by ${h} cm.\nWater flows into the empty ${tk} at ${k} litres per minute.\n1 litre = 1000 cm³\nHow many minutes does it take to fill the ${tk}?`,
         [`M1 ${l} × ${w} × ${h} (= ${V} cm³)`, `M1 their ${V} ÷ 1000 (= ${V / 1000} litres)`, `M1 their ${V / 1000} ÷ ${k}`, `A1 ${V / 1000 / k} minutes`], num(V / 1000 / k, V / 1000 / k + ' minutes', { suf: 'minutes' }), { t: 'cub', l: l + ' cm', w: w + ' cm', h: h + ' cm' });
     },
     offers() {
-      const P = pick([60, 80, 90, 120, 150]), p = pick([20, 25, 30, 35]), A = cl(P * (100 - p) / 100), Q2 = cl(P + pick([-6, 6, 9, -9, 12])), B = cl(Q2 * 2 / 3); if (A === B) return null;
-      return Q(`The same coat is sold in two shops.\nShop A: £${P}, with ${p}% off.\nShop B: £${n(Q2)}, with 1/3 off.\nWhich shop is cheaper? You must show your working.`,
+      const P = pick([60, 80, 90, 120, 150]), p = pick([20, 25, 30, 35]), A = cl(P * (100 - p) / 100), Q2 = cl(P + pick([-6, 6, 9, -9, 12])), B = cl(Q2 * 2 / 3); if (A === B || Q2 % 3) return null; /* Shop B's price must split into thirds exactly */
+      const ob = pick(['coat', 'jacket', 'pair of trainers', 'bike helmet', 'watch', 'school bag']);
+      return Q(`The same ${ob} is sold in two shops.\nShop A: £${P}, with ${p}% off.\nShop B: £${n(Q2)}, with 1/3 off.\nWhich shop is cheaper? You must show your working.`,
         [`M1 ${P} × ${(100 - p) / 100} (= ${gbp(A)})`, `M1 ${n(Q2)} × 2/3 (= ${gbp(B)})`, `A1 Shop ${A < B ? 'A' : 'B'}, with both prices shown (a shop named with no working scores 0)`]);
     },
     ratioMoney() {
-      const r = [ri(1, 4), ri(2, 5), ri(3, 6)], k = pick([5, 8, 10, 12, 15, 20, 25]), T = r.reduce((a, b) => a + b) * k, who = ['Ava', 'Ben', 'Cal'];
-      return Q(`${who.join(', ')} share £${T} in the ratio ${r.join(' : ')}.\nHow much more does ${who[2]} get than ${who[0]}?`,
+      const r = [ri(1, 4), ri(2, 5), ri(3, 6)], k = pick([5, 8, 10, 12, 15, 20, 25]), T = r.reduce((a, b) => a + b) * k, who = [name(), name(), name()]; if (r[2] <= r[0] || new Set(who).size < 3) return null;
+      return Q(`${who[0]}, ${who[1]} and ${who[2]} share £${T} in the ratio ${r.join(' : ')}.\nHow much more does ${who[2]} get than ${who[0]}?`,
         [`M1 ${r.join(' + ')} = ${r.reduce((a, b) => a + b)} parts`, `M1 £${T} ÷ ${r.reduce((a, b) => a + b)} = £${k} per part`, `A1 £${(r[2] - r[0]) * k}`], num((r[2] - r[0]) * k, '£' + (r[2] - r[0]) * k, { pre: '£' }));
     },
     midpoint() {
@@ -327,25 +341,45 @@ const PPPR = (() => {
     ['Probability', 2, 1.5, 1, ['twoEvents', 'venn', 'L:h-cond']], ['Probability', .5, 1, 1.6, ['expected']], ['Statistics', 1, 1.5, 1, ['meanTable', 'scatter']], ['Histograms', 1, 2, 1.5, ['L:h-histo']], ['Averages', 1, 1, .4, ['L:averages']]];
   const POS_H = {}; for (const f of FAM_H) POS_H[f[0]] = POS_H[f[0]] == null ? f[3] : Math.min(POS_H[f[0]], f[3]);
 
+  /* ---------- variety across papers (14 Dec 2026, Runo: "the same kinds of question keep coming back with only the numbers or names changed") ----------
+     Before this, the "already seen" list (S.pused) only knew the exact wording of bank questions: these generators never used it, so the same
+     setting (coat in two shops, sweets in a ratio, BMI) came back on most papers. Now each paper records, in the same list,
+     the source used ('src:...') and the setting with numbers and names taken out ('sc:...'), and picks the least recent one it can,
+     inside the same family (so the real-paper mix of marks per topic does not change). */
+  const NAMES_RE = /\b(Amira|Ben|Chloe|Dev|Ella|Femi|Grace|Hassan|Isla|Jack|Kai|Leah|Maya|Noah|Priya|Sam|Tom|Zara|Ali|Bea|Ava|Cal)\b/g;
+  const SCN = s => 'sc:' + String(s).replace(NAMES_RE, 'N').replace(/£?−?\d[\d,]*(\.\d+)?/g, '#').replace(/\s+/g, ' ').trim().slice(0, 48);
+  let REC = null; /* recency of each key in the used list when the paper started: 0 never seen (or oldest) up to 1 the newest */
+  const recOf = (used, key) => { if (!REC || REC.u !== used) { const a = [...used]; REC = { u: used, m: new Map(a.map((x, i) => [x, (i + 1) / a.length])) }; } return REC.m.get(key) || 0; };
+  const touch = (used, key) => { used.delete(key); used.add(key); };
+  /* the least recently seen of a few tries: gen() returns a question or null, sc() its setting text */
+  const freshest = (used, gen, tries = 6) => { let best = null, br = 2; for (let t = 0; t < tries; t++) { const g = gen(); if (!g) continue; const r = recOf(used, SCN(g.q)); if (r < br) { best = g; br = r; } if (r === 0) break; } return best; };
+  /* mental-arithmetic drills ("Work out 3 + 4 × 5", "Work out −3 × 5") that real calculator papers 2F/3F do not ask: Paper 1 only */
+  const MENTAL = new Set(['bidmas', 'negatives']);
+  /* the heading a source belongs to, for the last 1-2 mark part (before 14 Dec 2026 it took the heading being filled: "Circles: Round 87.68 to 1 d.p.") */
+  const HEAD_OF = src => { const f = FAM_F.find(x => x[4].includes(src)); return f ? f[0] : null; };
   /* one part from a family source; null if it does not fit what is left */
   function make1(src, nc, left, used, hi) {
     if (src.startsWith('L:')) {
-      const id = src.slice(2); if (!LEARN.TOPIC[id] || (nc && NEEDS_CALC.test(LEARN.name(id)))) return null;
-      for (let t = 0; t < 20; t++) { const c = LEARN.gen(id, nc && NC_LEVEL1.has(id) ? 1 : hi && LEARN.LEVELLED.has(id) ? ri(2, 3) : undefined); if (!c || !PPP_KINDS.includes(c.kind) || c.kind === 'mcq' || (nc && /…|d\.p\.|s\.f\./.test(c.q + arr(c.steps).join(' '))) || PPP_SEEN.has(c.q) || used.has(qSig(c))) continue;
-        const bq = pppBankQ(c, 'maths', left); if (!bq || qMax(bq) > left) continue; used.add(qSig(c)); PPP_SEEN.add(c.q); return bq; }
-      return null;
+      const id = src.slice(2); if (!LEARN.TOPIC[id] || (nc && NEEDS_CALC.test(LEARN.name(id))) || (nc === false && MENTAL.has(id))) return null;
+      let best = null, br = 2;
+      for (let t = 0, ok = 0; t < 20 && ok < 4; t++) { const c = LEARN.gen(id, nc && NC_LEVEL1.has(id) ? 1 : hi && LEARN.LEVELLED.has(id) ? ri(2, 3) : undefined); if (!c || !PPP_KINDS.includes(c.kind) || c.kind === 'mcq' || (nc && /…|d\.p\.|s\.f\./.test(c.q + arr(c.steps).join(' '))) || PPP_SEEN.has(c.q) || used.has(qSig(c))) continue;
+        const bq = pppBankQ(c, 'maths', left); if (!bq || qMax(bq) > left) continue; ok++; const r = recOf(used, SCN(c.q)); if (r < br) { best = [c, bq]; br = r; } if (!r) break; }
+      if (!best) return null;
+      used.add(qSig(best[0])); touch(used, SCN(best[0].q)); PPP_SEEN.add(best[0].q); return best[1];
     }
     /* Edexcel marks the steps of a word problem as P1 (process) rather than M1 (P1 and M1 are about equally common in 1MA1F mark schemes) */
     const PROCESS = new Set(['money', 'group', 'recipe', 'bestbuy', 'ratioDiff', 'ratioMoney', 'carpet', 'fill', 'offers']);
     const minus = s => s.replace(/(^|[\s(,:])-(\d)/g, '$1−$2'); /* typeset minus signs, as on the paper */
-    for (let t = 0; t < 20; t++) { const g = G[src](nc); if (!g || g.s.length > left || PPP_SEEN.has(g.q)) continue; PPP_SEEN.add(g.q); return [null, minus(g.q), g.s.map(minus).map(l => PROCESS.has(src) ? l.replace(/^M1 /, 'P1 ') : l), Object.assign(g.a ? { auto: g.a } : {}, g.fig ? { fig: g.fig } : {})]; }
-    return null;
+    const g = freshest(used, () => { for (let t = 0; t < 6; t++) { const x = G[src](nc); if (x && x.s.length <= left && !PPP_SEEN.has(x.q)) return x; } return null; }, 8);
+    if (!g) return null;
+    PPP_SEEN.add(g.q); touch(used, SCN(g.q));
+    return [null, minus(g.q), g.s.map(minus).map(l => PROCESS.has(src) ? l.replace(/^M1 /, 'P1 ') : l), Object.assign(g.a ? { auto: g.a } : {}, g.fig ? { fig: g.fig } : {})];
   }
   /* "Is she correct?": one per paper, as on 30 of the 45 Edexcel papers (and 37 of 51 AQA ones). Turns a worked number question into a claim to check. */
   function claim(it) {
     const q = it.q, a = qX(q).auto; if (!a || a.kind !== 'num' || typeof a.v !== 'number' || it.m < 2) return false;
     const who = name(), right = Math.random() < .35, wrong = cl(a.v * pick([10, 0.1, 2])) === a.v ? a.v + 1 : cl(a.v * pick([10, 0.1, 2])), said = right ? a.v : wrong;
-    const shown = (a.pre || '') + n(said) + (a.suf ? ' ' + a.suf : '');
+    const shown = (a.pre || '') + (a.pre === '£' && !Number.isInteger(said) ? said.toFixed(2) : n(said)) + (a.suf ? ' ' + a.suf : ''); /* £15.20, not £15.2 */
     const lines = q[2].slice(0, it.m - 1).concat(`C1 for the conclusion "${right ? 'Yes' : 'No'}" supported by the correct value ${a.show} ("${right ? 'Yes' : 'No'}" on its own, or a reason with no value, scores 0)`); /* Edexcel: C1 for a conclusion supported by correct figures */
     it.q = [q[0], `${q[1]}\n\n${who} says the answer is ${shown}.\nIs ${who} correct? You must show how you decide.`, lines, Object.assign({ tid: qX(q).tid }, qX(q).fig ? { fig: qX(q).fig } : {})];
     return true;
@@ -370,17 +404,19 @@ const PPPR = (() => {
     for (const it of items) { it.pos = POS[it.q[0]] != null ? POS[it.q[0]] : 1; const f = fams.find(x => x[0] === it.q[0]); if (f) got.set(f, got.get(f) + it.m); } /* written questions already count */
     const total = left + items.reduce((a, it) => a + it.m, 0);
     let long = items.reduce((a, it) => a + (it.m >= 3 ? it.m : 0), 0); /* marks in parts worth 3+ (real papers: half of all marks) */
-    if (!minM && !hi) for (const it of takeSets('maths', 0, left)) { const f = fams.find(x => x[0] === it.q[0]); if (f) got.set(f, got.get(f) + it.m); it.b.forEach(sn => srcDone.add(sn)); out.push({ q: it.q, m: it.m, pos: (POS[it.q[0]] != null ? POS[it.q[0]] : 1) + Math.random() * .3 }); left -= it.m; } /* shared-setup questions */
+    if (!minM && !hi) for (const it of takeSets('maths', 0, left, used)) { const f = fams.find(x => x[0] === it.q[0]); if (f) got.set(f, got.get(f) + it.m); it.b.forEach(sn => srcDone.add(sn)); out.push({ q: it.q, m: it.m, pos: (POS[it.q[0]] != null ? POS[it.q[0]] : 1) + Math.random() * .3 }); left -= it.m; } /* shared-setup questions */
     for (let guard = 0; left > (minM ? minM - 1 : 0) && guard < 400; guard++) {
       /* short of long parts: favour types that have long forms, and try those forms first */
       const short = minM ? true : long < LONG_SHARE * (total - left);
       const need = fams.map(f => guard < 250 && f[4].every(sn => srcDone.has(sn)) ? 0 : (Math.max(0, rate(f) / tot * total - got.get(f)) + .02) * (short && canLong(f) ? 2 : 1)), s = need.reduce((a, b) => a + b);
       let r = Math.random() * s, k = need.findIndex(v => (r -= v) <= 0); if (k < 0) k = need.length - 1;
-      const f = fams[k], src = short ? shuf(f[4]).sort((a, b) => avgMarks(b, nc) - avgMarks(a, nc)) : shuf(f[4]); let bq = null, spare = null;
+      /* least recently used source first (14 Dec 2026); when short of long parts, the ones with long forms still come first */
+      const sk = 'src:m' + (nc ? 1 : 2) + ':', lr = sn => recOf(used, sk + sn), f = fams[k], src = [...new Set(shuf(f[4]))].sort((a, b) => (short ? (avgMarks(b, nc) >= 2.5) - (avgMarks(a, nc) >= 2.5) : 0) || lr(a) - lr(b)); let bq = null, spare = null;
       let bs = null, ss = null; for (const sname of src) { if (srcDone.has(sname) && guard < 250) continue; const q = make(sname, nc, left, used); if (!q) continue; if (short && qMax(q) < 3 && left >= 3) { if (!spare) { spare = q; ss = sname; } continue; } bq = q; bs = sname; break; }
-      if (!bq && !minM) { bq = spare; bs = ss; } if (bs) srcDone.add(bs); /* each question type once per paper, like a real one */
-      if (!bq) { if (left <= 2 && !minM) { for (const sname of ['placeval', 'L:rounding', 'powers', 'shapes', 'trigExact'].sort((a, b) => srcDone.has(a) - srcDone.has(b))) if ((bq = make(sname, nc, left, used))) { srcDone.add(sname); break; } } if (!bq) { if (minM && guard > 300) break; continue; } }
-      bq[0] = f[0]; const m = qMax(bq); out.push({ q: bq, m, pos: f[3] + Math.random() * .3 }); got.set(f, got.get(f) + m); left -= m; if (m >= 3) long += m;
+      if (!bq && !minM) { bq = spare; bs = ss; } if (bs) { srcDone.add(bs); touch(used, sk + bs); } /* each question type once per paper, like a real one */
+      let head = f[0];
+      if (!bq) { if (left <= 2 && !minM) { for (const sname of ['placeval', 'L:rounding', 'powers', 'shapes', 'trigExact'].sort((a, b) => srcDone.has(a) - srcDone.has(b))) if ((bq = make(sname, nc, left, used))) { srcDone.add(sname); head = (!hi && HEAD_OF(sname)) || head; break; } } if (!bq) { if (minM && guard > 300) break; continue; } }
+      bq[0] = head; const m = qMax(bq); out.push({ q: bq, m, pos: f[3] + Math.random() * .3 }); got.set(f, got.get(f) + m); left -= m; if (m >= 3) long += m;
     }
     const c = shuf(out.filter(it => !it.q[3].set && ['Money', 'Percentages', 'Number', 'Averages', 'Fractions', 'Ratio', 'Measures'].includes(it.q[0])));
     for (const it of c) if (claim(it)) break;
@@ -413,7 +449,8 @@ const PPPR = (() => {
     si(p1) { const [qn, a] = pick([['force', 'newton (N)'], ['energy', 'joule (J)'], ['power', 'watt (W)'], ['current', 'ampere (A)'], ['potential difference', 'volt (V)'], ['resistance', 'ohm (Ω)'], ['frequency', 'hertz (Hz)'], ['charge', 'coulomb (C)']]);
       if (p1 && /current|potential|resistance|charge/.test(qn)) return null; /* electricity is Paper 2 */
       return PQ(`State the unit of ${qn}.`, [`(1) ${a}`]); },
-    vector() { return PQ('Here are four quantities: speed, velocity, distance, mass.\nWhich one is a vector?', ['(1) velocity (a vector has size and direction)']); },
+    vector() { const [l, w, a] = pick([['speed, velocity, distance, mass', 'vector', 'velocity'], ['distance, time, force, energy', 'vector', 'force'], ['mass, temperature, acceleration, speed', 'vector', 'acceleration'], ['energy, displacement, time, distance', 'vector', 'displacement'], ['force, velocity, mass, acceleration', 'scalar', 'mass'], ['displacement, force, velocity, speed', 'scalar', 'speed']]);
+      return PQ(`Here are four quantities: ${l}.\nWhich one is a ${w}?`, [`(1) ${a} (a ${w} has ${w === 'vector' ? 'size and direction' : 'size only, no direction'})`]); },
     dt() { const v = pick([2, 3, 4, 5, 6, 8]), T = pick([8, 10, 12, 20]), ts = [0, T / 4, T / 2, 3 * T / 4, T];
       return PQ(`A cyclist moves at a steady speed.\n\nTime (s): ${ts.join(', ')}\nDistance (m): ${ts.map(t => v * t).join(', ')}\n\nUse the data to calculate the speed of the cyclist.`, [`(1) speed = distance ÷ time, eg ${v * T} ÷ ${T}`, `(1) ${v} m/s`], u(v, 'm/s')); },
     acc() { const a = pick([0.5, 1.5, 2, 2.5, 3, 4]), t = pick([2, 4, 5, 6, 8]), uu = ri(0, 6), v = cl(uu + a * t);
@@ -422,9 +459,10 @@ const PPPR = (() => {
       return think ? PQ('Give two factors that increase the thinking distance of a driver.', ['(1) tiredness', '(1) drinking alcohol or taking drugs', '(1) distractions, eg using a phone', '(1) travelling at a greater speed'], null, 2)
         : PQ('Give two factors that increase the braking distance of a car.', ['(1) wet or icy road', '(1) worn tyres', '(1) worn brakes', '(1) greater speed', '(1) greater mass, eg more passengers or a heavy load'], null, 2); },
     resultant() { const a = ri(20, 90), b = ri(10, a - 5);
-      return PQ(`A box is pushed to the right with a force of ${a} N.\nFriction acts on it to the left with a force of ${b} N.\nWork out the size and direction of the resultant force.`, [`(1) ${a - b} N`, '(1) to the right']); },
-    eff() { const T = pick([200, 400, 500, 800, 1000, 1200]), p = pick([20, 25, 40, 60, 75, 80, 90]), U = T * p / 100;
-      return PQ(`A motor is supplied with ${T} J of energy. It transfers ${U} J of useful energy.\nCalculate the efficiency of the motor. Give your answer as a percentage.`, [`(1) ${U} ÷ ${T} (= ${n(p / 100)})`, `(1) ${p}%`], u(p, '%')); },
+      const [s1, s2, d] = pick([[`A box is pushed to the right with a force of ${a} N.`, `Friction acts on it to the left with a force of ${b} N.`, 'to the right'], [`A sledge is pulled to the left with a force of ${a} N.`, `Friction acts on it to the right with a force of ${b} N.`, 'to the left'], [`The driving force on a car is ${a * 10} N forwards.`, `Air resistance and friction act on it backwards with a total force of ${b * 10} N.`, 'forwards'], [`A trolley is pushed forwards with a force of ${a} N.`, `Friction acts on it backwards with a force of ${b} N.`, 'forwards']]), m = s1.includes('car') ? 10 : 1;
+      return PQ(`${s1}\n${s2}\nWork out the size and direction of the resultant force.`, [`(1) ${(a - b) * m} N`, `(1) ${d}`]); },
+    eff() { const T = pick([200, 400, 500, 800, 1000, 1200]), p = pick([20, 25, 40, 60, 75, 80, 90]), U = T * p / 100, dv = pick(['motor', 'kettle', 'electric fan', 'hairdryer', 'lamp']);
+      return PQ(`${dv[0] === 'e' ? 'An' : 'A'} ${dv} is supplied with ${T} J of energy. It transfers ${U} J of useful energy.\nCalculate the efficiency of the ${dv}. Give your answer as a percentage.`, [`(1) ${U} ÷ ${T} (= ${n(p / 100)})`, `(1) ${p}%`], u(p, '%')); },
     stores() { const [q, a] = pick([['A ball is dropped. Its gravitational potential energy store decreases.\nWhich energy store of the ball increases as it falls?', 'kinetic'],
         ['A torch is switched on. Which energy store of the battery decreases?', 'chemical'], ['A kettle heats some water. Which energy store of the water increases?', 'thermal'],
         ['A stretched rubber band is released and flies off. Which energy store decreases?', 'elastic potential']]);
@@ -435,7 +473,8 @@ const PPPR = (() => {
     wtype() { return Math.random() < .5 ? PQ('Give one example of a longitudinal wave.', ['(1) sound (or ultrasound, or seismic P waves)']) : PQ('Give one example of a transverse wave.', ['(1) light, or any electromagnetic wave, or ripples on water, or seismic S waves']); },
     wdef() { const [w, d] = pick([['amplitude', 'the maximum displacement of a point on the wave from its undisturbed position'], ['frequency', 'the number of waves passing a point each second'], ['wavelength', 'the distance from a point on one wave to the same point on the next wave, eg crest to crest']]);
       return PQ(`What is meant by the ${w} of a wave?`, [`(1) ${d}`]); },
-    ripple() { return PQ('Describe how a student could measure the wavelength of water waves in a ripple tank.', ['(1) shine a lamp above the tank so the waves show as shadows on paper or a screen below', '(1) place a ruler next to the wave pattern', '(1) measure the length across several waves, eg 10', '(1) divide by the number of waves', '(1) take a photo with the ruler in view, or repeat and take a mean'], null, 3); },
+    ripple() { if (Math.random() < .5) return PQ('Describe how a student could measure the frequency of water waves in a ripple tank.', ['(1) choose a fixed point, eg a mark on the side of the tank', '(1) count the number of waves passing that point in a measured time, eg 10 s, timed with a stopwatch', '(1) frequency = number of waves ÷ time', '(1) repeat and take a mean'], null, 3);
+      return PQ('Describe how a student could measure the wavelength of water waves in a ripple tank.', ['(1) shine a lamp above the tank so the waves show as shadows on paper or a screen below', '(1) place a ruler next to the wave pattern', '(1) measure the length across several waves, eg 10', '(1) divide by the number of waves', '(1) take a photo with the ruler in view, or repeat and take a mean'], null, 3); },
     emOrder() { const all = ['radio waves', 'microwaves', 'infrared', 'visible light', 'ultraviolet', 'X-rays', 'gamma rays'], idx = shuf([0, 1, 2, 3, 4, 5, 6]).slice(0, 4).sort((a, b) => a - b), long = Math.random() < .5;
       return PQ(`Here are four types of electromagnetic wave: ${shuf(idx.map(i => all[i])).join(', ')}.\nWhich one has the ${long ? 'longest wavelength' : 'highest frequency'}?`, [`(1) ${all[long ? idx[0] : idx[3]]}`]); },
     emUse() { const [w, a] = pick([['microwaves', 'cooking, or satellite communications'], ['infrared', 'heaters, cooking, remote controls or thermal imaging cameras'], ['X-rays', 'medical imaging or airport security scanners'], ['ultraviolet', 'security marking, fluorescent lamps or sterilising water'], ['gamma rays', 'sterilising medical equipment or food, or treating cancer'], ['radio waves', 'broadcasting radio and television']]);
@@ -458,7 +497,8 @@ const PPPR = (() => {
     plug() { const [w, c] = pick([['earth', 'green and yellow (stripes)'], ['live', 'brown'], ['neutral', 'blue']]); return PQ(`State the colour of the ${w} wire in a UK three-pin plug.`, [`(1) ${c}`]); },
     field() { return Math.random() < .5 ? PQ('In which direction do magnetic field lines point outside a bar magnet?', ['(1) from the north pole to the south pole'])
       : PQ('Name one magnetic material.', ['(1) iron, steel, nickel or cobalt']); },
-    motor() { return PQ('Give two ways of increasing the force on a current-carrying wire in a magnetic field.', ['(1) increase the current', '(1) use a stronger magnet (greater magnetic flux density)', '(1) increase the length of wire in the field'], null, 2); },
+    motor() { return Math.random() < .5 ? PQ('Give two ways of increasing the force on a current-carrying wire in a magnetic field.', ['(1) increase the current', '(1) use a stronger magnet (greater magnetic flux density)', '(1) increase the length of wire in the field'], null, 2)
+      : PQ('A current-carrying wire in a magnetic field feels a force.\nGive two ways of reversing the direction of this force.', ['(1) reverse the direction of the current', '(1) reverse the direction of the magnetic field (swap the poles of the magnet)'], null, 2); },
     induce() { return Math.random() < .5 ? PQ('Give two ways of increasing the potential difference induced when a magnet is moved into a coil of wire.', ['(1) move the magnet faster', '(1) use a stronger magnet', '(1) use a coil with more turns'], null, 2)
       : PQ('Explain why electricity is transmitted in the National Grid at a very high potential difference.', ['(1) the current is lower', '(1) so less energy is wasted heating the cables']); },
     shc() { const m = pick([0.5, 1, 1.5, 2, 2.5]), t1 = ri(12, 25), dT = pick([10, 20, 25, 30, 40]), E = cl(m * 4200 * dT);
@@ -485,18 +525,35 @@ const PPPR = (() => {
       ['Particle model', 10.8, ['c:L:p-density', 'c:shc', 'w:state', 'w:gasP', 'p:densPrac', 'm:L:q2-p-particles']], ['Forces and matter', 3.0, ['c:L:p-spring', 'd:springTab', 'w:elastic', 'p:springPrac']]]];
   /* marks per kind on a real paper (6-mark answer from the written pool comes on top) */
   const PKIND = [{ c: 17.6, w: 21, d: 13.5, p: 5, m: 1 }, { c: 22.9, w: 16.3, d: 11.9, p: 5, m: 1 }];
+  /* bank topics written for AQA mix content from both Edexcel papers (14 Dec 2026 audit: "What is a transverse wave?" came up under
+     Magnetism on 2PF). Each paper uses each of these topics once, so one pattern per topic: items it matches belong to the other paper,
+     or are Higher only (momentum, glucagon, FSH/LH), and are skipped on papers. */
+  const OFF = {
+    'q2-p-forces': /Hooke|work done|momentum/i, /* 1PF motion: Hooke's law is 2PF forces and matter, work done is 2PF topic 8 */
+    'q2-p-energy': /specific heat|What is power\b/i, /* 1PF energy: specific heat capacity is 2PF particle model, power is 2PF topic 8 */
+    'pr-particles': /Solid to|Liquid to|Gas to|Solid straight/i, /* 1PF radioactivity: changes of state are 2PF */
+    'q2-p-particles': /alpha|beta|gamma|ionising|penetrating|half-life|irradiation|contamination|radioactiv/i, /* 2PF particle model: radioactivity is 1PF */
+    'q2-p-waves-magnets': /wave|amplitude|frequency|refraction|reflection|electromagnetic|EM /i, /* 2PF magnetism: waves and light are 1PF */
+    'c-rates': /reversible|equilibrium/i, /* 2CF rates: equilibria are 1CF topic 4 */
+    'c-atmos': /potable|desalination|drinkable|life cycle/i, /* 2CF Earth science: water treatment is 1CF topic 2, life cycle assessment 1CF topic 4 */
+    'b-hormones': /glucagon|FSH|\bLH\b/, /* Higher only in Edexcel 1SC0 */
+    'b-heart': /statin|stent/i /* 2BF transport: treating heart disease is 1BF topic 5 */
+  };
   function makeP(src, left, used, track = 'physics') {
     const k = src[0], name = src.slice(2);
     if (name.startsWith('L:')) {
       const id = name.slice(2); if (!LEARN.TOPIC[id]) return null;
-      for (let t = 0; t < 20; t++) { const c = LEARN.gen(id); if (!c || !PPP_KINDS.includes(c.kind) || (k !== 'm' && c.kind === 'mcq') || PPP_SEEN.has(c.q) || used.has(qSig(c))) continue;
-        const bq = pppBankQ(c, track, left); if (!bq || qMax(bq) > left) continue; used.add(qSig(c)); PPP_SEEN.add(c.q); return bq; }
-      return null;
+      let best = null, br = 2;
+      for (let t = 0, ok = 0; t < 20 && ok < 4; t++) { const c = LEARN.gen(id); if (!c || !PPP_KINDS.includes(c.kind) || (k !== 'm' && c.kind === 'mcq') || PPP_SEEN.has(c.q) || used.has(qSig(c))) continue;
+        if (OFF[id] && OFF[id].test(c.q + ' ' + (c.kind === 'mcq' ? c.options[c.a] : c.show || ''))) continue;
+        const bq = pppBankQ(c, track, left); if (!bq || qMax(bq) > left) continue; ok++; const r = recOf(used, SCN(c.q)); if (r < br) { best = [c, bq]; br = r; } if (!r) break; }
+      if (!best) return null;
+      used.add(qSig(best[0])); touch(used, SCN(best[0].q)); PPP_SEEN.add(best[0].q); return best[1];
     }
-    const [fn, arg] = name.split(':');
-    for (let t = 0; t < 12; t++) { const g = (P[fn] || C[fn] || B[fn])(arg); if (!g || PPP_SEEN.has(g.q)) continue; const m = g.any ? Math.min(g.any, g.s.length) : g.s.length; if (m > left) continue;
-      PPP_SEEN.add(g.q); return [null, g.q, g.any ? { any: g.s, max: g.any } : g.s, g.a ? { auto: g.a } : {}]; }
-    return null;
+    const [fn, arg] = name.split(':'), gf = P[fn] || C[fn] || B[fn];
+    const g = freshest(used, () => { for (let t = 0; t < 6; t++) { const x = gf(arg); if (x && !PPP_SEEN.has(x.q) && (x.any ? Math.min(x.any, x.s.length) : x.s.length) <= left) return x; } return null; }, 6);
+    if (!g) return null;
+    PPP_SEEN.add(g.q); touch(used, SCN(g.q)); return [null, g.q, g.any ? { any: g.s, max: g.any } : g.s, g.a ? { auto: g.a } : {}];
   }
   /* fill a Physics paper: each Edexcel topic gets its real marks, and each kind of question (calculation, short written, data, practical) its real share */
   /* sources that ask the same skill count as one (two half-life sums, two speed sums, ...) */
@@ -507,18 +564,24 @@ const PPPR = (() => {
     const got = new Map(fams.map(f => [f[0], 0])), kg = { c: 0, w: 0, d: 0, p: 0, m: 0 }, kt = (track === 'chemistry' ? CKIND : track === 'biology' ? BKIND : PKIND)[k], ksum = Object.values(kt).reduce((a, b) => a + b), out = [];
     for (const it of items) { if (got.has(it.q[0])) got.set(it.q[0], got.get(it.q[0]) + it.m); if (!it.q[2].lv) kg.w += it.m; }
     const bankTotal = total - items.filter(it => it.q[2].lv).reduce((a, it) => a + it.m, 0);
+    /* sources this paper kind used last time: their fixed settings go to the back, and a topic may take a second, different Learn question instead (14 Dec 2026) */
+    const skP = 'src:' + track[0] + k + ':', mk = 'pstart:' + skP, arr0 = used ? [...used] : [], i0 = arr0.indexOf(mk);
+    const lastP = new Set(i0 < 0 ? [] : arr0.slice(i0 + 1).filter(x => x.startsWith(skP)).map(x => x.slice(skP.length))); if (used) touch(used, mk);
+    const isL = sn => /^.:L:/.test(sn), stale = sn => !isL(sn) && lastP.has(sn);
     const cnt = {}, srcDone = new Set(), dead = new Set(), stem = q => q.replace(/[\d.,]+/g, '#').replace(/\s+/g, ' ').slice(0, 40), stems = new Set(items.map(it => stem(it.q[1])));
-    for (const it of takeSets(track, k, left)) { out.push({ q: it.q, m: it.m }); got.set(it.q[0], (got.get(it.q[0]) || 0) + it.m); if (it.k) kg[it.k] += it.m; left -= it.m; stems.add(stem(it.q[1])); stems.add(stem(it.q[1].split(String.fromCharCode(10)).filter(l => !/^Use the equation|=/.test(l)).pop() || "")); it.b.forEach(sn => srcDone.add(SAME[sn] || sn)); } /* shared setups first; the one-liners each setup already covers are then left out */
+    for (const it of takeSets(track, k, left, used)) { out.push({ q: it.q, m: it.m }); got.set(it.q[0], (got.get(it.q[0]) || 0) + it.m); if (it.k) kg[it.k] += it.m; left -= it.m; stems.add(stem(it.q[1])); stems.add(stem(it.q[1].split(String.fromCharCode(10)).filter(l => !/^Use the equation|=/.test(l)).pop() || "")); it.b.forEach(sn => { srcDone.add(SAME[sn] || sn); if (used) touch(used, skP + sn); }); } /* shared setups first; the one-liners each setup already covers are then left out */
     for (let guard = 0; left > 0 && guard < 300; guard++) {
       const open = fams.map(f => f[2].some(sn => !srcDone.has(SAME[sn] || sn) && !dead.has(sn))), anyOpen = open.includes(true);
       const need = fams.map((f, j) => anyOpen && !open[j] ? 0 : Math.max(0, f[1] / tot * total - got.get(f[0])) + .02), s = need.reduce((a, b) => a + b);
       let r = Math.random() * s, i = need.findIndex(v => (r -= v) <= 0); if (i < 0) i = need.length - 1;
-      const f = fams[i], kneed = x => kt[x] / ksum * bankTotal - kg[x];
+      const f = fams[i], kneed = x => kt[x] / ksum * bankTotal - kg[x], sk = 'src:' + track[0] + k + ':', score = sn => kneed(sn[0]) - 4 * recOf(used, sk + sn); /* the kind the paper needs, less a little for a source seen recently */
       /* a real paper never asks the same thing twice: each source once per paper (twice only if the paper cannot fill otherwise) */
-      const src = shuf(f[2]).filter(sn => anyOpen ? !srcDone.has(SAME[sn] || sn) && !dead.has(sn) : (cnt[sn] || 0) < (guard > 250 ? 9 : 2)).sort((a, b) => kneed(b[0]) - kneed(a[0]));
+      let src = shuf(f[2]).filter(sn => anyOpen ? !srcDone.has(SAME[sn] || sn) && !dead.has(sn) : (cnt[sn] || 0) < (guard > 250 ? 9 : 2));
+      if (anyOpen && src.length && src.every(stale)) src = src.concat(f[2].filter(sn => isL(sn) && (cnt[sn] || 0) === 1 && !dead.has(sn)));
+      src.sort((a, b) => (stale(a) - stale(b)) || score(b) - score(a)); /* not used last paper first, then the kind the paper needs */
       let bq = null, used1 = null; for (const sname of src) { if ((bq = makeP(sname, left, used, track)) && !stems.has(stem(bq[1]))) { used1 = sname; break; } bq = null; dead.add(sname); }
       if (!bq) continue; stems.add(stem(bq[1]));
-      srcDone.add(SAME[used1] || used1); cnt[used1] = (cnt[used1] || 0) + 1;
+      srcDone.add(SAME[used1] || used1); cnt[used1] = (cnt[used1] || 0) + 1; touch(used, sk + used1);
       bq[0] = f[0]; bq[3].pk = used1[0]; const m = qMax(bq); out.push({ q: bq, m }); got.set(f[0], got.get(f[0]) + m); kg[used1[0]] += m; left -= m;
     }
     return out;
@@ -559,10 +622,11 @@ const PPPR = (() => {
       return PQ(`What colour is ${ind} in ${inA ? 'an acid' : 'an alkali'}?`, [`(1) ${inA ? acid : alk}`]); },
     ph() { const [q, a] = pick([['What is the pH of a neutral solution?', '7'], ['A solution has a pH of 2. Is it acidic, neutral or alkaline?', 'acidic'], ['A solution has a pH of 12. Is it acidic, neutral or alkaline?', 'alkaline'],
         ['Which ion is present in all acids?', 'hydrogen ion, H⁺'], ['Which ion is present in all alkalis?', 'hydroxide ion, OH⁻']]); return PQ(q, [`(1) ${a}`]); },
-    salt() { const [m, ma] = pick([['zinc', 'zinc'], ['magnesium', 'magnesium'], ['copper oxide', 'copper'], ['calcium carbonate', 'calcium'], ['sodium hydroxide', 'sodium']]), [ac, an] = pick([['hydrochloric acid', 'chloride'], ['sulfuric acid', 'sulfate'], ['nitric acid', 'nitrate']]);
+    salt() { const [m, ma] = pick([['zinc', 'zinc'], ['magnesium', 'magnesium'], ['copper oxide', 'copper'], ['calcium carbonate', 'calcium'], ['sodium hydroxide', 'sodium']]), [ac, an] = pick([['hydrochloric acid', 'chloride'], ['sulfuric acid', 'sulfate'], ['nitric acid', 'nitrate']].filter(x => !(/^(zinc|magnesium)$/.test(m) && x[1] === 'nitrate'))); /* metals with nitric acid do not simply give hydrogen: left out */
       const others = /carbonate/.test(m) ? ['water', 'carbon dioxide'] : /oxide|hydroxide/.test(m) ? ['water'] : ['hydrogen']; /* metal carbonate + acid gives three products (Antigravity check) */
       return PQ(`${m.charAt(0).toUpperCase() + m.slice(1)} reacts with ${ac}.\nName the ${others.length === 2 ? 'three' : 'two'} products.`, [`(1) ${ma} ${an}`, ...others.map(o => `(1) ${o}`)]); },
-    gasTest() { const [g, t, r] = pick([['hydrogen', 'hold a lighted splint at the mouth of the tube', 'squeaky pop'], ['oxygen', 'put a glowing splint into the gas', 'the splint relights'], ['carbon dioxide', 'bubble the gas through limewater', 'limewater turns milky (cloudy)'], ['chlorine', 'hold damp litmus paper in the gas', 'the litmus paper is bleached (turns white)']]);
+    gasTest() { /* 1CF (topic 3, acids): hydrogen and carbon dioxide; the oxygen and chlorine tests are 2CF (topics 8 and 6) */
+      const [g, t, r] = pick([['hydrogen', 'hold a lighted splint at the mouth of the tube', 'squeaky pop'], ['carbon dioxide', 'bubble the gas through limewater', 'limewater turns milky (cloudy)']]);
       return PQ(`Describe the test for ${g} and the result.`, [`(1) test: ${t}`, `(1) result: ${r}`]); },
     electrolysis() { const [s, c, a] = pick([['lead bromide', 'lead', 'bromine'], ['zinc chloride', 'zinc', 'chlorine'], ['sodium chloride', 'sodium', 'chlorine'], ['potassium iodide', 'potassium', 'iodine']]);
       return PQ(`Molten ${s} is electrolysed.\nName the product at the cathode (negative electrode) and at the anode (positive electrode).`, [`(1) cathode: ${c}`, `(1) anode: ${a}`]); },
@@ -586,7 +650,7 @@ const PPPR = (() => {
     rateFactor() { return PQ('Give two ways of increasing the rate of reaction between marble chips and hydrochloric acid.', ['(1) increase the temperature', '(1) increase the concentration of the acid', '(1) use smaller chips (powder), a larger surface area', '(1) add a catalyst'], null, 2); },
     collide() { const [c, why] = pick([['increasing the temperature', 'particles move faster, so collide more often and with more energy'], ['increasing the concentration', 'more particles in the same volume, so more frequent collisions'], ['using powder instead of lumps', 'larger surface area, so more frequent collisions']]);
       return PQ(`Explain why ${c} increases the rate of reaction.`, [`(1) ${why.split(', so ')[0]}`, `(1) so ${why.split(', so ')[1]}`]); },
-    meanRate() { const v = pick([30, 40, 48, 60, 72, 90]), t = pick([20, 30, 40, 60]); return PQ(`In a reaction, ${v} cm³ of gas is collected in ${t} s.\nCalculate the mean rate of reaction.`, [`(1) ${v} ÷ ${t}`, `(1) ${n(v / t)} cm³/s`], u(cl(v / t), 'cm³/s')); },
+    meanRate() { const v = pick([30, 40, 48, 60, 72, 90]), t = pick([20, 30, 40, 60]); if (!Number.isInteger(cl(v / t * 100))) return null; /* no 1.333… answers */ return PQ(`In a reaction, ${v} cm³ of gas is collected in ${t} s.\nCalculate the mean rate of reaction.`, [`(1) ${v} ÷ ${t}`, `(1) ${n(v / t)} cm³/s`], u(cl(v / t), 'cm³/s')); },
     ratePrac() { return PQ('Describe how a student could measure the rate of reaction between magnesium and hydrochloric acid.', ['(1) collect the gas in a gas syringe (or an upturned measuring cylinder in water)', '(1) start a stopwatch when the magnesium is added', '(1) record the volume of gas at regular time intervals, eg every 10 s', '(1) keep other variables the same, eg volume and concentration of acid'], null, 3); },
     exo() { const t1 = ri(18, 22), d = ri(3, 15) * pick([1, -1]), t2 = t1 + d;
       return PQ(`The temperature of a reaction mixture changes from ${t1} °C to ${t2} °C.\nIs the reaction exothermic or endothermic? Give a reason.`, [`(1) ${d > 0 ? 'exothermic' : 'endothermic'}`, `(1) the temperature ${d > 0 ? 'increases (heat is given out)' : 'decreases (heat is taken in)'}`]); },
@@ -646,7 +710,7 @@ const PPPR = (() => {
     digest() { const [f, p] = pick([['proteins', 'amino acids'], ['starch', 'sugars (glucose)'], ['lipids (fats)', 'fatty acids and glycerol']]); return PQ(`State what is produced when ${f} are digested.`, [`(1) ${p}`]); },
     transport() { const [t, d] = pick([['diffusion', 'the net movement of particles from a higher concentration to a lower concentration'], ['osmosis', 'the movement of water across a partially permeable membrane from a dilute solution to a more concentrated solution'],
         ['active transport', 'the movement of substances against a concentration gradient (low to high), using energy from respiration']]); return PQ(`What is meant by ${t}?`, [`(1) ${d}`]); },
-    osmoData() { const m1 = pick([2.0, 2.5, 4.0, 5.0]), p = pick([-20, -10, 10, 20, 15, -15]), m2 = cl(m1 * (1 + p / 100));
+    osmoData() { const m1 = pick([2.0, 2.5, 4.0, 5.0]), p = pick([-20, -10, 10, 20, 15, -15]), m2 = cl(m1 * (1 + p / 100)); if (!Number.isInteger(cl(m2 * 100))) return null; /* 2.875 g would show as 2.88 g and give 15.2%, not 15% */
       return PQ(`A potato cylinder had a mass of ${m1.toFixed(1)} g. After 30 minutes in a solution, its mass was ${m2.toFixed(2)} g.\nCalculate the percentage change in mass.`, [`(1) (${m2.toFixed(2)} − ${m1.toFixed(1)}) ÷ ${m1.toFixed(1)} × 100`, `(1) ${p > 0 ? '+' : '−'}${Math.abs(p)}%`], u(p, '%')); },
     foodTest() { const [f, r, res] = pick([['starch', 'iodine solution', 'turns blue-black'], ['reducing sugars (glucose)', 'Benedict\'s reagent and heat', 'turns brick red (orange or green for less sugar)'], ['protein', 'biuret reagent', 'turns purple (lilac)'], ['lipids (fats)', 'shake with ethanol, then add water', 'a white emulsion forms']]);
       return PQ(`Describe the test for ${f} and the positive result.`, [`(1) ${r}`, `(1) ${res}`]); },
@@ -1086,7 +1150,7 @@ const PPPR = (() => {
           SP('', `A counter is taken and put back ${N} times.\nWork out how many times you would expect a red counter.`, [`M1 ${r}/${T} × ${N}`, `A1 ${r * N / T}`], num(r * N / T))); } },
       { t: 'Speed, distance, time', b: ['L:sdt'], f: () => { const d = pick([90, 120, 150, 180]), t = pick([1.5, 2, 2.5, 3]), s = cl(d / t), h = ri(7, 15), m = pick([0, 10, 15, 20, 40]), e = h * 60 + m + t * 60, hh = x => String(x).padStart(2, '0');
         return WHOLE(SP('', `A coach travels ${d} km in ${n(t)} hours.\nWork out its average speed.`, [`M1 ${d} ÷ ${n(t)}`, `A1 ${n(s)} km/h`], num(s, n(s) + ' km/h', { suf: 'km/h' })),
-          SP('', `The coach leaves at ${hh(h)}:${hh(m)}.\nWhat time does it arrive?`, [`M1 ${n(t)} hours = ${Math.floor(t)} hours ${(t % 1) * 60} minutes`, `A1 ${hh(Math.floor(e / 60))}:${hh(e % 60)}`])); } },
+          SP('', `The coach leaves at ${hh(h)}:${hh(m)}.\nWhat time does it arrive?`, [`M1 ${n(t)} hours = ${Math.floor(t)} hour${Math.floor(t) === 1 ? '' : 's'}${t % 1 ? ` ${(t % 1) * 60} minutes` : ''}`, `A1 ${hh(Math.floor(e / 60))}:${hh(e % 60)}`])); } },
       { t: 'Percentages', b: ['L:pct-incdec'], f: () => { const p = pick([40, 60, 80, 120, 240]), x = pick([10, 20, 25]), np = cl(p * (1 + x / 100)), y = pick([10, 20, 50]), sp = cl(np * (1 - y / 100));
         return WHOLE(SP('', `A jacket costs £${p}.\nThe price goes up by ${x}%.\nWork out the new price.`, [`M1 ${x}% of ${p} = ${n(p * x / 100)}`, `A1 ${gbp(np)}`], num(np, gbp(np), { pre: '£' })),
           SP('', `Later, the new price is reduced by ${y}% in a sale.\nIs the sale price more or less than the original £${p}? You must show your working.`, [`M1 ${y}% of ${gbp(np)} = ${gbp(np * y / 100)}`, `A1 ${gbp(sp)} so it is ${sp > p ? 'more' : sp < p ? 'less' : 'the same'}`])); } },
@@ -1097,17 +1161,19 @@ const PPPR = (() => {
   };
   /* setups for this paper: science takes up to one whole question and short setups worth about half the bank marks; maths takes two whole ones.
      Returns parts tagged set (whole question) or blk (one lettered part with (i), (ii) ...), plus the one-liner sources each replaces. */
-  function takeSets(track, k, left) {
-    const pool = shuf((SETS[track] || []).filter(s => track === 'maths' || s.k === k)), out = [], aim = track === 'maths' ? 0 : Math.round(left * .5);
+  function takeSets(track, k, left, used) {
+    const all = SETS[track] || [], key = s => 'set:' + track[0] + all.indexOf(s); /* least recently used setups first (14 Dec 2026) */
+    const pool = shuf(all.filter(s => track === 'maths' || s.k === k)).sort((a, b) => (used ? recOf(used, key(a)) - recOf(used, key(b)) : 0)), out = [], aim = track === 'maths' ? 0 : Math.round(left * .5);
     let wholes = 0, minis = 0, got = 0, id = 0;
-    for (const s of pool) {
+    const made = pool.map(s => { let r = null; for (let t = 0; t < 8 && !r; t++) r = s.f(); return [s, r]; });
+    const miniCap = track === 'maths' ? 6 : Math.min(6, Math.max(1, Math.ceil(made.filter(x => x[1] && !x[1].whole).length / 2))); /* science: about half the short setups a paper has, so they take turns (14 Dec 2026) */
+    for (const [s, r] of made) {
       if (track === 'maths' ? wholes >= 2 : got >= aim) break;
-      let r = null; for (let t = 0; t < 8 && !r; t++) r = s.f();
-      if (!r || (r.whole && wholes >= (track === 'maths' ? 2 : 1)) || (!r.whole && minis >= 6)) continue;
+      if (!r || (r.whole && wholes >= (track === 'maths' ? 2 : 1)) || (!r.whole && minis >= miniCap)) continue;
       const tag = (r.whole ? 'set' : 'blk') + (id++), ctx = r.ctx ? r.ctx + '\n' : '';
       const qs = r.parts.map(p => [s.t, ctx + p.q, p.any ? { any: p.s, max: p.any } : p.s, Object.assign(p.a ? { auto: p.a } : {}, r.whole ? { set: tag } : { blk: tag }, p.k ? { pk: p.k } : {}, p.fig ? { fig: p.fig } : {})]);
       const m = qs.reduce((x, q) => x + qMax(q), 0); if (m > left - 10) continue;
-      r.whole ? wholes++ : minis++; got += m; left -= m;
+      r.whole ? wholes++ : minis++; got += m; left -= m; if (used) touch(used, key(s));
       qs.forEach(q => PPP_SEEN.add(q[1])); out.push(...qs.map(q => ({ q, m: qMax(q), k: q[3].pk, b: s.b || [] })));
     }
     return out;

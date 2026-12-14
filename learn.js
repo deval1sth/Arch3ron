@@ -744,7 +744,7 @@ const LEARN = (() => {
   });
   CT('bc-mean', 'biology', 'Mean of results', () => {
     const k = ri(3, 5), xs = Array.from({ length: k }, () => ri(8, 40)), s = sum(xs), m = d1(s / k);
-    return { q: `In a photosynthesis experiment the bubbles counted per minute were ${xs.join(', ')}. Calculate the mean to 1 d.p.`, kind: 'num', v: m, sl: { xs }, tol: .051, show: m.toFixed(1),
+    return { q: `A student repeated an experiment ${k} times. The results were ${xs.join(', ')}. Calculate the mean to 1 d.p.`, /* no photosynthesis setting: it also sits on Biology Paper 1 */ kind: 'num', v: m, sl: { xs }, tol: .051, show: m.toFixed(1),
       steps: [`Add them: ${xs.join(' + ')} = ${s}`, `Divide by how many: ${s} ÷ ${k} = ${m.toFixed(1)}`] };
   });
 
