@@ -289,9 +289,13 @@ const ME = (() => {
   function addProfile() { const id = newId(); idx.list.push({ id, name: '', av: null }); saveIdx(); choose(id); }
   function removeProfile() {
     if (!sure(`Delete ${S.me ? S.me.name + "'s" : 'this'} profile and all its progress on this device? Make a backup first if you might want it back.`)) return;
-    try { for (const k of [keys.state, keys.timer, keys.tab]) localStorage.removeItem(k); } catch (e) {}
     idx.list = idx.list.filter(p => p.id !== active); if (!idx.list.length) idx.list.push({ id: newId(), name: '', av: null });
-    choose(idx.list[0].id);
+    const next = idx.list[0].id, nextKey = next === LEGACY ? 'archeron-v2' : P + '-p-' + next;
+    /* the deleted progress stays under Safety copies of the profile that opens next (the rules: nothing wipes a save without a copy) */
+    SNAPS.before('deleted profile: ' + ((S.me && S.me.name) || 'unnamed'), JSON.stringify(S), nextKey).then(() => {
+      try { for (const k of [keys.state, keys.timer, keys.tab]) localStorage.removeItem(k); } catch (e) {}
+      choose(next);
+    });
   }
 
   /* a saved set-up, checked field by field (saves and backups are only trusted in the shapes the app writes) */

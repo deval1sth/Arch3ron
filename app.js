@@ -310,14 +310,14 @@ const SNAPS = (() => {
   const all = () => run('readonly', st => st.getAll()).then(a => (a || []).filter(x => x.key === K).sort((x, y) => y.at - x.at));
   const prune = () => all().then(a => { const drop = ['day', 'before'].flatMap(k => a.filter(x => x.kind === k).slice(KEEP[k])); return drop.length ? run('readwrite', st => drop.forEach(x => st.delete(x.id))) : null; });
   const sum = json => { try { const d = JSON.parse(json); return { xp: Math.round(num(d.xp)), days: Object.keys(obj(d.days)).length }; } catch (e) { return { xp: null, days: null }; } };
-  const rec = (kind, why, json) => Object.assign({ id: K + '|' + kind + '|' + (kind === 'day' ? dkey() : Date.now()), key: K, kind, why, at: Date.now(), json }, sum(json));
+  const rec = (kind, why, json, key = K) => Object.assign({ id: key + '|' + kind + '|' + (kind === 'day' ? dkey() : Date.now()), key, kind, why, at: Date.now(), json }, sum(json));
   /* never waits more than 1.5 s and never throws: no IndexedDB (some private windows) just means no safety copies */
   const soft = p => Promise.race([p.catch(() => null), new Promise(ok => setTimeout(ok, 1500, null))]);
   return {
     /* the first save of the day only: a later bug that empties the save can't overwrite the morning's copy */
     day(json) { const d = dkey(); if (dayDone === d) return; dayDone = d; const x = rec('day', 'start of day', json);
       soft(run('readwrite', st => { const g = st.get(x.id); g.onsuccess = () => { if (!g.result) st.put(x); }; }).then(prune)); },
-    before: (why, json) => soft(run('readwrite', st => st.put(rec('before', why, json))).then(prune)),
+    before: (why, json, key) => soft(run('readwrite', st => st.put(rec('before', why, json, key))).then(prune)), /* key: another profile's copies (me.js, deleting a profile) */
     list: () => soft(all()).then(a => a || []),
     get: id => soft(run('readonly', st => st.get(id))),
   };
@@ -2289,7 +2289,7 @@ function asideRows() {
       return copyRow('Set aside ' + whenTxt(+k.split('-unreadable-')[1]), d ? saveSum(Math.round(num(d.xp)), Object.keys(obj(d.days)).length) : saveSum(null),
         d && B('Restore', 'asideUse', 'primary sm', { 'data-k': k }), B('Download', 'asideGet', 'ghost sm', { 'data-k': k }), B('Delete', 'asideDel', 'link sm', { 'data-k': k })); })));
 }
-function snapName(x) { return x.kind === 'day' ? 'Start of ' + fmtDate(dkey(new Date(x.at))) : (/^restore/.test(x.why) ? 'Before a restore, ' : /^reset/.test(x.why) ? 'Before a reset, ' : /^deleted/.test(x.why) ? 'A deleted set-aside save, ' : 'A save the app set aside, ') + whenTxt(x.at); }
+function snapName(x) { return x.kind === 'day' ? 'Start of ' + fmtDate(dkey(new Date(x.at))) : (/^deleted profile: /.test(x.why) ? 'Deleted profile ' + x.why.slice(17) + ', ' : /^restore/.test(x.why) ? 'Before a restore, ' : /^reset/.test(x.why) ? 'Before a reset, ' : /^deleted/.test(x.why) ? 'A deleted set-aside save, ' : 'A save the app set aside, ') + whenTxt(x.at); }
 function snapRows() {
   const box = h('div', null, h('p', { class: 'muted xs' }, 'Looking for safety copies…'));
   SNAPS.list().then(a => box.replaceChildren(
