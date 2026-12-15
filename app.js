@@ -1424,7 +1424,7 @@ function vExamQ() {
     sit ? [!last && h('div', { class: 'row center' }, B('Pens down: finish and mark it now', 'exPppMark', 'link')),
         h('p', { class: 'muted xs center' }, `${answered} of ${parts} answered. Your place is saved if you leave.`)]
       : [done > 0 && !(show && last) && h('div', { class: 'row center' }, B('Finish and save score', 'exFinish', 'link')),
-        h('p', { class: 'muted xs center' }, `${done} of ${p.qs.length} marked · ${total} marks so far. Your place is saved if you leave${p.ppp ? '' : ', and you can save a score for just part of a paper'}.`)])));
+        h('p', { class: 'muted xs center' }, `${done} of ${p.qs.length} marked · ${total} mark${total === 1 ? '' : 's'} so far. Your place is saved if you leave${p.ppp ? '' : ', and you can save a score for just part of a paper'}.`)])));
 }
 /* per-part detail (the debrief's score.qd, about 3 KB a paper) stays on the newest 120 papers only: the save lives in localStorage, about 5 MB.
    Older papers keep their topic scores, so their debrief is the lighter one. */

@@ -1624,4 +1624,9 @@ ul.plan{container-type:inline-size}
   #view .plan-row .p-kind{padding-inline:10px 4px}
 }
 /* 11.18.12: toasts move up under the header when the bottom spot would cover a button (toastSpot) */
-#toasts.top{top:calc(env(safe-area-inset-top) + 76px);bottom:auto}
+#toasts.top,html.ipad #toasts.top{top:calc(env(safe-area-inset-top) + 76px);bottom:auto} /* 11.18.13: html.ipad #toasts outranked it, so on iPad the box stretched top to bottom */
+/* 11.18.13: ticked boxes. ".chk.d span" greys a done item's text, but the tick box is a span too, so its tick took that grey
+   (nearly invisible on Night's light-grey box, faint on the others). In an exam paper's mark scheme a ticked point is earned,
+   not done, so its text stays readable, as .ex-mark already does. */
+label.chk.d span.t-check{color:var(--on-y)}
+.fb.mark .chk.d span:not(.t-check){color:var(--t)}
