@@ -1423,7 +1423,7 @@ const EXACT = {
   exWhy(el) { const E = S.exam; E.why = E.why || []; E.why[E.i] = el.dataset.r; save(); render(); },
   /* pens down: stop the clock, then mark the whole paper against the scheme */
   exPppMark() {
-    const E = S.exam, p = paperOf(E.pid); E.ans[E.i] = (DRAFT.ex || '').trim();
+    if (!S.exam) return; const E = S.exam, p = paperOf(E.pid); E.ans[E.i] = (DRAFT.ex || '').trim();
     const blank = p.qs.filter((q, k) => !qX(q).same && !E.ans[k]).length;
     if (blank && !mockOver() && !sure(`${blank} part${blank > 1 ? 's are' : ' is'} blank and will score 0. Put your pen down and start marking?`)) return save();
     exClock(E, true);
@@ -1443,6 +1443,7 @@ const EXACT = {
   exQuit() { if (!sure('Abandon this paper? Nothing from it will be saved.')) return; S.exam = null; save(); render(); },
   exClose() { EXRES = null; render(); },
   exFinish() {
+    if (!S.exam) return; /* a second tap on Finish while the page changes: the paper is already saved */
     const E = S.exam, p = paperOf(E.pid);
     const pend = p.qs.findIndex((q, k) => E.marked[k] && q[2].lv && E.lv[k] < 0);
     if (pend >= 0) { toast(`Pick a level for question ${qX(p.qs[pend]).n || pend + 1} first`); /* the paper's own number: 03.2, 2(b) */ exOpen(pend); render(); return; }
@@ -1568,7 +1569,7 @@ const MPACT = {
   mpQuit() { if (!sure('Abandon this paper? Nothing will be saved.')) return; S.mp = null; save(); go('exam'); },
   mpDone() { MPRES = null; go('exam'); },
   mpFinish() {
-    const M = S.mp; if (M.qs[M.i].kind !== 'mcq') M.ans[M.i] = (DRAFT.mp || '').trim().slice(0, 40);
+    if (!S.mp) return; const M = S.mp; if (M.qs[M.i].kind !== 'mcq') M.ans[M.i] = (DRAFT.mp || '').trim().slice(0, 40);
     const track = M.track || 'maths', subj = trackSubj(track), tn = TRACK_NAME(track);
     const blank = M.ans.filter(a => !a).length;
     if (blank && !M.self && !sure(`${blank} question${blank > 1 ? 's are' : ' is'} blank and will score 0. Mark the paper now?`)) return; /* PPP: asked once, before you self-mark */
