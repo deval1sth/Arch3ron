@@ -765,6 +765,8 @@ function vHome() {
   const restState = !active && T.mode === 'focus' && !open.length && SEL !== 'free';
   const label = item ? item.s.label : '';
   const RES = active && T.mode === 'focus' && T.rescue, M = RES ? RESCUE_M : missionFor(label);
+  const rough = hr >= 18 && list.length > 0 && lifeSets() > 0 && !todayN && !((S.days[dkey()] || {}).ev || {}).sets; /* evening, sets planned, none done */
+  if (active) FOCUS_IN = true; /* a set or rest that has started always shows the timer, and you come back to it afterwards */
 
   if (T.mode === 'break' && active) return h('div', { class: 'stack home' },
     h('section', { class: 'focus brk' + (T.run ? ' live' : '') },
@@ -773,6 +775,8 @@ function vHome() {
       h('div', { class: 'row center' }, B(T.run ? [icon('pause'), 'Pause'] : [icon('play'), 'Resume'], 'tgl', 'begin sm'), B([icon('skip'), 'Skip rest'], 'skip', 'ghost')),
     ),
     sebastian('break'));
+
+  if (!FOCUS_IN) return vHello(item, restState, list.length > 0, rough);
 
   if (restState) return h('div', { class: 'stack home' },
     resumeCard(), noticeLine(),
@@ -797,13 +801,11 @@ function vHome() {
       h('div', { class: 'fb-ctl' }, B(T.run ? icon('pause') : icon('play'), 'tgl', 'primary icon-only', { 'aria-label': T.run ? 'Pause' : 'Resume' }), B('End', 'rst', 'ghost sm'))),
     missionCard(M, true));
 
-  const rough = hr >= 18 && list.length > 0 && lifeSets() > 0 && !todayN && !((S.days[dkey()] || {}).ev || {}).sets; /* evening, sets planned, none done */
-  const wb = welcomeBack();
-  /* One main card, one short list, one notice. Everything else is a tap away: the page had grown to ten blocks and felt
-     like too much (Oct 2026). Sebastian keeps you company on the rest and break screens instead. */
+  /* The timer screen: the set and nothing else. The welcome page in front of it holds the short list and the notices. */
   return h('div', { class: 'stack home' },
     resumeCard(),
-    wb || h('section', { class: 'focus hero' },
+    h('section', { class: 'focus hero' },
+      B([icon('back'), 'Welcome'], 'focusOut', 'ghost sm backlink hello-back', { 'aria-label': 'Back to the welcome page' }),
       h('p', { class: 'eyebrow' }, `${part} · next up`),
       h('h1', { class: 'focus-title' }, title),
       h('p', { class: 'focus-meta' }, meta),
@@ -816,10 +818,39 @@ function vHome() {
         chip('Free study', cur === 'free', 'pick', { 'data-sid': 'free' }),
         h('div', { class: 'ch-more' }, B([icon('target'), 'A 25-minute session on my biggest gap'], 'doNow', 'ghost sm'), B([icon('calendar'), 'Plan a longer revision session'], 'go', 'ghost sm', { 'data-tab': 'session' }))),
       todayBar()),
-    !wb && setPreview(Object.assign({ why: missionWhy(HT) }, M)),
-    guideCard(),
+    setPreview(Object.assign({ why: missionWhy(HT) }, M)),
+    guideCard());
+}
+/* The front of Focus. Runo (15 Dec 2026): opening the app should say hello first, not put a 25:00 timer in front of you.
+   One button goes on to the timer screen. Not saved: it greets you again when the app opens, on a new day, or after
+   30 minutes away (FOCUS_IN, AWAY_AT). A set or rest that has started always goes straight to the timer. */
+let FOCUS_IN = false, AWAY_AT = 0;
+function vHello(item, rest, planned, rough) {
+  const wb = welcomeBack(), name = S.profile.name, been = lifeSets() > 0;
+  const hi = name ? `${been ? 'Welcome back' : 'Welcome'}, ${name}` : been ? 'Welcome back' : 'Welcome to Archeron';
+  const day = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const next = rest ? (planned ? "Today's sets are done. The rest is earned." : 'Nothing planned today. Rest, or do a set if you feel like it.')
+    : [h('span', null, 'Next up: '), h('b', null, item ? setTitle(item.s.label) : 'Free study'), ` · ${S.timer.focus} minutes`];
+  const crest = h('div', { class: 'wb-ic hello-ic', 'aria-hidden': 'true' }), logo = $('header .logo svg');
+  if (logo) crest.append(logo.cloneNode(true));
+  return h('div', { class: 'stack home hello-page' },
+    resumeCard(),
+    wb || h('section', { class: 'focus hero welcome hello' },
+      h('p', { class: 'eyebrow' }, day),
+      h('h1', { class: 'focus-title' }, hi),
+      crest,
+      h('p', { class: 'focus-meta' }, next),
+      rest ? B([icon('play'), 'Do a bonus set'], 'focusIn', 'ghost hello-go', { 'data-sid': 'free' })
+        : B(["Let's focus", h('span', { class: 'hello-arr', 'aria-hidden': 'true' }, '→')], 'focusIn', 'begin hello-go'),
+      h('div', { class: 'focus-links' }, B("Today's plan", 'go', 'link', { 'data-tab': 'today' }))),
     alsoToday(rough && !wb),
     noticeLine());
+}
+/* welcome page <-> timer screen: the same sideways slide as going into a page and back out of it */
+function helloSwap(dir, focusSel) {
+  const swap = () => { render({ enter: true, focus: focusSel }); scrollTo(0, 0); };
+  if (HAS_VT && TAB === 'home') { document.documentElement.dataset.dir = dir; document.startViewTransition(swap).ready.catch(() => {}); }
+  else swap();
 }
 /* what the next set holds, folded away until wanted: Begin already shows it all */
 function setPreview(M) {
@@ -836,7 +867,7 @@ function welcomeBack() {
   let gap = null; for (let i = 1; i <= 60; i++) if (setsOn(addDays(-i))) { gap = i; break; }
   if (gap == null || gap < 4) return null;
   return h('section', { class: 'focus hero welcome' },
-    h('p', { class: 'eyebrow' }, 'Welcome back'),
+    h('p', { class: 'eyebrow' }, S.profile.name ? `Welcome back, ${S.profile.name}` : 'Welcome back'),
     h('h1', { class: 'focus-title' }, done ? 'One more and you are back in' : 'Ease back in'),
     h('p', { class: 'focus-meta' }, `Two short sets of what you are closest to forgetting. This is set ${done + 1} of 2.`),
     h('div', { class: 'wb-ic' }, icon('sparkle')),
@@ -2071,6 +2102,12 @@ const ACT = {
   rst() { if (T.mode === 'focus' && T.run && !sure('End this set early? It will not count as a set.')) return; if (T.run && T.mode === 'focus') accountFocusTime(Date.now(), true); T.run = false; T.focusSavedAt = 0; T.mode = 'focus'; T.len = 0; T.rescue = false; T.swap = null; T.left = tTotal(); T.sid = null; saveT(); render(); },
   skip() { if (T.run && T.mode === 'focus') accountFocusTime(Date.now(), true); T.run = false; T.focusSavedAt = 0; T.mode = T.mode === 'focus' ? 'break' : 'focus'; T.len = 0; T.rescue = false; T.left = tTotal(); saveT(); render(); },
   pick(el) { SEL = el.dataset.sid; CHOOSE = false; if (!T.run) { T.mode = 'focus'; T.len = 0; T.rescue = false; T.left = tTotal(); saveT(); } render(); },
+  /* the welcome page and the timer screen behind it (vHello) */
+  focusIn(el) {
+    if (el.dataset.sid) { SEL = el.dataset.sid; if (!T.run) { T.mode = 'focus'; T.len = 0; T.rescue = false; T.left = tTotal(); saveT(); } }
+    FOCUS_IN = true; CHOOSE = false; helloSwap('fwd', '#view .focus .begin');
+  },
+  focusOut() { FOCUS_IN = false; CHOOSE = false; helloSwap('back', '#view .hello-go'); },
   /* bad day: 10 minutes of what you are closest to forgetting, instead of a zero day */
   guided() { S.guided = true; save(); render(); },
   rescue() {
@@ -2357,8 +2394,11 @@ document.addEventListener('keydown', e => {
   }
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) return;
-  timerTick(); if (dkey() !== renderedDay) render();
+  if (document.hidden) { AWAY_AT = Date.now(); return; }
+  timerTick();
+  const newDay = dkey() !== renderedDay, back = AWAY_AT && Date.now() - AWAY_AT > 30 * 60000; AWAY_AT = 0;
+  const hello = FOCUS_IN && (newDay || back) && !timerActive(); if (hello) FOCUS_IN = false; /* back after a while: say hello again */
+  if (newDay || (hello && TAB === 'home')) render();
 });
 /* another window (the installed app, a second tab) saved: take its progress, or this window's next save would wipe it */
 addEventListener('storage', e => {
@@ -2382,7 +2422,7 @@ document.addEventListener('pointermove', e => {
 document.addEventListener('pointerleave', () => { untilt(tiltEl); tiltEl = null; });
 document.addEventListener('touchstart', () => {}, { passive: true }); /* iPhones only show the press-in on buttons (:active) when the page listens for touches */
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { movePill(false); if (TAB === 'papers') drawChart(); }, 120); });
-setInterval(() => { timerTick(); if (dkey() !== renderedDay) render(); }, 250);
+setInterval(() => { timerTick(); if (dkey() !== renderedDay) { if (!timerActive()) FOCUS_IN = false; render(); } }, 250); /* a new day starts on the welcome page */
 
 applyMotion(); applyTheme(); SFX.setLevel(S.sound);
 /* intro */
