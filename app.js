@@ -360,7 +360,7 @@ function save() {
   if (store(K, json) || (storeErr === 'full' && freeSpace() && store(K, json))) { saveWarned = false; if (S.xp || Object.keys(S.items).length) SNAPS.day(json); if (typeof syncDirty === 'function') syncDirty(); return; } /* sync.js: sends it up 30 s later, when sync is on */
   /* still full: the review log (forecast.js) is the one thing that can shrink without losing progress */
   const L = S.tc && S.tc.rlog;
-  if (storeErr === 'full' && Array.isArray(L) && L.length > 100) { L.splice(0, Math.ceil(L.length / 2)); if (store(K, JSON.stringify(S))) { saveWarned = false; return; } }
+  if (storeErr === 'full' && Array.isArray(L) && L.length > 100) { L.splice(0, Math.ceil(L.length / 2)); if (store(K, JSON.stringify(S))) { saveWarned = false; if (typeof syncDirty === 'function') syncDirty(); return; } } /* and still goes to the other device */
   if (saveWarned) return;
   saveWarned = true;
   toast(storeErr === 'full' ? 'Browser storage is full, so progress is not saving right now' : 'Progress cannot be saved in this browser mode');

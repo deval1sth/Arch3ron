@@ -34,8 +34,23 @@ function mlist(b, x, y, hb) {
   const bl = Array.isArray(b) ? b : [];
   if (x.every(v => typeof v === 'boolean') && y.every(v => typeof v === 'boolean')) /* ticks: a tick on either device counts */
     return Array.from({ length: Math.max(x.length, y.length) }, (_, i) => !!x[i] || !!y[i]);
+  /* a short record read by position ([answered, right, day], minutes in each hour): merged place by place, never as a set
+     (15 Dec 2026: [3, 2, '2026-12-15'] and [3, 3, '2026-12-14'] came out as [3, 2, '2026-12-15', '2026-12-14']) */
+  const prim = a => a.every(v => v === null || typeof v !== 'object');
+  if (x.length === y.length && x.length <= 24 && prim(x) && prim(y) && [...x, ...y].some(v => typeof v === 'number' || isKey(v))) {
+    const bt = Array.isArray(b) && b.length === x.length ? b : [];
+    return x.map((v, i) => mgen(bt[i], v, y[i], hb));
+  }
   const ided = a => a.every(v => mobj(v) && v.id != null);
-  const keyOf = ided(x) && ided(y) ? v => String(v.id) : v => mjson(v);
+  if (!(ided(x) && ided(y))) { /* a list of values, repeats allowed (the review log has the same answer twice in a day): each value
+       as many times as both devices added it, less any removed since the base; with no base, the larger count */
+    const cnt = a => a.reduce((m, v) => { const k = mjson(v); m.set(k, (m.get(k) || 0) + 1); return m; }, new Map());
+    const cb = cnt(bl), cx = cnt(x), cy = cnt(y), done = new Map(), out = [];
+    const want = k => hb ? Math.max(0, (cx.get(k) || 0) + (cy.get(k) || 0) - (cb.get(k) || 0)) : Math.max(cx.get(k) || 0, cy.get(k) || 0);
+    for (const v of [...x, ...y]) { const k = mjson(v), n = done.get(k) || 0; if (n < want(k)) { out.push(v); done.set(k, n + 1); } }
+    return out;
+  }
+  const keyOf = v => String(v.id);
   const bm = new Map(bl.map(v => [keyOf(v), v])), xm = new Map(x.map(v => [keyOf(v), v])), ym = new Map(y.map(v => [keyOf(v), v]));
   /* gone from one device and unchanged on the other since the base: deleted there, so it stays deleted */
   const gone = (k, v) => hb && bm.has(k) && meq(bm.get(k), v);
@@ -84,7 +99,8 @@ function mergeSaves(x, y, base) {
     if (p.qa != null || q.qa != null) { d.qa = msum(bv(bb.qa), p.qa, q.qa); d.qr = Math.min(d.qa, msum(bv(bb.qr), p.qr, q.qr)); }
     for (const f of ['ev', 't']) { const P = mobj(p[f]) ? p[f] : {}, Q = mobj(q[f]) ? q[f] : {}, Bf = mobj(bb[f]) ? bb[f] : {}, keys = new Set([...Object.keys(P), ...Object.keys(Q)]);
       if (keys.size) d[f] = Object.fromEntries([...keys].map(k => [k, msum(bv(Bf[k]), P[k], Q[k])])); }
-    if (Array.isArray(d.studyStarts)) d.studyStarts = [...new Set(d.studyStarts)].sort((m, n) => m - n).slice(-12);
+    const starts = [p, q].flatMap(o => Array.isArray(o.studyStarts) ? o.studyStarts : []); /* times study began, from both devices (never merged place by place) */
+    if (starts.length) d.studyStarts = [...new Set(starts)].sort((m, n) => m - n).slice(-12);
     return d;
   });
   return out;
