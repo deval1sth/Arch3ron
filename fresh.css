@@ -211,3 +211,9 @@
 :root[data-ui="fresh"] .dq-drill .answer:focus-within{border-color:var(--y)}
 /* Wrapped: the card already says "Your week, wrapped" in big type, so the page title above it is kept for screen readers only */
 :root[data-ui="fresh"] .hero:has(+ .wrap) h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* subject page: when Learn/Practise/Exam sticks under the header, rows no longer peek through the gap above it */
+:root[data-ui="fresh"] .subj-tabs{box-shadow:0 -14px 0 6px var(--bg),var(--fresh-shadow)}
+/* answer box keeps its right/wrong ring after Check (the fresh input style had been covering it) */
+:root[data-ui="fresh"] #view .card.qcard.right .answer input{border-color:rgba(var(--g-rgb),.65);box-shadow:0 0 0 4px var(--g-soft)}
+:root[data-ui="fresh"] #view .card:is(.qcard.wrong,.qcard.shown) .answer input{border-color:rgba(var(--no-rgb),.5);box-shadow:none}
+:root[data-ui="fresh"] #view .dq-drill .card.qcard .answer input{box-shadow:none} /* Daily keeps its ruled line */
