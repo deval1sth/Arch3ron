@@ -1153,7 +1153,23 @@ function pppBuild(track, k) {
       return mixed.flat();
     });
     if (sp.long && !sp.easy) { const hasLong = gr => gr.some(it => it.q[2].lv && it.m >= 6); groups = [...groups.filter(gr => !hasLong(gr)), ...groups.filter(hasLong)]; groups.forEach(gr => { const i = gr.findIndex(it => it.q[2].lv && it.m >= 6); if (i >= 0) gr.push(...gr.splice(i, 1)); }); }
-    if (sp.easy) groups = shuf(groups).sort((a, b) => gpos(a) != null && gpos(b) != null ? gpos(a) - gpos(b) || sum(a) - sum(b) : sum(a) - sum(b));
+    /* Foundation maths (11.18.16, Runo's request): since 2019 almost every real Edexcel 1MA1F paper opens with exactly five one-mark
+       questions, and after about question 8 question size stays flat (45 papers, maths-patterns-work/edexcel-question-marks.csv).
+       So lone one-mark parts come out of their topic questions until there are five, those five open the paper, and the rest follow
+       topic position with a small pull of bigger questions towards the back (the bank's late topics are mostly short) */
+    const rampF = sp.easy && !sp.minM && track === 'maths' && tierFor('Maths') !== 'H', openOnes = [];
+    if (rampF) {
+      /* opening one-markers come from early-paper topics (number, fractions, units, shape names); a late one such as tan 0° keeps its place */
+      const one = it => it.m === 1 && !(it.q[3] && (it.q[3].blk || it.q[3].set)), solo = gr => gr.length === 1 && one(gr[0]), early = gr => gpos(gr) < 1.35;
+      const stem = it => it.q[1].split("\n")[0].replace(/[−-]?\d[\d.,]*/g, "#").slice(0, 24); /* "The temperature is −12°C." and "... −5°C." are one question's (a) and (b), never two questions */
+      for (const gr of groups.filter(g => g.length > 1 && !isSet(g) && (g.some(it => !one(it)) || new Set(g.map(stem)).size === g.length)).sort((a, b) => gpos(a) - gpos(b))) {
+        if (groups.filter(g => solo(g) && early(g)).length >= 5 || groups.length >= 31) break; const i = gr.findIndex(one); /* real papers have 23 to 31 questions */ if (i >= 0) groups.push(gr.splice(i, 1));
+      }
+      const lone = groups.filter(solo).sort((a, b) => gpos(a) - gpos(b)); openOnes.push(...[...lone.filter(early), ...lone.filter(g => !early(g))].slice(0, 5));
+      groups = groups.filter(gr => !openOnes.includes(gr));
+    }
+    const PULL = rampF ? .08 : 0, gkey = gr => gpos(gr) + PULL * (sum(gr) - 3);
+    if (sp.easy) groups = [...openOnes, ...shuf(groups).sort((a, b) => gpos(a) != null && gpos(b) != null ? gkey(a) - gkey(b) || sum(a) - sum(b) : sum(a) - sum(b))];
     groups.forEach((gr, gi) => gr.forEach(it => push(it.q, 'q' + gi, title)));
   });
   /* number it like the board: AQA 01, 02.1, 02.2 ...; Edexcel 1, 2(a), 2(b) ... */
