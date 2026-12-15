@@ -169,3 +169,14 @@
 :root[data-ui="fresh"] .donow:not(.alt){border-color:rgba(var(--y-rgb),.3)}
 :root[data-ui="fresh"] .mission{border-color:rgba(var(--y-rgb),.25)}
 :root[data-ui="fresh"] .donow:not(.alt){background:linear-gradient(var(--hl),var(--hl)) top/100% 7px no-repeat,var(--fresh-surface),var(--card)}
+/* iPad: the bars are ~90% solid, so a lighter blur looks the same and is far cheaper to draw while scrolling (11.18.4) */
+:root[data-ui="fresh"].ipad :is(body>header,nav,.focus-bar){-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+/* Night: small grey labels one step lighter (contrast on black ~8:1 -> ~9:1) */
+:root[data-ui="fresh"][data-mode="night"]:not([data-skin]){--m:#aaaeba}
+/* nine or more subjects (Learn): bigger buttons and names; captions stay hidden (with them the gap fell to 7px at iPad portrait).
+   Measured 660-1024px wide: no overlaps, gaps 19-52px */
+@media (min-width:641px){
+  :root[data-ui="fresh"] .orbhub.many .orb-ball{width:62px;height:62px}
+  :root[data-ui="fresh"] .orbhub.many .orb-ball .i{width:25px;height:25px}
+  :root[data-ui="fresh"] .orbhub.many .orb b{font-size:14px}
+}
