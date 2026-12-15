@@ -180,3 +180,28 @@
   :root[data-ui="fresh"] .orbhub.many .orb-ball .i{width:25px;height:25px}
   :root[data-ui="fresh"] .orbhub.many .orb b{font-size:14px}
 }
+/* polish pass from screenshots (11.18.6) */
+/* Night titles: a thin underline that steps around g, p and y instead of a bar through them */
+:root[data-ui="fresh"][data-mode="night"] :is(.hl-swipe,.hero h1,.focus-title,.rv-in h2,#intro .w1){text-decoration-thickness:.075em;text-underline-offset:.14em;text-decoration-skip-ink:auto}
+/* Night is black and white: the backup reminder and other notices go grey instead of lilac */
+:root[data-ui="fresh"][data-mode="night"]:not([data-skin]) .notice{border-color:var(--fresh-edge);background:var(--fresh-surface),var(--card)}
+:root[data-ui="fresh"][data-mode="night"]:not([data-skin]) .notice>.i,:root[data-ui="fresh"][data-mode="night"]:not([data-skin]) .notice .i{color:var(--t)}
+/* Settings: "33 of 59 on" sits by its arrow, not in the middle of the row */
+:root[data-ui="fresh"] .t-acc-head .acc-r{margin-left:auto;margin-right:12px}
+/* Settings → My grades: room for "100" (number spinners took the space) */
+:root[data-ui="fresh"] table.edit input[type=number]{min-width:3.6em;padding-inline:8px;-moz-appearance:textfield;appearance:textfield}
+:root[data-ui="fresh"] table.edit input[type=number]::-webkit-inner-spin-button,:root[data-ui="fresh"] table.edit input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* Stats: the note under the tiles gets room to breathe */
+:root[data-ui="fresh"] .st-head>p.muted.xs:last-child{margin-top:14px}
+/* Exam practice: the Quick/Long choice stands apart from the subject buttons it sets up */
+:root[data-ui="fresh"] .chips:has(> [data-act="gpLen"]) + .chips{margin-top:16px;padding-top:16px;border-top:1px solid var(--line2)}
+/* PC with a mouse: sideways-scrolling chip rows (guide subjects, decks) wrap instead, so nothing hides past the edge */
+@media (hover:hover) and (pointer:fine){
+  :root[data-ui="fresh"] .chips.scroll{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}
+}
+/* sitting a paper: the paper's long name is a heading, not a poster, so the first question shows without scrolling */
+:root[data-ui="fresh"] #view:has(.exdot) .hero h1{font-size:clamp(24px,3vw,32px);line-height:1.18;letter-spacing:-.025em}
+/* Night is black and white: banners go grey like notices */
+:root[data-ui="fresh"][data-mode="night"]:not([data-skin]) .banner{border-color:var(--fresh-edge);background:var(--fresh-surface),var(--card)}
+:root[data-ui="fresh"][data-mode="night"]:not([data-skin]) .banner .i{color:var(--t)}
+@media (hover:hover) and (pointer:fine){:root[data-ui="fresh"] .exdots .exdot{flex:0 0 22px;width:22px;height:22px;min-width:0}} /* mouse only: iPad keeps 30px dots to tap */
