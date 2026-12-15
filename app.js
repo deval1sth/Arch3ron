@@ -2036,9 +2036,18 @@ function sure(msg, id = '') { /* id: which row, so "Delete" on paper A then on p
   if (SURE && SURE.k === k && now - SURE.t < 6000) { SURE = null; return true; }
   SURE = { k, t: now }; toast(msg + ' Tap again to confirm.'); return false;
 }
+/* A toast never sits on a button. At the bottom of a PC window "Card rated · Undo" covered Flashcards' "Got it" for
+   5 seconds, so the next quick tap hit the toast (or its Undo) instead. When the bottom spot covers a control and the
+   top one does not, the toasts show at the top. */
+function toastSpot() {
+  const box = $('#toasts'), ctl = [...document.querySelectorAll('#view :is(button,a,input,select,textarea)')].map(e => e.getBoundingClientRect()).filter(b => b.width && b.height);
+  const covers = () => { const r = box.getBoundingClientRect(); return r.height > 0 && ctl.some(b => b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top); };
+  box.classList.remove('top'); if (!covers()) return;
+  box.classList.add('top'); if (covers()) box.classList.remove('top');
+}
 function toast(m, cls = '') {
   const t = h('div', { class: 'toast t-toast ' + cls }, m);
-  $('#toasts').append(t);
+  $('#toasts').append(t); toastSpot();
   requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('is-open'))); setTimeout(() => t.classList.add('is-open'), 80);
   setTimeout(() => { t.classList.remove('is-open'); setTimeout(() => t.remove(), 300); }, 2400);
 }

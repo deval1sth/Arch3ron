@@ -287,7 +287,7 @@ function undoToast(msg, snap) {
   document.querySelectorAll('#toasts .undo').forEach(t => t.remove());
   UNDO_SNAP = snap;
   const t = h('div', { class: 'toast t-toast undo' }, h('span', null, msg), h('button', { type: 'button', class: 'undo-b', 'data-act': 'undo' }, icon('back'), 'Undo'));
-  $('#toasts').append(t); requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('is-open')));
+  $('#toasts').append(t); toastSpot(); requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('is-open')));
   setTimeout(() => { t.classList.remove('is-open'); setTimeout(() => t.remove(), 300); if (UNDO_SNAP === snap) UNDO_SNAP = null; }, 5000); /* the offer ends with its toast */
 }
 PLUSACT.undo = () => {
