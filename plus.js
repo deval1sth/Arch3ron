@@ -1006,15 +1006,17 @@ const PPP_KINDS = ['mcq', 'num', 'frac', 'ratio', 'lin', 'sf', 'def', 'formula',
 const pppQm = s => typeof s === "string" && /^(What|Which|How|Why|When|Where|Who|Is|Are|Does|Do|Can|Name|State)\b/.test(s) && !/[?.!:)…]\s*$/.test(s) ? (/^(Name|State)\b/.test(s) ? s + "." : s + "?") : s;
 function pppBankQ(q, track, left) {
   if (q.kind === 'def') { const k = arr(q.points); return k.length ? [LEARN.name(q.id), pppQm(q.q), { any: k, max: Math.min(2, k.length, left) }, { tid: q.id }] : null; }
-  if (q.kind === 'mcq') return [LEARN.name(q.id), pppQm(q.q), [`${'ABCD'[q.a]}: ${q.options[q.a]}`], { tid: q.id, auto: q }];
+  if (q.kind === 'mcq') return [LEARN.name(q.id), pppQm(q.q), [`${'ABCD'[q.a]}: ${q.options[q.a]}`], withPic({ tid: q.id, auto: q }, q)];
   const steps = arr(q.steps).filter(s => !/^Calculator check/.test(s)), eq = LEARN.TOPIC[q.id].type === 'eq';
   const m = eq ? 1 : Math.min(left, clamp(steps.length - 1, 1, track === 'maths' ? 4 : 3));
   /* a physics equation in exam words, not the drill's symbols: "Calculate the speed when the distance is 1000 m and the time is 10 s." */
   const pe = q.dm && q.dm.pid && LEARN.PEQ[q.dm.pid], all = pe ? [pe.out, ...pe.ins] : [], tgt = all.find(i => i[0] === q.dm.find);
   const known = tgt ? all.filter(i => i !== tgt).map(i => `the ${i[2]} is ${String(+(+q.dm.v[i[0]]).toPrecision(10))} ${i[3]}`) : [];
   const text = tgt ? `Calculate the ${tgt[2]} when ${known.slice(0, -1).join(', ')}${known.length > 1 ? ' and ' : ''}${known[known.length - 1]}.` : q.q;
-  return [LEARN.name(q.id), pppQm(text), m > 1 ? [...steps.slice(0, m - 1).map(s => 'Method: ' + s), 'Answer: ' + q.show] : [q.show], { tid: q.id, auto: q }];
+  return [LEARN.name(q.id), pppQm(text), m > 1 ? [...steps.slice(0, m - 1).map(s => 'Method: ' + s), 'Answer: ' + q.show] : [q.show], withPic({ tid: q.id, auto: q }, q)];
 }
+/* 11.18.15: a Learn question keeps its picture on the paper (plain data, so it survives saving: see normPaper) */
+function withPic(x, q) { return Object.assign(x, paperArt(q) || {}); }
 /* non-calculator papers: no topic that needs a calculator, and no generated answer that only works out to a rounded decimal */
 const NEEDS_CALC = /Compound|Circles: area|Trigonometry|sine rule|cosine rule|sin C|Iteration|quadratic formula/i;
 /* topics whose level 1 numbers are the ones a non-calculator paper uses (reverse percentages: 10, 20, 25 or 50% with exact answers, not 15% of 74.80) */
@@ -1185,7 +1187,7 @@ function normPaper(p) {
   const prim = x => ['string', 'number', 'boolean'].includes(typeof x);
   const plain = o => Object.fromEntries(Object.entries(obj(o)).filter(([, v]) => prim(v) || (Array.isArray(v) && v.every(prim))).map(([k, v]) => [k, typeof v === 'string' ? s(v, 600) : Array.isArray(v) ? v.slice(0, 12).map(e => typeof e === 'string' ? s(e, 300) : e) : v]));
   const qs = arr(p.qs).slice(0, 150).map(q => { q = arr(q); const x = obj(q[3]);
-    return [s(q[0], 80), s(q[1], 4000), sch(q[2]), Object.fromEntries(Object.entries({ n: s(x.n, 8), sec: s(x.sec, 90), src: Array.isArray(x.src) ? x.src.slice(0, 4).map(v => s(v, 4)) : s(x.src, 4), same: !!x.same, g0: !!x.g0, tid: s(x.tid, 40), auto: x.auto ? plain(x.auto) : null, fig: x.fig ? plain(x.fig) : null }).filter(([, v]) => v))]; })
+    return [s(q[0], 80), s(q[1], 4000), sch(q[2]), Object.fromEntries(Object.entries({ n: s(x.n, 8), sec: s(x.sec, 90), src: Array.isArray(x.src) ? x.src.slice(0, 4).map(v => s(v, 4)) : s(x.src, 4), same: !!x.same, g0: !!x.g0, tid: s(x.tid, 40), auto: x.auto ? plain(x.auto) : null, fig: x.fig ? plain(x.fig) : null, pic: x.pic ? picPlain(x.pic) : null }).filter(([, v]) => v))]; })
     .filter(q => q[0] && q[1] && qMax(q) > 0);
   const ids = arr(p.srcFrom).filter(id => EXAMS.some(e => e.id === id)), pp = obj(p.ppp);
   /* straight from EXAMS, not pppSrc: this runs inside app.js's load(), before paperOf exists, and the throw made the whole save "unreadable" */
@@ -1581,12 +1583,140 @@ function figSVG(f) {
     const ky = H - 22; return s + T(L - 14, ky + 4, 'Key:', 'end', 12) + sym(L + 14, ky, false) + T(L + 32, ky + 4, 'represents ' + fmt(N(f.k)) + ' ' + (f.u || ''), 'start', 12) + '</svg>';
   }
   if (f.t === 'cub') {
-    const W = 340, H = 230, fw = 170, fh = 100, dx = 60, dy = -40, x = 50, y = 90;
+    const W = 340, H = 230, fw = f.cube ? 110 : 170, fh = f.cube ? 110 : 100, dx = f.cube ? 50 : 60, dy = f.cube ? -34 : -40, x = f.cube ? 90 : 50, y = f.cube ? 70 : 90; /* cube (11.18.15): equal sides */
     let s = open(W, H) + `<g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M${x} ${y}h${fw}v${fh}h${-fw}Z"/><path d="M${x} ${y}l${dx} ${dy}h${fw}l${-dx} ${-dy}M${x + fw + dx} ${y + dy}v${fh}l${-dx} ${-dy}"/></g>`;
     s += `<path d="M${x + dx} ${y + dy}v${fh}h${fw}M${x + dx} ${y + dy + fh}l${-dx} ${-dy}" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" stroke-opacity=".6"/>`;
     s += T(x + fw / 2, y + fh + 18, f.l) + T(x - 8, y + fh / 2 + 4, f.h, 'end') + T(x + fw + dx / 2 + 8, y + fh + dy / 2 + 10, f.w, 'start');
+    /* diag (11.18.15): the long diagonal and its shadow on the base, with the angle θ between them */
+    if (f.diag) { const P0 = [x, y + fh], P1 = [x + fw + dx, y + dy], Pb = [x + fw + dx, y + fh + dy];
+      s += `<path d="M${P0[0]} ${P0[1]}L${P1[0]} ${P1[1]}" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M${P0[0]} ${P0[1]}L${Pb[0]} ${Pb[1]}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="5 4"/>` + angMark(P0, Pb, P1, 'θ', 34); }
     return s + NAD(W, H) + '</svg>';
+  }
+  /* ---------- more maths diagrams (11.18.15, Runo's request; first drafts by Codex) ----------
+     Kept flat (numbers and short strings in flat lists) so normPaper's filter keeps them on a saved paper.
+     pg: straight-sided shapes. p = [x1, y1, x2, y2, ...] in maths coordinates (y up), up to 6 points; v vertex letters, s side labels (s[i] is the side
+       from point i to point i + 1), an angle labels, ra right-angle vertices, eq sides with an equal tick, fill 1 to shade. A second shape: p2 v2 s2 an2 ra2.
+       d = [x1, y1, x2, y2] a dashed line (a height), dl its label, dr 1 for a right angle at its second end.
+     pie: v angles, lab names, an angle labels.   brg: b bearing of p[1] from p[0], al the angle label at p[0].
+     grid: x0 x1 y0 y1 axes, px py pl plotted points.   prism: triangular prism, labels l h w. */
+  if (f.t === 'pg') {
+    const flat = (p, v, s_, an, ra, eq, fill) => { const xy = A(p); if (xy.length < 6 || xy.length > 12 || xy.length % 2) return null; const P = []; for (let i = 0; i < xy.length; i += 2) P.push([xy[i], xy[i + 1]]);
+      const L = a => Array.isArray(a) ? a.slice(0, P.length) : [], I = a => A(a).filter(k => Number.isInteger(k) && k >= 0 && k < P.length);
+      return { p: P, v: L(v), s: L(s_), an: L(an), ra: I(ra), eq: I(eq), fill: !!N(fill) }; };
+    const sh = [flat(f.p, f.v, f.s, f.an, f.ra, f.eq, f.fill)].concat(f.p2 ? [flat(f.p2, f.v2, f.s2, f.an2, f.ra2, f.eq2, f.fill2)] : []);
+    if (sh.some(x => !x)) return '';
+    const dd = A(f.d), segs = dd.length === 4 ? [[dd[0], dd[1], dd[2], dd[3], f.dl, !!N(f.dr)]] : [];
+    const W = f.W == null ? 360 : N(f.W), H = f.H == null ? 240 : N(f.H); if (!(W >= 180 && W <= 800 && H >= 150 && H <= 700)) return '';
+    const all = sh.flatMap(x => x.p).concat(segs.flatMap(d => [[d[0], d[1]], [d[2], d[3]]]));
+    for (const x of sh) { let ar = 0; x.p.forEach((p, i) => { const q = x.p[(i + 1) % x.p.length]; ar += p[0] * q[1] - q[0] * p[1]; }); if (Math.abs(ar) < 1e-9) return ''; }
+    const xs = all.map(p => p[0]), ys = all.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); if (!(x1 > x0 && y1 > y0)) return '';
+    /* fit, then stretch a very thin drawing so its labels have room (it says "not accurately drawn") */
+    const aw = W - 92, ah = H - 90, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; let sc = Math.min(aw / (x1 - x0), ah / (y1 - y0)), ex = 1, ey = 1; const pw = (x1 - x0) * sc, ph = (y1 - y0) * sc;
+    if (ph < pw * .38) ey = pw * .38 / ph; if (pw < ph * .38) ex = ph * .38 / pw; sc *= Math.min(1, aw / (pw * ex), ah / (ph * ey));
+    const M = p => [W / 2 + (p[0] - cx) * sc * ex, (H - 14) / 2 - (p[1] - cy) * sc * ey], C = M([cx, cy]), sq = (a, u1, u2) => `<path d="M${fmt(a[0] + u1[0] * 11)} ${fmt(a[1] + u1[1] * 11)}L${fmt(a[0] + (u1[0] + u2[0]) * 11)} ${fmt(a[1] + (u1[1] + u2[1]) * 11)}L${fmt(a[0] + u2[0] * 11)} ${fmt(a[1] + u2[1] * 11)}" fill="none" stroke="currentColor" stroke-width="1.3"/>`;
+    let o = open(W, H);
+    for (const x of sh) {
+      const P = x.p.map(M), n = P.length, cc = P.reduce((a, p) => [a[0] + p[0] / n, a[1] + p[1] / n], [0, 0]);
+      o += `<path d="M${P.map(p => fmt(p[0]) + ' ' + fmt(p[1])).join('L')}Z" fill="${x.fill ? 'currentColor' : 'none'}"${x.fill ? ' fill-opacity=".15"' : ''} stroke="currentColor" stroke-width="1.8"/>`;
+      for (let i = 0; i < n; i++) {
+        const a = P[i], b = P[(i + 1) % n], pr = P[(i - 1 + n) % n], u = unit(b[0] - a[0], b[1] - a[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        let no = [-u[1], u[0]]; if (no[0] * (m[0] - cc[0]) + no[1] * (m[1] - cc[1]) < 0) no = [-no[0], -no[1]];
+        if (x.s[i]) o += T(m[0] + no[0] * 12, m[1] + no[1] * 12 + 4 + (no[1] > .45 ? 8 : no[1] < -.45 ? -2 : 0), x.s[i], no[0] > .45 ? 'start' : no[0] < -.45 ? 'end' : 'middle', 12);
+        if (x.eq.includes(i)) o += tick(a, b);
+        if (x.v[i]) { const uo = unit(a[0] - cc[0], a[1] - cc[1]); o += T(a[0] + uo[0] * 15, a[1] + uo[1] * 15 + 4, x.v[i], 'middle', 13, 'font-weight="600"'); }
+        if (x.ra.includes(i)) o += sq(a, unit(pr[0] - a[0], pr[1] - a[1]), unit(b[0] - a[0], b[1] - a[1]));
+        else if (x.an[i]) o += angMark(a, pr, b, String(x.an[i]));
+      }
+    }
+    for (const d of segs) {
+      const a = M([d[0], d[1]]), b = M([d[2], d[3]]), u = unit(b[0] - a[0], b[1] - a[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      let nn = [-u[1], u[0]]; if (nn[0] * (C[0] - b[0]) + nn[1] * (C[1] - b[1]) < 0) nn = [-nn[0], -nn[1]]; /* nn points into the shape: the label goes the other way */
+      o += `<path d="M${fmt(a[0])} ${fmt(a[1])}L${fmt(b[0])} ${fmt(b[1])}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="5 4"/>`;
+      if (d[4]) o += T(m[0] - nn[0] * 8, m[1] - nn[1] * 8 + 4, d[4], nn[0] < -.45 ? 'start' : nn[0] > .45 ? 'end' : 'middle', 12);
+      if (d[5]) o += sq(b, [-u[0], -u[1]], nn);
+    }
+    return o + NAD(W, H) + '</svg>';
+  }
+  if (f.t === 'pie') {
+    const v = A(f.v), lab = Array.isArray(f.lab) ? f.lab : [], an = Array.isArray(f.an) ? f.an : [];
+    if (v.length < 2 || v.length > 8 || v.some(z => z <= 0) || Math.abs(v.reduce((a, z) => a + z, 0) - 360) > 1) return '';
+    const W = 300, H = 260, cx = 150, cy = 128, r = 100, pt = (a, d) => [cx + Math.cos(a) * d, cy + Math.sin(a) * d]; let o = open(W, H) + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="currentColor" stroke-width="1.8"/>`, a = -Math.PI / 2;
+    v.forEach((z, i) => { /* clockwise from 12 o'clock */
+      const e = a + z * Math.PI / 180, m = (a + e) / 2, q = pt(a, r), small = z < 28, nm = pt(m, small ? r + 10 : r * .62);
+      o += `<path d="M${cx} ${cy}L${fmt(q[0])} ${fmt(q[1])}" fill="none" stroke="currentColor" stroke-width="1.8"/>` + T(nm[0], nm[1] + 4, lab[i], small ? (Math.cos(m) >= 0 ? 'start' : 'end') : 'middle', 12);
+      /* a thin slice gets a wider arc and its angle just past the slice's edge, so the text does not sit on the lines */
+      if (an[i]) { const thin = z < 40, ra = thin ? 40 : 16, p1 = pt(a, ra), p2 = pt(e, ra), t = thin ? pt(e + .14, ra + 2) : pt(m, 32), anc = thin ? (Math.cos(e + .14) >= 0 ? 'start' : 'end') : 'middle';
+        o += `<path d="M${fmt(p1[0])} ${fmt(p1[1])}A${ra} ${ra} 0 ${z > 180 ? 1 : 0} 1 ${fmt(p2[0])} ${fmt(p2[1])}" fill="none" stroke="currentColor" stroke-width="1.3"/>` + T(t[0], t[1] + 4, an[i], anc, 12); }
+      a = e; });
+    return o + '</svg>';
+  }
+  if (f.t === 'brg') {
+    const b = N(f.b), p = Array.isArray(f.p) ? f.p : ['A', 'B']; if (!(b > 0 && b < 360) || b === 180) return '';
+    const W = 320, H = 260, q = b * Math.PI / 180, dx = Math.sin(q), dy = -Math.cos(q), P0 = [160 - dx * 55, 150 - dy * 55], P1 = [160 + dx * 55, 150 + dy * 55];
+    const north = P => `<path d="M${fmt(P[0])} ${fmt(P[1])}V${fmt(P[1] - 60)}M${fmt(P[0] - 4)} ${fmt(P[1] - 53)}L${fmt(P[0])} ${fmt(P[1] - 60)}L${fmt(P[0] + 4)} ${fmt(P[1] - 53)}" fill="none" stroke="currentColor" stroke-width="1.3"/>` + T(P[0], P[1] - 66, 'N', 'middle', 12, 'font-weight="600"');
+    let o = open(W, H) + `<path d="M${fmt(P0[0])} ${fmt(P0[1])}L${fmt(P1[0])} ${fmt(P1[1])}" fill="none" stroke="currentColor" stroke-width="1.8"/>` + north(P0) + north(P1) + [P0, P1].map(P => `<circle cx="${fmt(P[0])}" cy="${fmt(P[1])}" r="3" fill="currentColor"/>`).join('');
+    /* each letter goes in the middle of the widest gap between the lines at its point (bearings in degrees, clockwise from north) */
+    const lab = (P, deg, s) => { const t = (deg - 90) * Math.PI / 180; return T(P[0] + Math.cos(t) * 16, P[1] + Math.sin(t) * 16 + 5, s, 'middle', 13, 'font-weight="600"'); };
+    const back = (b + 180) % 360; o += (b > 300 ? T(P0[0] - 36, P0[1] + 5, p[0], "middle", 13, 'font-weight="600"') : lab(P0, (b + 360) / 2, p[0])) + lab(P1, back > 180 ? back / 2 : (back + 360) / 2, p[1]);
+    if (f.al) { const e = (b - 90) * Math.PI / 180, z = (b / 2 - 90) * Math.PI / 180; o += `<path d="M${fmt(P0[0])} ${fmt(P0[1] - 24)}A24 24 0 ${b > 180 ? 1 : 0} 1 ${fmt(P0[0] + Math.cos(e) * 24)} ${fmt(P0[1] + Math.sin(e) * 24)}" fill="none" stroke="currentColor" stroke-width="1.3"/>`
+      + (b < 60 ? T(P0[0] - 7, P0[1] - 24, f.al, 'end', 12) : T(P0[0] + Math.cos(z) * 42, P0[1] + Math.sin(z) * 42 + 4, f.al, 'middle', 12)); } /* a small bearing: beside the north line, not on it */
+    return o + NAD(W, H) + '</svg>';
+  }
+  if (f.t === 'grid') {
+    const x0 = N(f.x0), x1 = N(f.x1), y0 = N(f.y0), y1 = N(f.y1), px = A(f.px).slice(0, 4), py = A(f.py), pl = Array.isArray(f.pl) ? f.pl : [];
+    if (![x0, x1, y0, y1].every(Number.isInteger) || !(x0 <= 0 && x1 > 0 && y0 <= 0 && y1 > 0 && x1 - x0 <= 20 && y1 - y0 <= 20) || px.some((x, i) => x < x0 || x > x1 || !(py[i] >= y0 && py[i] <= y1))) return '';
+    const cs = Math.min(300 / (x1 - x0), 240 / (y1 - y0), 26), gw = (x1 - x0) * cs, gh = (y1 - y0) * cs, W = gw + 44, H = gh + 44, L = 28, U = 16, X = x => L + (x - x0) * cs, Y = y => U + (y1 - y) * cs, ax = X(0), ay = Y(0);
+    let o = open(W, H) + '<g stroke="currentColor" stroke-opacity=".18" stroke-width="1">';
+    for (let x = x0; x <= x1; x++) o += `<line x1="${fmt(X(x))}" y1="${U}" x2="${fmt(X(x))}" y2="${fmt(U + gh)}"/>`;
+    for (let y = y0; y <= y1; y++) o += `<line x1="${L}" y1="${fmt(Y(y))}" x2="${fmt(L + gw)}" y2="${fmt(Y(y))}"/>`;
+    o += `</g><path d="M${L} ${fmt(ay)}H${fmt(L + gw)}M${fmt(L + gw - 6)} ${fmt(ay - 3)}L${fmt(L + gw)} ${fmt(ay)}L${fmt(L + gw - 6)} ${fmt(ay + 3)}M${fmt(ax)} ${fmt(U + gh)}V${U}M${fmt(ax - 3)} ${U + 6}L${fmt(ax)} ${U}L${fmt(ax + 3)} ${U + 6}" fill="none" stroke="currentColor" stroke-width="1.6"/>`
+      + T(L + gw - 4, ay - 7, 'x', 'end', 12, 'font-style="italic"') + T(ax + 7, U + 10, 'y', 'start', 12, 'font-style="italic"') + T(ax - 5, ay + 13, 'O', 'end', 10);
+    for (let x = x0; x <= x1; x++) if (x && (x1 - x0 <= 12 || x % 2 === 0)) o += T(X(x), ay + 13, String(x).replace('-', '−'), 'middle', 10);
+    for (let y = y0; y <= y1; y++) if (y && (y1 - y0 <= 12 || y % 2 === 0)) o += T(ax - 6, Y(y) + 3, String(y).replace('-', '−'), 'end', 10);
+    /* lx / ly: a mirror line x = k or y = k */
+    if (f.lx != null && N(f.lx) >= x0 && N(f.lx) <= x1) o += `<path d="M${fmt(X(N(f.lx)))} ${U}V${fmt(U + gh)}" stroke="currentColor" stroke-width="1.8" stroke-dasharray="6 4"/>` + T(X(N(f.lx)) + 5, U + gh - 6, 'x = ' + fmt(N(f.lx)).replace('-', '−'), 'start', 12, 'font-weight="600"');
+    if (f.ly != null && N(f.ly) >= y0 && N(f.ly) <= y1) o += `<path d="M${L} ${fmt(Y(N(f.ly)))}H${fmt(L + gw)}" stroke="currentColor" stroke-width="1.8" stroke-dasharray="6 4"/>` + T(L + 4, Y(N(f.ly)) - 6, 'y = ' + fmt(N(f.ly)).replace('-', '−'), 'start', 12, 'font-weight="600"');
+    px.forEach((x, i) => { const X0 = X(x), Y0 = Y(py[i]); o += `<path d="M${fmt(X0 - 4)} ${fmt(Y0 - 4)}l8 8m0 -8l-8 8" stroke="currentColor" stroke-width="1.8"/>`
+      + (py[i] === -1 ? T(X0 + 7, Y0 + 16, pl[i], 'start', 12, 'font-weight="600"') : x === -1 ? T(X0 - 7, Y0 - 7, pl[i], 'end', 12, 'font-weight="600"') : T(X0 + 7, Y0 - 7, pl[i], 'start', 12, 'font-weight="600"')); }); /* off the axis numbers */
+    return o + '</svg>';
+  }
+  if (f.t === 'prism') {
+    const W = 340, H = 230, A0 = [55, 165], B0 = [195, 165], C0 = [125, 65], A1 = [175, 125], B1 = [315, 125], C1 = [245, 25];
+    const ln = (a, b, dash) => `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" fill="none" stroke="currentColor" stroke-width="${dash ? '1.2' : '1.8'}"${dash ? ' stroke-dasharray="5 4" stroke-opacity=".6"' : ''}/>`;
+    /* the back bottom-left corner is hidden, so its three edges are dashed */
+    let o = open(W, H) + ln(A0, B0) + ln(B0, C0) + ln(C0, A0) + ln(B0, B1) + ln(C0, C1) + ln(C1, B1) + ln(A0, A1, 1) + ln(A1, B1, 1) + ln(C1, A1, 1);
+    o += T(125, 184, f.w) + T(262, 158, f.l, 'start');
+    if (f.h) o += `<path d="M125 65V165" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4"/>` + T(131, 122, f.h, 'start');
+    return o + NAD(W, H) + '</svg>';
+  }
+  if (f.t === 'pyr') { /* square-based pyramid: the back-left corner is hidden, so its three edges are dashed */
+    const W = 320, H = 230, FL = [70, 175], FR = [200, 175], BR = [250, 135], BL = [120, 135], AP = [160, 30];
+    const ln = (a, b, dash) => `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" fill="none" stroke="currentColor" stroke-width="${dash ? '1.2' : '1.8'}"${dash ? ' stroke-dasharray="5 4" stroke-opacity=".6"' : ''}/>`;
+    return open(W, H) + ln(FL, FR) + ln(FR, BR) + ln(AP, FL) + ln(AP, FR) + ln(AP, BR) + ln(BL, FL, 1) + ln(BL, BR, 1) + ln(AP, BL, 1) + NAD(W, H) + '</svg>';
   }
   return '';
 }
+/* a Learn question's own picture (pics.js / demo.js) carried on a paper question, 11.18.15. Pictures for probability counters are left off,
+   as on a real paper. Plain data only (a restored backup cannot inject anything: PIC.el writes with setAttribute and textContent). */
+const PAPER_NOPIC = new Set(['prob']);
+function paperPic(q) {
+  if (!q || PAPER_NOPIC.has(q.id) || typeof DEMO === 'undefined') return null;
+  try { return picPlain(DEMO.picOf(q)); } catch (e) { return null; }
+}
+/* what a Learn question shows on a paper: { fig } or { pic } or null. A regular polygon gets a plain drawing of the polygon, because the
+   lesson sketch marks the exterior angle, which is the method */
+function paperArt(q) {
+  if (q && q.id === 'angles' && /regular/i.test(q.q || '')) { const n = +((q.q.match(/\((\d+) sides\)/) || [])[1]);
+    return n >= 3 && n <= 12 ? { fig: { t: 'poly', n, mark: /interior/i.test(q.q) ? 1 : 0, al: /interior/i.test(q.q) ? '?' : '' } } : null; }
+  const p = paperPic(q); return p ? { pic: p } : null;
+}
+function artBox(a) { return a ? (a.fig ? figBox(a.fig) : picBox(a.pic)) : null; }
+function picPlain(F) {
+  if (!F || typeof F !== 'object' || !Array.isArray(F.parts)) return null;
+  const cut = v => typeof v === 'number' ? (isFinite(v) ? v : 0) : String(v == null ? '' : v).slice(0, 600);
+  const parts = F.parts.slice(0, 120).filter(p => Array.isArray(p) && ['l', 't', 'o'].includes(p[0])).map(p => p.slice(0, 6).map(cut));
+  const w = +F.w, ht = +F.h; if (!parts.length || !(w > 20 && w < 1000 && ht > 20 && ht < 1000)) return null;
+  return { w, h: ht, label: String(F.label || '').slice(0, 300), parts, pic: true };
+}
+function picBox(F) { F = picPlain(F); return F && typeof PIC !== 'undefined' ? h('div', { class: 'qpic-w' }, PIC.el(F)) : null; }
 function figBox(f) { const s = figSVG(f); if (!s) return null; const d = h('div', { class: 'fig' }); d.innerHTML = s; return d; }

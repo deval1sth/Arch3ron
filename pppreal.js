@@ -64,10 +64,11 @@ const PPPR = (() => {
       const f = ri(0, 3), l = ri(3, 12), w = ri(2, 9), h = ri(2, 8);
       if (f === 0) return Q(`A cuboid is ${l} cm long, ${w} cm wide and ${h} cm high.\nWork out its volume.`, [`M1 ${l} × ${w} × ${h}`, `A1 ${l * w * h} cm³`], num(l * w * h, l * w * h + ' cm³', { suf: 'cm³' }), { t: 'cub', l: l + ' cm', w: w + ' cm', h: h + ' cm' });
       if (f === 1) { const s = 2, L = 2 * ri(2, 5), W = 2 * ri(2, 4), H = 2 * ri(1, 3), k = (L / s) * (W / s) * (H / s);
-        return Q(`A box is a cuboid ${L} cm by ${W} cm by ${H} cm.\nHow many cubes of side ${s} cm fit exactly inside it?`, [`M1 ${L / s} × ${W / s} × ${H / s}, or ${L * W * H} ÷ 8`, `A1 ${k}`], num(k)); }
+        return Q(`A box is a cuboid ${L} cm by ${W} cm by ${H} cm.\nHow many cubes of side ${s} cm fit exactly inside it?`, [`M1 ${L / s} × ${W / s} × ${H / s}, or ${L * W * H} ÷ 8`, `A1 ${k}`], num(k), { t: 'cub', l: L + ' cm', w: W + ' cm', h: H + ' cm' }); }
       if (f === 2) { const V = l * w * h; return Q(`A cuboid has volume ${V} cm³.\nIts base is ${l} cm by ${w} cm.\nWork out its height.`, [`M1 ${V} ÷ (${l} × ${w})`, `A1 ${h} cm`], num(h, h + ' cm', { suf: 'cm' }), { t: 'cub', l: l + ' cm', w: w + ' cm', h: 'h' }); }
       const [nm, e] = pick([['triangular prism', [5, 9, 6]], ['cube', [6, 12, 8]], ['square-based pyramid', [5, 8, 5]], ['cuboid', [6, 12, 8]]]), k = ri(0, 2), what = ['faces', 'edges', 'vertices'][k];
-      return Q(`How many ${what} does a ${nm} have?`, [`B1 ${e[k]}`], num(e[k]));
+      return Q(`How many ${what} does a ${nm} have?`, [`B1 ${e[k]}`], num(e[k]), /* the solid, as a real paper shows it (11.18.15) */
+        nm === 'triangular prism' ? { t: 'prism' } : nm === 'square-based pyramid' ? { t: 'pyr' } : { t: 'cub', cube: nm === 'cube' ? 1 : 0 });
     },
     charts() {
       const f = ri(0, 2), who = name();
@@ -92,7 +93,10 @@ const PPPR = (() => {
     pie() {
       const T = pick([30, 36, 40, 45, 60, 72, 90, 120]), f = ri(1, T / 3), ang = 360 / T * f; if (!Number.isInteger(ang)) return null;
       return Math.random() < .5 ? Q(`${T} people were asked their favourite fruit.\n${f} said apples.\nThe results are shown in a pie chart.\nWork out the angle for apples.`, [`M1 360 ÷ ${T} (= ${n(360 / T)}° per person)`, `A1 ${ang}°`], num(ang, ang + '°', { suf: '°' }))
-        : Q(`A pie chart shows the results of a survey of ${T} people.\nThe angle for "walk" is ${ang}°.\nHow many people said walk?`, [`M1 ${ang} ÷ 360 × ${T}, or ${ang} ÷ ${n(360 / T)}`, `A1 ${f}`], num(f));
+        : Q(`A pie chart shows the results of a survey of ${T} people.\nThe angle for "walk" is ${ang}°.\nHow many people said walk?`, [`M1 ${ang} ÷ 360 × ${T}, or ${ang} ÷ ${n(360 / T)}`, `A1 ${f}`], num(f),
+          (() => { /* the pie chart (11.18.15): the other ways to school share the rest in whole people, only the walk angle is marked */
+            const rest = T - f; if (rest < 3) return undefined; const a = ri(1, rest - 2), b = ri(1, rest - a - 1), parts = [f, a, b, rest - a - b];
+            return { t: 'pie', v: parts.map(x => x * 360 / T), lab: ['Walk', 'Bus', 'Car', 'Cycle'], an: [ang + '°', '', '', ''] }; })());
     },
     scatter() {
       const [a, b, c] = pick([['the temperature', 'the number of ice creams sold', 'positive'], ['the age of a car', 'its value', 'negative'], ['the hours of revision', 'the test score', 'positive'],
@@ -104,25 +108,31 @@ const PPPR = (() => {
     },
     shapes() {
       const f = ri(0, 3);
+      /* the shape itself, as a real paper shows it (11.18.15) */
+      const pic = s => /rectangle/.test(s) ? { t: 'pg', p: [0, 0, 6, 0, 6, 3.4, 0, 3.4] } : /parallelogram/.test(s) ? { t: 'pg', p: [0, 0, 5, 0, 6.6, 3, 1.6, 3] }
+        : { t: 'poly', n: { 'an equilateral triangle': 3, 'a square': 4, 'a regular pentagon': 5, 'a regular hexagon': 6, 'a regular octagon': 8 }[s] };
       if (f === 0) { const [s, k] = pick([['an equilateral triangle', 3], ['a square', 4], ['a regular pentagon', 5], ['a regular hexagon', 6], ['a rectangle', 2], ['a regular octagon', 8]]);
-        return Q(`How many lines of symmetry does ${s} have?`, [`B1 ${k}${k === 4 ? ' (both diagonals count)' : ''}`], num(k)); }
+        return Q(`How many lines of symmetry does ${s} have?`, [`B1 ${k}${k === 4 ? ' (both diagonals count)' : ''}`], num(k), pic(s)); }
       if (f === 1) { const [s, k] = pick([['a square', 4], ['a rectangle', 2], ['a parallelogram', 2], ['an equilateral triangle', 3], ['a regular hexagon', 6]]);
-        return Q(`What is the order of rotational symmetry of ${s}?`, [`B1 ${k}`], num(k)); }
+        return Q(`What is the order of rotational symmetry of ${s}?`, [`B1 ${k}`], num(k), pic(s)); }
       if (f === 2) { const L = pick(['ABCD', 'PQRS', 'EFGH', 'KLMN']);
-        return Q(`${L} is a rectangle, labelled in order around the shape.\nWrite down the side that is parallel to ${L[0]}${L[1]}.`, [`B1 ${L[3]}${L[2]} or ${L[2]}${L[3]} (two letters only: an answer with three letters, such as ${L[1]}${L[2]}${L[3]}, scores B0)`]); }
+        return Q(`${L} is a rectangle, labelled in order around the shape.\nWrite down the side that is parallel to ${L[0]}${L[1]}.`, [`B1 ${L[3]}${L[2]} or ${L[2]}${L[3]} (two letters only: an answer with three letters, such as ${L[1]}${L[2]}${L[3]}, scores B0)`], null,
+          { t: 'pg', p: [0, 3.4, 6, 3.4, 6, 0, 0, 0], v: L.split('') }); }
       const [p, nm] = pick([['4 equal sides and no right angles', 'rhombus'], ['exactly one pair of parallel sides', 'trapezium'], ['two pairs of equal adjacent sides and one line of symmetry', 'kite'], ['4 right angles and 4 equal sides', 'square']]);
       return Q(`A quadrilateral has ${p}.\nWrite down its name.`, [`B1 ${nm}`]);
     },
     transform() {
       const x = ri(-4, 5), y = ri(-4, 5), f = ri(0, 2);
-      if (f === 0) { const a = ri(-5, 5) || 2, b = ri(-5, 5) || -3; return Q(`The point (${x}, ${y}) is translated by the column vector (${a} over ${b}): ${a} across, ${b} up.\nWrite down the coordinates of its image.`, [`B1 (${x + a}, ${y + b})`]); }
-      if (f === 1) { const k = ri(-2, 3); return Q(`The point (${x}, ${y}) is reflected in the line x = ${k}.\nWrite down the coordinates of its image.`, [`B1 (${2 * k - x}, ${y})`]); }
-      const k = ri(-2, 3); return Q(`The point (${x}, ${y}) is reflected in the line y = ${k}.\nWrite down the coordinates of its image.`, [`B1 (${x}, ${2 * k - y})`]);
+      /* the point on a grid big enough for its image too (11.18.15) */
+      const grid = (xs, ys, extra) => Object.assign({ t: 'grid', x0: Math.min(-1, ...xs) - 1, x1: Math.max(1, ...xs) + 1, y0: Math.min(-1, ...ys) - 1, y1: Math.max(1, ...ys) + 1, px: [x], py: [y], pl: [`(${x}, ${y})`.replace(/-/g, '−')] }, extra);
+      if (f === 0) { const a = ri(-5, 5) || 2, b = ri(-5, 5) || -3; return Q(`The point (${x}, ${y}) is translated by the column vector (${a} over ${b}): ${a} across, ${b} up.\nWrite down the coordinates of its image.`, [`B1 (${x + a}, ${y + b})`], null, grid([x, x + a], [y, y + b])); }
+      if (f === 1) { const k = ri(-2, 3); return Q(`The point (${x}, ${y}) is reflected in the line x = ${k}.\nWrite down the coordinates of its image.`, [`B1 (${2 * k - x}, ${y})`], null, grid([x, 2 * k - x], [y], { lx: k })); }
+      const k = ri(-2, 3); return Q(`The point (${x}, ${y}) is reflected in the line y = ${k}.\nWrite down the coordinates of its image.`, [`B1 (${x}, ${2 * k - y})`], null, grid([x], [y, 2 * k - y], { ly: k }));
     },
     scale() {
       if (Math.random() < .55) { const k = pick([2, 4, 5, 10, 20, 25]), c = ri(25, 95) / 10; return Q(`A map has a scale of 1 cm to ${k} km.\nTwo towns are ${n(c)} cm apart on the map.\nWork out the real distance between them.`, [`M1 ${n(c)} × ${k}`, `A1 ${n(c * k)} km`], num(c * k, n(c * k) + ' km', { suf: 'km' })); }
       const b = ri(10, 340), back = b < 180 ? b + 180 : b - 180, pad = x => String(x).padStart(3, '0');
-      return Q(`The bearing of B from A is ${pad(b)}°.\nWork out the bearing of A from B.`, [`M1 ${pad(b)} ${b < 180 ? '+' : '−'} 180`, `A1 ${pad(back)}°`], num(back, pad(back) + '°', { suf: '°' }));
+      return Q(`The bearing of B from A is ${pad(b)}°.\nWork out the bearing of A from B.`, [`M1 ${pad(b)} ${b < 180 ? '+' : '−'} 180`, `A1 ${pad(back)}°`], num(back, pad(back) + '°', { suf: '°' }), { t: 'brg', b, p: ['A', 'B'], al: pad(b) + '°' });
     },
     recipe() {
       const p = pick([4, 6, 8]), P = pick([2, 3, 5, 10, 12, 14, 18].filter(x => x !== p)), g = pick([300, 360, 480, 600, 240]); if ((g * P) % p) return null;
@@ -249,7 +259,10 @@ const PPPR = (() => {
     similar() {
       const k = pick([2, 3, 1.5, 2.5, 4]), a = ri(3, 9), b = ri(3, 9);
       return Q(`Two triangles are similar.\nThe small triangle has sides ${a} cm and ${b} cm.\nThe matching side to ${a} cm on the large triangle is ${n(a * k)} cm.\nWork out the length of the side on the large triangle that matches ${b} cm.`,
-        [`M1 scale factor ${n(a * k)} ÷ ${a} = ${n(k)}`, `A1 ${n(b * k)} cm`], num(b * k, n(b * k) + ' cm', { suf: 'cm' }));
+        [`M1 scale factor ${n(a * k)} ÷ ${a} = ${n(k)}`, `A1 ${n(b * k)} cm`], num(b * k, n(b * k) + ' cm', { suf: 'cm' }), (() => {
+          /* the two triangles (11.18.15): the same shape, the large one drawn at most twice the size so the small one stays readable */
+          const c = Math.cos(64 * Math.PI / 180), s = Math.sin(64 * Math.PI / 180), kd = Math.min(k, 2), w = Math.max(a, b * c), gap = Math.max(a, b) * .6, r = v => Math.round(v * 100) / 100;
+          return { t: 'pg', p: [0, 0, a, 0, r(b * c), r(b * s)], s: [a + ' cm', '', b + ' cm'], p2: [r(w + gap), 0, r(w + gap + a * kd), 0, r(w + gap + b * c * kd), r(b * s * kd)], s2: [n(a * k) + ' cm', '', '?'] }; })());
     },
     /* the longer problems real papers end a section with: 3 or 4 marks, several steps, no scaffolding */
     group() {
@@ -282,7 +295,8 @@ const PPPR = (() => {
     },
     midpoint() {
       const [x1, y1, x2, y2] = [ri(-4, 6), ri(-4, 6), ri(-4, 8), ri(-4, 8)]; if ((x1 + x2) % 2 || (y1 + y2) % 2) return null;
-      return Q(`A is (${x1}, ${y1}) and B is (${x2}, ${y2}).\nWork out the coordinates of the midpoint of AB.`, [`B1 (${(x1 + x2) / 2}, ${(y1 + y2) / 2})`]);
+      return Q(`A is (${x1}, ${y1}) and B is (${x2}, ${y2}).\nWork out the coordinates of the midpoint of AB.`, [`B1 (${(x1 + x2) / 2}, ${(y1 + y2) / 2})`], null,
+        { t: 'grid', x0: Math.min(-1, x1, x2) - 1, x1: Math.max(1, x1, x2) + 1, y0: Math.min(-1, y1, y2) - 1, y1: Math.max(1, y1, y2) + 1, px: [x1, x2], py: [y1, y2], pl: ['A', 'B'] });
     },
     /* Edexcel-style angle questions worth 2 to 3 marks, reasons marked C1 (13 Dec 2026: the 1-mark Learn questions alone gave about 1 angles mark a paper, real papers about 4) */
     anglesR() {
@@ -381,7 +395,7 @@ const PPPR = (() => {
     const who = name(), right = Math.random() < .35, wrong = cl(a.v * pick([10, 0.1, 2])) === a.v ? a.v + 1 : cl(a.v * pick([10, 0.1, 2])), said = right ? a.v : wrong;
     const shown = (a.pre || '') + (a.pre === '£' && !Number.isInteger(said) ? said.toFixed(2) : n(said)) + (a.suf ? ' ' + a.suf : ''); /* £15.20, not £15.2 */
     const lines = q[2].slice(0, it.m - 1).concat(`C1 for the conclusion "${right ? 'Yes' : 'No'}" supported by the correct value ${a.show} ("${right ? 'Yes' : 'No'}" on its own, or a reason with no value, scores 0)`); /* Edexcel: C1 for a conclusion supported by correct figures */
-    it.q = [q[0], `${q[1]}\n\n${who} says the answer is ${shown}.\nIs ${who} correct? You must show how you decide.`, lines, Object.assign({ tid: qX(q).tid }, qX(q).fig ? { fig: qX(q).fig } : {})];
+    it.q = [q[0], `${q[1]}\n\n${who} says the answer is ${shown}.\nIs ${who} correct? You must show how you decide.`, lines, Object.assign({ tid: qX(q).tid }, qX(q).fig ? { fig: qX(q).fig } : {}, qX(q).pic ? { pic: qX(q).pic } : {})];
     return true;
   }
   /* average marks a source gives (sampled once, without using up questions), so a paper short of long parts can try long forms first */
@@ -1141,9 +1155,10 @@ const PPPR = (() => {
           SP('', 'Work out the median.', ['M1 the ages in order', `A1 ${srt[3]}`], num(srt[3])),
           SP('', 'Work out the mean.', [`M1 ${s + last} ÷ 7`, `A1 ${mean}`], num(mean))); } },
       { t: 'Area', b: ['L:area', 'lshape', 'carpet'], f: () => { const L = pick([8, 10, 12, 15]), W = pick([4, 5, 6]), c = pick([3, 4, 5]), per = 2 * (L + W), rolls = Math.ceil(per / 5);
-        return WHOLE(SP('', `A rectangular garden is ${L} m long and ${W} m wide.\nWork out the area of the garden.`, [`M1 ${L} × ${W}`, `A1 ${L * W} m²`], num(L * W, L * W + ' m²', { suf: 'm²' })),
-          SP('', `Turf costs £${c} per m².\nWork out the cost of covering the whole garden with turf.`, [`M1 ${L * W} × ${c}`, `A1 £${L * W * c}`], num(L * W * c, '£' + L * W * c, { pre: '£' })),
-          SP('', 'Fencing is sold in 5 m lengths.\nHow many lengths are needed to go all the way round the garden?', [`M1 perimeter 2 × (${L} + ${W}) = ${per} m`, `M1 ${per} ÷ 5`, `A1 ${rolls}`], num(rolls))); } },
+        const fig = { t: 'pg', p: [0, 0, L, 0, L, W, 0, W], s: [L + ' m', W + ' m'], fill: 1 }; /* the garden, on every part (11.18.15) */
+        return WHOLE(SP('', `A rectangular garden is ${L} m long and ${W} m wide.\nWork out the area of the garden.`, [`M1 ${L} × ${W}`, `A1 ${L * W} m²`], num(L * W, L * W + ' m²', { suf: 'm²' }), null, fig),
+          SP('', `Turf costs £${c} per m².\nWork out the cost of covering the whole garden with turf.`, [`M1 ${L * W} × ${c}`, `A1 £${L * W * c}`], num(L * W * c, '£' + L * W * c, { pre: '£' }), null, fig),
+          SP('', 'Fencing is sold in 5 m lengths.\nHow many lengths are needed to go all the way round the garden?', [`M1 perimeter 2 × (${L} + ${W}) = ${per} m`, `M1 ${per} ÷ 5`, `A1 ${rolls}`], num(rolls), null, fig)); } },
       { t: 'Probability', b: ['L:prob', 'expected', 'probTable'], f: () => { const r = ri(2, 9), b = ri(2, 9), g = ri(2, 9), T = r + b + g, N = T * ri(3, 8);
         return WHOLE(SP('', `A bag has ${r} red, ${b} blue and ${g} green counters.\nA counter is taken at random.\nWrite down the probability that it is red.`, [`B1 ${r}/${T} oe`]),
           SP('', 'Work out the probability that it is not green.', [`B1 ${T - g}/${T} oe`]),

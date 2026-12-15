@@ -215,7 +215,9 @@ function printPaper(p, printed) {
     if (x.sec && x.sec !== sec) { sec = x.sec; out += `<h3 class="pp-sec">${esc(sec)}</h3>`; }
     const mcq = a && a.kind === 'mcq' ? `<ul class="pp-mcq">${a.options.map((o, k) => `<li><span class="pp-box"></span><b>${'ABCD'[k]}</b> ${esc(o)}</li>`).join('')}</ul>` : '';
     const lettered = !a && /\n[A-D]  /.test(q[1]), lines = mcq || lettered ? 0 : Math.min(30, Math.max(2, Math.round(m * (m >= 9 ? 2.4 : 1.8))));
-    out += `<div class="pp-q"><p class="pp-qh"><b>${esc(x.n || i + 1)}</b> <span>${esc(q[0])}</span></p><p class="pp-qt">${esc(q[1])}</p>${(() => { const fj = x.fig ? JSON.stringify(x.fig) : ""; const show = fj && fj !== lastFig && typeof figSVG === "function"; lastFig = fj; return show ? `<div class="pp-fig">${figSVG(x.fig)}</div>` : ""; })()}${mcq}${lettered ? '<p class="pp-tick">Tick one box or write the letter: ______</p>' : ''}
+    out += `<div class="pp-q"><p class="pp-qh"><b>${esc(x.n || i + 1)}</b> <span>${esc(q[0])}</span></p><p class="pp-qt">${esc(q[1])}</p>${(() => { const fj = x.fig ? JSON.stringify(x.fig) : x.pic ? JSON.stringify(x.pic) : ""; const show = fj && fj !== lastFig; lastFig = fj; if (!show) return "";
+      if (x.fig) return typeof figSVG === "function" ? `<div class="pp-fig">${figSVG(x.fig)}</div>` : "";
+      const pb = typeof picBox === "function" && picBox(x.pic); return pb ? `<div class="pp-fig">${pb.innerHTML}</div>` : ""; })()}${mcq}${lettered ? '<p class="pp-tick">Tick one box or write the letter: ______</p>' : ''}
       ${'<div class="pp-ln"></div>'.repeat(lines)}${a && a.kind !== 'mcq' ? `<p class="pp-ans">Answer ${esc(a.pre || '')} ______________________ ${esc(a.suf || '')}</p>` : ''}<p class="pp-mk">[${m} mark${m > 1 ? 's' : ''}]</p></div>`;
   });
   out += '<p class="pp-end">END OF QUESTIONS</p></section>';

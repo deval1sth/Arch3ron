@@ -15,8 +15,8 @@ const EXAMS = [
     ['Algebra', 'Solve 4x − 7 = 21.', ['4x = 28', 'x = 7']],
     ['Algebra', 'Expand and simplify 3(x + 4) + 2(x − 1).', ['3x + 12 or 2x − 2 seen (one bracket expanded correctly)', '5x + 10']],
     ['Sequences', 'Here are the first four terms of a sequence: 7, 11, 15, 19. Write an expression for the nth term.', ['4n seen', '4n + 3']],
-    ['Angles', 'Two angles in a triangle are 48° and 67°. Work out the third angle. Give a reason for your answer.', ['65°', 'Angles in a triangle add up to 180°']],
-    ['Area', 'A rectangle is 12 cm by 5 cm. A triangle has a base of 8 cm and a height of 5 cm. Work out the total area of the two shapes.', ['Rectangle = 60 cm²', 'Triangle = ½ × 8 × 5 = 20 cm²', 'Total = 80 cm²']],
+    ['Angles', 'Two angles in a triangle are 48° and 67°. Work out the third angle. Give a reason for your answer.', ['65°', 'Angles in a triangle add up to 180°'], { fig: { t: 'tri', a: [65, 48, 67], al: ['?', '48°', '67°'] } }],
+    ['Area', 'A rectangle is 12 cm by 5 cm. A triangle has a base of 8 cm and a height of 5 cm. Work out the total area of the two shapes.', ['Rectangle = 60 cm²', 'Triangle = ½ × 8 × 5 = 20 cm²', 'Total = 80 cm²'], { fig: { t: 'pg', p: [0, 0, 12, 0, 12, 5, 0, 5], s: ['12 cm', '', '', '5 cm'], p2: [15, 0, 23, 0, 18, 5], s2: ['8 cm'], d: [18, 5, 18, 0], dl: '5 cm', dr: 1 } }],
     ['Probability', 'A bag has 3 red, 5 blue and 2 green counters. One is taken at random. (a) Write the probability it is blue. (b) Write the probability it is not green.', ['(a) 5/10 or 1/2', '(b) 8/10 or 4/5']],
     ['Number', 'Work out −6 × −4 + 10 ÷ −2.', ['24 and −5 both seen', '19']],
     ['Averages', 'The mean of four numbers is 9. Three of the numbers are 6, 8 and 13. Work out the fourth number.', ['Total = 4 × 9 = 36', '36 − 27 = 9']],
@@ -25,9 +25,9 @@ const EXAMS = [
   { id: 'm2', subj: 'Maths', name: 'Maths practice paper 2 (calculator)', mins: 35, qs: [
     ['Percentages', 'A coat costs £85. In a sale the price is reduced by 20%. Work out the sale price.', ['85 × 0.8, or 20% = £17', '£68']],
     ['Percentages', 'The price of a phone rises from £240 to £276. Work out the percentage increase.', ['36 ÷ 240, or 276 ÷ 240 = 1.15', '15%']],
-    ['Pythagoras', 'A right-angled triangle has shorter sides of 9 cm and 12 cm. Work out the length of the hypotenuse.', ['9² + 12² = 81 + 144', '√225', '15 cm']],
-    ['Circles', 'A circle has a radius of 6 cm. Work out its area. Give your answer to 1 decimal place.', ['π × 6², or π × 36', '113.1 cm²']],
-    ['Circles', 'Work out the circumference of a circle with a diameter of 10 cm. Give your answer to 1 decimal place.', ['π × 10', '31.4 cm']],
+    ['Pythagoras', 'A right-angled triangle has shorter sides of 9 cm and 12 cm. Work out the length of the hypotenuse.', ['9² + 12² = 81 + 144', '√225', '15 cm'], { fig: { t: 'pg', p: [0, 0, 12, 0, 0, 9], s: ['12 cm', '?', '9 cm'], ra: [0] } }],
+    ['Circles', 'A circle has a radius of 6 cm. Work out its area. Give your answer to 1 decimal place.', ['π × 6², or π × 36', '113.1 cm²'], { fig: { t: 'circ', k: 1, lab: '6 cm' } }],
+    ['Circles', 'Work out the circumference of a circle with a diameter of 10 cm. Give your answer to 1 decimal place.', ['π × 10', '31.4 cm'], { fig: { t: 'circ', k: 1, d: 1, lab: '10 cm' } }],
     ['Compound interest', 'Leah invests £1500 at 4% compound interest per year. How much will she have after 3 years?', ['Multiplier 1.04', '1500 × 1.04³', '£1687.30']],
     ['Algebra', 'P = 3a + 2b. Work out the value of P when a = 4.5 and b = −3.', ['13.5 and −6 seen', '7.5']],
     ['Algebra', 'Solve 5x + 3 = 2x + 24.', ['3x = 21', 'x = 7']],
@@ -37,7 +37,7 @@ const EXAMS = [
     ['Rounding', 'Work out √18.6 + 2.3². Give your answer to 2 decimal places.', ['4.31… or 5.29 seen', '9.60']],
     ['Standard form', 'Work out (3.2 × 10⁵) × (4 × 10³). Give your answer in standard form.', ['12.8 × 10⁸, or 1 280 000 000', '1.28 × 10⁹']],
     ['Probability', 'The probability a train is late is 0.15. How many of 200 trains would you expect to be late?', ['0.15 × 200', '30']],
-    ['Angles', 'Work out the size of each interior angle of a regular hexagon.', ['Exterior angle 360 ÷ 6 = 60°, or angle sum 720°', '120°']]] },
+    ['Angles', 'Work out the size of each interior angle of a regular hexagon.', ['Exterior angle 360 ÷ 6 = 60°, or angle sum 720°', '120°'], { fig: { t: 'poly', n: 6, mark: 1, al: '?' } }]] },
 
   { id: 'b1', subj: 'Science', name: 'Biology practice paper 1', mins: 35, qs: [
     ['Key concepts in biology', 'Name the part of a plant cell where photosynthesis happens.', ['Chloroplast']],

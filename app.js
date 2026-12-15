@@ -1402,7 +1402,7 @@ function vExamQ() {
       h('div', { class: 'drill-meta' }, h('span', { class: 'pill' }, q[0]), h('span', null, `${x.n ? 'Question ' + x.n : 'Q' + (i + 1)} · ${m} mark${m > 1 ? 's' : ''}${x.mins ? ` · about ${x.mins} min` : ''}`)),
       x.sec && h('p', { class: 'eyebrow' }, x.sec),
       h('p', { class: 'qtext' }, opts.length ? q[1].split('\n').filter(l => !/^[A-D]  /.test(l)).join('\n') : q[1]),
-      x.fig && typeof figBox === 'function' && figBox(x.fig),
+      x.fig && typeof figBox === 'function' ? figBox(x.fig) : x.pic && typeof picBox === 'function' && picBox(x.pic),
       sit ? [
         x.same ? h('p', { class: 'muted' }, 'Nothing to write here: this is marked on your answer to the question before.')
           : a && a.kind === 'mcq' ? [h('p', { class: 'muted xs' }, 'Tick one box.'), h('div', { class: 'mcq' }, a.options.map((o, k) => h('button', { type: 'button', class: 'opt' + (E.ans[i] === String(k) ? ' picked' : ''), 'data-act': 'exPick', 'data-o': k, disabled: mockOver(), 'aria-pressed': String(E.ans[i] === String(k)) }, h('span', { class: 'opt-k' }, 'ABCD'[k]), h('span', null, o))))]
@@ -1560,6 +1560,7 @@ function vMPaper() {
     h('section', { class: 'card qcard exq' },
       h('div', { class: 'drill-meta' }, h('span', { class: 'pill' }, LEARN.name(q.id)), h('span', null, `Question ${i + 1} of ${M.qs.length}`)),
       h('p', { class: 'qtext' }, q.q),
+      typeof artBox === 'function' && artBox(paperArt(q)), /* 11.18.15: the question's picture, as on a real paper */
       q.kind === 'mcq' ? h('div', { class: 'mcq' }, q.options.map((o, k) => h('button', { type: 'button', class: 'opt' + (M.ans[i] === String(k) ? ' picked' : ''), 'data-act': 'mpPick', 'data-o': k, 'aria-pressed': String(M.ans[i] === String(k)) }, h('span', { class: 'opt-k' }, String(k + 1)), h('span', null, o)))) :
       h('div', { class: 'answer' }, q.pre && h('span', { class: 'adorn' }, q.pre),
         h('input', { id: 'mpans', 'data-draft': 'mp', value: DRAFT.mp || '', maxlength: 40, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', inputmode: kpMode(q, q.kind === 'num' ? 'decimal' : 'text'), enterkeyhint: last ? 'done' : 'next', 'aria-label': 'Your answer' }),

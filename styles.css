@@ -1038,6 +1038,7 @@ html.rm #hall-intro .hi-scene{animation:none}
   .pp-q{break-inside:avoid;margin:0 0 7mm}
   .pp-qh{margin:0;font:700 10.5pt Arial,sans-serif}.pp-qh span{font-weight:400;color:#666;margin-left:6px}
   .pp-fig svg{max-width:90mm;height:auto;color:#000}
+  .pp-fig .bfig{max-width:80mm}.pp-fig .bfig .fl{stroke:#000!important}.pp-fig .bfig .ft,.pp-fig .bfig .fo{fill:#000!important}
   .pp-qt{white-space:pre-wrap;margin:2mm 0}
   .pp-ln{height:8.5mm;border-bottom:1px solid #999}
   .pp-mcq{list-style:none;padding:0;margin:2mm 0}.pp-mcq li{display:flex;gap:8px;align-items:center;margin:1.6mm 0}
