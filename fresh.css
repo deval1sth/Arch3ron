@@ -209,3 +209,5 @@
 :root[data-ui="fresh"] .dq-drill .answer input,:root[data-ui="fresh"] .dq-drill .answer input:focus{background:none;border:0;box-shadow:none}
 :root[data-ui="fresh"] .dq-drill .answer{border-color:var(--fresh-edge)}
 :root[data-ui="fresh"] .dq-drill .answer:focus-within{border-color:var(--y)}
+/* Wrapped: the card already says "Your week, wrapped" in big type, so the page title above it is kept for screen readers only */
+:root[data-ui="fresh"] .hero:has(+ .wrap) h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

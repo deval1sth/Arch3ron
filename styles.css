@@ -546,7 +546,7 @@ nav button{min-width:0}nav button span{max-width:100%;overflow:hidden;text-overf
 .theme.on{border-color:var(--y);box-shadow:0 0 0 3px var(--y-soft)}
 .th-sw{display:block;width:100%;height:16px;border-radius:9px 3px 9px 3px;background:var(--ta);transform:skewX(-14deg)} /* a highlighter stroke */
 /* effects layer + reveal overlay */
-#fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:46} /* above the set-complete veil so the confetti shows */
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:46} /* above the set-complete veil so the confetti shows */
 .reveal{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--veil);cursor:pointer;transition:opacity .4s var(--ease)}
 .reveal.out{opacity:0}
 .rv-in{text-align:center;max-width:440px}
@@ -1590,4 +1590,11 @@ html.rm .fx-in,html.rm .fx-in *{animation:none!important}
   .w2n>:not(.twocol){width:100%;max-width:680px;margin-inline:auto}
   .twocol{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--gap);align-items:start}
   .twocol-c{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
+}
+/* 11.18.8: plan rows wrap onto two lines when their list is too narrow for one (iPad portrait, small PC windows), instead of spilling out of the card */
+ul.plan{container-type:inline-size}
+@container (min-width:480px) and (max-width:739px){
+  .plan-row{grid-template-columns:90px 1fr 170px}
+  .plan-row>:nth-child(4){grid-column:1/3;justify-self:start}
+  .plan-row>:nth-child(5){grid-column:3;justify-self:end}
 }
