@@ -1142,7 +1142,7 @@ function vDrill() {
     DR.topic && guidePanel(DR.topic),
     drillPanel(),
     drillFact(),
-    !(DR.ctx === 'daily' && !DR.q) && h('p', { class: 'muted xs center' }, 'Keys: 1–4 pick an answer, Enter checks or moves on. Getting it wrong here is how it sticks for the exam.'));
+    !(DR.ctx === 'daily' && !DR.q) && h('p', { class: 'muted xs center' }, `Keys: ${DR.q && DR.q.kind === 'mcq' ? '1–4 pick an answer, ' : ''}Enter checks or moves on. Getting it wrong here is how it sticks for the exam.` /* 1–4 only picks on a multiple choice: on a typed answer they type digits */));
 }
 function drillPanel() {
   const q = DR && DR.q;

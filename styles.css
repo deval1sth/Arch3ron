@@ -1630,3 +1630,7 @@ ul.plan{container-type:inline-size}
    not done, so its text stays readable, as .ex-mark already does. */
 label.chk.d span.t-check{color:var(--on-y)}
 .fb.mark .chk.d span:not(.t-check){color:var(--t)}
+/* 11.18.14: the exam hall title broke as "(non-" / "calculator)"; balanced lines keep the bracket together like every other title */
+#hall-intro h1{text-wrap:balance}
+/* 11.18.14: the Daily is centred, so its number keypad is too (it hugged the left of the card on iPad) */
+.dq-drill .kp{margin-inline:auto}
