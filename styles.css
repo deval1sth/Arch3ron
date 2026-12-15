@@ -1611,3 +1611,15 @@ ul.plan{container-type:inline-size}
 .hello-arr{display:inline-block;margin-left:4px;transition:transform .25s var(--ease)}
 @media (hover:hover){.hello-go:hover .hello-arr{transform:translateX(4px)}}
 @media (max-width:560px){.focus .hello-back{position:static;align-self:flex-start;margin:0 0 6px}} /* a phone is too narrow to share the top line with the label */
+/* 11.18.11: on a phone the plan rows ran 13px past their card: the inputs kept their natural width plus padding, and the sets stepper was wider than its column */
+.plan-row{min-width:0}
+.plan-row>*{min-width:0;box-sizing:border-box}
+.plan-row>:is(input,select){width:100%}
+@container (max-width:479px){
+  .plan-row{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+  .plan-row{padding:10px}
+  .plan-row .stepper{gap:4px}
+  .plan-row .stepper>span{min-width:0;white-space:nowrap}
+  #view .plan-row .stepper .btn.icon-only{width:40px;min-width:40px;height:40px;min-height:40px;padding:0}
+  #view .plan-row .p-kind{padding-inline:10px 4px}
+}

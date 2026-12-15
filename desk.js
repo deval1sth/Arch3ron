@@ -99,7 +99,7 @@ function deskWorking(M, title, meta) {
   const list = todayQueue(), cur = T.sid;
   return h('div', { class: 'desk' },
     h('aside', { class: 'card desk-s', 'aria-label': 'This set' },
-      h('div', { class: 'ds-timer' }, ringEl(true), h('div', null, h('p', { class: 'eyebrow' }, T.run ? 'In the zone' : 'Paused'), h('b', null, title), h('small', null, meta))),
+      h('div', { class: 'ds-timer' }, ringEl(true), h('div', null, h('p', { class: 'eyebrow' }, T.run ? 'In the zone' : 'Paused'), h('b', null, title), h('small', null, meta.split(' · ').flatMap((p, i) => i ? [h('br'), p] : [p])))), /* one part per line: the column is too narrow to wrap " · " neatly */
       h('div', { class: 'row' }, B(T.run ? [icon('pause'), 'Pause'] : [icon('play'), 'Resume'], 'tgl', 'primary sm'), B('End', 'rst', 'ghost sm')),
       h('div', { class: 'ds-m' }, h('p', { class: 'eyebrow' }, 'Your mission'), h('h2', null, M.title), M.swap && h('p', { class: 'm-swap' }, M.swap), h('ol', { class: 'm-steps' }, M.steps.map(s => h('li', null, s)))),
       list.length > 0 && h('div', { class: 'ds-up' }, h('p', { class: 'eyebrow' }, 'Today, most needed first'),

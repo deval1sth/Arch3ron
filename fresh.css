@@ -217,3 +217,5 @@
 :root[data-ui="fresh"] #view .card.qcard.right .answer input{border-color:rgba(var(--g-rgb),.65);box-shadow:0 0 0 4px var(--g-soft)}
 :root[data-ui="fresh"] #view .card:is(.qcard.wrong,.qcard.shown) .answer input{border-color:rgba(var(--no-rgb),.5);box-shadow:none}
 :root[data-ui="fresh"] #view .dq-drill .card.qcard .answer input{box-shadow:none} /* Daily keeps its ruled line */
+/* 11.18.11: the PC set panel scrolls on shorter windows: a thin, quiet scrollbar instead of a bright full-width one */
+:root[data-ui="fresh"] .desk-s{scrollbar-width:thin;scrollbar-color:rgba(var(--fg-rgb),.2) transparent}
