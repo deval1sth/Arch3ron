@@ -2,7 +2,7 @@
    so Settings > Look > Interface > Classic removes all of it and the app looks exactly as before. */
 /* foundation */
 :root[data-ui="fresh"]{--r:22px;--r-sm:15px;--fresh-surface:linear-gradient(180deg,rgba(255,255,255,.52),rgba(255,255,255,.1));--fresh-edge:rgba(28,32,51,.14);--fresh-highlight:rgba(255,255,255,.78);--fresh-glow:rgba(var(--y-rgb),.16);--fresh-shadow:0 1px 1px rgba(28,32,51,.04),0 14px 38px -25px rgba(28,32,51,.34);--rule:rgba(47,85,228,.045)}
-:root[data-ui="fresh"][data-mode="night"]{--fresh-surface:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008));--fresh-edge:rgba(255,255,255,.13);--fresh-highlight:rgba(255,255,255,.07);--fresh-glow:rgba(255,255,255,.12);--fresh-shadow:none;--rule:transparent}
+:root[data-ui="fresh"][data-mode="night"]{--fresh-surface:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008));--fresh-edge:rgba(255,255,255,.13);--fresh-highlight:rgba(255,255,255,.07);--fresh-glow:rgba(255,255,255,.12);--fresh-shadow:0 0 #0000;--rule:transparent}
 :root[data-ui="fresh"][data-mode="night"][data-skin="crimson"]{--fresh-glow:rgba(var(--y-rgb),.2);--rule:rgba(222,44,57,.04)}
 :root[data-ui="fresh"] body{font-feature-settings:"kern" 1,"liga" 1}
 :root[data-ui="fresh"] ::selection{background:var(--hl);color:var(--hl-ink)}
@@ -118,3 +118,54 @@
   :root[data-ui="fresh"]:not(.ipad) nav{gap:6px;border-right-color:var(--fresh-edge);box-shadow:inset -1px 0 0 var(--fresh-highlight)}
   :root[data-ui="fresh"]:not(.ipad) nav button{min-height:58px;border-radius:17px}
 }
+/* the rest of the app (11.18.2): Learn, Toolkit, guides, lessons, set-up, mocks, stats, sessions. Same three ideas:
+   lit raised cards, soft-edged inset panels, and small controls with a highlight */
+:root[data-ui="fresh"] :is(.feat,.qw,.scard,.tbar,.ppp-loop li,.su-card,.su-opt,.rd-paper,.ach,.face,.seb-say){background:var(--fresh-surface),var(--card);border-color:var(--fresh-edge);box-shadow:var(--fresh-shadow),inset 0 1px 0 var(--fresh-highlight)}
+:root[data-ui="fresh"] .focus.hero .tbar{background:transparent;box-shadow:none}
+:root[data-ui="fresh"] :is(.feat,.qw,.scard,.tbar,.su-opt,.rd-paper){transition:transform .22s var(--ease),border-color .22s var(--ease),box-shadow .22s var(--ease)}
+:root[data-ui="fresh"] :is(.guide,.bite,.db-reach,.lvl,.sess-sub,.fixq button,.fx-row,.sm-box,.plan-row,.qpic-w,.fb-pre,.g-chk,.ls-facts li,.prompt,.practise,.ex-script,.bd-board){border-color:var(--fresh-edge);border-radius:var(--r-sm);box-shadow:inset 0 1px 0 var(--fresh-highlight)}
+:root[data-ui="fresh"] .plan-row{border-left:3px solid var(--y)}
+:root[data-ui="fresh"] .plan-row.k-rest{border-left-color:var(--rest)}
+:root[data-ui="fresh"] .slip{border-radius:var(--r-sm);box-shadow:inset 0 1px 0 var(--fresh-highlight)}
+:root[data-ui="fresh"] .lvl.on{border-color:var(--y);box-shadow:0 0 0 3px var(--y-soft),inset 0 1px 0 var(--fresh-highlight)}
+:root[data-ui="fresh"] :is(.mg-facts span,.tg-b,.cf,.exdot,.medal,.lc-ic,.ach-ic){box-shadow:inset 0 1px 0 var(--fresh-highlight)}
+:root[data-ui="fresh"] :is(.mg-facts span,.tg-b){border-color:var(--fresh-edge)}
+:root[data-ui="fresh"] .medal{box-shadow:0 8px 18px -12px var(--fresh-glow),inset 0 1px 0 var(--fresh-highlight)}
+:root[data-ui="fresh"] .su-body :is(input:not([type=file]),select){border-color:var(--fresh-edge);border-radius:var(--r-sm);box-shadow:inset 0 1px 0 var(--fresh-highlight)}
+:root[data-ui="fresh"] kbd{border-color:var(--fresh-edge);box-shadow:inset 0 -1px 0 var(--fresh-edge)}
+/* timer ring and charts */
+:root[data-ui="fresh"] .ring .trk{stroke:rgba(var(--fg-rgb),.07)}
+:root[data-ui="fresh"]:not([data-mode="night"]) .ring:not(.compact) .prg{filter:drop-shadow(0 0 6px var(--fresh-glow))}
+:root[data-ui="fresh"] :is(.ring-c .time,.ex-score,.wk-n){font-variant-numeric:tabular-nums}
+:root[data-ui="fresh"] .wk-bar{border-radius:9px;background:rgba(var(--fg-rgb),.045);box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
+:root[data-ui="fresh"] .wk-bar .done{border-radius:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 4px 12px -8px var(--fresh-glow)}
+:root[data-ui="fresh"] .spark i{border-radius:4px 4px 1px 1px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+@media (hover:hover) and (pointer:fine){
+  :root[data-ui="fresh"] :is(.feat,.qw,.scard,.tbar,.su-opt):hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--y) 38%,var(--line));box-shadow:0 16px 30px -24px var(--fresh-glow),inset 0 1px 0 var(--fresh-highlight)}
+  :root[data-ui="fresh"] .focus.hero .tbar:hover{transform:none;box-shadow:none}
+  :root[data-ui="fresh"] :is(.lvl,.sess-sub,.fixq button,.fx-row,.practise,.tg-b):hover{border-color:color-mix(in srgb,var(--y) 40%,var(--line))}
+}
+/* orb hubs (Learn, Mocks, Daily, Toolkit): the same glow, plus a glassy top shine */
+:root[data-ui="fresh"] .orb-ball{box-shadow:0 0 24px color-mix(in srgb,var(--c) 28%,transparent),inset 0 1px 0 rgba(255,255,255,.2),inset 0 -10px 18px -12px rgba(0,0,0,.4)}
+:root[data-ui="fresh"] .orb.done .orb-ball{box-shadow:0 0 30px color-mix(in srgb,var(--c) 50%,transparent),inset 0 1px 0 rgba(255,255,255,.34)}
+:root[data-ui="fresh"] .orb.tried .orb-ball{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+@media (hover:hover){:root[data-ui="fresh"] :is(.orb:hover,.orb:focus-visible) .orb-ball{box-shadow:0 0 34px color-mix(in srgb,var(--c) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.26),inset 0 -10px 18px -12px rgba(0,0,0,.4)}}
+/* every other text box and menu */
+:root[data-ui="fresh"] #view :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color]),select,textarea):not(.wf-in,.id-name):not(.sbox input,.dq-drill input){border-color:var(--fresh-edge);box-shadow:inset 0 1px 0 var(--fresh-highlight)}
+/* the yellow ring on the box being typed in always wins over the fresh edges above */
+:root[data-ui="fresh"] :is(#view,body) :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color]),select,textarea):focus:not(.wf-in,.id-name):not(.sbox input,.dq-drill input){border-color:var(--y);box-shadow:0 0 0 4px var(--y-soft)}
+:root[data-ui="fresh"] :is(.emb-pick,.sbox){border-color:var(--fresh-edge);box-shadow:inset 0 1px 0 var(--fresh-highlight)}
+:root[data-ui="fresh"] .sbox:focus-within{border-color:var(--y);box-shadow:0 0 0 4px var(--y-soft)}
+:root[data-ui="fresh"] .emb-pick.on{border-color:var(--y);box-shadow:0 0 0 3px var(--y-soft),inset 0 1px 0 var(--fresh-highlight)}
+/* chosen, live and done states keep their colours over the fresh edges */
+:root[data-ui="fresh"] :is(.sess-sub.on,.ppp-loop li.on){border-color:var(--y)}
+:root[data-ui="fresh"] .su-opt.on{border-color:var(--y);box-shadow:0 0 0 2px var(--y-soft),inset 0 1px 0 var(--fresh-highlight)}
+:root[data-ui="fresh"] .sm-box.scheme{border-color:rgba(var(--g-rgb),.4)}
+:root[data-ui="fresh"] .bite.live{border-color:rgba(var(--y-rgb),.55)}
+:root[data-ui="fresh"] .bite.ok{border-color:rgba(var(--g-rgb),.35)}
+/* notices keep their calm "rest" tint and edge; accented cards keep their accent edge */
+:root[data-ui="fresh"] .notice{border-color:rgba(var(--rest-rgb),.28);background:var(--fresh-surface),var(--rest-soft)}
+:root[data-ui="fresh"] .rescue-cta{border-color:rgba(var(--y-rgb),.4)}
+:root[data-ui="fresh"] .donow:not(.alt){border-color:rgba(var(--y-rgb),.3)}
+:root[data-ui="fresh"] .mission{border-color:rgba(var(--y-rgb),.25)}
+:root[data-ui="fresh"] .donow:not(.alt){background:linear-gradient(var(--hl),var(--hl)) top/100% 7px no-repeat,var(--fresh-surface),var(--card)}
