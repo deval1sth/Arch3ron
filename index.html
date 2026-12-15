@@ -22,12 +22,15 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="transitions.css">
 <link rel="stylesheet" href="teach.css">
+<link rel="stylesheet" href="fresh.css">
 <title>Archeron</title>
 <script>/* apply the saved page and highlighter before first paint (app.js applyTheme writes this) */
 try { var L = (localStorage.getItem('archeron-look') || '').split(' '), R = document.documentElement, N = L[0] === 'night' || L[0] === 'crimson' || (L[0] === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   if (N) { R.setAttribute('data-mode', 'night'); document.querySelector('meta[name=theme-color]').setAttribute('content', L[0] === 'crimson' ? '#0b0a0c' : '#000000'); }
   if (L[0] === 'crimson') R.setAttribute('data-skin', 'crimson');
   if (L[1] && L[1] !== 'lime') R.setAttribute('data-hl', L[1]); } catch (e) {}
+/* interface: the fresh look (fresh.css) unless this device chose Classic in Settings → Look */
+try { if (localStorage.getItem('archeron-ui') !== 'classic') document.documentElement.setAttribute('data-ui', 'fresh'); } catch (e) { document.documentElement.setAttribute('data-ui', 'fresh'); }
 /* iPad: a touch screen at least 700px across. iPadOS Safari says it is a Mac, so its touch points give it away (touch laptops keep a fine pointer) */
 try { if (Math.min(screen.width, screen.height) >= 700 && (matchMedia('(pointer:coarse)').matches || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))) document.documentElement.classList.add('ipad'); } catch (e) {}
 /* the bat intro plays on the first open of each day; later opens go straight in */
