@@ -1141,6 +1141,10 @@ function pppBuild(track, k) {
     for (const gr of sets.values()) groups.splice(Math.floor(Math.random() * (groups.length + 1)), 0, gr);
     const nL = gr => new Set(gr.map(it => (it.q[3] && it.q[3].blk) || it)).size; /* lettered parts in a question */
     if (sp.minQ) groups = groups.reduce((acc, gr) => { const last = acc[acc.length - 1]; if (last && !isSet(gr) && !isSet(last) && (sum(gr) < sp.minQ || sum(last) < sp.minQ) && sum(last) + sum(gr) <= sp.maxQ + 4 && (!sp.letters || nL(last) + nL(gr) <= sp.letters + 1)) last.push(...gr); else acc.push(gr); return acc; }, []);
+    /* science: real 1SC0 papers have 6 questions (46 of 47) and most real questions mix two topics (172 of 282), so while there are more than 6,
+       the smallest question joins the next smallest one it fits with, by the same limits as above */
+    if (PPP_SCIENCE.has(track) && sp.letters) for (;;) { const c = groups.filter(gr => !isSet(gr) && !gr.some(isSix)).sort((a, b) => sum(a) - sum(b)), a = c[0];
+      const b = a && c.slice(1).find(gr => sum(a) + sum(gr) <= sp.maxQ + 4 && nL(a) + nL(gr) <= sp.letters + 1); if (groups.length <= 6 || !b) break; b.push(...a); groups.splice(groups.indexOf(a), 1); }
     /* maths papers run from easy to hard; real-paper parts carry where their type sits on the real papers (pos 0 start to 2 end) */
     const gpos = gr => gr.some(it => it.pos != null) ? gr.reduce((a, it) => a + (it.pos != null ? it.pos : 1), 0) / gr.length : null;
     /* science: the 6-mark answer ends its question, and that question comes near the end of the paper, like a real one */
@@ -1149,10 +1153,17 @@ function pppBuild(track, k) {
       if (gr[0].q[3] && gr[0].q[3].set) return gr;
       const us = [], bb = new Map(); for (const it of gr) { const bk = it.q[3] && it.q[3].blk; if (!bk) { us.push([it]); continue; } if (!bb.has(bk)) { bb.set(bk, []); us.push(bb.get(bk)); } bb.get(bk).push(it); }
       const one = us.filter(u => u.length === 1 && u[0].m === 1), big = us.filter(u => !one.includes(u)), mixed = [];
-      while (one.length || big.length) { if (one.length) mixed.push(one.shift()); if (big.length) mixed.push(big.shift()); }
-      return mixed.flat();
+      if (!PPP_SCIENCE.has(track)) { while (one.length || big.length) { if (one.length) mixed.push(one.shift()); if (big.length) mixed.push(big.shift()); } return mixed.flat(); }
+      /* science (16 Dec 2026): the biggest part ends the question (real 1SC0: the last part is a one-mark part in 23% of questions, the first in 62%),
+         and a question with more bigger parts than one-mark parts starts with a bigger one */
+      const lastM = u => u[u.length - 1].m * 99 + sum(u), end = big.length ? big.splice(big.reduce((bi, u, i) => lastM(u) > lastM(big[bi]) ? i : bi, 0), 1) : [];
+      for (let bg = big.length > one.length; one.length || big.length; bg = !bg) mixed.push(bg && big.length || !one.length ? big.shift() : one.shift());
+      return [...mixed, ...end].flat();
     });
-    if (sp.long && !sp.easy) { const hasLong = gr => gr.some(it => it.q[2].lv && it.m >= 6); groups = [...groups.filter(gr => !hasLong(gr)), ...groups.filter(hasLong)]; groups.forEach(gr => { const i = gr.findIndex(it => it.q[2].lv && it.m >= 6); if (i >= 0) gr.push(...gr.splice(i, 1)); }); }
+    /* science (16 Dec 2026): real 1SC0 Foundation questions grow along the paper, about 7, 8, 10, 11 and 11 marks, then the question that ends
+       with the 6-mark answer; topics come in any order (47 papers, science-patterns-work/question_part_index_v2.tsv). So the other questions go smallest first, with a little shuffle */
+    if (sp.long && !sp.easy) { const hasLong = gr => gr.some(it => it.q[2].lv && it.m >= 6), rest = groups.filter(gr => !hasLong(gr));
+      groups = [...(PPP_SCIENCE.has(track) ? rest.map(gr => [sum(gr) + 3 * Math.random(), gr]).sort((a, b) => a[0] - b[0]).map(x => x[1]) : rest), ...groups.filter(hasLong)]; groups.forEach(gr => { const i = gr.findIndex(it => it.q[2].lv && it.m >= 6); if (i >= 0) gr.push(...gr.splice(i, 1)); }); }
     /* Foundation maths (11.18.16, Runo's request): since 2019 almost every real Edexcel 1MA1F paper opens with exactly five one-mark
        questions, and after about question 8 question size stays flat (45 papers, maths-patterns-work/edexcel-question-marks.csv).
        So lone one-mark parts come out of their topic questions until there are five, those five open the paper, and the rest follow
