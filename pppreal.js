@@ -667,7 +667,7 @@ const PPPR = (() => {
     const lastP = new Set(i0 < 0 ? [] : arr0.slice(i0 + 1).filter(x => x.startsWith(skP)).map(x => x.slice(skP.length))); if (used) touch(used, mk);
     const isL = sn => /^.:L:/.test(sn), stale = sn => !isL(sn) && lastP.has(sn);
     const cnt = {}, srcDone = new Set(), dead = new Set(), stem = q => q.replace(/[\d.,]+/g, '#').replace(/\s+/g, ' ').slice(0, 40), stems = new Set(items.map(it => stem(it.q[1])));
-    for (const it of takeSets(track, k, left, used)) { out.push({ q: it.q, m: it.m }); got.set(it.q[0], (got.get(it.q[0]) || 0) + it.m); if (it.k) kg[it.k] += it.m; left -= it.m; stems.add(stem(it.q[1])); stems.add(stem(it.q[1].split(String.fromCharCode(10)).filter(l => !/^Use the equation|=/.test(l)).pop() || "")); it.b.forEach(sn => { srcDone.add(SAME[sn] || sn); if (used) touch(used, skP + sn); }); } /* shared setups first; the one-liners each setup already covers are then left out */
+    for (const it of takeSets(track, k, left, used, items)) { out.push({ q: it.q, m: it.m }); got.set(it.q[0], (got.get(it.q[0]) || 0) + it.m); if (it.k) kg[it.k] += it.m; left -= it.m; stems.add(stem(it.q[1])); stems.add(stem(it.q[1].split(String.fromCharCode(10)).filter(l => !/^Use the equation|=/.test(l)).pop() || "")); it.b.forEach(sn => { srcDone.add(SAME[sn] || sn); if (used) touch(used, skP + sn); }); } /* shared setups first; the one-liners each setup already covers are then left out */
     for (let guard = 0; left > 0 && guard < 300; guard++) {
       const open = fams.map(f => f[2].some(sn => !srcDone.has(SAME[sn] || sn) && !dead.has(sn))), anyOpen = open.includes(true);
       const need = fams.map((f, j) => anyOpen && !open[j] ? 0 : Math.max(0, f[1] / tot * total - got.get(f[0])) + .02), s = need.reduce((a, b) => a + b);
@@ -897,6 +897,12 @@ const PPPR = (() => {
         if (/NaN|undefined|Infinity/.test(g.q + g.s.join(''))) bad.push([fn, 'NaN', g.q]);
         if (g.a && (typeof g.a.v !== 'number' || !isFinite(g.a.v))) bad.push([fn, 'answer', g.q]); }
     }
+    /* science shared setups (16 Dec 2026): every setup builds, one mark per scheme line, a topic its paper has */
+    for (const [tr, FM] of [['physics', PHYS], ['chemistry', CHEM], ['biology', BIO]]) SETS[tr].forEach((st, j) => {
+      if (!FM[st.k] || !FM[st.k].some(f => f[0] === st.t)) bad.push([tr + j, 'topic', st.t]);
+      for (let i = 0; i < n / 10; i++) { let r; try { r = st.f(); } catch (e) { bad.push([tr + j, 'threw', e.message]); break; } if (!r) continue;
+        for (const p of r.parts) { if (!p.q || !p.s.length || p.s.some(l => !/^\(1\) /.test(l)) || (p.any && p.any > p.s.length)) bad.push([tr + j, 'shape', p.q]);
+          if (/NaN|undefined|Infinity/.test((r.ctx || '') + p.q + p.s.join(''))) bad.push([tr + j, 'NaN', p.q]); if (p.a && (typeof p.a.v !== 'number' || !isFinite(p.a.v))) bad.push([tr + j, 'answer', p.q]); } } });
     return { ok: !bad.length, bad: bad.slice(0, 20), gens: Object.keys(G).length + Object.keys(P).length };
   }
   /* ---------- shared-setup questions (11.12.9, rebuilt 11.12.10 from the real papers) ----------
@@ -1147,7 +1153,87 @@ const PPPR = (() => {
         return MINI(`${cap(x)}, ${f}, is a simple molecular substance.`,
           SP('w', `What type of bonding holds the atoms together in a molecule of ${x}?`, ['(1) covalent']),
           SP('c', `Calculate the relative formula mass of ${f}.\nRelative atomic masses: H = 1, C = 12, O = 16`, [`(1) ${parts}`, `(1) ${mr}`], num(mr)),
-          SP('w', `Explain why ${x} has a low boiling point.`, ['(1) the forces between the molecules are weak', '(1) so little energy is needed to overcome them'])); } }],
+          SP('w', `Explain why ${x} has a low boiling point.`, ['(1) the forces between the molecules are weak', '(1) so little energy is needed to overcome them'])); } },
+      /* more short setups (16 Dec 2026, Runo's request): on real 1SC0 papers about 1.7 sub-parts share each setup, (a)(i), (a)(ii), but chemistry
+         had only 3 or 4 setups a paper, so most of its parts stood alone and its questions ran to about 5 letters (real 3.3). Combined Science content only. */
+      { k: 0, t: 'States of matter and mixtures', b: ['w:states', 'w:particleDesc'], f: () => { const st = pick(['solid', 'liquid', 'gas']);
+        const mp = st === 'solid' ? ri(45, 900) : st === 'liquid' ? -ri(5, 120) : -ri(150, 250), bp = st === 'gas' ? mp + ri(10, 80) : st === 'liquid' ? ri(40, 250) : mp + ri(150, 900);
+        const sg = v => v < 0 ? '−' + -v : String(v), why = { solid: '20 °C is below its melting point', liquid: '20 °C is between its melting point and its boiling point', gas: '20 °C is above its boiling point' }[st];
+        return MINI(`A substance has a melting point of ${sg(mp)} °C and a boiling point of ${sg(bp)} °C.`,
+          SP('d', 'Give the state of the substance at 20 °C. Give a reason for your answer.', [`(1) ${st}`, `(1) ${why}`]),
+          SP('w', 'Describe the arrangement and movement of the particles when the substance is a liquid.', ['(1) the particles are close together (touching) in a random arrangement', '(1) the particles move around each other'])); } },
+      { k: 0, t: 'States of matter and mixtures', b: [], x: /safe to drink|potable/, f: () => MINI('Water from a reservoir is treated to make it safe to drink (potable).',
+          SP('w', 'First the water is left in a tank so that large insoluble particles settle to the bottom.\nName this stage.', ['(1) sedimentation']),
+          SP('w', 'Next the water is passed through beds of sand and gravel to remove small insoluble particles.\nName this stage.', ['(1) filtration']),
+          SP('w', 'Finally chlorine is added to the water.\nExplain why.', ['(1) to kill microorganisms (bacteria) in the water'])) },
+      { k: 0, t: 'Key concepts in chemistry', b: ['w:isotope', 'w:particles'], x: /How many protons/, f: () => { const [el, z, a1, a2] = pick([['chlorine', 17, 35, 37], ['carbon', 6, 12, 14], ['lithium', 3, 6, 7], ['magnesium', 12, 24, 26], ['neon', 10, 20, 22]]);
+        return MINI(`${cap(el)} has two isotopes, ${el}-${a1} and ${el}-${a2}.\nThe atomic number of ${el} is ${z}.`,
+          SP('w', `Give the number of protons in an atom of ${el}-${a2}.`, [`(1) ${z}`], num(z, String(z))),
+          SP('c', `Calculate the number of neutrons in an atom of ${el}-${a2}.`, [`(1) ${a2} − ${z} = ${a2 - z}`], num(a2 - z, String(a2 - z))),
+          SP('w', `Explain why ${el}-${a1} and ${el}-${a2} are isotopes of the same element.`, ['(1) their atoms have the same number of protons (same atomic number)', '(1) but different numbers of neutrons (different mass numbers)'])); } },
+      { k: 0, t: 'Key concepts in chemistry', b: ['w:bondType'], x: /sodium chloride/, f: () => { const [cpd, met, e, ch] = pick([['sodium chloride', 'sodium', 'one electron', '+1 (Na⁺)'], ['potassium chloride', 'potassium', 'one electron', '+1 (K⁺)'], ['lithium fluoride', 'lithium', 'one electron', '+1 (Li⁺)'], ['calcium chloride', 'calcium', 'two electrons', '+2 (Ca²⁺)']]);
+        return MINI(`${cap(cpd)} is an ionic compound.`,
+          SP('w', `Each ${met} atom loses ${e} to form a ${met} ion.\nGive the charge on a ${met} ion.`, [`(1) ${ch}`]),
+          SP('w', `Describe the structure of solid ${cpd}.`, ['(1) a giant lattice (a regular arrangement) of ions', '(1) held together by strong electrostatic forces between oppositely charged ions'])); } },
+      { k: 0, t: 'Chemical changes', b: ['p:saltPrac'], x: /pure, dry crystals/, f: () => { const [b0, ac, sl] = pick([['copper oxide', 'sulfuric acid', 'copper sulfate'], ['copper carbonate', 'sulfuric acid', 'copper sulfate'], ['zinc oxide', 'sulfuric acid', 'zinc sulfate'], ['magnesium oxide', 'hydrochloric acid', 'magnesium chloride']]);
+        return MINI(`A student makes crystals of ${sl} by adding ${b0} to warm dilute ${ac}.`,
+          SP('p', `The student adds ${b0} until no more reacts, so some is left over (in excess).\nExplain why.`, ['(1) to make sure all the acid has reacted (been used up)']),
+          SP('p', `Name the method the student uses to remove the excess ${b0}.`, ['(1) filtration']),
+          SP('p', `Describe how the student can get crystals of ${sl} from the solution.`, ['(1) heat the solution to evaporate some of the water', '(1) leave it to cool so that crystals form (then pat them dry)'])); } },
+      { k: 0, t: 'Chemical changes', b: [], x: /which ions/, f: () => { const [ac, al] = pick([['nitric acid', 'potassium hydroxide'], ['hydrochloric acid', 'sodium hydroxide'], ['sulfuric acid', 'lithium hydroxide']]);
+        return MINI(`Dilute ${ac} is neutralised by ${al} solution.`,
+          SP('w', 'Name the ion that makes a solution acidic.', ['(1) hydrogen ion, H⁺']),
+          SP('w', `Name the ion in ${al} solution that makes it alkaline.`, ['(1) hydroxide ion, OH⁻']),
+          SP('w', 'Complete the ionic equation for the neutralisation reaction.\nH⁺ + OH⁻ → ______', ['(1) H₂O (water)'])); } },
+      { k: 0, t: 'Extracting metals and equilibria', b: ['w:equil'], f: () => { const [cq, ca] = pick([['Give the temperature used in the Haber process.', '450 °C'], ['Give the pressure used in the Haber process.', '200 atmospheres'], ['Name the catalyst used in the Haber process.', 'iron']]);
+        return MINI('Ammonia is made by the Haber process.\nnitrogen + hydrogen ⇌ ammonia',
+          SP('w', 'What does the symbol ⇌ show about this reaction?', ['(1) the reaction is reversible']),
+          SP('w', 'In a closed container the reaction reaches dynamic equilibrium.\nWhat is meant by dynamic equilibrium?', ['(1) the forward and backward reactions happen at the same rate', '(1) so the amounts of reactants and products stay the same']),
+          SP('w', cq, [`(1) ${ca}`])); } },
+      { k: 0, t: 'Extracting metals and equilibria', b: ['w:reactivity'], f: () => { const m = pick(['magnesium', 'zinc']);
+        return MINI(`A student adds powdered ${m} to blue copper sulfate solution.\nThe blue colour fades and a brown solid forms.`,
+          SP('w', 'Name the brown solid.', ['(1) copper']),
+          SP('w', 'Explain why this reaction happens.', [`(1) ${m} is more reactive than copper, so it displaces copper from the solution`]),
+          SP('w', `Predict whether copper reacts with ${m} sulfate solution. Give a reason.`, ['(1) no reaction', `(1) copper is less reactive than ${m}`])); } },
+      { k: 1, t: 'Groups in the periodic table', b: ['w:noble'], x: /noble gases are unreactive/, f: () => { const ar = Math.random() < .5;
+        return MINI('The noble gases are in group 0 of the periodic table.',
+          SP('w', 'Explain why the noble gases are unreactive.', ['(1) their atoms have a full outer shell of electrons (a stable arrangement)']),
+          SP('w', `Give one use of ${ar ? 'argon' : 'helium'}, and the property that makes it suitable.`, ar ? ['(1) filling filament light bulbs, or as a shield gas in welding', '(1) it is unreactive (inert)'] : ['(1) filling balloons or airships', '(1) it is less dense than air and does not burn (unreactive)']),
+          SP('w', 'Describe how the boiling points of the noble gases change going down the group.', ['(1) they increase'])); } },
+      { k: 1, t: 'Groups in the periodic table', b: ['w:halogen'], f: () => MINI('The halogens are in group 7 of the periodic table.',
+          SP('w', 'Chlorine is a gas at room temperature.\nGive the colour of chlorine.', ['(1) pale green (yellow-green)']),
+          SP('w', 'Give the colour and the state of bromine at room temperature.', ['(1) red-brown', '(1) liquid']),
+          SP('w', 'Describe how the reactivity of the halogens changes going down group 7.', ['(1) it decreases (the halogens become less reactive)'])) },
+      { k: 1, t: 'Rates of reaction and energy changes', b: ['w:catalyst'], x: /What is a catalyst|tests? for oxygen/, f: () => MINI('Hydrogen peroxide breaks down slowly to form water and oxygen.\nManganese(IV) oxide is a catalyst for this reaction.',
+          SP('w', 'What is a catalyst?', ['(1) a substance that speeds up a reaction', '(1) without being used up (chemically unchanged at the end)']),
+          Math.random() < .5 ? SP('w', 'Explain how a catalyst increases the rate of a reaction.', ['(1) it provides a different pathway (route) for the reaction', '(1) with a lower activation energy'])
+            : SP('p', 'Describe the test for oxygen, and the result.', ['(1) put a glowing splint in the gas', '(1) the splint relights'])) },
+      { k: 1, t: 'Rates of reaction and energy changes', b: ['w:collide'], x: /collision theory/, f: () => MINI('A student investigates how temperature affects the rate of the reaction between sodium thiosulfate solution and dilute hydrochloric acid.\nThe student times how long it takes for a cross drawn under the flask to disappear.',
+          SP('p', 'Explain why the cross disappears.', ['(1) a precipitate (solid sulfur) forms, so the mixture turns cloudy']),
+          SP('w', 'At a higher temperature the cross disappears more quickly.\nExplain why, in terms of particles.', ['(1) the particles have more energy and move faster', '(1) so they collide more often', '(1) and more of the collisions have enough energy to react (the activation energy)'], null, 2),
+          SP('p', 'Give one variable the student should keep the same.', ['(1) volume or concentration of the sodium thiosulfate solution, volume or concentration of the acid, or the same cross'])) },
+      { k: 1, t: 'Fuels and Earth science', b: ['d:fracTable'], f: () => { const [fr, us] = pick([['petrol', 'fuel for cars'], ['kerosene', 'fuel for aircraft'], ['diesel oil', 'fuel for some cars, lorries and trains'], ['fuel oil', 'fuel for large ships and some power stations'], ['bitumen', 'surfacing roads and roofs']]);
+        return MINI('Crude oil is separated into useful fractions, such as petrol, kerosene, diesel oil, fuel oil and bitumen.',
+          SP('w', `Give one use of ${fr}.`, [`(1) ${us}`]),
+          SP('w', 'Molecules in bitumen are larger than molecules in petrol.\nGive one other way bitumen is different from petrol.', ['(1) bitumen has a higher boiling point, or is more viscous (thicker), or is harder to ignite (less flammable)']),
+          SP('w', 'Crude oil is a finite resource.\nWhat does this mean?', ['(1) it is being used up much faster than it is made, so it will run out (it is non-renewable)'])); } },
+      { k: 1, t: 'Fuels and Earth science', b: [], x: /climate change/, f: () => MINI('The amount of carbon dioxide in the atmosphere has increased over the last 200 years.',
+          SP('w', 'Give one human activity that has increased the amount of carbon dioxide in the atmosphere.', ['(1) burning fossil fuels (eg in power stations or cars), or deforestation']),
+          SP('w', 'Explain how greenhouse gases such as carbon dioxide keep the Earth warm.', ['(1) they absorb heat (infrared radiation) given off by the surface of the Earth', '(1) and give it out again in all directions, some back towards the Earth, so heat is trapped']),
+          SP('w', 'Give one possible effect of climate change.', ['(1) rising sea levels (flooding), melting ice caps, more extreme weather, changes in rainfall, or changes to where animals and plants live'])) },
+      { k: 1, t: 'Key concepts in chemistry', b: ['c:massCons'], x: /g of magnesium oxide/, f: () => { const [cb, ox, r, ms] = pick([['copper carbonate', 'copper oxide', 79.5 / 123.5, [2.47, 4.94, 7.41, 9.88, 12.35]], ['calcium carbonate', 'calcium oxide', .56, [2.5, 5, 7.5, 10, 12.5]]]), m = pick(ms), x = Math.round(m * r * 100) / 100, co = cl(m - x);
+        return MINI(`A student heats ${n(m)} g of ${cb} strongly in an open crucible.\nIt breaks down to form ${ox} and carbon dioxide.`,
+          SP('c', `The mass of ${ox} left is ${n(x)} g.\nCalculate the mass of carbon dioxide given off.`, [`(1) ${n(m)} − ${n(x)} = ${n(co)} g`], u(co, 'g')),
+          SP('w', 'Explain why the mass of solid in the crucible goes down.', ['(1) carbon dioxide gas is made and escapes into the air']),
+          SP('w', 'Name the type of reaction in which a substance breaks down when it is heated.', ['(1) thermal decomposition'])); } },
+      { k: 1, t: 'Groups in the periodic table', b: [], f: () => MINI('Lithium, sodium and potassium are group 1 metals. They are stored under oil.',
+          SP('w', 'Explain why they are stored under oil.', ['(1) to stop them reacting with oxygen (air) and water']),
+          SP('w', 'Give one way group 1 metals are different from most other metals.', ['(1) they are soft (can be cut with a knife), have low melting points, or have low densities']),
+          SP('w', 'Describe how the reactivity of the group 1 metals changes going down the group.', ['(1) it increases (they become more reactive)'])) },
+      { k: 1, t: 'Fuels and Earth science', b: [], x: /cracking/, f: () => MINI('Some of the large hydrocarbon molecules from crude oil are cracked.',
+          SP('w', 'Describe what happens to the molecules in cracking.', ['(1) large (long-chain) alkane molecules are broken down into smaller molecules']),
+          SP('w', 'Explain why cracking is needed.', ['(1) there is more demand for the fractions with small molecules (such as petrol) than crude oil supplies, so cracking makes more of them']),
+          SP('w', 'Cracking makes some molecules with a double bond between carbon atoms.\nName this type of hydrocarbon.', ['(1) alkenes'])) }],
     biology: [
       { k: 0, t: 'Key concepts in biology', b: [], f: () => { const o = pick([6, 7, 8]), xs = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], ys = xs.map(p => Math.max(0, Math.round(40 - 4 * (p - o) * (p - o)))), g = { t: 'graph', xs, ys, xmax: 12, xstep: 1, ymax: 45, ystep: 5, xl: 'pH', yl: 'rate of reaction (arbitrary units)' };
         return MINI('A student measures the rate of an enzyme-controlled reaction at different pH values. The graph shows the results.',
@@ -1226,7 +1312,53 @@ const PPPR = (() => {
         return WHOLE(SP('p', 'A student wants to estimate the number of daisies in a field.\nDescribe how the student could use 1 m² quadrats to do this.', ['(1) place the quadrats at random positions in the field', '(1) count the daisies in each quadrat', '(1) work out the mean per quadrat and multiply by the area of the field']),
           SP('c', `The mean number of daisies per quadrat is ${mn}. The field has an area of ${A} m².\nEstimate the number of daisies in the field.`, [`(1) ${mn} × ${A}`, `(1) ${mn * A}`], num(mn * A)),
           SP('w', 'Give one abiotic factor that could affect where daisies grow.', ['(1) light intensity, temperature, water, soil pH or mineral ions']),
-          SP('w', 'Dead leaves in the field are broken down by microorganisms.\nName one type of microorganism that does this.', ['(1) bacteria or fungi (decomposers)'])); } }],
+          SP('w', 'Dead leaves in the field are broken down by microorganisms.\nName one type of microorganism that does this.', ['(1) bacteria or fungi (decomposers)'])); } },
+      /* more short setups (16 Dec 2026, Runo's request), as for chemistry above; Combined Science content only (no adrenaline, thyroxine or FSH/LH, which are Biology-only) */
+      { k: 0, t: 'Cells and control', b: ['w:mitosis', 'w:stem'], f: () => MINI('Cells near the tip of a plant root divide by mitosis.',
+          SP('w', 'How many cells are made when one cell divides by mitosis?', ['(1) two']),
+          SP('w', 'Describe how the cells made by mitosis compare with the parent cell.', ['(1) they are genetically identical to it (same number of chromosomes)']),
+          SP('w', 'The cells at the tip of a root are in a meristem. Meristem cells are stem cells.\nWhat is a stem cell?', ['(1) an unspecialised cell', '(1) that can divide and differentiate into different types of cell'])) },
+      { k: 0, t: 'Genetics', b: ['w:dna'], f: () => { const pr = { A: 'T', T: 'A', C: 'G', G: 'C' }, sq = Array.from({ length: 5 }, () => pick(['A', 'T', 'C', 'G']));
+        return MINI('DNA is found in the nucleus of a cell.',
+          SP('w', 'Describe the structure of a DNA molecule.', ['(1) two strands coiled to form a double helix']),
+          SP('w', 'What is a gene?', ['(1) a section of DNA that codes for a protein']),
+          SP('w', `One strand of DNA has the bases ${sq.join(' ')}.\nGive the bases that pair with them on the other strand.`, [`(1) ${sq.map(x => pr[x]).join(' ')}`])); } },
+      { k: 0, t: 'Natural selection and genetic modification', b: ['w:natsel'], x: /antibiotic-resistant/, f: () => MINI('MRSA is a type of bacterium that is resistant to many antibiotics.',
+          SP('w', 'Explain how a population of antibiotic-resistant bacteria develops.', ['(1) a mutation makes some bacteria resistant (there is variation)', '(1) the antibiotic kills the bacteria that are not resistant', '(1) the resistant bacteria survive and reproduce', '(1) they pass on the allele for resistance, so resistant bacteria become common'], null, 3),
+          SP('w', 'Give one way doctors can slow down the development of antibiotic-resistant bacteria.', ['(1) only prescribe antibiotics when they are needed (not for viral infections), or tell patients to finish the whole course'])) },
+      { k: 0, t: 'Natural selection and genetic modification', b: ['w:gm'], f: () => MINI('Scientists have made genetically modified crop plants that are resistant to insect pests.',
+          SP('w', 'What is meant by genetic engineering?', ['(1) changing the genome of an organism by adding a gene from another organism']),
+          SP('w', 'Give one advantage of growing insect-resistant crops.', ['(1) a higher yield (fewer plants damaged), or less insecticide needs to be sprayed']),
+          SP('w', 'Give one concern some people have about growing genetically modified crops.', ['(1) the gene could spread to wild plants, the effect on people who eat them is not fully known, or insects that are not pests could be harmed'])) },
+      { k: 0, t: 'Health, disease and medicines', b: ['w:defence'], x: /stops pathogens getting in/, f: () => MINI('The human body has barriers that stop pathogens getting in.',
+          SP('w', 'Explain how mucus and cilia in the airways stop pathogens reaching the lungs.', ['(1) mucus traps the pathogens', '(1) cilia move the mucus up and away from the lungs (to the throat)']),
+          SP('w', 'Explain how the stomach stops pathogens that are swallowed with food.', ['(1) the stomach contains (hydrochloric) acid that kills pathogens'])) },
+      { k: 1, t: 'Plant structures and their functions', b: ['w:xylem', 'w:transpire'], f: () => MINI('Water moves up through a plant from the roots to the leaves.',
+          SP('w', 'Name the tissue that carries water up the stem.', ['(1) xylem']),
+          SP('w', 'Water vapour escapes from the leaves through tiny pores.\nName these pores.', ['(1) stomata']),
+          SP('w', 'Give two conditions that increase the rate of transpiration.', ['(1) higher temperature', '(1) more wind (air movement)', '(1) lower humidity', '(1) higher light intensity'], null, 2)) },
+      { k: 1, t: 'Plant structures and their functions', b: ['w:photo', 'w:xylem'], f: () => MINI('Plants make glucose by photosynthesis in their leaves.',
+          SP('w', 'Name the green substance in chloroplasts that absorbs light.', ['(1) chlorophyll']),
+          SP('w', 'Photosynthesis is an endothermic reaction.\nExplain what this means.', ['(1) energy is taken in from the surroundings (light energy is absorbed)']),
+          SP('w', 'Name the tissue that carries sugars made in the leaves to other parts of the plant.', ['(1) phloem'])) },
+      { k: 1, t: 'Animal coordination, control and homeostasis', b: ['w:contra', 'w:hormone'], f: () => MINI('Oestrogen and progesterone are hormones that control the menstrual cycle.',
+          SP('w', 'Name the organ that releases oestrogen.', ['(1) the ovaries']),
+          SP('w', 'The contraceptive pill contains hormones.\nGive one way it prevents pregnancy.', ['(1) it stops eggs being released (stops ovulation), or it thickens the mucus at the cervix so sperm cannot reach the egg']),
+          SP('w', 'Give one advantage of using a condom rather than the contraceptive pill.', ['(1) it protects against sexually transmitted infections, or it has no hormonal side effects'])) },
+      { k: 1, t: 'Exchange and transport in animals', b: ['w:alveoli'], x: /alveoli/, f: () => MINI('Gas exchange takes place in the alveoli in the lungs.',
+          SP('w', 'Name the gas that diffuses from the blood into the alveoli.', ['(1) carbon dioxide']),
+          SP('w', 'Give two ways the alveoli are adapted for gas exchange.', ['(1) large surface area', '(1) thin walls (one cell thick), so a short diffusion distance', '(1) good blood supply (many capillaries)', '(1) moist surface'], null, 2)) },
+      { k: 1, t: 'Exchange and transport in animals', b: ['w:respire'], x: /anaerobically/, f: () => MINI('During hard exercise, muscle cells respire anaerobically as well as aerobically.',
+          SP('w', 'Name the substance made by anaerobic respiration in muscle cells.', ['(1) lactic acid']),
+          SP('w', 'Give one way anaerobic respiration is different from aerobic respiration.', ['(1) it does not need oxygen, it releases less energy, or it makes lactic acid instead of carbon dioxide and water']),
+          SP('w', 'Complete the word equation for aerobic respiration.\nglucose + oxygen → ______ + ______', ['(1) carbon dioxide', '(1) water'])) },
+      { k: 1, t: 'Ecosystems and material cycles', b: ['w:eutro', 'w:nitrate'], f: () => MINI('A farmer spreads fertiliser containing nitrates on a field next to a pond.',
+          SP('w', 'Explain why plants need nitrates.', ['(1) to make proteins (for growth)']),
+          SP('w', 'Rain washes some of the fertiliser into the pond.\nExplain why fish in the pond may die.', ['(1) algae grow quickly and block the light', '(1) plants underneath die because they cannot photosynthesise', '(1) bacteria decompose the dead plants and use up the oxygen in the water', '(1) the fish die because there is not enough oxygen'], null, 3)) },
+      { k: 1, t: 'Ecosystems and material cycles', b: ['w:decomp'], f: () => MINI('Carbon is recycled between living things and the air in the carbon cycle.',
+          SP('w', 'Name the process by which plants take in carbon dioxide from the air.', ['(1) photosynthesis']),
+          SP('w', 'Name one process that returns carbon dioxide to the air.', ['(1) respiration, combustion (burning) or decomposition (decay)']),
+          SP('w', 'Explain why decomposers are important in the carbon cycle.', ['(1) they break down dead organisms and waste', '(1) and release carbon dioxide into the air when they respire'])) }],
     maths: [
       { t: 'Money', b: ['money'], f: () => { const a = pick([1.20, 1.50, 1.80, 2.40]), b = pick([1.75, 2.25, 2.50, 3.20]), t = cl(2 * a + 3 * b), k = Math.floor(20 / b + 1e-9), who = name();
         return WHOLE(SP('', `A café sells tea for ${gbp(a)} a cup and cake for ${gbp(b)} a slice.\nWork out the cost of 2 cups of tea and 3 slices of cake.`, [`M1 2 × ${a.toFixed(2)} and 3 × ${b.toFixed(2)}`, `A1 ${gbp(t)}`], num(t, gbp(t), { pre: '£' })),
@@ -1260,14 +1392,16 @@ const PPPR = (() => {
   };
   /* setups for this paper: science takes up to one whole question and short setups worth about half the bank marks; maths takes two whole ones.
      Returns parts tagged set (whole question) or blk (one lettered part with (i), (ii) ...), plus the one-liner sources each replaces. */
-  function takeSets(track, k, left, used) {
+  function takeSets(track, k, left, used, have = []) {
     const all = SETS[track] || [], key = s => 'set:' + track[0] + all.indexOf(s); /* least recently used setups first (14 Dec 2026) */
-    const pool = shuf(all.filter(s => track === 'maths' || s.k === k)).sort((a, b) => (used ? recOf(used, key(a)) - recOf(used, key(b)) : 0)), out = [], aim = track === 'maths' ? 0 : Math.round(left * .5);
+    const pool = shuf(all.filter(s => track === 'maths' || s.k === k)).sort((a, b) => (used ? recOf(used, key(a)) - recOf(used, key(b)) : 0)), out = [], aim = track === 'maths' ? 0 : Math.round(left * .65);
     let wholes = 0, minis = 0, got = 0, id = 0;
     const made = pool.map(s => { let r = null; for (let t = 0; t < 8 && !r; t++) r = s.f(); return [s, r]; });
-    const miniCap = track === 'maths' ? 6 : Math.min(6, Math.max(1, Math.ceil(made.filter(x => x[1] && !x[1].whole).length / 2))); /* science: about half the short setups a paper has, so they take turns (14 Dec 2026) */
+    const miniCap = track === 'maths' ? 6 : Math.min(10, Math.max(1, Math.ceil(made.filter(x => x[1] && !x[1].whole).length * .6)));
+    /* science: about half the short setups a paper has, so they take turns (14 Dec 2026); 16 Dec 2026: up to 10 a paper and three in five of them, with setups filling up to about two thirds of the marks, now that each science paper has 12 to 18: real 1SC0 papers have about 20 lettered parts for about 34 parts, so about 9 lettered parts have (i)/(ii) sub-parts */
     for (const [s, r] of made) {
       if (track === 'maths' ? wholes >= 2 : got >= aim) break;
+      if (s.x && have.some(it => s.x.test(it.q[1]))) continue; /* x: a fixed exam question (exam.js) already on the paper asks the same thing (16 Dec 2026) */
       if (!r || (r.whole && wholes >= (track === 'maths' ? 2 : 1)) || (!r.whole && minis >= miniCap)) continue;
       const tag = (r.whole ? 'set' : 'blk') + (id++), ctx = r.ctx ? r.ctx + '\n' : '';
       const qs = r.parts.map(p => [s.t, ctx + p.q, p.any ? { any: p.s, max: p.any } : p.s, Object.assign(p.a ? { auto: p.a } : {}, r.whole ? { set: tag } : { blk: tag }, p.k ? { pk: p.k } : {}, p.fig ? { fig: p.fig } : {})]);
