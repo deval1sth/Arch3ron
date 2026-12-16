@@ -426,7 +426,11 @@ const PPPR = (() => {
       let r = Math.random() * s, k = need.findIndex(v => (r -= v) <= 0); if (k < 0) k = need.length - 1;
       /* least recently used source first (14 Dec 2026); when short of long parts, the ones with long forms still come first */
       const sk = 'src:m' + (nc ? 1 : 2) + ':', lr = sn => recOf(used, sk + sn), f = fams[k], src = [...new Set(shuf(f[4]))].sort((a, b) => (short ? (avgMarks(b, nc) >= 2.5) - (avgMarks(a, nc) >= 2.5) : 0) || lr(a) - lr(b)); let bq = null, spare = null;
-      let bs = null, ss = null; for (const sname of src) { if (srcDone.has(sname) && guard < 250) continue; const q = make(sname, nc, left, used); if (!q) continue; if (short && qMax(q) < 3 && left >= 3) { if (!spare) { spare = q; ss = sname; } continue; } bq = q; bs = sname; break; }
+      let bs = null, ss = null; for (const sname of src) { if (srcDone.has(sname) && guard < 250) continue; const q = make(sname, nc, left, used); if (!q) continue;
+        /* Long questions paper (11.18.16): its parts are all 3 or 4 marks, so a question that leaves 1, 2 or 5 marks would leave the paper short
+           of its 30 (it often ended on 28 or 29), and one that leaves 8 or 11 needs two more 4-markers, which are scarce; after many tries take it anyway */
+        if (minM && guard < 240 && [1, 2, 5, 8, 11].includes(left - qMax(q))) continue; /* stops before 250, where a question type may come a second time */
+        if (short && qMax(q) < 3 && left >= 3) { if (!spare) { spare = q; ss = sname; } continue; } bq = q; bs = sname; break; }
       if (!bq && !minM) { bq = spare; bs = ss; } if (bs) { srcDone.add(bs); touch(used, sk + bs); } /* each question type once per paper, like a real one */
       let head = f[0];
       if (!bq) { if (left <= 2 && !minM) { for (const sname of ['placeval', 'L:rounding', 'powers', 'shapes', 'trigExact'].sort((a, b) => srcDone.has(a) - srcDone.has(b))) if ((bq = make(sname, nc, left, used))) { srcDone.add(sname); head = (!hi && HEAD_OF(sname)) || head; break; } } if (!bq) { if (minM && guard > 300) break; continue; } }
