@@ -14,6 +14,9 @@ const PPPR = (() => {
   const num = (v, show, x) => Object.assign({ kind: 'num', v: cl(v), show: show || n(v) }, x || {});
   /* a question: q text, s scheme lines (one per mark), a auto answer (optional) */
   const Q = (q, s, a, fig) => ({ q, s, a, fig }); /* fig: a diagram drawn by figSVG (plus.js) */
+  const supr = p => String(p).replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).replace('-', '⁻');
+  /* a standard-form answer, checked like the Learn topic's (kind 'sf' compares the value and wants 1 ≤ A < 10) */
+  const sfAns = v => { const p = Math.floor(Math.log10(Math.abs(v)) + 1e-9), m = cl(v / Math.pow(10, p)); return { kind: 'sf', v: cl(v), dm: { m, p }, show: `${n(m)} × 10${supr(p)}` }; };
 
   const G = {
     money(nc) {
@@ -264,6 +267,83 @@ const PPPR = (() => {
           const c = Math.cos(64 * Math.PI / 180), s = Math.sin(64 * Math.PI / 180), kd = Math.min(k, 2), w = Math.max(a, b * c), gap = Math.max(a, b) * .6, r = v => Math.round(v * 100) / 100;
           return { t: 'pg', p: [0, 0, a, 0, r(b * c), r(b * s)], s: [a + ' cm', '', b + ' cm'], p2: [r(w + gap), 0, r(w + gap + a * kd), 0, r(w + gap + b * c * kd), r(b * s * kd)], s2: [n(a * k) + ' cm', '', '?'] }; })());
     },
+    /* Late-paper topics the way real Edexcel Foundation papers set them (11.18.17, Runo's request): problems worth 3 or 4 marks, where
+       the app's other forms are one-line recall worth 1 or 2. Those short forms stay; these sit beside them in their families. */
+    pythagP(nc) {
+      const f = nc ? ri(0, 1) : ri(0, 2), tri = (a, b, s) => ({ t: 'pg', p: [0, a, 0, 0, b, 0], v: ['A', 'B', 'C'], s, ra: [1] });
+      let [a, b, c] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [12, 16, 20], [7, 24, 25]]); if (Math.random() < .5) [a, b] = [b, a];
+      if (f === 0) { /* perimeter: find the hypotenuse first */
+        if (!nc) { do { a = ri(4, 14); b = ri(5, 15); } while (a === b || Number.isInteger(Math.sqrt(a * a + b * b))); }
+        const h = Math.sqrt(a * a + b * b), per = a + b + h;
+        return Q(`ABC is a right-angled triangle.\nAngle ABC = 90°.\nAB = ${a} cm and BC = ${b} cm.\nWork out the perimeter of triangle ABC.${nc ? '' : '\nGive your answer correct to 1 decimal place.'}`,
+          [`P1 ${a}² + ${b}² (= ${a * a + b * b})`, `P1 √${a * a + b * b} (= ${nc ? h : h.toFixed(2)}), the length of AC`, `A1 ${nc ? per : per.toFixed(1)} cm`],
+          nc ? num(per, per + ' cm', { suf: 'cm' }) : num(+per.toFixed(1), per.toFixed(1) + ' cm', { suf: 'cm', tol: .051 }), tri(a, b, [a + ' cm', b + ' cm', '']));
+      }
+      if (f === 1) { /* area: find the missing short side first */
+        const k = nc ? 1 : pick([1, 1.5, 2]); [a, b, c] = [a, b, c].map(x => cl(x * k)); const A = cl(a * b / 2);
+        return Q(`ABC is a right-angled triangle.\nAngle ABC = 90°.\nAC = ${n(c)} cm and AB = ${n(a)} cm.\nWork out the area of triangle ABC.`,
+          [`P1 ${n(c)}² − ${n(a)}² (= ${n(c * c - a * a)})`, `P1 √${n(c * c - a * a)} (= ${n(b)}), the length of BC`, `A1 ${n(A)} cm²`], num(A, n(A) + ' cm²', { suf: 'cm²' }), tri(a, b, [n(a) + ' cm', '', n(c) + ' cm']));
+      }
+      const L = pick([5, 5.5, 6, 6.5, 7, 8]), d = pick([1.2, 1.4, 1.5, 1.6, 1.8, 2]), h = Math.sqrt(L * L - d * d), X = cl(Math.round((h + pick([-1, 1]) * ri(1, 3) / 10) * 10) / 10);
+      if (Math.abs(h - X) < .05) return null; const safe = h >= X; /* ladder: is it safe? */
+      return Q(`A ladder is ${n(L)} m long.\nIt leans against a vertical wall on horizontal ground.\nThe foot of the ladder is ${n(d)} m from the wall.\nThe ladder is safe to use if its top reaches at least ${n(X)} m up the wall.\nIs the ladder safe to use?\nYou must show your working.`,
+        [`P1 ${n(L)}² − ${n(d)}² (= ${n(L * L - d * d)})`, `P1 √${n(L * L - d * d)} (= ${h.toFixed(2)}), how far up the wall the ladder reaches`, `C1 "${safe ? 'Yes' : 'No'}", supported by ${h.toFixed(2)} m ("${safe ? 'Yes' : 'No'}" on its own scores 0)`],
+        null, { t: 'pg', p: [0, cl(h), 0, 0, d, 0], s: ['', n(d) + ' m', n(L) + ' m'], ra: [1] });
+    },
+    trigSide(nc) {
+      if (nc) return null; /* trigonometry needs a calculator */
+      const f = ri(0, 3), th = ri(24, 66), R = th * Math.PI / 180, H = ri(8, 20), A = ri(5, 15);
+      let O = ri(4, 15); while (O === A) O = ri(4, 15);
+      const C = [
+        [`Angle BAC = ${th}° and AC = ${H} cm.\nWork out the length of BC.`, `sin ${th}° = BC/${H}`, `BC = ${H} × sin ${th}°`, H * Math.sin(R), ['', '?', H + ' cm']],
+        [`Angle BAC = ${th}° and AC = ${H} cm.\nWork out the length of AB.`, `cos ${th}° = AB/${H}`, `AB = ${H} × cos ${th}°`, H * Math.cos(R), ['?', '', H + ' cm']],
+        [`Angle BAC = ${th}° and AB = ${A} cm.\nWork out the length of BC.`, `tan ${th}° = BC/${A}`, `BC = ${A} × tan ${th}°`, A * Math.tan(R), [A + ' cm', '?', '']],
+        [`AB = ${A} cm and BC = ${O} cm.\nWork out the size of the angle marked x.`, `tan x = ${O}/${A}`, `x = tan⁻¹(${O} ÷ ${A})`, Math.atan(O / A) * 180 / Math.PI, [A + ' cm', O + ' cm', '']]][f];
+      const x = C[3], u = f === 3 ? '°' : ' cm', ang = f === 3 ? Math.atan(O / A) : R, r = v => Math.round(v * 1000) / 1000;
+      return Q(`ABC is a right-angled triangle.\nAngle ABC = 90°.\n${C[0]}\nGive your answer correct to 1 decimal place.`,
+        [`M1 ${C[1]}`, `M1 ${C[2]}`, `A1 ${x.toFixed(1)}${u} (a more accurate answer, e.g. ${x.toFixed(2)}, also scores)`], num(+x.toFixed(1), x.toFixed(1) + u, { suf: f === 3 ? '°' : 'cm', tol: .051 }),
+        { t: 'pg', p: [0, 0, r(Math.cos(ang) * 10), 0, r(Math.cos(ang) * 10), r(Math.sin(ang) * 10)], v: ['A', 'B', 'C'], s: C[4], an: [f === 3 ? 'x' : th + '°', '', ''], ra: [1] });
+    },
+    stdCtx() {
+      if (Math.random() < .5) { const m = ri(2, 9), d = m * 60 * 3e5, A = sfAns(d);
+        return Q(`Light travels about 3 × 10⁵ km in one second.\nWork out how far light travels in ${m} minutes.\nGive your answer in standard form.`,
+          [`P1 ${m} × 60 (= ${m * 60} seconds)`, `P1 ${m * 60} × 3 × 10⁵ (= ${n(d)})`, `A1 ${A.show} km`], A); }
+      const [t, ts] = pick([[0.01, '1 × 10⁻²'], [0.008, '8 × 10⁻³']]), H = pick(t === 0.01 ? [3, 4, 5, 6, 8] : [4, 6, 8, 12]), N = Math.round(H / t), A = sfAns(N);
+      return Q(`A sheet of paper is ${ts} cm thick.\nA pile of these sheets is ${H} cm high.\nWork out the number of sheets in the pile.\nGive your answer in standard form.`,
+        [`M1 ${H} ÷ ${ts} (or ${H} ÷ ${n(t)})`, `A1 ${N}`, `B1 ${A.show} (their answer written in standard form)`], A);
+    },
+    interestCmp(nc) {
+      if (nc) return null;
+      for (let t = 0; t < 30; t++) {
+        const P = pick([1500, 2000, 2500, 3000, 4000, 5000]), y = ri(3, 5), rc = pick([2, 2.5, 3, 3.5, 4]), rs = cl(rc + pick([-0.5, 0.25, 0.5])), tc = Math.round(cl(P * Math.pow(1 + rc / 100, y)) * 100) / 100, ic = cl(tc - P), is = cl(P * rs / 100 * y); /* total to the penny first, so total and interest agree (5000 × 1.03³ = 5463.635) */
+        if (Math.abs(ic - is) < 3 || Math.abs(ic - is) > .15 * Math.max(ic, is)) continue; /* close enough that it has to be worked out */
+        const who = name();
+        return Q(`${who} has £${P} to invest for ${y} years.\nAccount A pays ${rc}% compound interest per year.\nAccount B pays ${rs}% simple interest per year.\n${who} wants the account that pays more interest.\nWhich account should ${who} choose?\nYou must show your working.`,
+          [`P1 ${P} × ${n(1 + rc / 100)}${supr(y)} (= ${gbp(tc)}), or ${gbp(ic)} interest`, `P1 ${P} × ${n(rs / 100)} × ${y} (= ${gbp(is)} interest), or ${gbp(P + is)} in total`,
+            `A1 ${gbp(ic)} and ${gbp(is)} interest (or totals ${gbp(tc)} and ${gbp(P + is)})`, `C1 Account ${ic > is ? 'A' : 'B'}, supported by correct figures`]);
+      }
+      return null;
+    },
+    similarP() {
+      for (let t = 0; t < 40; t++) {
+        const a = ri(4, 10), b = ri(4, 10), c = ri(4, 10), k = pick([1.5, 2, 2.5, 3]);
+        if (new Set([a, b, c]).size < 3 || a + b <= c + 2 || a + c <= b + 2 || b + c <= a + 2) continue;
+        const cx = (a * a + b * b - c * c) / (2 * a), cy = Math.sqrt(b * b - cx * cx); if (cy < a * .35) continue;
+        const per = cl((a + b + c) * k), kd = Math.min(k, 2), r = v => Math.round(v * 100) / 100, off = Math.max(a, cx) + a * .9 + cy * .3 - Math.min(0, cx) * kd;
+        return Q(`Triangles ABC and DEF are similar.\nAB = ${a} cm, BC = ${c} cm and AC = ${b} cm.\nDE = ${n(a * k)} cm. AB and DE are matching sides.\nWork out the perimeter of triangle DEF.`,
+          [`M1 scale factor ${n(a * k)} ÷ ${a} (= ${n(k)})`, `M1 (${a} + ${c} + ${b}) × ${n(k)}, or EF = ${n(c * k)} cm and DF = ${n(b * k)} cm`, `A1 ${n(per)} cm`], num(per, n(per) + ' cm', { suf: 'cm' }),
+          { t: 'pg', p: [0, 0, a, 0, r(cx), r(cy)], v: ['A', 'B', 'C'], s: [a + ' cm', c + ' cm', b + ' cm'], p2: [r(off), 0, r(off + a * kd), 0, r(off + cx * kd), r(cy * kd)], v2: ['D', 'E', 'F'], s2: [n(a * k) + ' cm', '', ''] });
+      }
+      return null;
+    },
+    semiPerim(nc) {
+      const d = 2 * ri(3, 10), arc = Math.PI * d / 2, per = arc + d, fig = { t: 'circ', k: 2, lab: d + ' cm', d: 1 };
+      return nc ? Q(`The diagram shows a semicircle.\nThe diameter of the semicircle is ${d} cm.\nWork out the perimeter of the semicircle.\nGive your answer in terms of π.`,
+        [`M1 π × ${d} ÷ 2 (= ${d / 2}π), the curved part`, `M1 their ${d / 2}π + ${d}`, `A1 ${d / 2}π + ${d} cm (${d / 2}π on its own leaves out the diameter)`], null, fig)
+        : Q(`The diagram shows a semicircle.\nThe diameter of the semicircle is ${d} cm.\nWork out the perimeter of the semicircle.\nGive your answer correct to 1 decimal place.`,
+          [`M1 π × ${d} ÷ 2 (= ${arc.toFixed(2)}), the curved part`, `M1 their ${arc.toFixed(2)} + ${d}`, `A1 ${per.toFixed(1)} cm (${arc.toFixed(1)} on its own leaves out the diameter)`],
+          num(+per.toFixed(1), per.toFixed(1) + ' cm', { suf: 'cm', tol: .051 }), fig);
+    },
     /* the longer problems real papers end a section with: 3 or 4 marks, several steps, no scaffolding */
     group() {
       const ad = pick([12.50, 15, 18.40, 22]), ch = pick([6.50, 8, 9.20, 11]), a = ri(2, 4), c = ri(5 - a, 5), full = cl(a * ad + c * ch), t = cl(full * 0.9);
@@ -329,14 +409,14 @@ const PPPR = (() => {
     ['Algebra', 2.7, 2.9, 1.40, ['L:solve-1', 'L:solve-2']], ['Area', 2.5, 3.2, 1.32, ['L:area', 'lshape', 'carpet', 'carpet']], ['Ratio', 5.3, 3.3, 1.32, ['L:ratio-share', 'L:ratio-simp', 'ratioDiff', 'ratioMoney', 'ratioDiff', 'ratioMoney']],
     ['Fractions', 1.8, 1.1, 0.81, ['L:frac-of', 'L:frac-add', 'L:frac-mul']], ['Algebra', 2.1, 3.3, 1.07, ['simplify', 'L:expand', 'L:h-dbl', 'L:h-fact']], ['Angles', 3.4, 3.2, 1.20, ['L:angles', 'anglesR']],
     ['Sequences', 1.1, 1.7, 1.06, ['L:nth-term', 'seqIn']], ['Speed, distance, time', 1.8, 2.6, 1.51, ['L:sdt', 'density']], ['Volume', 1.1, 1.4, 1.15, ['volume', 'fill']],
-    ['Circles', 1.0, 1.3, 1.57, ['circleNC', 'sector', 'L:circles']], ['Statistics', 2.9, 1.5, 0.75, ['charts']], ['Shapes', 0.3, 0.8, 0.76, ['shapes']], ['Algebra', 1.7, 1.1, 0.99, ['L:substitute']],
+    ['Circles', 1.0, 1.3, 1.57, ['circleNC', 'sector', 'L:circles', 'semiPerim']], ['Statistics', 2.9, 1.5, 0.75, ['charts']], ['Shapes', 0.3, 0.8, 0.76, ['shapes']], ['Algebra', 1.7, 1.1, 0.99, ['L:substitute']],
     ['Scale and bearings', 0.3, 1.2, 0.92, ['scale']], ['Proportion', 1.5, 0.6, 1.12, ['recipe']], ['Inequalities', 0.5, 1.0, 1.48, ['ineq']], ['Probability', 0.3, 0.5, 1.71, ['twoEvents']],
     ['Number', 2.1, 2.4, 0.92, ['factors']], ['Transformations', 0.9, 0.4, 1.53, ['transform']], ['Number', 0.7, 0.4, 0.30, ['order']], ['Rounding', 1.5, 1.5, 1.18, ['L:rounding']],
     ['Number', 0.2, 0.4, 0.31, ['placeval']], ['Proportion', 0.5, 0.7, 0.83, ['bestbuy']], ['Graphs', 1.5, 1.8, 1.46, ['table']], ['Measures', 0.7, 1.9, 0.77, ['time']], ['Statistics', 0.3, 0.4, 1.01, ['pie']],
-    ['Trigonometry', 0.1, 0.8, 1.88, ['trigExact', 'L:h-trig']], ['Probability', 0.2, 0.3, 1.89, ['expected']], ['Indices', 2.0, 0.9, 1.05, ['powers']], ['Probability', 1.3, 1.5, 1.30, ['venn']],
-    ['Graphs', 0.4, 0.2, 1.92, ['gradient']], ['Standard form', 0.8, 1.2, 1.68, ['L:std-form']], ['Statistics', 0.5, 0.5, 1.48, ['scatter']], ['Graphs', 0.4, 1.1, 1.29, ['exchange']],
-    ['Similar shapes', 0.1, 0.4, 1.67, ['similar']], ['Percentages', 0.2, 0.3, 1.6, ['L:h-revpct']], ['Number', 0.2, 0.2, 0.22, ['L:negatives']], ['Pythagoras', 0.3, 0.5, 1.83, ['L:pythag']],
-    ['Graphs', 0.3, 0.1, 0.71, ['midpoint']], ['Angles', 0.7, 0.2, 1.90, ['polygon', 'L:angles']], ['Indices', 0.5, 0.1, 1.44, ['L:h-ind']], ['Compound interest', 0, 1.0, 1.59, ['L:compound']]];
+    ['Trigonometry', 0.1, 0.8, 1.88, ['trigExact', 'L:h-trig', 'trigSide']], ['Probability', 0.2, 0.3, 1.89, ['expected']], ['Indices', 2.0, 0.9, 1.05, ['powers']], ['Probability', 1.3, 1.5, 1.30, ['venn']],
+    ['Graphs', 0.4, 0.2, 1.92, ['gradient']], ['Standard form', 0.8, 1.2, 1.68, ['L:std-form', 'stdCtx']], ['Statistics', 0.5, 0.5, 1.48, ['scatter']], ['Graphs', 0.4, 1.1, 1.29, ['exchange']],
+    ['Similar shapes', 0.1, 0.4, 1.67, ['similar', 'similarP']], ['Percentages', 0.2, 0.3, 1.6, ['L:h-revpct']], ['Number', 0.2, 0.2, 0.22, ['L:negatives']], ['Pythagoras', 0.3, 0.5, 1.83, ['L:pythag', 'pythagP']],
+    ['Graphs', 0.3, 0.1, 0.71, ['midpoint']], ['Angles', 0.7, 0.2, 1.90, ['polygon', 'L:angles']], ['Indices', 0.5, 0.1, 1.44, ['L:h-ind']], ['Compound interest', 0, 1.0, 1.59, ['L:compound', 'interestCmp']]];
   const POS_F = {}; for (const f of FAM_F) POS_F[f[0]] = POS_F[f[0]] == null ? f[3] : Math.min(POS_F[f[0]], f[3]);
   /* Higher (11.14.0): no catalogue of real Higher papers yet, so family rates are set so each strand gets its share of AQA 8300 Higher's
      published weighting (Number 15%, Algebra 30%, Ratio 20%, Geometry 20%, Probability and statistics 15%), using the Higher bank topics.

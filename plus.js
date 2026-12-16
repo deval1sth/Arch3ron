@@ -1576,7 +1576,7 @@ function figSVG(f) {
     let s = open(W, H), c;
     if (k === 1) { c = [140, 108]; s += `<circle cx="${c[0]}" cy="${c[1]}" r="${r}" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="${c[0]}" cy="${c[1]}" r="2.5" fill="currentColor"/>`;
       s += f.d ? `<path d="M${c[0] - r} ${c[1]}H${c[0] + r}" stroke="currentColor" stroke-width="1.5"/>` + T(c[0], c[1] - 8, f.lab) : `<path d="M${c[0]} ${c[1]}H${c[0] + r}" stroke="currentColor" stroke-width="1.5"/>` + T(c[0] + r / 2, c[1] - 8, f.lab); }
-    else if (k === 2) { c = [140, 150]; s += `<path d="M${c[0] - r} ${c[1]}A${r} ${r} 0 0 1 ${c[0] + r} ${c[1]}Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="${c[0]}" cy="${c[1]}" r="2.5" fill="currentColor"/>` + T(c[0] + r / 2, c[1] + 18, f.lab); }
+    else if (k === 2) { c = [140, 150]; s += `<path d="M${c[0] - r} ${c[1]}A${r} ${r} 0 0 1 ${c[0] + r} ${c[1]}Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="${c[0]}" cy="${c[1]}" r="2.5" fill="currentColor"/>` + T(f.d ? c[0] : c[0] + r / 2, c[1] + 18, f.lab); } /* f.d: the label is the diameter (11.18.17) */
     else { c = [90, 170]; s += `<path d="M${c[0]} ${c[1]}V${c[1] - r * 1.4}A${r * 1.4} ${r * 1.4} 0 0 1 ${c[0] + r * 1.4} ${c[1]}Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M${c[0]} ${c[1] - 12}h12v12" fill="none" stroke="currentColor" stroke-width="1.2"/>` + T(c[0] + r * .7, c[1] + 18, f.lab); }
     return s + NAD(W, H) + '</svg>';
   }
