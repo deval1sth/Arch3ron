@@ -657,6 +657,27 @@ const PPPR = (() => {
   /* sources that ask the same skill count as one (two half-life sums, two speed sums, ...) */
   const SAME = { 'd:half': 'half', 'd:halfTable': 'half', 'c:L:p-speed': 'speed', 'd:dt': 'speed', 'c:L:p-accel': 'acc', 'd:acc': 'acc', 'c:L:p-wave': 'wave', 'c:wspeed': 'wave',
     'c:L:p-ohm': 'ohm', 'd:resTab': 'ohm', 'c:L:p-spring': 'spring', 'd:springTab': 'spring', 'c:L:p-power-vi': 'pow', 'c:L:p-power-ir': 'pow', 'c:L:p-energy-pt': 'eq', 'c:L:p-energy-qv': 'eq' };
+  /* one skill once a paper (16 Dec 2026, Runo's request): the same skill could come from a fixed exam question, a setup, a Learn bank question
+     and a generator (two wave speed = frequency × wavelength sums, three mean rates of reaction), because each source only knew its own kind.
+     A part's skills: its question sentence, the quantities of a calculation, and a few skills that are asked in different words */
+  const QTY = ['gravitational potential energy', 'gravitational field strength', 'specific heat capacity', 'potential difference', 'spring constant', 'kinetic energy', 'energy transferred', 'wave speed', 'work done',
+    'half-life', 'wavelength', 'frequency', 'acceleration', 'velocity', 'distance', 'speed', 'time', 'density', 'volume', 'mass', 'weight', 'force', 'extension', 'current', 'resistance', 'charge', 'power', 'energy', 'efficiency', 'momentum'];
+  const NAMED = [['half', /half-life|activity of the sample after/i], ['rate', /mean rate of reaction/i], ['mr', /relative formula mass/i], ['pct', /percentage by mass/i], ['config', /electronic (configuration|structure)/i],
+    ['rf', /\bRf\b/], ['neutral', /neutral solution|solution is neutral|exactly neutralised/i], ['catalyst', /what is a catalyst/i], ['testH', /test for hydrogen/i], ['testO', /tests? for oxygen/i],
+    ['testCO2', /test for carbon dioxide|for oxygen and for carbon dioxide/i], ['testCl', /test for chlorine/i], ['ghg', /name (one|two) greenhouse gas/i], ['climate', /climate change/i], ['crack', /\bcrack(ing|ed)\b/i],
+    ['exo', /exothermic or endothermic/i], ['cup', /polystyrene/i], ['magnify', /magnification/i], ['bmi', /\bBMI\b/], ['cardiac', /cardiac output/i], ['quadrat', /quadrat/i], ['stopping', /stopping distance/i],
+    ['gene', /what is a gene/i], ['resist', /antibiotic-resistant|resistant to (an |many )?antibiotics?|antibiotic resistance/i], ['vaccine', /vaccin/i], ['photoEq', /equation for photosynthesis/i],
+    ['respEq', /equation for (aerobic )?respiration/i], ['cross', /probability|genetic diagram|Punnett/i], ['alveoli', /alveoli are adapted|adapted for gas exchange/i]];
+  const ASK = /^(Calculate|Explain|Describe|Give|Name|State|Suggest|What|Which|How|Use|Complete|Write|Predict|Estimate|Find|Work out|Draw|Identify|Compare|Evaluate|Determine|Show|Is |Are |Why)/;
+  function skillsOf(text) {
+    const lines = String(text).split('\n').map(l => l.trim()).filter(l => l && !/^[A-D][ .)]/.test(l)), out = [];
+    const ask = lines.filter(l => ASK.test(l) && !/^Use the equation/.test(l)).pop() || lines[lines.length - 1] || '', words = ask.toLowerCase().replace(/[\d.,]+/g, '#').replace(/[^a-z#\s]/g, ' ').split(/\s+/).filter(Boolean);
+    const sent = words.join(' '); if (words.length >= 4 && !/^(give (a |one )?reasons? for your answer|explain your answer|show your working)/.test(sent)) out.push('q:' + sent); /* the same question in the same words; "Explain why." is too short to count */
+    const eqL = lines.find(l => /^Use the equation/.test(l));
+    if (eqL || /^(Calculate|Work out|Find)/.test(ask)) { let s = (eqL || ask).toLowerCase(); const q = []; for (const w of QTY) if (s.includes(w)) { q.push(w); s = s.split(w).join(' '); } if (q.length >= 2) out.push('eq:' + q.sort().join('+')); }
+    for (const [key, re] of NAMED) if (re.test(text)) out.push(key);
+    return out;
+  }
   function fillPhys(k, left, items, used, track = 'physics', hi = false) {
     const fams = (track === 'chemistry' ? CHEM : track === 'biology' ? BIO : PHYS)[k].map(f => hi && HI_SCI[f[0]] ? [f[0], f[1], [...f[2], ...HI_SCI[f[0]]]] : f), tot = fams.reduce((a, f) => a + f[1], 0), total = left + items.reduce((a, it) => a + it.m, 0);
     const got = new Map(fams.map(f => [f[0], 0])), kg = { c: 0, w: 0, d: 0, p: 0, m: 0 }, kt = (track === 'chemistry' ? CKIND : track === 'biology' ? BKIND : PKIND)[k], ksum = Object.values(kt).reduce((a, b) => a + b), out = [];
@@ -667,7 +688,8 @@ const PPPR = (() => {
     const lastP = new Set(i0 < 0 ? [] : arr0.slice(i0 + 1).filter(x => x.startsWith(skP)).map(x => x.slice(skP.length))); if (used) touch(used, mk);
     const isL = sn => /^.:L:/.test(sn), stale = sn => !isL(sn) && lastP.has(sn);
     const cnt = {}, srcDone = new Set(), dead = new Set(), stem = q => q.replace(/[\d.,]+/g, '#').replace(/\s+/g, ' ').slice(0, 40), stems = new Set(items.map(it => stem(it.q[1])));
-    for (const it of takeSets(track, k, left, used, items)) { out.push({ q: it.q, m: it.m }); got.set(it.q[0], (got.get(it.q[0]) || 0) + it.m); if (it.k) kg[it.k] += it.m; left -= it.m; stems.add(stem(it.q[1])); stems.add(stem(it.q[1].split(String.fromCharCode(10)).filter(l => !/^Use the equation|=/.test(l)).pop() || "")); it.b.forEach(sn => { srcDone.add(SAME[sn] || sn); if (used) touch(used, skP + sn); }); } /* shared setups first; the one-liners each setup already covers are then left out */
+    const skills = new Set(items.flatMap(it => skillsOf(it.q[1]))), clash = t => skillsOf(t).some(x => skills.has(x)); /* one skill once a paper (16 Dec 2026) */
+    for (const it of takeSets(track, k, left, used, items, skills)) { out.push({ q: it.q, m: it.m }); got.set(it.q[0], (got.get(it.q[0]) || 0) + it.m); if (it.k) kg[it.k] += it.m; left -= it.m; stems.add(stem(it.q[1])); stems.add(stem(it.q[1].split(String.fromCharCode(10)).filter(l => !/^Use the equation|=/.test(l)).pop() || "")); it.b.forEach(sn => { srcDone.add(SAME[sn] || sn); if (used) touch(used, skP + sn); }); } /* shared setups first; the one-liners each setup already covers are then left out */
     for (let guard = 0; left > 0 && guard < 300; guard++) {
       const open = fams.map(f => f[2].some(sn => !srcDone.has(SAME[sn] || sn) && !dead.has(sn))), anyOpen = open.includes(true);
       const need = fams.map((f, j) => anyOpen && !open[j] ? 0 : Math.max(0, f[1] / tot * total - got.get(f[0])) + .02), s = need.reduce((a, b) => a + b);
@@ -677,8 +699,8 @@ const PPPR = (() => {
       let src = shuf(f[2]).filter(sn => anyOpen ? !srcDone.has(SAME[sn] || sn) && !dead.has(sn) : (cnt[sn] || 0) < (guard > 250 ? 9 : 2));
       if (anyOpen && src.length && src.every(stale)) src = src.concat(f[2].filter(sn => isL(sn) && (cnt[sn] || 0) === 1 && !dead.has(sn)));
       src.sort((a, b) => (stale(a) - stale(b)) || score(b) - score(a)); /* not used last paper first, then the kind the paper needs */
-      let bq = null, used1 = null; for (const sname of src) { if ((bq = makeP(sname, left, used, track)) && !stems.has(stem(bq[1]))) { used1 = sname; break; } bq = null; dead.add(sname); }
-      if (!bq) continue; stems.add(stem(bq[1]));
+      let bq = null, used1 = null; for (const sname of src) { if ((bq = makeP(sname, left, used, track)) && !stems.has(stem(bq[1])) && (guard > 200 || !clash(bq[1]))) { used1 = sname; break; } bq = null; dead.add(sname); }
+      if (!bq) continue; stems.add(stem(bq[1])); skillsOf(bq[1]).forEach(x => skills.add(x));
       srcDone.add(SAME[used1] || used1); cnt[used1] = (cnt[used1] || 0) + 1; touch(used, sk + used1);
       bq[0] = f[0]; bq[3].pk = used1[0]; const m = qMax(bq); out.push({ q: bq, m }); got.set(f[0], got.get(f[0]) + m); kg[used1[0]] += m; left -= m;
     }
@@ -1392,7 +1414,7 @@ const PPPR = (() => {
   };
   /* setups for this paper: science takes up to one whole question and short setups worth about half the bank marks; maths takes two whole ones.
      Returns parts tagged set (whole question) or blk (one lettered part with (i), (ii) ...), plus the one-liner sources each replaces. */
-  function takeSets(track, k, left, used, have = []) {
+  function takeSets(track, k, left, used, have = [], skills = null) {
     const all = SETS[track] || [], key = s => 'set:' + track[0] + all.indexOf(s); /* least recently used setups first (14 Dec 2026) */
     const pool = shuf(all.filter(s => track === 'maths' || s.k === k)).sort((a, b) => (used ? recOf(used, key(a)) - recOf(used, key(b)) : 0)), out = [], aim = track === 'maths' ? 0 : Math.round(left * .65);
     let wholes = 0, minis = 0, got = 0, id = 0;
@@ -1406,10 +1428,11 @@ const PPPR = (() => {
       const tag = (r.whole ? 'set' : 'blk') + (id++), ctx = r.ctx ? r.ctx + '\n' : '';
       const qs = r.parts.map(p => [s.t, ctx + p.q, p.any ? { any: p.s, max: p.any } : p.s, Object.assign(p.a ? { auto: p.a } : {}, r.whole ? { set: tag } : { blk: tag }, p.k ? { pk: p.k } : {}, p.fig ? { fig: p.fig } : {})]);
       const m = qs.reduce((x, q) => x + qMax(q), 0); if (m > left - 10) continue;
+      const sk = skills ? qs.flatMap(q => skillsOf(q[1])) : []; if (sk.some(x => skills.has(x))) continue; sk.forEach(x => skills.add(x)); /* a skill already on the paper (16 Dec 2026) */
       r.whole ? wholes++ : minis++; got += m; left -= m; if (used) touch(used, key(s));
       qs.forEach(q => PPP_SEEN.add(q[1])); out.push(...qs.map(q => ({ q, m: qMax(q), k: q[3].pk, b: s.b || [] })));
     }
     return out;
   }
-  return { FAM: FAM_F, POS: POS_F, FAM_H, G, P, C, B, PHYS, CHEM, BIO, fill, fillPhys, selfTest };
+  return { FAM: FAM_F, POS: POS_F, FAM_H, G, P, C, B, PHYS, CHEM, BIO, fill, fillPhys, selfTest, skillsOf };
 })();
