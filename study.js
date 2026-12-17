@@ -1073,7 +1073,7 @@ Read it back slowly. Fix full stops, capitals and spellings. Replace one or two 
 ? What is a cyclical structure? | Ending where you began, often with a change`);
 
 /* ================= ENGLISH LITERATURE ================= */
-G('lit-essay', 'englit', 'How to write a Literature essay', ['lit-macbeth', 'lit-acc', 'lit-je', 'd-lit-terms'], 'Every Literature question is marked on the same four things. Build your essays around them.', `
+G('lit-essay', 'englit', 'How to write a Literature essay', ['lit-macbeth', 'lit-acc', 'lit-je', 'd-lit-terms'], 'Literature is marked on four things, but each question marks only some of them. Build each answer around the ones it marks.', `
 ## Your exam (Edexcel 1ET0)
 - Paper 1 (1 hour 45 minutes): Macbeth, then Journey's End.
 - Paper 2 (2 hours 15 minutes): A Christmas Carol, then poetry (the Conflict anthology and two unseen poems).
@@ -1085,6 +1085,12 @@ G('lit-essay', 'englit', 'How to write a Literature essay', ['lit-macbeth', 'lit
 - AO2: analysis of the writer's methods (language, form, structure) and their effects.
 - AO3: context (when and why it was written) linked to your argument.
 - AO4: spelling, punctuation and grammar (the Journey's End essay only).
+## Which question marks what
+- Macbeth (a) and A Christmas Carol (a): AO2 only. Context earns nothing here.
+- Macbeth (b): AO1 (15) and AO3 context (5).
+- A Christmas Carol (b): AO1 only (20). Argument and references; context earns nothing here.
+- Journey's End: AO1 (16), AO3 context (16) and AO4 (8). The writer's methods are not marked: argue, and use context.
+- Conflict poem comparison: AO2 (15) and AO3 (5). Unseen poems: AO1 (8) and AO2 (12).
 ## Plan in 5 minutes
 Write a one-sentence thesis that answers the question. Choose 3 or 4 points that move through the text (beginning, middle, end) and a quote for each.
 ## The introduction (3 or 4 sentences)
@@ -1099,7 +1105,7 @@ State your thesis and the writer's purpose. No "In this essay I will…".
 - A link to context woven into the analysis.
 - A link back to the question.
 ## Part (a) and part (b)
-Macbeth and A Christmas Carol each have two separate questions. Part (a) is only about the printed extract: zoom in on language and structure (AO2), with no need for context. Part (b) is about the rest of the text: range across beginning, middle and end, and bring in context (AO1 and AO3). Don't reuse the extract in part (b).
+Macbeth and A Christmas Carol each have two separate questions. Part (a) is only about the printed extract: zoom in on language and structure (AO2), with no need for context. Part (b) is about the rest of the text: range across beginning, middle and end. For Macbeth, bring in context too (AO1 and AO3); for A Christmas Carol, part (b) is AO1 only, so spend the time on your argument and references. Don't reuse the extract in part (b).
 ## The conclusion
 Return to your thesis and say what the writer's big message is.
 ## Context that actually scores

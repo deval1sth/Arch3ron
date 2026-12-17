@@ -1635,3 +1635,41 @@ label.chk.d span.t-check{color:var(--on-y)}
 #hall-intro h1{text-wrap:balance}
 /* 11.18.14: the Daily is centred, so its number keypad is too (it hugged the left of the card on iPad) */
 .dq-drill .kp{margin-inline:auto}
+
+/* ---------- Writing trainer (write.js) ---------- */
+.wr-steps{display:flex;flex-direction:column}
+.wr-step{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 4px;border:0;border-top:1px solid var(--line2);background:none;color:var(--t);font:inherit;cursor:pointer;border-radius:10px;transition:background .2s}
+.wr-step:first-child{border-top:0}
+.wr-step:hover{background:rgba(var(--fg-rgb),.04)}
+.wr-step b{display:block;font-size:15.5px}
+.wr-step small{display:block;color:var(--m);font-size:12.5px;line-height:1.45;margin-top:2px}
+.wr-step .grow{min-width:0}
+.wr-n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:rgba(var(--fg-rgb),.06);color:var(--y2)}
+.wr-n .i{width:16px;height:16px}
+.wr-step.done .wr-n{background:var(--g-soft);color:var(--g)}
+.wr-next .wr-next-t{margin:0;font-size:17px}
+.wr-next .btn{align-self:flex-start;margin-top:8px}
+.wr-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+@container (max-width:520px){.wr-pair{grid-template-columns:1fr}}
+@media (max-width:560px){.wr-pair{grid-template-columns:1fr}}
+.wr-ex{padding:10px 12px;border-radius:12px;background:rgba(var(--fg-rgb),.04);border:1px solid var(--line2)}
+.wr-ex small{display:block;font-size:11.5px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;color:var(--m);margin-bottom:4px}
+.wr-ex p{margin:0;line-height:1.5;white-space:pre-wrap}
+.wr-ex.weak{border-color:rgba(var(--no-rgb),.35)}
+.wr-ex.strong{border-color:rgba(var(--g-rgb),.45);background:var(--g-soft)}
+.wr-src{margin:0 0 10px;padding:8px 12px;border-left:3px solid var(--y);background:rgba(var(--fg-rgb),.03);border-radius:0 10px 10px 0;font-style:italic;line-height:1.5}
+.wr-task textarea{width:100%;box-sizing:border-box;line-height:1.55}
+.wr-model{margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--g-soft);border:1px solid rgba(var(--g-rgb),.4)}
+.wr-model small{display:block;font-size:11.5px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;color:var(--g);margin-bottom:4px}
+.wr-model p{margin:0;line-height:1.55}
+.opt .wr-why{display:block;font-weight:500;font-size:13px;color:var(--m);margin-top:4px;line-height:1.45}
+.wr-marks{display:flex;flex-direction:column}
+.wr-mrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;border-top:1px solid var(--line2)}
+.wr-mrow:first-child{border-top:0}
+.wr-mrow small{grid-column:1/-1;color:var(--m);font-size:12.5px}
+.wr-tips{margin:0 0 12px;padding-left:20px;line-height:1.5}
+.wr-tips li{margin:4px 0}
+.wr-tips.drop{list-style:none;padding-left:0}
+.wr-tips.drop small{display:block;color:var(--m)}
+.wr-link .btn{flex:none}
+.wr .opt.dim{opacity:.7}
