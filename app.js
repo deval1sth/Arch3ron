@@ -588,10 +588,12 @@ function dueCards(k) { const t = dkey(); return cardsOf(k).filter(o => { const s
    17 Dec 2026, Runo: "the flashcard system itself is very weak". The English decks no longer flip: the card shows a cue (who,
    where, what is happening) and you type the quote back, and the app marks it word by word. The answer goes into Learn's memory
    under the key quote recall uses (hkey('quote|' + quote)) and Learn's scheduler picks the card (due first, then new), so both
-   modes share one memory per quote. A missed quote is asked once more 3-5 cards later in the same sitting; only the first answer
-   counts for the schedule (that re-ask is not yet checked in the student simulator, .sim/sim2.js). Other decks still flip. */
+   modes share one memory per quote; a missed quote comes back when Learn's scheduler says. Other decks still flip.
+   No second go at a miss later in the same sitting: 11.18.24 had one, and in the student simulator (.sim/sim2.js, missAgain,
+   50 students, 17 Dec 2026) it lowered the mock score under all four memory models (-0.27 to -0.76, each 2-5 standard errors):
+   the time it took cost more than a same-day retry adds, as "misses first" did on 11 Dec. */
 const TQ_DECKS = { mac: 'q-mac', acc: 'q-acc', je: 'q-je', con: 'q-poe' };
-let TQ = { src: '', card: null, key: '', res: null, n: 0, again: [], re: false };
+let TQ = { src: '', card: null, key: '', res: null };
 const tqCards = k => [...DECKS[k].cards.map((c, i) => ({ id: k + i, deck: k, f: c[0], b: c[1], cue: c[2] || c[1], th: c[3] || [], kw: c[4] || null })),
   ...(S.custom[k] || []).map(c => ({ id: c.id, deck: k, f: c.f, b: c.b, cue: c.b, th: [], kw: null }))].filter(c => c.f.trim());
 const tqThemes = () => { const n = {}; for (const k of Object.keys(TQ_DECKS)) for (const c of tqCards(k)) for (const t of c.th) n[t] = (n[t] || 0) + 1;
@@ -626,39 +628,35 @@ function tqMark(c, typed) {
   return { ok: exact, near: off === 1, cls, typed };
 }
 function tqPick() {
-  TQ.n++; TQ.res = null; DRAFT.tq = '';
-  const pool = tqPool(), ids = new Set(pool.map(c => c.id));
-  TQ.again = TQ.again.filter(x => ids.has(x.card.id)); /* one of your own cards deleted since it was missed */
-  const a = TQ.again.findIndex(x => x.at <= TQ.n);
-  if (a >= 0) { const x = TQ.again.splice(a, 1)[0]; Object.assign(TQ, { card: x.card, key: x.key, re: true }); return; }
+  TQ.res = null; DRAFT.tq = '';
+  const pool = tqPool();
   if (!pool.length) { TQ.card = null; return; }
   const [c, key] = LEARN.chooseQuote(pool, x => 'quote|' + x.f);
-  Object.assign(TQ, { card: c, key, re: false });
+  Object.assign(TQ, { card: c, key });
 }
 function tqAnswer(typed, shown) {
   const c = TQ.card; if (!c || TQ.res) return;
   const r = TQ.res = shown ? { ok: false, near: false, cls: tqText(c).split(/\s+/).map(() => ''), typed: '', shown: true } : tqMark(c, typed);
-  if (TQ.re) return; /* the second go: the first answer is the one that counts */
   const log = typeof RLX !== 'undefined';
   if (log) Object.assign(RLX, { ctx: 'cards', kind: 'type', ans: typed, shown: !!shown });
   try { record(TQ_DECKS[c.deck], r.ok, TQ.key); } finally { if (log) Object.assign(RLX, { ctx: '', kind: '', ans: null, shown: false }); }
-  if (r.ok) xp(2); else TQ.again.push({ card: c, key: TQ.key, at: TQ.n + 3 + Math.floor(Math.random() * 3) });
+  if (r.ok) xp(2);
   checkAch();
 }
 function tqResult(c, r) {
   const disp = tqText(c).split(/\s+/), head = r.ok ? 'Word-perfect' : r.near ? 'One word off' : 'Here it is';
-  const sub = r.ok ? (TQ.re ? 'Right this time.' : '') : TQ.re ? 'It comes back on another day.' : 'It comes back in a few cards.';
+  const sub = r.ok ? '' : 'It comes back soon.';
   return [
     h('div', { class: 'fb ' + (r.ok ? 'ok' : 'tqn') }, h('p', { class: 'fb-h' }, head, sub && h('span', null, sub)),
       h('p', { class: 'tq-q' }, '\u201c', disp.map((w, i) => [i ? ' ' : '', r.cls[i] ? h('mark', { class: r.cls[i] }, curly(w)) : curly(w)]), '\u201d'),
       r.typed && !r.ok ? h('p', { class: 'muted xs' }, 'You typed: ' + r.typed) : null,
       h('p', { class: 'muted' }, curly(c.b))),
-    r.ok && !TQ.re ? h('label', { class: 'tq-an' }, h('span', { class: 'muted xs' }, 'One word in it and what it suggests (optional, not saved)'), h('textarea', { id: 'tqan', rows: 2, maxlength: 400 })) : null,
-    h('div', { class: 'row' }, B('Next', 'tqNext', 'primary', { id: 'tqnext' }), r.ok && !TQ.re ? B('Practise this properly', 'wrOpen', 'ghost', { 'data-id': 'w-zoom' }) : null)];
+    r.ok ? h('label', { class: 'tq-an' }, h('span', { class: 'muted xs' }, 'One word in it and what it suggests (optional, not saved)'), h('textarea', { id: 'tqan', rows: 2, maxlength: 400 })) : null,
+    h('div', { class: 'row' }, B('Next', 'tqNext', 'primary', { id: 'tqnext' }), r.ok ? B('Practise this properly', 'wrOpen', 'ghost', { 'data-id': 'w-zoom' }) : null)];
 }
 function tqBody() {
   const th = tqTheme(), src = CD.deck + '|' + th;
-  if (TQ.src !== src) { TQ = { src, card: null, key: '', res: null, n: 0, again: [], re: false }; tqPick(); }
+  if (TQ.src !== src) { TQ = { src, card: null, key: '', res: null }; tqPick(); }
   else if (!TQ.card || (!TQ.res && !tqPool().some(x => x.id === TQ.card.id))) tqPick(); /* the card on screen was deleted */
   const c = TQ.card, D = DECKS[CD.deck], r = TQ.res;
   /* a picker, not chips: 22 themes as chips took four rows and pushed the card off a laptop screen */
@@ -670,7 +668,7 @@ function tqBody() {
   const known = tqPool().filter(x => { const m = S.items[LEARN.hkey('quote|' + x.f)]; return m && m[2] > 0; }).length;
   return [themes,
     h('div', { class: 'card tq' },
-      h('p', { class: 'eyebrow' }, [th ? DECKS[c.deck].name : '', TQ.re ? 'One more go' : 'Type the quote'].filter(Boolean).join(' · ')),
+      h('p', { class: 'eyebrow' }, [th ? DECKS[c.deck].name : '', 'Type the quote'].filter(Boolean).join(' · ')),
       h('p', { class: 'tq-cue' }, curly(c.cue)),
       c.kw && !r ? h('p', { class: 'muted xs' }, 'The key words are enough here: Journey\u2019s End answers accept a close reference.') : null,
       !r ? [h('textarea', { id: 'tqans', class: 'tq-in', rows: 2, 'data-draft': 'tq', value: DRAFT.tq || '', maxlength: 300, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: 'Type it from memory', 'aria-label': 'The quote' }),
