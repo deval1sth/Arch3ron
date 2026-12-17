@@ -994,7 +994,7 @@ const LEARN = (() => {
   }
 
   /* ---------- registry ---------- */
-  const QDECKS = { 'q-mac': ['mac', 'Macbeth quotes'], 'q-acc': ['acc', 'A Christmas Carol quotes'], 'q-je': ['je', "Journey's End quotes"] };
+  const QDECKS = { 'q-mac': ['mac', 'Macbeth quotes'], 'q-acc': ['acc', 'A Christmas Carol quotes'], 'q-je': ['je', "Journey's End quotes"], 'q-poe': ['con', 'Conflict poetry quotes'] };
   const TOPIC = {};
   for (const id of Object.keys(M)) TOPIC[id] = { name: M[id].name, subject: 'maths', type: 'calc', tier: M[id].tier || null };
   for (const k of Object.keys(P)) TOPIC['p-' + k] = { name: P[k].name, subject: 'physics', type: 'calc' };
@@ -1258,5 +1258,5 @@ const LEARN = (() => {
     }
     return { bad };
   }
-  return { TUNE, LEVELLED, MATHS, PHYS, PEQ: P, QUOTES, RECALL, SUBJECTS, TOPIC, gen, check, defTicks, selfTest, levelTest, name, trackOf, bank, itemsOf, hkey, parseNum, parseFrac, parseLin, setItemInfo: f => { itemInfo = f; }, setQuoteSource: f => { quoteSource = f; } };
+  return { TUNE, LEVELLED, MATHS, PHYS, PEQ: P, QUOTES, RECALL, SUBJECTS, TOPIC, gen, check, defTicks, selfTest, levelTest, name, trackOf, bank, itemsOf, hkey, chooseQuote: choose, parseNum, parseFrac, parseLin, setItemInfo: f => { itemInfo = f; }, setQuoteSource: f => { quoteSource = f; } };
 })();

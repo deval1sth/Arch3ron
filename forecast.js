@@ -190,7 +190,7 @@ const rlogPush = line => { const L = tcArr('rlog'); L.push(line); if (L.length >
    ans   what was given when wrong: the typed text, the picked option, or the order as 2-1-3 (commas become ;, max 40 chars)
    Paper marks, one line a question: "p:paper:question,day,got,max,topic,timed" (real-format papers) and
    "p:xq:subject:label:question,day,got,max" (exam questions rounds). */
-const RLX = { ctx: '', ans: null, shown: false };
+const RLX = { ctx: '', ans: null, shown: false, kind: '' };
 const rlClean = s => String(s == null ? '' : s).replace(/[,\r\n]+/g, ';').trim().slice(0, 40);
 const rlWhy = (q, id, key) => {
   if (q && q.back) return 'retry';
@@ -201,9 +201,9 @@ const rlWhy = (q, id, key) => {
   return gap >= 0 ? 'due' : 'early';
 };
 const rlogMeta = (id, key, ok) => {
-  const q = DR && DR.q && (DR.q.id === id || (key && DR.q.key === key)) ? DR.q : null;
+  const q = !RLX.ctx && DR && DR.q && (DR.q.id === id || (key && DR.q.key === key)) ? DR.q : null;
   const lvl = id && LEARN.LEVELLED.has(id) ? levelOf(id) : '', hour = new Date().getHours(), shown = RLX.shown ? 's' : '';
-  if (!q) return `,,,${RLX.ctx},${rlWhy(null, id, key)},${lvl},${hour},,,${shown},${ok || shown || RLX.ans == null ? '' : rlClean(RLX.ans)}`;
+  if (!q) return `${RLX.kind || ''},,,${RLX.ctx},${rlWhy(null, id, key)},${lvl},${hour},,,${shown},${ok || shown || RLX.ans == null ? '' : rlClean(RLX.ans)}`;
   const mine = DR.tq === q, secs = mine && DR.t0 ? Math.min(900, Math.round((Date.now() - DR.t0) / 1000)) : '';
   const think = mine && DR.tk1 && DR.t0 ? Math.min(900, Math.round((DR.tk1 - DR.t0) / 1000)) : '', away = mine && DR.away ? Math.round(DR.away / 1000) : '';
   const ans = ok || shown ? '' : rlClean(q.kind === 'mcq' ? (DR.picked != null && q.options ? q.options[DR.picked] : '') : q.kind === 'order' ? (DR.ord || []).map(i => i + 1).join('-') : q.kind === 'match' ? '' : DRAFT.dr);

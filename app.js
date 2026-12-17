@@ -413,7 +413,7 @@ const EMBLEMS = [['bat', 0], ['flame', 0], ['feather', 10], ['moon', 15], ['gem'
 /* ---------- subjects, topics and skills (Learn) ---------- */
 const SUBJ_BY = Object.fromEntries(LEARN.SUBJECTS.map(s => [s.id, s]));
 const TRACK_NAME = t => t === 'fix' ? 'Fix queue' : t === 'fixday' ? 'Today\'s fixes' : t === 'science' ? 'Science mix' : t === 'all' ? 'All subjects' : (SUBJ_BY[t] || { name: t }).name;
-function quoteCards(id) { const deck = { 'q-mac': 'mac', 'q-acc': 'acc', 'q-je': 'je' }[id]; return deck ? cardsOf(deck).filter(c => /^["“'‘]/.test(c.f.trim())) : []; }
+function quoteCards(id) { const deck = { 'q-mac': 'mac', 'q-acc': 'acc', 'q-je': 'je', 'q-poe': 'con' }[id]; return deck ? cardsOf(deck).filter(c => /^["“'‘]/.test(c.f.trim())) : []; }
 const usable = id => !S.hidden[id] && (LEARN.TOPIC[id].type !== 'quote' || quoteCards(id).length > 0);
 function topicsFor(track) {
   const ids = track === 'fix' ? S.queue.map(x => x.id) : track === 'fixday' ? fixRanked().slice(0, 4).map(o => o.x.id) : /* 3–4 topics a day, about 14 questions each (Runo's own save, Dec 2026) */ track === 'all' ? Object.keys(LEARN.TOPIC) : track === 'science' ? ['biology', 'chemistry', 'physics'].flatMap(s => SUBJ_BY[s].topics) : SUBJ_BY[track] ? SUBJ_BY[track].topics : (LEARN.TOPIC[track] ? [track] : []);
@@ -584,7 +584,99 @@ function cardsOf(k) {
   return [...DECKS[k].cards.map((c, i) => ({ id: k + i, f: c[0], b: c[1] })), ...(S.custom[k] || []).map(c => ({ id: c.id, f: c.f, b: c.b, custom: true }))];
 }
 function dueCards(k) { const t = dkey(); return cardsOf(k).filter(o => { const s = S.cards[o.id]; return !s || s.due <= t; }); }
-const allDue = () => Object.keys(DECKS).reduce((n, k) => n + dueCards(k).length, 0);
+/* ---------- Type the quote (the English decks) ----------
+   17 Dec 2026, Runo: "the flashcard system itself is very weak". The English decks no longer flip: the card shows a cue (who,
+   where, what is happening) and you type the quote back, and the app marks it word by word. The answer goes into Learn's memory
+   under the key quote recall uses (hkey('quote|' + quote)) and Learn's scheduler picks the card (due first, then new), so both
+   modes share one memory per quote. A missed quote is asked once more 3-5 cards later in the same sitting; only the first answer
+   counts for the schedule (that re-ask is not yet checked in the student simulator, .sim/sim2.js). Other decks still flip. */
+const TQ_DECKS = { mac: 'q-mac', acc: 'q-acc', je: 'q-je', con: 'q-poe' };
+let TQ = { src: '', card: null, key: '', res: null, n: 0, again: [], re: false };
+const tqCards = k => [...DECKS[k].cards.map((c, i) => ({ id: k + i, deck: k, f: c[0], b: c[1], cue: c[2] || c[1], th: c[3] || [], kw: c[4] || null })),
+  ...(S.custom[k] || []).map(c => ({ id: c.id, deck: k, f: c.f, b: c.b, cue: c.b, th: [], kw: null }))].filter(c => c.f.trim());
+const tqThemes = () => { const n = {}; for (const k of Object.keys(TQ_DECKS)) for (const c of tqCards(k)) for (const t of c.th) n[t] = (n[t] || 0) + 1;
+  return Object.keys(n).filter(t => n[t] >= 2).sort(); };
+const tqTheme = () => { const t = (S.tc || {}).qtheme; return t && tqThemes().includes(t) ? t : ''; };
+const tqPool = () => { const t = tqTheme(); return t ? Object.keys(TQ_DECKS).flatMap(tqCards).filter(c => c.th.includes(t)) : tqCards(CD.deck); };
+/* lower case, straight quotes, Shakespeare's elisions spelled out (o'th' = of the, th' = the, -'d = -ed), no punctuation */
+const tqNorm = s => String(s || '').toLowerCase().replace(/[‘’ʼ`´]/g, "'").replace(/\bo'\s*th\b'?\s*/g, 'of the ').replace(/\bth'\s*/g, 'the ')
+  .replace(/([a-z]{3,})'d\b/g, '$1ed').replace(/\bunder't\b/g, 'under it').replace(/'/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const tqWords = s => tqNorm(s).split(' ').filter(Boolean);
+const tqText = c => c.f.trim().replace(/^["“'‘]+|["”'’]+$/g, '');
+/* Right = every word, in order (spacing, capitals and punctuation ignored). One word wrong, missing or extra = nearly: it is
+   scheduled as a miss but said calmly. Journey's End cards carry key words (kw: groups of accepted words), because answers
+   on it accept a close reference. cls marks each word of the quote as shown: tq-miss (missed), tq-kw (a key word). */
+function tqMark(c, typed) {
+  const disp = tqText(c).split(/\s+/), cls = disp.map(() => ''), own = [], e = [], t = tqWords(typed);
+  if (!t.length) return { ok: false, near: false, cls, typed: '' };
+  disp.forEach((w, i) => tqWords(w).forEach(x => { e.push(x); own.push(i); }));
+  const exact = e.join('') === t.join('');
+  if (c.kw) {
+    const T = new Set(t), groups = c.kw.map(g => g.map(tqNorm)), miss = exact ? [] : groups.filter(g => !g.some(a => T.has(a)));
+    e.forEach((w, j) => { if (groups.some(g => g.includes(w))) cls[own[j]] = !exact && !T.has(w) && miss.some(g => g.includes(w)) ? 'tq-miss' : 'tq-kw'; });
+    return { ok: !miss.length, near: miss.length === 1 && groups.length > 1, cls, typed };
+  }
+  /* longest common run of words, so one slip doesn't mark everything after it */
+  const n = e.length, m = t.length, L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = e[i] === t[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const hit = new Set(); let i = 0, j = 0;
+  while (i < n && j < m) { if (e[i] === t[j]) { hit.add(i); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+  if (!exact && hit.size * 2 >= n) e.forEach((_, k) => { if (!hit.has(k)) cls[own[k]] = 'tq-miss'; }); /* mostly right: mark the slips; a different quote: just show it */
+  const off = exact ? 0 : Math.max(n - hit.size, m - hit.size);
+  return { ok: exact, near: off === 1, cls, typed };
+}
+function tqPick() {
+  TQ.n++; TQ.res = null; DRAFT.tq = '';
+  const a = TQ.again.findIndex(x => x.at <= TQ.n);
+  if (a >= 0) { const x = TQ.again.splice(a, 1)[0]; Object.assign(TQ, { card: x.card, key: x.key, re: true }); return; }
+  const pool = tqPool();
+  if (!pool.length) { TQ.card = null; return; }
+  const [c, key] = LEARN.chooseQuote(pool, x => 'quote|' + x.f);
+  Object.assign(TQ, { card: c, key, re: false });
+}
+function tqAnswer(typed, shown) {
+  const c = TQ.card; if (!c || TQ.res) return;
+  const r = TQ.res = shown ? { ok: false, near: false, cls: tqText(c).split(/\s+/).map(() => ''), typed: '', shown: true } : tqMark(c, typed);
+  if (TQ.re) return; /* the second go: the first answer is the one that counts */
+  const log = typeof RLX !== 'undefined';
+  if (log) Object.assign(RLX, { ctx: 'cards', kind: 'type', ans: typed, shown: !!shown });
+  try { record(TQ_DECKS[c.deck], r.ok, TQ.key); } finally { if (log) Object.assign(RLX, { ctx: '', kind: '', ans: null, shown: false }); }
+  if (r.ok) xp(2); else TQ.again.push({ card: c, key: TQ.key, at: TQ.n + 3 + Math.floor(Math.random() * 3) });
+  checkAch();
+}
+function tqResult(c, r) {
+  const disp = tqText(c).split(/\s+/), head = r.ok ? 'Word-perfect' : r.near ? 'One word off' : 'Here it is';
+  const sub = r.ok ? (TQ.re ? 'Right this time.' : '') : TQ.re ? 'It comes back on another day.' : 'It comes back in a few cards.';
+  return [
+    h('div', { class: 'fb ' + (r.ok ? 'ok' : 'tqn') }, h('p', { class: 'fb-h' }, head, sub && h('span', null, sub)),
+      h('p', { class: 'tq-q' }, '\u201c', disp.map((w, i) => [i ? ' ' : '', r.cls[i] ? h('mark', { class: r.cls[i] }, curly(w)) : curly(w)]), '\u201d'),
+      r.typed && !r.ok ? h('p', { class: 'muted xs' }, 'You typed: ' + r.typed) : null,
+      h('p', { class: 'muted' }, curly(c.b))),
+    r.ok && !TQ.re ? h('label', { class: 'tq-an' }, h('span', { class: 'muted xs' }, 'One word in it and what it suggests (optional, not saved)'), h('textarea', { id: 'tqan', rows: 2, maxlength: 400 })) : null,
+    h('div', { class: 'row' }, B('Next', 'tqNext', 'primary', { id: 'tqnext' }), r.ok && !TQ.re ? B('Practise this properly', 'wrOpen', 'ghost', { 'data-id': 'w-zoom' }) : null)];
+}
+function tqBody() {
+  const th = tqTheme(), src = CD.deck + '|' + th;
+  if (TQ.src !== src) { TQ = { src, card: null, key: '', res: null, n: 0, again: [], re: false }; tqPick(); }
+  else if (!TQ.card) tqPick();
+  const c = TQ.card, D = DECKS[CD.deck], r = TQ.res;
+  /* a picker, not chips: 22 themes as chips took four rows and pushed the card off a laptop screen */
+  const cnt = t => Object.keys(TQ_DECKS).flatMap(tqCards).filter(c => c.th.includes(t)).length;
+  const themes = h('label', { class: 'tq-th' }, h('span', { class: 'muted xs' }, 'Theme'),
+    h('select', { 'data-act': 'tqTheme', value: th, 'aria-label': 'Drill one theme across all the texts' },
+      h('option', { value: '' }, `All of ${D.name}`), tqThemes().map(t => h('option', { value: t }, `${t[0].toUpperCase() + t.slice(1)} · ${cnt(t)} quotes, all texts`))));
+  if (!c) return [themes, h('div', { class: 'card empty' }, h('b', null, D.name + ' has no quotes yet'), h('p', { class: 'muted' }, D.note || 'Add your first quote below.'))];
+  const known = tqPool().filter(x => { const m = S.items[LEARN.hkey('quote|' + x.f)]; return m && m[2] > 0; }).length;
+  return [themes,
+    h('div', { class: 'card tq' },
+      h('p', { class: 'eyebrow' }, [th ? DECKS[c.deck].name : '', TQ.re ? 'One more go' : 'Type the quote'].filter(Boolean).join(' · ')),
+      h('p', { class: 'tq-cue' }, curly(c.cue)),
+      c.kw && !r ? h('p', { class: 'muted xs' }, 'The key words are enough here: Journey\u2019s End answers accept a close reference.') : null,
+      !r ? [h('textarea', { id: 'tqans', class: 'tq-in', rows: 2, 'data-draft': 'tq', value: DRAFT.tq || '', maxlength: 300, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: 'Type it from memory', 'aria-label': 'The quote' }),
+        h('div', { class: 'row' }, B('Check', 'tqCheck', 'primary'), B('Show me', 'tqShow', 'ghost'))] : tqResult(c, r)),
+    h('p', { class: 'muted center xs' }, `${th ? 'Quotes you know on ' + th : 'Quotes you know in ' + D.name}: ${known} · Enter checks, Enter again goes on. Capitals and punctuation don\u2019t matter.`)];
+}
+const allDue = () => Object.keys(DECKS).filter(k => !TQ_DECKS[k]).reduce((n, k) => n + dueCards(k).length, 0); /* the English decks are typed, on Learn's schedule */
 LEARN.setQuoteSource(deck => cardsOf(deck));
 
 /* ---------- timer (wall-clock based, survives reload and phone sleep) ---------- */
@@ -1792,9 +1884,10 @@ function scoresCard() {
 
 /* Flashcards */
 function vCards() {
-  const list = dueCards(CD.deck), D = DECKS[CD.deck], all = cardsOf(CD.deck);
+  const list = dueCards(CD.deck), D = DECKS[CD.deck], all = cardsOf(CD.deck), typing = !!TQ_DECKS[CD.deck];
   let body;
-  if (!all.length) body = h('div', { class: 'card empty' }, h('b', null, D.name + ' is empty'), h('p', { class: 'muted' }, D.note || 'Add your first card below.'));
+  if (typing) body = tqBody();
+  else if (!all.length) body = h('div', { class: 'card empty' }, h('b', null, D.name + ' is empty'), h('p', { class: 'muted' }, D.note || 'Add your first card below.'));
   else if (!list.length) {
     const strong = all.filter(c => (S.cards[c.id] || {}).box >= 3).length;
     body = h('div', { class: 'card empty' }, h('b', null, `All ${D.name} cards reviewed`), h('p', { class: 'muted' }, `${strong} of ${all.length} learned well. Spacing is the point: they come back when they are due.`));
@@ -1813,13 +1906,13 @@ function vCards() {
   const C = DRAFT.card, mine = S.custom[CD.deck] || [];
   return h('div', { class: 'stack narrow' },
     subHero('Spaced repetition', 'Flashcards', 'learn'),
-    h('div', { class: 'chips scroll' }, Object.keys(DECKS).map(k => chip([DECKS[k].name, h('span', { class: 'n' }, dueCards(k).length)], k === CD.deck, 'deck', { 'data-deck': k }))),
+    h('div', { class: 'chips scroll' }, Object.keys(DECKS).map(k => chip(TQ_DECKS[k] ? DECKS[k].name : [DECKS[k].name, h('span', { class: 'n' }, dueCards(k).length)], k === CD.deck && !(TQ_DECKS[k] && tqTheme()), 'deck', { 'data-deck': k }))),
     body,
     acc('add-' + CD.deck, [h('h2', null, `Add to ${D.name}`), h('span', { class: 'muted acc-r' }, mine.length + ' of your own')], [
       D.note && all.length ? h('p', { class: 'muted xs' }, D.note) : null,
       field('Front (quote or prompt)', h('textarea', { rows: 2, 'data-draft': 'card.f', value: C.f, maxlength: 300 })),
       field('Back (who, when, why it matters)', h('textarea', { rows: 2, 'data-draft': 'card.b', value: C.b, maxlength: 300 })),
-      h('p', { class: 'muted xs' }, 'Put quotes inside quotation marks and they also appear in quote recall.'),
+      h('p', { class: 'muted xs' }, typing ? 'Put the quote inside quotation marks. The back is your prompt when you type it, and the quote also appears in quote recall.' : 'Put quotes inside quotation marks and they also appear in quote recall.'),
       B([icon('plus'), 'Add card'], 'addCard', 'primary'),
       mine.length ? h('ul', { class: 'list' }, mine.map(c => h('li', null, h('div', { class: 'grow' }, h('b', null, c.f), h('small', null, c.b)),
         B(icon('x'), 'delCard', 'ghost icon-only', { 'data-id': c.id, 'aria-label': 'Delete card' })))) : null], { open: !all.length }));
@@ -2223,7 +2316,15 @@ const ACT = {
     S.mistakes.push({ id: newId(), date: dkey(), subj: el.dataset.subj, topic: el.dataset.topic, note: 'From marks to win back', redo: dkey(), fixed: false });
     toast('Added to your fix list'); save(); render();
   },
-  deck(el) { CD = { deck: el.dataset.deck, flip: false, i: 0 }; DRAFT.card = { f: '', b: '' }; render(); },
+  deck(el) { CD = { deck: el.dataset.deck, flip: false, i: 0 }; DRAFT.card = { f: '', b: '' }; if (S.tc.qtheme) { S.tc.qtheme = ''; save(); } TQ.src = ''; render(); },
+  /* Type the quote: Enter in the box checks, Enter again (or Next) goes on */
+  tqCheck() {
+    const t = (DRAFT.tq || '').trim();
+    if (!t) { toast('Type what you remember, or tap Show me'); $('#tqans')?.focus(); return; }
+    tqAnswer(t, false); render({ focus: '#tqnext' });
+  },
+  tqShow() { tqAnswer('', true); render({ focus: '#tqnext' }); },
+  tqNext() { tqPick(); render({ focus: '#tqans', pulse: '.tq' }); },
   flip(el) { SFX.play('flip'); CD.flip = !CD.flip; el.classList.toggle('flipped', CD.flip); const r = $('#rate'); if (r) r.hidden = !CD.flip; },
   rate(el) {
     const ok = el.dataset.ok === '1', list = dueCards(CD.deck); if (!list.length) return;
@@ -2281,6 +2382,7 @@ const ACT = {
   }
 };
 const CHG = {
+  tqTheme(el) { S.tc.qtheme = el.value || ''; save(); TQ.src = ''; render({ focus: '#tqans' }); }, /* Type the quote: one theme across all the texts */
   defTick(el) { if (DR && DR.state === 'mark') { DR.ticks[+el.dataset.i] = el.checked; render(); } },
   exTick(el) { const E = S.exam; if (E) { E.got[E.i][+el.dataset.j] = el.checked; E.marked[E.i] = true; save(); render(); } },
   fin(el) { const d = ensureDay(dkey()); if (el.checked) d.f[el.dataset.i] = true; else delete d.f[el.dataset.i]; xp(el.checked ? 5 : -5); render({ recheck: `label:has(> [data-act="fin"][data-i="${el.dataset.i}"])` }); },
@@ -2380,6 +2482,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'mpans') { e.preventDefault(); if (!e.repeat) $('#view .exq .btn.primary')?.click(); return; }
+  if (e.key === 'Enter' && e.target.id === 'tqans') { e.preventDefault(); if (!e.repeat) ACT.tqCheck(); return; } /* Type the quote */
   if (e.key === 'Enter' && e.target.dataset && e.target.dataset.enter) { e.preventDefault(); if (!e.repeat) { ACT.check(); checkAch(); } return; } /* a held Enter must not check the next, empty answer */
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input, textarea, select')) return;
   if (document.getElementById('notes') || document.documentElement.classList.contains('su-open')) return; /* topic notes or set-up are over the page */
@@ -2399,6 +2502,7 @@ document.addEventListener('keydown', e => {
     if (e.key === 'ArrowLeft') { ACT.lsnBack(); return; }
   }
   if (TAB === 'cards') {
+    if (TQ_DECKS[CD.deck] && TQ.res && e.key === 'Enter' && !e.repeat && !e.target.closest('button, a')) { e.preventDefault(); ACT.tqNext(); return; }
     if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); $('.flash')?.click(); }
     else if (CD.flip && (e.key === '1' || e.key === '2')) $(`#rate [data-ok="${e.key === '2' ? 1 : 0}"]`)?.click();
   }

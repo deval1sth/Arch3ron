@@ -323,7 +323,7 @@ function searchIndex() {
     for (const [id, [title, txt]] of Object.entries(VOCAB)) for (const l of lines(txt)) { const [t, m, ex] = l.split('|'); SIDX.push({ k: 'Word', t, d: `${m}. "${ex}"`, s: title, topic: id }); }
   }
   const decks = [];
-  for (const k of ['mac', 'acc', 'je', 'phy', 'mat', 'my']) if (DECKS[k]) for (const c of cardsOf(k)) decks.push({ k: k === 'phy' || k === 'mat' ? 'Formula' : k === 'my' ? 'My card' : 'Quote', t: c.f, d: c.b, s: DECKS[k].name, deck: k });
+  for (const k of ['mac', 'acc', 'je', 'con', 'phy', 'mat', 'my']) if (DECKS[k]) for (const c of cardsOf(k)) decks.push({ k: k === 'phy' || k === 'mat' ? 'Formula' : k === 'my' ? 'My card' : 'Quote', t: c.f, d: c.b, s: DECKS[k].name, deck: k });
   return SIDX.concat(decks); /* decks rebuilt each time: your own cards change */
 }
 function searchFind(q) {

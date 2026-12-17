@@ -219,3 +219,5 @@
 :root[data-ui="fresh"] #view .dq-drill .card.qcard .answer input{box-shadow:none} /* Daily keeps its ruled line */
 /* 11.18.11: the PC set panel scrolls on shorter windows: a thin, quiet scrollbar instead of a bright full-width one */
 :root[data-ui="fresh"] .desk-s{scrollbar-width:thin;scrollbar-color:rgba(var(--fg-rgb),.2) transparent}
+/* Type the quote: "nearly" and "here it is" stay calm, in the accent colour (11.18.24) */
+:root[data-ui="fresh"] .fb.tqn{background:color-mix(in srgb,var(--y) 9%,var(--card));border-color:color-mix(in srgb,var(--y) 30%,var(--line))}
