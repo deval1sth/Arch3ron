@@ -627,9 +627,10 @@ function tqMark(c, typed) {
 }
 function tqPick() {
   TQ.n++; TQ.res = null; DRAFT.tq = '';
+  const pool = tqPool(), ids = new Set(pool.map(c => c.id));
+  TQ.again = TQ.again.filter(x => ids.has(x.card.id)); /* one of your own cards deleted since it was missed */
   const a = TQ.again.findIndex(x => x.at <= TQ.n);
   if (a >= 0) { const x = TQ.again.splice(a, 1)[0]; Object.assign(TQ, { card: x.card, key: x.key, re: true }); return; }
-  const pool = tqPool();
   if (!pool.length) { TQ.card = null; return; }
   const [c, key] = LEARN.chooseQuote(pool, x => 'quote|' + x.f);
   Object.assign(TQ, { card: c, key, re: false });
@@ -658,7 +659,7 @@ function tqResult(c, r) {
 function tqBody() {
   const th = tqTheme(), src = CD.deck + '|' + th;
   if (TQ.src !== src) { TQ = { src, card: null, key: '', res: null, n: 0, again: [], re: false }; tqPick(); }
-  else if (!TQ.card) tqPick();
+  else if (!TQ.card || (!TQ.res && !tqPool().some(x => x.id === TQ.card.id))) tqPick(); /* the card on screen was deleted */
   const c = TQ.card, D = DECKS[CD.deck], r = TQ.res;
   /* a picker, not chips: 22 themes as chips took four rows and pushed the card off a laptop screen */
   const cnt = t => Object.keys(TQ_DECKS).flatMap(tqCards).filter(c => c.th.includes(t)).length;
@@ -2320,7 +2321,7 @@ const ACT = {
   /* Type the quote: Enter in the box checks, Enter again (or Next) goes on */
   tqCheck() {
     const t = (DRAFT.tq || '').trim();
-    if (!t) { toast('Type what you remember, or tap Show me'); $('#tqans')?.focus(); return; }
+    if (!tqWords(t).length) { toast('Type what you remember, or tap Show me'); $('#tqans')?.focus(); return; } /* "..." alone is not an answer */
     tqAnswer(t, false); render({ focus: '#tqnext' });
   },
   tqShow() { tqAnswer('', true); render({ focus: '#tqnext' }); },
@@ -2483,6 +2484,7 @@ document.addEventListener('input', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'mpans') { e.preventDefault(); if (!e.repeat) $('#view .exq .btn.primary')?.click(); return; }
   if (e.key === 'Enter' && e.target.id === 'tqans') { e.preventDefault(); if (!e.repeat) ACT.tqCheck(); return; } /* Type the quote */
+  if (e.key === 'Enter' && e.repeat && e.target.id === 'tqnext') { e.preventDefault(); return; } /* a held Enter must not skip past the result */
   if (e.key === 'Enter' && e.target.dataset && e.target.dataset.enter) { e.preventDefault(); if (!e.repeat) { ACT.check(); checkAch(); } return; } /* a held Enter must not check the next, empty answer */
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input, textarea, select')) return;
   if (document.getElementById('notes') || document.documentElement.classList.contains('su-open')) return; /* topic notes or set-up are over the page */

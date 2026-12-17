@@ -643,7 +643,8 @@ const LEARN = (() => {
     if (!qs.length) return null;
     const [c, key] = choose(qs, x => 'quote|' + x.f), text = c.f.trim().replace(/^["“'‘]+|["”'’!?.]+$/g, '');
     const words = (text.match(/[A-Za-z][A-Za-z']*[A-Za-z]|[A-Za-z]/g) || []);
-    let cand = words.filter(w => w.length >= 4 && !STOP.has(w.toLowerCase()));
+    /* not a shortened word (o'th', plac'd, there's): "o'th" was picked and, followed by its last apostrophe, never blanked (17 Dec 2026) */
+    let cand = words.filter(w => w.length >= 4 && !STOP.has(w.toLowerCase()) && !w.includes("'"));
     if (!cand.length) cand = [...words].sort((a, b) => b.length - a.length).slice(0, 1);
     const w = pick(cand), blank = text.replace(new RegExp(`(^|[^A-Za-z'])${escRe(w)}(?![A-Za-z'])`), `$1${'_'.repeat(Math.max(4, Math.min(9, w.length)))}`);
     return { q: `“${blank}”`, key, sub: 'Fill the missing word', kind: 'word', w, show: w, steps: [`“${text}”`, c.b] };
