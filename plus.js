@@ -1004,11 +1004,14 @@ const PPP_KINDS = ['mcq', 'num', 'frac', 'ratio', 'lin', 'sf', 'def', 'formula',
 /* a bank question in exam form: multiple choice is 1 mark; a calculation earns method marks plus the answer; a definition is any 2 of its key points */
 /* bank questions are written without a closing "?" (they read as flashcards); on a paper a question needs one */
 const pppQm = s => typeof s === "string" && /^(What|Which|How|Why|When|Where|Who|Is|Are|Does|Do|Can|Name|State)\b/.test(s) && !/[?.!:)…]\s*$/.test(s) ? (/^(Name|State)\b/.test(s) ? s + "." : s + "?") : s;
+/* 17 Dec 2026: the marks Edexcel 1MA1 gives these Learn questions, instead of one mark per teaching step. Before this,
+   "Expand 3(x − 4)" and "Round to 2 significant figures" were worth 3 marks each (real: 1), and solving 6x + 17 = 41 was worth 1 (real: 2). */
+const PPP_REAL_M = { expand: 1, rounding: 1, 'h-ind': 1, 'std-form': 1, 'ratio-simp': 1, prob: 1, 'nth-term': 2, 'pct-of': 2, 'pct-incdec': 2, 'frac-add': 2, 'solve-1': 2, pythag: 3, compound: 3, 'h-revpct': 3 };
 function pppBankQ(q, track, left) {
   if (q.kind === 'def') { const k = arr(q.points); return k.length ? [LEARN.name(q.id), pppQm(q.q), { any: k, max: Math.min(2, k.length, left) }, { tid: q.id }] : null; }
   if (q.kind === 'mcq') return [LEARN.name(q.id), pppQm(q.q), [`${'ABCD'[q.a]}: ${q.options[q.a]}`], withPic({ tid: q.id, auto: q }, q)];
-  const steps = arr(q.steps).filter(s => !/^Calculator check/.test(s)), eq = LEARN.TOPIC[q.id].type === 'eq';
-  const m = eq ? 1 : Math.min(left, clamp(steps.length - 1, 1, track === 'maths' ? 4 : 3));
+  const steps = arr(q.steps).filter(s => !/^Calculator check/.test(s)), eq = LEARN.TOPIC[q.id].type === 'eq', rm = track === 'maths' && PPP_REAL_M[q.id];
+  const m = eq ? 1 : Math.min(left, rm ? Math.min(rm, Math.max(1, steps.length)) : clamp(steps.length - 1, 1, track === 'maths' ? 4 : 3));
   /* a physics equation in exam words, not the drill's symbols: "Calculate the speed when the distance is 1000 m and the time is 10 s." */
   const pe = q.dm && q.dm.pid && LEARN.PEQ[q.dm.pid], all = pe ? [pe.out, ...pe.ins] : [], tgt = all.find(i => i[0] === q.dm.find);
   const known = tgt ? all.filter(i => i !== tgt).map(i => `the ${i[2]} is ${String(+(+q.dm.v[i[0]]).toPrecision(10))} ${i[3]}`) : [];

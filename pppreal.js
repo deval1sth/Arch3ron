@@ -397,6 +397,75 @@ const PPPR = (() => {
       const [s, nm] = pick([[5, 'pentagon'], [6, 'hexagon'], [8, 'octagon'], [9, null], [10, 'decagon'], [12, null]]), e = 360 / s, poly = nm ? 'regular ' + nm : `regular polygon with ${s} sides`;
       if (Math.random() < .5) return Q(`Work out the size of each interior angle of a ${poly}.`, [`M1 360 ÷ ${s} (= ${e}) or (${s} − 2) × 180 (= ${(s - 2) * 180})`, `A1 ${180 - e}°`], num(180 - e, (180 - e) + '°', { suf: '°' }), { t: 'poly', n: s, mark: 1 });
       return Q(`Each exterior angle of a regular polygon is ${e}°.\nWork out the number of sides of the polygon.`, [`M1 360 ÷ ${e}`, `A1 ${s}`], num(s));
+    },
+    /* ---------- working backwards (17 Dec 2026) ----------
+       Runo scored 80/80 on an app Paper 2 but about 65% on the real Edexcel June 2025 Paper 2F. The real paper asks most of its problems
+       backwards (the answer is given, find what went in) or joins two topics; the app's generators mostly went forwards in one step.
+       Each of these copies the shape of a question on that paper (the comment names it), with new numbers and settings. */
+    meanRatio(nc) { /* Q25: mean of list A : mean of list B = 3 : 5, find x in list B (5 marks) */
+      if (nc) return null;
+      const [p, q] = pick([[3, 5], [2, 3], [4, 5], [3, 4], [5, 8]]), k = ri(Math.ceil(100 / p), Math.floor(300 / p)), mA = p * k, mB = q * k;
+      const A = [0, 1, 2].map(() => Math.max(20, ri(mA - 140, mA + 140))); A.push(4 * mA - A[0] - A[1] - A[2]); if (A[3] < 20 || A[3] > mA + 200) return null;
+      const B = [0, 1, 2, 3, 4].map(() => Math.max(20, ri(mB - 200, mB + 200))), x = 6 * mB - B.reduce((s, v) => s + v); if (x < 20 || x > mB + 250 || B.includes(x)) return null;
+      const at = ri(2, 5), Bs = B.slice(0, at).concat('x', B.slice(at));
+      return Q(`Here are two lists of numbers.\nList A:   ${A.join('   ')}\nList B:   ${Bs.join('   ')}\nmean of list A : mean of list B = ${p} : ${q}\nWork out the value of x.`,
+        [`P1 mean of list A = ${4 * mA} ÷ 4 (= ${mA})`, `P1 mean of list B = ${mA} ÷ ${p} × ${q} (= ${mB})`, `P1 total of list B = ${mB} × 6 (= ${6 * mB})`, `P1 ${6 * mB} − (${B.join(' + ')})`, `A1 ${x}`], num(x));
+    },
+    revFrac() { /* Q24: this year is 1/5 less than last year, work out last year (3 marks) */
+      const [it, it2, u] = pick([['the total weight of potatoes grown on a farm', 'the total weight of potatoes grown', ' tonnes'], ['the number of visitors to a museum', 'the number of visitors', ''], ['the number of people at a festival', 'the number of people at the festival', ''], ['the amount of rice a shop sold', 'the amount of rice the shop sold', ' kg'], ['the number of cars a garage sold', 'the number of cars the garage sold', '']]);
+      const d = pick([3, 4, 5, 8, 10]), more = Math.random() < .35, kk = more ? d + 1 : d - 1, unit = ri(3, 40) * pick([10, 25, 50, 100]), last = d * unit, now = kk * unit, slip = now / d;
+      return Q(`This year ${it} is 1/${d} ${more ? 'more' : 'less'} than last year.\nThis year ${it2} is ${now}${u}.\nWork out ${it2} last year.`,
+        [`P1 ${more ? '1 + ' : '1 − '}1/${d} = ${kk}/${d}`, `P1 ${now} ÷ ${kk} (= ${unit}), or ${now} ÷ ${kk}/${d}`, `A1 ${last}${u}${Number.isInteger(slip) ? ` (${now} ${more ? '−' : '+'} ${slip} = ${more ? now - slip : now + slip} scores 0: the 1/${d} is of last year, not this year)` : ''}`],
+        num(last, last + u, u ? { suf: u.trim() } : {}));
+    },
+    probAdd() { /* Q15: more counters go in the bag, the new probability is given, how many of one colour went in (4 marks) */
+      const [it, c] = pick([['buttons', ['blue', 'green', 'red']], ['counters', ['red', 'yellow', 'green']], ['beads', ['white', 'black', 'pink']], ['sweets', ['orange', 'lemon', 'lime']]]);
+      const b = ri(3, 9), g = ri(4, 12), r = ri(2, 8), T = b + g + r, k = ri(6, 16), m = pick([2, 3, 4, 5]), who = name();
+      if ((T + k) % m) return null; const nb = (T + k) / m, ab = nb - b, ar = k - ab; if (ab < 1 || ar < 1) return null;
+      return Q(`There are ${T} ${it} in a bag.\n${b} are ${c[0]}, ${g} are ${c[1]} and ${r} are ${c[2]}.\n${who} puts ${k} more ${it} in the bag. These ${it} are either ${c[0]} or ${c[2]}.\n${who} takes one ${it.slice(0, -1)} at random from the bag.\nThe probability that it is ${c[0]} is 1/${m}.\nHow many ${c[2]} ${it} did ${who} put in the bag?\nYou must show all your working.`,
+        [`P1 new total = ${T} + ${k} = ${T + k}`, `P1 ${c[0]} now = ${T + k} ÷ ${m} = ${nb}`, `P1 ${c[0]} put in = ${nb} − ${b} = ${ab}`, `A1 ${ar}`], num(ar));
+    },
+    cubeSA() { /* Q18: a cube from its volume to its surface area, or back (3 marks) */
+      const s = ri(2, 10), V = s * s * s, A = 6 * s * s;
+      return Math.random() < .6 ? Q(`A cube has a volume of ${V} cm³.\nWork out the surface area of the cube.`, [`P1 ∛${V} = ${s} (cm)`, `P1 ${s} × ${s} × 6, or ${s * s} × 6`, `A1 ${A} cm²`], num(A, A + ' cm²', { suf: 'cm²' }))
+        : Q(`The total surface area of a cube is ${A} cm².\nWork out the volume of the cube.`, [`P1 ${A} ÷ 6 = ${s * s}`, `P1 √${s * s} = ${s} (cm)`, `A1 ${V} cm³`], num(V, V + ' cm³', { suf: 'cm³' }));
+    },
+    densityCount(nc) { /* Q27: density to mass, kg to g, the greatest whole number that fits (3 marks) */
+      if (nc) return null;
+      const [mat, d, obj] = pick([['steel', 8, 'rods'], ['aluminium', 2.7, 'bars'], ['copper', 9, 'pipes'], ['oak', 0.75, 'beams'], ['concrete', 2.4, 'blocks']]), V = pick([600, 800, 1200, 1500, 2000, 2500]), M = pick([150, 200, 250, 300, 400, 500]), veh = pick(['trolley', 'lift', 'small van']);
+      const g1 = cl(d * V), c = Math.floor(M * 1000 / g1 + 1e-9), exact = cl(M * 1000 / g1) === c; if (c < 3 || c > 150) return null;
+      return Q(`Some ${obj} are made from ${mat}.\nThe ${mat} has a density of ${n(d)} g/cm³.\nEach of the ${obj} has a volume of ${V} cm³.\nThe greatest mass the ${veh} can carry is ${M} kg.\nWork out the greatest number of ${obj} the ${veh} can carry.`,
+        [`P1 ${n(d)} × ${V} = ${n(g1)} g for one`, `P1 ${M} kg = ${M * 1000} g, then ${M * 1000} ÷ ${n(g1)}${exact ? '' : ` (= ${(M * 1000 / g1).toFixed(2)}…)`}`, `A1 ${c}${exact ? '' : ' (rounded down: part of one does not count)'}`], num(c));
+    },
+    fibAlg(nc) { /* Q29: a Fibonacci sequence written with a, find a from a later term (3 marks) */
+      const k = ri(2, 4), a = nc ? ri(2, 12) : ri(3, 30), t = [1, k, k + 1, 2 * k + 1, 3 * k + 2, 5 * k + 3], w = pick([4, 5]), v = t[w] * a, tm = x => (x === 1 ? '' : x) + 'a';
+      return Q(`The first three terms of a Fibonacci sequence are\n${tm(1)}     ${tm(k)}     ${tm(k + 1)}\nThe ${w + 1}th term of this sequence is ${v}.\nWork out the value of a.`,
+        [`P1 4th term ${tm(t[3])}${w === 5 ? `, 5th term ${tm(t[4])}` : ''}`, `P1 ${w + 1}th term ${tm(t[w])} = ${v}`, `A1 a = ${a}`], num(a, 'a = ' + a));
+    },
+    pctRatio() { /* Q10: a percentage or fraction of a group written as a ratio in its simplest form (2 marks) */
+      const [say, A, B] = pick([[p => `${p} of the cars a garage sold last year were electric cars.`, 'electric cars', 'non-electric cars'], [p => `${p} of the students in a year group walk to school.`, 'students who walk to school', 'students who do not'],
+        [p => `${p} of the people at a concert are adults.\nThe rest are children.`, 'adults', 'children'], [p => `${p} of the books in a library are fiction.\nThe rest are non-fiction.`, 'fiction books', 'non-fiction books']]);
+      let u, w, first;
+      if (Math.random() < .55) { const p = pick([10, 20, 25, 30, 35, 40, 45, 60, 75, 80]), g = gcd(p, 100); u = p / g; w = (100 - p) / g; first = [say(p + '%'), `M1 ${p} : ${100 - p}`, ` (${u} : ${100 / g} compares with the whole group and scores 0)`]; }
+      else { const d = pick([3, 4, 5, 7, 8, 9]), t = ri(1, d - 1); if (gcd(t, d) > 1) return null; u = t; w = d - t; first = [say(t + '/' + d), `M1 the rest are ${w}/${d}`, ` (${u} : ${d} compares with the whole group and scores 0)`]; }
+      return Q(`${first[0]}\nWrite down the ratio of the number of ${A} to the number of ${B}.\nGive your ratio in its simplest form.`, [first[1], `A1 ${u} : ${w}${first[2]}`], { kind: 'ratio', parts: [u, w], v: cl(u / w), show: `${u} : ${w}` });
+    },
+    formulaRev() { /* Q7: a rule in words used backwards (2 or 3 marks) */
+      const who = name();
+      if (Math.random() < .5) { const [it, rate] = pick([['floorboards', ri(12, 60)], ['tiles', ri(2, 9)], ['fence panels', ri(25, 70)], ['bags of compost', ri(4, 12)]]), k = ri(3, 15), C = rate * k;
+        return Q(`Here is a rule to work out the cost of buying ${it}.\nCost = £${rate} × number of ${it}\n${who} buys some ${it}.\nThe cost is £${C}.\nWork out the number of ${it} ${who} buys.`, [`M1 ${C} ÷ ${rate}`, `A1 ${k}`], num(k)); }
+      const [it, unit, f, r] = pick([['hiring a bike', 'hours', ri(3, 10), ri(2, 6)], ['hiring a carpet cleaner', 'days', ri(10, 25), ri(4, 9)], ['a taxi journey', 'miles', ri(2, 5), ri(2, 3)]]), h = ri(2, 12), C = f + r * h;
+      return Q(`Here is a rule to work out the cost, in pounds, of ${it}.\nCost = ${f} + ${r} × number of ${unit}\n${who} pays £${C}.\nWork out the number of ${unit}.`, [`M1 ${C} − ${f} (= ${C - f})`, `M1 ${C - f} ÷ ${r}`, `A1 ${h}`], num(h));
+    },
+    timeShow() { /* Q11(a): show that a total time is less than a number of hours (2 marks, no answer to type) */
+      const who = name(), [act, more] = pick([['drives', 'drives'], ['walks', 'walks'], ['revises', 'revises'], ['cycles', 'cycles']]), a = pick([95, 105, 125, 135, 150, 165]), b = pick([55, 65, 75, 85, 95]), T = a + b, H = Math.floor(T / 60) + 1; if (T % 60 === 0) return null;
+      const slip = a >= 100 && a % 100 < 60 ? ` (${a} minutes is not ${Math.floor(a / 100)} hour${a < 200 ? '' : 's'} ${a % 100} minutes: that slip scores 0)` : '';
+      return Q(`${who} ${act} for ${a} minutes.\n${who} stops for a rest.\n${who} then ${more} for a further ${b} minutes.\nShow that ${who} ${act.replace(/s$/, '')}s for less than ${H} hours in total.`,
+        [`M1 ${a} + ${b} = ${T} minutes, or ${H} × 60 = ${H * 60} minutes`, `C1 ${T} minutes = ${Math.floor(T / 60)} hour${T < 120 ? '' : 's'} ${T % 60} minutes, less than ${H} hours (or ${T} < ${H * 60})${slip}`]);
+    },
+    sumSame() { /* Q6: numbers with a given total, one given, the rest the same (3 marks) */
+      const k = ri(3, 5), one = ri(5, 40), each = ri(6, 40), T = one + (k - 1) * each, w = ['', '', 'two', 'three', 'four'][k - 1];
+      return Q(`${['', '', '', 'Three', 'Four', 'Five'][k]} numbers add up to ${T}.\nOne of the numbers is ${one}.\nThe other ${w} numbers are each the same number.\nWork out the value of each of the other ${w} numbers.`, [`P1 ${T} − ${one} = ${T - one}`, `P1 ${T - one} ÷ ${k - 1}`, `A1 ${each}`], num(each));
     }
   };
 
@@ -404,15 +473,15 @@ const PPPR = (() => {
      Rates are total marks ÷ papers from the 45 real Edexcel 1MA1F papers (15 Paper 1s, 30 Paper 2/3s). Rows the keyword tags barely found
      (trigonometry, expected outcomes, reverse percentages, negatives) have a small floor so they still turn up. 'L:' sources are Learn topics. */
   const FAM_F = [
-    ['Money', 4.0, 4.3, 0.73, ['money', 'group']], ['Number', 6.3, 2.9, 0.99, ['arith', 'L:bidmas']], ['Percentages', 4.4, 4.1, 1.07, ['L:pct-of', 'L:pct-incdec', 'L:pct-change', 'offers', 'offers']],
-    ['Averages', 4.0, 4.3, 1.25, ['L:averages', 'meanTable', 'meanTable', 'meanMissing']], ['Probability', 3.7, 3.2, 1.12, ['L:prob', 'probTable', 'probTable']], ['Measures', 2.0, 2.1, 0.81, ['units']],
-    ['Algebra', 2.7, 2.9, 1.40, ['L:solve-1', 'L:solve-2']], ['Area', 2.5, 3.2, 1.32, ['L:area', 'lshape', 'carpet', 'carpet']], ['Ratio', 5.3, 3.3, 1.32, ['L:ratio-share', 'L:ratio-simp', 'ratioDiff', 'ratioMoney', 'ratioDiff', 'ratioMoney']],
-    ['Fractions', 1.8, 1.1, 0.81, ['L:frac-of', 'L:frac-add', 'L:frac-mul']], ['Algebra', 2.1, 3.3, 1.07, ['simplify', 'L:expand', 'L:h-dbl', 'L:h-fact']], ['Angles', 3.4, 3.2, 1.20, ['L:angles', 'anglesR']],
-    ['Sequences', 1.1, 1.7, 1.06, ['L:nth-term', 'seqIn']], ['Speed, distance, time', 1.8, 2.6, 1.51, ['L:sdt', 'density']], ['Volume', 1.1, 1.4, 1.15, ['volume', 'fill']],
-    ['Circles', 1.0, 1.3, 1.57, ['circleNC', 'sector', 'L:circles', 'semiPerim']], ['Statistics', 2.9, 1.5, 0.75, ['charts']], ['Shapes', 0.3, 0.8, 0.76, ['shapes']], ['Algebra', 1.7, 1.1, 0.99, ['L:substitute']],
+    ['Money', 4.0, 4.3, 0.73, ['money', 'group']], ['Number', 6.3, 2.9, 0.99, ['arith', 'L:bidmas', 'sumSame']], ['Percentages', 4.4, 4.1, 1.07, ['L:pct-of', 'L:pct-incdec', 'L:pct-change', 'offers', 'offers']],
+    ['Averages', 4.0, 4.3, 1.25, ['L:averages', 'meanTable', 'meanTable', 'meanMissing', 'meanRatio']], ['Probability', 3.7, 3.2, 1.12, ['L:prob', 'probTable', 'probTable', 'probAdd']], ['Measures', 2.0, 2.1, 0.81, ['units']],
+    ['Algebra', 2.7, 2.9, 1.40, ['L:solve-1', 'L:solve-2']], ['Area', 2.5, 3.2, 1.32, ['L:area', 'lshape', 'carpet', 'carpet']], ['Ratio', 5.3, 3.3, 1.32, ['L:ratio-share', 'L:ratio-simp', 'ratioDiff', 'ratioMoney', 'ratioDiff', 'ratioMoney', 'pctRatio']],
+    ['Fractions', 1.8, 1.1, 0.81, ['L:frac-of', 'L:frac-add', 'L:frac-mul', 'revFrac']], ['Algebra', 2.1, 3.3, 1.07, ['simplify', 'L:expand', 'L:h-dbl', 'L:h-fact']], ['Angles', 3.4, 3.2, 1.20, ['L:angles', 'anglesR']],
+    ['Sequences', 1.1, 1.7, 1.06, ['L:nth-term', 'seqIn', 'fibAlg']], ['Speed, distance, time', 1.8, 2.6, 1.51, ['L:sdt', 'density', 'densityCount']], ['Volume', 1.1, 1.4, 1.15, ['volume', 'fill', 'cubeSA']],
+    ['Circles', 1.0, 1.3, 1.57, ['circleNC', 'sector', 'L:circles', 'semiPerim']], ['Statistics', 2.9, 1.5, 0.75, ['charts']], ['Shapes', 0.3, 0.8, 0.76, ['shapes']], ['Algebra', 1.7, 1.1, 0.99, ['L:substitute', 'formulaRev']],
     ['Scale and bearings', 0.3, 1.2, 0.92, ['scale']], ['Proportion', 1.5, 0.6, 1.12, ['recipe']], ['Inequalities', 0.5, 1.0, 1.48, ['ineq']], ['Probability', 0.3, 0.5, 1.71, ['twoEvents']],
     ['Number', 2.1, 2.4, 0.92, ['factors']], ['Transformations', 0.9, 0.4, 1.53, ['transform']], ['Number', 0.7, 0.4, 0.30, ['order']], ['Rounding', 1.5, 1.5, 1.18, ['L:rounding']],
-    ['Number', 0.2, 0.4, 0.31, ['placeval']], ['Proportion', 0.5, 0.7, 0.83, ['bestbuy']], ['Graphs', 1.5, 1.8, 1.46, ['table']], ['Measures', 0.7, 1.9, 0.77, ['time']], ['Statistics', 0.3, 0.4, 1.01, ['pie']],
+    ['Number', 0.2, 0.4, 0.31, ['placeval']], ['Proportion', 0.5, 0.7, 0.83, ['bestbuy']], ['Graphs', 1.5, 1.8, 1.46, ['table']], ['Measures', 0.7, 1.9, 0.77, ['time', 'timeShow']], ['Statistics', 0.3, 0.4, 1.01, ['pie']],
     ['Trigonometry', 0.1, 0.8, 1.88, ['trigExact', 'L:h-trig', 'trigSide']], ['Probability', 0.2, 0.3, 1.89, ['expected']], ['Indices', 2.0, 0.9, 1.05, ['powers']], ['Probability', 1.3, 1.5, 1.30, ['venn']],
     ['Graphs', 0.4, 0.2, 1.92, ['gradient']], ['Standard form', 0.8, 1.2, 1.68, ['L:std-form', 'stdCtx']], ['Statistics', 0.5, 0.5, 1.48, ['scatter']], ['Graphs', 0.4, 1.1, 1.29, ['exchange']],
     ['Similar shapes', 0.1, 0.4, 1.67, ['similar', 'similarP']], ['Percentages', 0.2, 0.3, 1.6, ['L:h-revpct']], ['Number', 0.2, 0.2, 0.22, ['L:negatives']], ['Pythagoras', 0.3, 0.5, 1.83, ['L:pythag', 'pythagP']],
