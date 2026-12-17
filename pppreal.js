@@ -147,7 +147,7 @@ const PPPR = (() => {
       const a = pick([4, 6, 8]), b = pick([10, 12, 15, 20]), pa = a * pick([0.45, 0.6, 0.75, 0.8]), up = pick([-0.05, 0.05]), pb = cl(b * (pa / a + up)), better = pb / b < pa / a ? b : a;
       const it = pick(['yoghurts', 'batteries', 'cans of cola', 'cartons of juice', 'pens', 'bread rolls']);
       return Q(`A ${a}-pack of ${it} costs ${gbp(pa)}.\nA ${b}-pack costs ${gbp(pb)}.\nWhich pack is better value? You must show your working.`,
-        [`M1 one unit price: ${gbp(pa / a)} or ${gbp(pb / b)} (or another fair comparison)`, `M1 both unit prices`, `A1 the ${better}-pack, with both values shown ("the ${better}-pack" with no working scores 0)`]);
+        [`M1 one unit price: ${gbp(pa / a)} or ${gbp(pb / b)} (or another fair comparison)`, `M1 both unit prices`, `C1 the ${better}-pack, supported by both values ("the ${better}-pack" with no working scores 0)`]);
     },
     ineq() {
       if (Math.random() < .5) { const a = ri(2, 6), x0 = ri(1, 9), b = ri(1, 15), c = a * x0 + b, gt = Math.random() < .5;
@@ -367,7 +367,7 @@ const PPPR = (() => {
       const P = pick([60, 80, 90, 120, 150]), p = pick([20, 25, 30, 35]), A = cl(P * (100 - p) / 100), Q2 = cl(P + pick([-6, 6, 9, -9, 12])), B = cl(Q2 * 2 / 3); if (A === B || Q2 % 3) return null; /* Shop B's price must split into thirds exactly */
       const ob = pick(['coat', 'jacket', 'pair of trainers', 'bike helmet', 'watch', 'school bag']);
       return Q(`The same ${ob} is sold in two shops.\nShop A: £${P}, with ${p}% off.\nShop B: £${n(Q2)}, with 1/3 off.\nWhich shop is cheaper? You must show your working.`,
-        [`M1 ${P} × ${(100 - p) / 100} (= ${gbp(A)})`, `M1 ${n(Q2)} × 2/3 (= ${gbp(B)})`, `A1 Shop ${A < B ? 'A' : 'B'}, with both prices shown (a shop named with no working scores 0)`]);
+        [`M1 ${P} × ${(100 - p) / 100} (= ${gbp(A)})`, `M1 ${n(Q2)} × 2/3 (= ${gbp(B)})`, `C1 Shop ${A < B ? "A" : "B"}, supported by both prices (a shop named with no working scores 0)`]);
     },
     ratioMoney() {
       const r = [ri(1, 4), ri(2, 5), ri(3, 6)], k = pick([5, 8, 10, 12, 15, 20, 25]), T = r.reduce((a, b) => a + b) * k, who = [name(), name(), name()]; if (r[2] <= r[0] || new Set(who).size < 3) return null;
@@ -467,6 +467,63 @@ const PPPR = (() => {
     sumSame() { /* Q6: numbers with a given total, one given, the rest the same (3 marks) */
       const k = ri(3, 5), one = ri(5, 40), each = ri(6, 40), T = one + (k - 1) * each, w = ['', '', 'two', 'three', 'four'][k - 1];
       return Q(`${['', '', '', 'Three', 'Four', 'Five'][k]} numbers add up to ${T}.\nOne of the numbers is ${one}.\nThe other ${w} numbers are each the same number.\nWork out the value of each of the other ${w} numbers.`, [`P1 ${T} − ${one} = ${T - one}`, `P1 ${T - one} ÷ ${k - 1}`, `A1 ${each}`], num(each));
+    },
+    /* ---------- explain the mistake (17 Dec 2026) ----------
+       About one a real 1MA1F paper ("Kevin's answer is wrong. What mistake has Kevin made?"), marked C1 for naming the mistake.
+       Each shows a worked attempt with one common slip; none is auto-marked. */
+    mistakeFrac() {
+      const who = name();
+      if (Math.random() < .5) { const b = pick([3, 4, 5, 6]), d = pick([5, 7, 8, 9]), a = ri(1, b - 1), c = ri(1, d - 1); if (b === d || gcd(a, b) > 1 || gcd(c, d) > 1) return null;
+        const N = a * d + c * b, D = b * d, g = gcd(N, D);
+        return Q(`${who} works out ${a}/${b} + ${c}/${d}\nHere is ${who}'s working.\n${a}/${b} + ${c}/${d} = ${a + c}/${b + d}\n${who}'s answer is wrong.\nWhat mistake has ${who} made?`, [`C1 added the denominators (and the numerators): the fractions need a common denominator first, eg ${a * d}/${D} + ${c * b}/${D} = ${N / g}/${D / g}`]); }
+      const w = ri(2, 4), d = pick([3, 4, 5, 7]), t = ri(1, d - 1), k = pick([2, 3]); if (gcd(t, d) > 1) return null;
+      const wn = w * t, g = gcd(wn, d * k);
+      return Q(`${who} works out ${w} ${t}/${d} × 1/${k}\nHere is ${who}'s working.\n${w} ${t}/${d} × 1/${k} = ${wn}/${d} × 1/${k} = ${wn}/${d * k}${g > 1 ? ` = ${d * k === g ? wn / g : wn / g + '/' + d * k / g}` : ''}\n${who}'s answer is wrong.\nWhat mistake has ${who} made?`,
+        [`C1 ${w} ${t}/${d} is ${w * d + t}/${d}, not ${wn}/${d} (${who} multiplied the whole number by the numerator)`]);
+    },
+    mistakeAlg() {
+      const who = name(), f = ri(0, 2), v = pick(['n', 'y', 'm', 'p']);
+      if (f === 0) return Q(`${who} is asked to simplify ${v} × ${v} × ${v}\n${who} writes ${v} × ${v} × ${v} = 3${v}\n${who} is wrong.\nWhat mistake has ${who} made?`, [`C1 ${v} × ${v} × ${v} = ${v}³; 3${v} means ${v} + ${v} + ${v} (${who} added instead of multiplying)`]);
+      if (f === 1) { const k = ri(2, 7), m = ri(2, 9); if (k === m) return null;
+        return Q(`${who} expands ${k}(${v} + ${m})\n${who} writes ${k}(${v} + ${m}) = ${k}${v} + ${m}\n${who}'s answer is wrong.\nWhat mistake has ${who} made?`, [`C1 ${who} did not multiply the ${m} by ${k}: it should be ${k}${v} + ${k * m}`]); }
+      const a = ri(2, 6), x = ri(2, 9), b = ri(3, 12), c = a * x + b; if ((c + b) % a) return null; /* the wrong working ends on a whole number, as a student would write it on Paper 1 */
+      return Q(`${who} solves ${a}x + ${b} = ${c}\nHere is ${who}'s working.\n${a}x = ${c} + ${b}\n${a}x = ${c + b}\nx = ${n(cl((c + b) / a))}\n${who}'s answer is wrong.\nWhat mistake has ${who} made?`, [`C1 ${who} added ${b} instead of subtracting it: ${a}x = ${c} − ${b} = ${c - b}, so x = ${x}`]);
+    },
+    mistakeMean() {
+      const who = name(), f = ri(0, 2);
+      if (f === 0) { const xs = Array.from({ length: 7 }, () => ri(2, 30)), srt = xs.slice().sort((p, q) => p - q); if (xs[3] === srt[3]) return null;
+        return Q(`Here are seven numbers.\n${xs.join('   ')}\n${who} says, “The median is ${xs[3]} because it is the middle number.”\n${who} is wrong.\nExplain why.`, [`C1 the numbers must be put in order first: the median is ${srt[3]}`]); }
+      if (f === 1) { const xs = Array.from({ length: 5 }, () => ri(3, 25)), s = xs.reduce((p, q) => p + q); if (s % 4) return null;
+        return Q(`${who} works out the mean of these numbers.\n${xs.join('   ')}\nHere is ${who}'s working.\n${xs.join(' + ')} = ${s}\n${s} ÷ 4 = ${s / 4}\n${who}'s answer is wrong.\nWhat mistake has ${who} made?`, [`C1 ${who} divided by 4, but there are 5 numbers: ${s} ÷ 5 = ${n(s / 5)}`]); }
+      const xs = Array.from({ length: 6 }, () => ri(4, 40)), mx = Math.max(...xs), mn = Math.min(...xs);
+      return Q(`Here are six numbers.\n${xs.join('   ')}\n${who} says, “The range is ${mx} because that is the biggest number.”\n${who} is wrong.\nExplain why.`, [`C1 the range is the biggest number take away the smallest: ${mx} − ${mn} = ${mx - mn}`]);
+    },
+    mistakeRatio() {
+      const who = name();
+      if (Math.random() < .5) { const k = pick([2, 3, 4]), T = k * (k + 1) * ri(3, 12), it = pick(['counters', 'beads', 'sweets']), [c1, c2] = pick([['red', 'blue'], ['green', 'yellow'], ['black', 'white']]);
+        return Q(`There are ${T} ${it} in a bag.\nThe ${it} are only ${c1} or ${c2}.\nnumber of ${c1} ${it} : number of ${c2} ${it} = 1 : ${k}\n${who} works out the number of ${c1} ${it}.\n${who} writes ${T} ÷ ${k} = ${T / k}\n${who}'s answer is wrong.\nWhat mistake has ${who} made?`, [`C1 ${who} divided by ${k}, but there are 1 + ${k} = ${k + 1} parts: ${T} ÷ ${k + 1} = ${T / (k + 1)}`]); }
+      const [a, b] = pick([[2, 3], [3, 4], [2, 5], [3, 5], [2, 7]]), L = [a, b, a + b].reduce((p, q) => p * q / gcd(p, q)), T = L * ri(1, 4), w = [name(), name()]; if (w[0] === w[1] || w.includes(who)) return null;
+      return Q(`${w[0]} and ${w[1]} share £${T} in the ratio ${a} : ${b}\n${who} works out how much each of them gets.\n${w[0]} gets £${T} ÷ ${a} = £${T / a}\n${w[1]} gets £${T} ÷ ${b} = £${T / b}\n${who}'s answer is wrong.\nWhat mistake has ${who} made?`,
+        [`C1 ${who} divided by each number in the ratio; divide by ${a} + ${b} = ${a + b} parts first: £${T} ÷ ${a + b} = £${T / (a + b)} a part, so £${a * T / (a + b)} and £${b * T / (a + b)} (the two amounts must add up to £${T})`]);
+    },
+    mistakePct() {
+      const who = name(), f = ri(0, 2);
+      if (f === 0) { const P = pick([40, 60, 80, 120, 150, 240]), r = pick([10, 15, 20, 25, 30]), inc = cl(P * r / 100);
+        return Q(`The price of a bike is £${P}.\nThe price goes up by ${r}%.\n${who} works out the new price.\n${who} writes ${r}% of ${P} = ${P} × ${r} ÷ 100 = ${n(inc)}, so the new price is £${n(inc)}\n${who}'s answer is wrong.\nWhat mistake has ${who} made?`, [`C1 ${who} only found the increase: it must be added to £${P}, so the new price is ${gbp(P + inc)}`]); }
+      if (f === 1) { const old = pick([40, 50, 60, 80, 100, 120, 200]), r = pick([10, 20, 25]), nw = cl(old * (100 - r) / 100), d = old - nw, wr = d / nw * 100;
+        return Q(`The price of a game falls from £${old} to £${n(nw)}.\n${who} works out the percentage decrease.\n${who} writes ${n(d)} ÷ ${n(nw)} × 100 = ${Number.isInteger(wr) ? wr : wr.toFixed(1)}%\n${who}'s answer is wrong.\nWhat mistake has ${who} made?`, [`C1 ${who} divided by the new price; divide by the original price: ${n(d)} ÷ ${old} × 100 = ${r}%`]); }
+      const r = pick([10, 20, 25, 50]), O = pick([20, 40, 60, 80, 120]), N = cl(O * (1 + r / 100)), wr = cl(N * (1 - r / 100));
+      return Q(`After a ${r}% increase, the price of a coat is £${n(N)}.\n${who} works out the price before the increase.\n${who} writes ${r}% of ${n(N)} = ${n(cl(N * r / 100))}, and ${n(N)} − ${n(cl(N * r / 100))} = ${gbp(wr)}\n${who}'s answer is wrong.\nWhat mistake has ${who} made?`,
+        [`C1 ${who} took ${r}% of the new price; £${n(N)} is ${100 + r}% of the old price, so it was £${n(N)} ÷ ${n(1 + r / 100)} = £${O}`]);
+    },
+    mistakeArea() {
+      const who = name(), f = ri(0, 2);
+      if (f === 0) { const L = ri(4, 12), W = ri(2, L - 1);
+        return Q(`A rectangle is ${L} cm long and ${W} cm wide.\n${who} works out its area.\n${who} writes ${L} × ${W} × ${L} × ${W} = ${L * W * L * W} cm²\n${who}'s answer is wrong.\nWhat mistake has ${who} made?`, [`C1 ${who} multiplied all four sides; the area is length × width = ${L} × ${W} = ${L * W} cm²`], null, { t: 'pg', p: [0, 0, L, 0, L, W, 0, W], s: [L + ' cm', W + ' cm'] }); }
+      if (f === 1) { const bb = ri(4, 14), h = ri(3, 12);
+        return Q(`A triangle has a base of ${bb} cm and a perpendicular height of ${h} cm.\n${who} works out its area.\n${who} writes ${bb} × ${h} = ${bb * h} cm²\n${who}'s answer is wrong.\nWhat mistake has ${who} made?`, [`C1 ${who} did not halve it: area = ½ × ${bb} × ${h} = ${n(bb * h / 2)} cm²`]); }
+      const dm = pick([6, 8, 10, 12, 14, 20]);
+      return Q(`A circle has a diameter of ${dm} cm.\n${who} works out its area.\n${who} writes π × ${dm}² = ${dm * dm}π cm²\n${who}'s answer is wrong.\nWhat mistake has ${who} made?`, [`C1 ${who} used the diameter instead of the radius: the radius is ${dm / 2} cm, so the area is π × ${dm / 2}² = ${dm * dm / 4}π cm²`]);
     }
   };
 
@@ -474,10 +531,10 @@ const PPPR = (() => {
      Rates are total marks ÷ papers from the 45 real Edexcel 1MA1F papers (15 Paper 1s, 30 Paper 2/3s). Rows the keyword tags barely found
      (trigonometry, expected outcomes, reverse percentages, negatives) have a small floor so they still turn up. 'L:' sources are Learn topics. */
   const FAM_F = [
-    ['Money', 4.0, 4.3, 0.73, ['money', 'group']], ['Number', 6.3, 2.9, 0.99, ['arith', 'L:bidmas']], ['Percentages', 4.4, 4.1, 1.07, ['L:pct-of', 'L:pct-incdec', 'L:pct-change', 'offers', 'offers']],
-    ['Averages', 4.0, 4.3, 1.25, ['L:averages', 'meanTable', 'meanTable', 'meanMissing', 'meanRatio']], ['Probability', 3.7, 3.2, 1.12, ['L:prob', 'probTable', 'probTable', 'probAdd']], ['Measures', 2.0, 2.1, 0.81, ['units']],
-    ['Algebra', 2.7, 2.9, 1.40, ['L:solve-1', 'L:solve-2']], ['Area', 2.5, 3.2, 1.32, ['L:area', 'lshape', 'carpet', 'carpet']], ['Ratio', 5.3, 3.3, 1.32, ['L:ratio-share', 'L:ratio-simp', 'ratioDiff', 'ratioMoney', 'ratioDiff', 'ratioMoney', 'pctRatio']],
-    ['Fractions', 1.8, 1.1, 0.81, ['L:frac-of', 'L:frac-add', 'L:frac-mul', 'revFrac']], ['Algebra', 2.1, 3.3, 1.07, ['simplify', 'L:expand', 'L:h-dbl', 'L:h-fact']], ['Angles', 3.4, 3.2, 1.20, ['L:angles', 'anglesR']],
+    ['Money', 4.0, 4.3, 0.73, ['money', 'group']], ['Number', 6.3, 2.9, 0.99, ['arith', 'L:bidmas']], ['Percentages', 4.4, 4.1, 1.07, ['L:pct-of', 'L:pct-incdec', 'L:pct-change', 'offers', 'offers', 'mistakePct']],
+    ['Averages', 4.0, 4.3, 1.25, ['L:averages', 'meanTable', 'meanTable', 'meanMissing', 'meanRatio', 'mistakeMean']], ['Probability', 3.7, 3.2, 1.12, ['L:prob', 'probTable', 'probTable', 'probAdd']], ['Measures', 2.0, 2.1, 0.81, ['units']],
+    ['Algebra', 2.7, 2.9, 1.40, ['L:solve-1', 'L:solve-2']], ['Area', 2.5, 3.2, 1.32, ['L:area', 'lshape', 'carpet', 'carpet', 'mistakeArea']], ['Ratio', 5.3, 3.3, 1.32, ['L:ratio-share', 'L:ratio-simp', 'ratioDiff', 'ratioMoney', 'ratioDiff', 'ratioMoney', 'pctRatio', 'mistakeRatio']],
+    ['Fractions', 1.8, 1.1, 0.81, ['L:frac-of', 'L:frac-add', 'L:frac-mul', 'revFrac', 'mistakeFrac']], ['Algebra', 2.1, 3.3, 1.07, ['simplify', 'L:expand', 'L:h-dbl', 'L:h-fact', 'mistakeAlg']], ['Angles', 3.4, 3.2, 1.20, ['L:angles', 'anglesR']],
     ['Sequences', 1.1, 1.7, 1.06, ['L:nth-term', 'seqIn', 'fibAlg']], ['Speed, distance, time', 1.8, 2.6, 1.51, ['L:sdt', 'density', 'densityCount']], ['Volume', 1.1, 1.4, 1.15, ['volume', 'fill', 'cubeSA']],
     ['Circles', 1.0, 1.3, 1.57, ['circleNC', 'sector', 'L:circles', 'semiPerim']], ['Statistics', 2.9, 1.5, 0.75, ['charts']], ['Shapes', 0.3, 0.8, 0.76, ['shapes']], ['Algebra', 1.7, 1.1, 0.99, ['L:substitute', 'formulaRev']],
     ['Scale and bearings', 0.3, 1.2, 0.92, ['scale']], ['Proportion', 1.5, 0.6, 1.12, ['recipe']], ['Inequalities', 0.5, 1.0, 1.48, ['ineq']], ['Probability', 0.3, 0.5, 1.71, ['twoEvents']],
@@ -574,7 +631,7 @@ const PPPR = (() => {
     for (const it of items) { it.pos = POS[it.q[0]] != null ? POS[it.q[0]] : 1; const f = fams.find(x => x[0] === it.q[0]); if (f) got.set(f, got.get(f) + it.m); } /* written questions already count */
     const total = left + items.reduce((a, it) => a + it.m, 0);
     let long = items.reduce((a, it) => a + (it.m >= 3 ? it.m : 0), 0); /* marks in parts worth 3+ (real papers: half of all marks) */
-    let back = 0; /* marks in working-backwards problems so far (BACK_SRC) */
+    let back = 0, wrong = 0; /* marks in working-backwards problems so far (BACK_SRC); explain-the-mistake questions so far (one a paper, 17 Dec 2026: with claim() that makes two, as on real papers) */
     if (!minM && !hi) for (const it of takeSets('maths', 0, left, used)) { const f = fams.find(x => x[0] === it.q[0]); if (f) got.set(f, got.get(f) + it.m); it.b.forEach(sn => srcDone.add(sn)); out.push({ q: it.q, m: it.m, pos: (POS[it.q[0]] != null ? POS[it.q[0]] : 1) + Math.random() * .3 }); left -= it.m; } /* shared-setup questions */
     for (let guard = 0; left > (minM ? minM - 1 : 0) && guard < 400; guard++) {
       /* short of long parts: favour types that have long forms, and try those forms first */
@@ -584,7 +641,7 @@ const PPPR = (() => {
       /* least recently used source first (14 Dec 2026); when short of long parts, the ones with long forms still come first */
       const ahead = !hi && !minM && back > BACK_SHARE * (total - left);
       const sk = 'src:m' + (nc ? 1 : 2) + ':', lr = sn => recOf(used, sk + sn), f = fams[k], src = [...new Set(shuf(f[4]))].sort((a, b) => (short ? (avgMarks(b, nc) >= 2.5) - (avgMarks(a, nc) >= 2.5) : 0) || (ahead ? BACK_SRC.has(a) - BACK_SRC.has(b) : 0) || lr(a) - lr(b)); let bq = null, spare = null;
-      let bs = null, ss = null; for (const sname of src) { if (srcDone.has(sname) && guard < 250) continue; const q = make(sname, nc, left, used); if (!q) continue;
+      let bs = null, ss = null; for (const sname of src) { if ((srcDone.has(sname) && guard < 250) || (wrong && /^mistake/.test(sname))) continue; const q = make(sname, nc, left, used); if (!q) continue;
         /* Long questions paper (11.18.16): its parts are all 3 or 4 marks, so a question that leaves 1, 2 or 5 marks would leave the paper short
            of its 30 (it often ended on 28 or 29), and one that leaves 8 or 11 needs two more 4-markers, which are scarce; after many tries take it anyway */
         if (minM && guard < 240 && [1, 2, 5, 8, 11].includes(left - qMax(q))) continue; /* stops before 250, where a question type may come a second time */
@@ -592,7 +649,7 @@ const PPPR = (() => {
       if (!bq && !minM) { bq = spare; bs = ss; } if (bs) { srcDone.add(bs); touch(used, sk + bs); } /* each question type once per paper, like a real one */
       let head = f[0];
       if (!bq) { if (left <= 2 && !minM) { for (const sname of ['placeval', 'L:rounding', 'powers', 'shapes', 'trigExact'].sort((a, b) => srcDone.has(a) - srcDone.has(b))) if ((bq = make(sname, nc, left, used))) { srcDone.add(sname); head = (!hi && HEAD_OF(sname)) || head; break; } } if (!bq) { if (minM && guard > 300) break; continue; } }
-      bq[0] = head; const m = qMax(bq); out.push({ q: bq, m, pos: f[3] + Math.random() * .3 }); got.set(f, got.get(f) + m); left -= m; if (m >= 3) long += m; if (bs && isBack(bs, bq)) back += m;
+      bq[0] = head; const m = qMax(bq); out.push({ q: bq, m, pos: f[3] + Math.random() * .3 }); got.set(f, got.get(f) + m); left -= m; if (m >= 3) long += m; if (bs && isBack(bs, bq)) back += m; if (bs && /^mistake/.test(bs)) wrong++;
     }
     const c = shuf(out.filter(it => !it.q[3].set && ['Money', 'Percentages', 'Number', 'Averages', 'Fractions', 'Ratio', 'Measures'].includes(it.q[0])));
     for (const it of c) if (claim(it)) break;
@@ -1484,11 +1541,30 @@ const PPPR = (() => {
           SP('', `The coach leaves at ${hh(h)}:${hh(m)}.\nWhat time does it arrive?`, [`M1 ${n(t)} hours = ${Math.floor(t)} hour${Math.floor(t) === 1 ? '' : 's'}${t % 1 ? ` ${(t % 1) * 60} minutes` : ''}`, `A1 ${hh(Math.floor(e / 60))}:${hh(e % 60)}`])); } },
       { t: 'Percentages', b: ['L:pct-incdec'], f: () => { const p = pick([40, 60, 80, 120, 240]), x = pick([10, 20, 25]), np = cl(p * (1 + x / 100)), y = pick([10, 20, 50]), sp = cl(np * (1 - y / 100));
         return WHOLE(SP('', `A jacket costs £${p}.\nThe price goes up by ${x}%.\nWork out the new price.`, [`M1 ${x}% of ${p} = ${n(p * x / 100)}`, `A1 ${gbp(np)}`], num(np, gbp(np), { pre: '£' })),
-          SP('', `Later, the new price is reduced by ${y}% in a sale.\nIs the sale price more or less than the original £${p}? You must show your working.`, [`M1 ${y}% of ${gbp(np)} = ${gbp(np * y / 100)}`, `A1 ${gbp(sp)} so it is ${sp > p ? 'more' : sp < p ? 'less' : 'the same'}`])); } },
+          SP('', `Later, the new price is reduced by ${y}% in a sale.\nIs the sale price more or less than the original £${p}? You must show your working.`, [`M1 ${y}% of ${gbp(np)} = ${gbp(np * y / 100)}`, `C1 ${gbp(sp)}, so it is ${sp > p ? "more" : sp < p ? "less" : "the same"} (more or less with no figures scores 0)`])); } },
       { t: 'Sequences', b: ['L:nth-term', 'seqIn'], f: () => { const a = ri(2, 9), d = ri(3, 7), N = ri(80, 150), inSeq = (N - a) % d === 0, c = a - d, nth = `${d}n` + (c ? (c < 0 ? ` − ${-c}` : ` + ${c}`) : '');
         return WHOLE(SP('', `Here are the first four terms of a sequence.\n${a}   ${a + d}   ${a + 2 * d}   ${a + 3 * d}\nWrite down the next term.`, [`B1 ${a + 4 * d}`], num(a + 4 * d)),
           SP('', 'Work out an expression for the nth term.', [`B1 ${d}n + k`, `B1 ${nth}`]),
-          SP('', `Is ${N} a term in the sequence? You must give a reason.`, [`M1 ${nth} = ${N}, or terms near ${N}`, `A1 ${inSeq ? `Yes, it is term ${(N - a) / d + 1}` : 'No, n is not a whole number'}`])); } }]
+          SP('', `Is ${N} a term in the sequence? You must give a reason.`, [`M1 ${nth} = ${N}, or terms near ${N}`, `A1 ${inSeq ? `Yes, it is term ${(N - a) / d + 1}` : 'No, n is not a whole number'}`])); } },
+      /* "How does this affect your answer?" (17 Dec 2026): about one in two real 1MA1F papers end a longer question with a part like this,
+         marked C1 for the effect, supported (2024 June 1F Q22b, 2025 June 2F Q22b, 2023 Nov 1F Q21b, 2024 June 1F Q24b) */
+      { t: 'Area', b: ['L:area', 'lshape', 'carpet'], f: () => { const L = ri(6, 14), W = ri(4, 9), A = L * W, c = pick([5, 6, 8, 10, 12, 15]), q1 = cl(A / c), bags = Math.ceil(q1 - 1e-9), c2 = c - pick([1, 2]), q2 = cl(A / c2), bags2 = Math.ceil(q2 - 1e-9), it = pick(['gravel', 'grass seed', 'compost']), who = name();
+        const fig = { t: 'pg', p: [0, 0, L, 0, L, W, 0, W], s: [L + ' m', W + ' m'], fill: 1 }, dp = x => Number.isInteger(x) ? String(x) : x.toFixed(2) + '…';
+        return WHOLE(SP('', `A rectangular garden is ${L} m long and ${W} m wide.\n${who} is going to cover all of the garden with ${it}.\nEach bag of ${it} covers ${n(c)} m².\nWork out the number of bags of ${it} ${who} needs.`, [`P1 area = ${L} × ${W} = ${A} m²`, `P1 ${A} ÷ ${n(c)} (= ${dp(q1)})`, `A1 ${bags}${Number.isInteger(q1) ? '' : ' (rounded up: part of a bag is a whole bag to buy)'}`], num(bags), null, fig),
+          SP('', `${who} finds that each bag of ${it} only covers ${n(c2)} m².\nHow does this affect your answer to part (a)?`, [bags2 > bags ? `C1 ${who} needs more bags: ${A} ÷ ${n(c2)} = ${dp(q2)}, so ${bags2} bags` : `C1 no effect: ${A} ÷ ${n(c2)} = ${dp(q2)}, which still rounds up to ${bags} bags`], null, null, fig)); } },
+      { t: 'Averages', b: ['L:averages', 'meanMissing'], f: () => { const xs = Array.from({ length: 5 }, () => ri(12, 40)), s = xs.reduce((p, q) => p + q); if (s % 5) return null;
+        const k = ri(1, 4), up = Math.random() < .5, [what, u] = pick([['lengths of 5 sticks', 'cm'], ['masses of 5 parcels', 'kg'], ['times 5 runners took to finish a race', 'minutes']]), who = name();
+        return WHOLE(SP('', `${who} recorded the ${what}, in ${u}.\n${xs.join('   ')}\nWork out the mean.`, [`M1 ${xs.join(' + ')} = ${s}, then ÷ 5`, `A1 ${s / 5} ${u}`], num(s / 5, s / 5 + ' ' + u, { suf: u })),
+          SP('', `${who} then finds that one of the values was written down wrongly.\nThe correct value is ${5 * k} ${u} ${up ? 'more' : 'less'} than the one ${who} wrote.\nHow does this affect the mean?`, [`C1 the mean ${up ? 'increases' : 'decreases'} (by ${5 * k} ÷ 5 = ${k} ${u}, to ${s / 5 + (up ? k : -k)} ${u})`])); } },
+      { t: 'Volume', b: ['volume', 'fill'], f: () => { const l = pick([40, 50, 60, 80]), w = pick([20, 30, 40]), h = pick([25, 30, 40, 50]), V = l * w * h, r = pick([2, 4, 5, 8]), t = V / 1000 / r; if (!Number.isInteger(t * 2)) return null;
+        const who = name(), slow = Math.random() < .5;
+        return WHOLE(SP('', `A fish tank is a cuboid ${l} cm by ${w} cm by ${h} cm.\nThe tank is empty.\nWater flows into the tank at ${r} litres per minute.\n1 litre = 1000 cm³\nWork out how many minutes it takes to fill the tank.`, [`P1 volume = ${l} × ${w} × ${h} = ${V} cm³`, `P1 ${V} ÷ 1000 = ${n(V / 1000)} litres`, `P1 ${n(V / 1000)} ÷ ${r}`, `A1 ${n(t)} minutes`], num(t, n(t) + ' minutes', { suf: 'minutes' })),
+          slow ? SP('', `The water flows into the tank more slowly than ${r} litres per minute.\nHow does this affect your answer to part (a)?`, [`C1 it takes longer than ${n(t)} minutes (the same amount of water at a slower rate)`])
+            : SP('', `${who} only fills the tank until the water is 5 cm below the top.\nHow does this affect your answer to part (a)?`, [`C1 it takes less time than ${n(t)} minutes (less water: ${l} × ${w} × ${h - 5} cm³)`])); } },
+      { t: 'Rounding', b: ['L:rounding'], f: () => { const up = Math.random() < .5, A = pick([20, 30, 40, 50, 60, 70, 80, 90]), B = pick([3, 4, 5, 6, 7, 8, 9]), s = up ? -1 : 1;
+        const a = cl(A + s * pick([0.6, 1.2, 1.9, 2.3, 3.4])), b = cl(B + s * pick([0.08, 0.13, 0.21, 0.34]));
+        return WHOLE(SP('', `Work out an estimate for the value of\n${n(a)} × ${n(b)}`, [`M1 rounding both numbers to 1 significant figure: ${A} × ${B}`, `A1 ${A * B}`], num(A * B)),
+          SP('', `Is your answer to part (a) an overestimate or an underestimate?\nGive a reason for your answer.`, [`C1 ${up ? 'overestimate, because both numbers were rounded up' : 'underestimate, because both numbers were rounded down'} ("${up ? 'overestimate' : 'underestimate'}" with no reason scores 0)`])); } }]
   };
   /* setups for this paper: science takes up to one whole question and short setups worth about half the bank marks; maths takes two whole ones.
      Returns parts tagged set (whole question) or blk (one lettered part with (i), (ii) ...), plus the one-liner sources each replaces. */
