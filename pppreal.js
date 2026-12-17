@@ -39,6 +39,7 @@ const PPPR = (() => {
         [nc ? `M1 ${b} ÷ ${p.toFixed(2)}, or counting up in ${gbp(p)}s: ${k} × ${p.toFixed(2)} = ${gbp(k * p)} and ${k + 1} × ${p.toFixed(2)} = ${gbp((k + 1) * p)}` : `M1 ${b} ÷ ${p.toFixed(2)} (= ${n(b / p).slice(0, 6)}…)`, `A1 ${k} (rounding up to ${k + 1} scores A0: ${who} cannot afford it)`], num(k));
     },
     arith(nc) {
+      if (Math.random() < .3) return G.sumSame(); /* a total with one number given and the rest equal (real papers ask it now and then, not every time) */
       const f = ri(0, 2);
       if (f === 0 && nc) { const a = ri(23, 89), b = ri(14, 67);
         return Q(`Work out ${a} × ${b}`, [`M1 a complete method (grid, column or chunking) with at most one error`, `A1 ${a * b}`], num(a * b)); }
@@ -473,7 +474,7 @@ const PPPR = (() => {
      Rates are total marks ÷ papers from the 45 real Edexcel 1MA1F papers (15 Paper 1s, 30 Paper 2/3s). Rows the keyword tags barely found
      (trigonometry, expected outcomes, reverse percentages, negatives) have a small floor so they still turn up. 'L:' sources are Learn topics. */
   const FAM_F = [
-    ['Money', 4.0, 4.3, 0.73, ['money', 'group']], ['Number', 6.3, 2.9, 0.99, ['arith', 'L:bidmas', 'sumSame']], ['Percentages', 4.4, 4.1, 1.07, ['L:pct-of', 'L:pct-incdec', 'L:pct-change', 'offers', 'offers']],
+    ['Money', 4.0, 4.3, 0.73, ['money', 'group']], ['Number', 6.3, 2.9, 0.99, ['arith', 'L:bidmas']], ['Percentages', 4.4, 4.1, 1.07, ['L:pct-of', 'L:pct-incdec', 'L:pct-change', 'offers', 'offers']],
     ['Averages', 4.0, 4.3, 1.25, ['L:averages', 'meanTable', 'meanTable', 'meanMissing', 'meanRatio']], ['Probability', 3.7, 3.2, 1.12, ['L:prob', 'probTable', 'probTable', 'probAdd']], ['Measures', 2.0, 2.1, 0.81, ['units']],
     ['Algebra', 2.7, 2.9, 1.40, ['L:solve-1', 'L:solve-2']], ['Area', 2.5, 3.2, 1.32, ['L:area', 'lshape', 'carpet', 'carpet']], ['Ratio', 5.3, 3.3, 1.32, ['L:ratio-share', 'L:ratio-simp', 'ratioDiff', 'ratioMoney', 'ratioDiff', 'ratioMoney', 'pctRatio']],
     ['Fractions', 1.8, 1.1, 0.81, ['L:frac-of', 'L:frac-add', 'L:frac-mul', 'revFrac']], ['Algebra', 2.1, 3.3, 1.07, ['simplify', 'L:expand', 'L:h-dbl', 'L:h-fact']], ['Angles', 3.4, 3.2, 1.20, ['L:angles', 'anglesR']],
@@ -549,6 +550,12 @@ const PPPR = (() => {
   }
   /* average marks a source gives (sampled once, without using up questions), so a paper short of long parts can try long forms first */
   const LONG_SHARE = .48, AVG = {}; /* 48% of marks on real 1MA1F papers are in parts worth 3 or more */
+  /* Problems you have to work backwards from a given result, or that join two topics, with no steps given (17 Dec 2026). Counted by hand on
+     11 real 1MA1F papers (2023 June 2F/3F, Nov 1F/2F; 2024 June 1F/3F, Nov 2F/3F; 2025 June 1F/2F/3F): 12 to 22 marks a paper, mean 18,
+     with June 2025 2F the odd one out at 32. Once a paper holds its share, these types are picked last, so a paper is not loaded with them. */
+  const BACK_SRC = new Set(['meanMissing', 'meanRatio', 'probTable', 'probAdd', 'carpet', 'ratioDiff', 'pctRatio', 'revFrac', 'fibAlg', 'densityCount', 'fill', 'cubeSA', 'formulaRev', 'pythagP', 'L:h-revpct']);
+  const BACK_PART = { arith: /numbers add up to/, volume: /Work out its height|How many cubes/, anglesR: /x°/, polygon: /exterior angle/ }, BACK_SHARE = .22;
+  const isBack = (sn, q) => BACK_SRC.has(sn) || !!(BACK_PART[sn] && BACK_PART[sn].test(q[1]));
   function avgMarks(src, nc) {
     const key = src + (nc ? '|nc' : ''); if (key in AVG) return AVG[key];
     let t = 0, c = 0;
@@ -567,6 +574,7 @@ const PPPR = (() => {
     for (const it of items) { it.pos = POS[it.q[0]] != null ? POS[it.q[0]] : 1; const f = fams.find(x => x[0] === it.q[0]); if (f) got.set(f, got.get(f) + it.m); } /* written questions already count */
     const total = left + items.reduce((a, it) => a + it.m, 0);
     let long = items.reduce((a, it) => a + (it.m >= 3 ? it.m : 0), 0); /* marks in parts worth 3+ (real papers: half of all marks) */
+    let back = 0; /* marks in working-backwards problems so far (BACK_SRC) */
     if (!minM && !hi) for (const it of takeSets('maths', 0, left, used)) { const f = fams.find(x => x[0] === it.q[0]); if (f) got.set(f, got.get(f) + it.m); it.b.forEach(sn => srcDone.add(sn)); out.push({ q: it.q, m: it.m, pos: (POS[it.q[0]] != null ? POS[it.q[0]] : 1) + Math.random() * .3 }); left -= it.m; } /* shared-setup questions */
     for (let guard = 0; left > (minM ? minM - 1 : 0) && guard < 400; guard++) {
       /* short of long parts: favour types that have long forms, and try those forms first */
@@ -574,7 +582,8 @@ const PPPR = (() => {
       const need = fams.map(f => guard < 250 && f[4].every(sn => srcDone.has(sn)) ? 0 : (Math.max(0, rate(f) / tot * total - got.get(f)) + .02) * (short && canLong(f) ? 2 : 1)), s = need.reduce((a, b) => a + b);
       let r = Math.random() * s, k = need.findIndex(v => (r -= v) <= 0); if (k < 0) k = need.length - 1;
       /* least recently used source first (14 Dec 2026); when short of long parts, the ones with long forms still come first */
-      const sk = 'src:m' + (nc ? 1 : 2) + ':', lr = sn => recOf(used, sk + sn), f = fams[k], src = [...new Set(shuf(f[4]))].sort((a, b) => (short ? (avgMarks(b, nc) >= 2.5) - (avgMarks(a, nc) >= 2.5) : 0) || lr(a) - lr(b)); let bq = null, spare = null;
+      const ahead = !hi && !minM && back > BACK_SHARE * (total - left);
+      const sk = 'src:m' + (nc ? 1 : 2) + ':', lr = sn => recOf(used, sk + sn), f = fams[k], src = [...new Set(shuf(f[4]))].sort((a, b) => (short ? (avgMarks(b, nc) >= 2.5) - (avgMarks(a, nc) >= 2.5) : 0) || (ahead ? BACK_SRC.has(a) - BACK_SRC.has(b) : 0) || lr(a) - lr(b)); let bq = null, spare = null;
       let bs = null, ss = null; for (const sname of src) { if (srcDone.has(sname) && guard < 250) continue; const q = make(sname, nc, left, used); if (!q) continue;
         /* Long questions paper (11.18.16): its parts are all 3 or 4 marks, so a question that leaves 1, 2 or 5 marks would leave the paper short
            of its 30 (it often ended on 28 or 29), and one that leaves 8 or 11 needs two more 4-markers, which are scarce; after many tries take it anyway */
@@ -583,7 +592,7 @@ const PPPR = (() => {
       if (!bq && !minM) { bq = spare; bs = ss; } if (bs) { srcDone.add(bs); touch(used, sk + bs); } /* each question type once per paper, like a real one */
       let head = f[0];
       if (!bq) { if (left <= 2 && !minM) { for (const sname of ['placeval', 'L:rounding', 'powers', 'shapes', 'trigExact'].sort((a, b) => srcDone.has(a) - srcDone.has(b))) if ((bq = make(sname, nc, left, used))) { srcDone.add(sname); head = (!hi && HEAD_OF(sname)) || head; break; } } if (!bq) { if (minM && guard > 300) break; continue; } }
-      bq[0] = head; const m = qMax(bq); out.push({ q: bq, m, pos: f[3] + Math.random() * .3 }); got.set(f, got.get(f) + m); left -= m; if (m >= 3) long += m;
+      bq[0] = head; const m = qMax(bq); out.push({ q: bq, m, pos: f[3] + Math.random() * .3 }); got.set(f, got.get(f) + m); left -= m; if (m >= 3) long += m; if (bs && isBack(bs, bq)) back += m;
     }
     const c = shuf(out.filter(it => !it.q[3].set && ['Money', 'Percentages', 'Number', 'Averages', 'Fractions', 'Ratio', 'Measures'].includes(it.q[0])));
     for (const it of c) if (claim(it)) break;
