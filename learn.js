@@ -622,13 +622,16 @@ const LEARN = (() => {
   function genPhys(e, lvl) { /* level 1: the equation is given; 2 (the default): recall it, sometimes rearranged; 3: always rearranged */
     const [ok, osym, oname, ounit] = e.out, v = {};
     for (let t = 0; t < 60; t++) { for (const [k, , , , vals] of e.ins) v[k] = pick(vals); v[ok] = clean(e.f(v)); if (!e.lim || (v[ok] >= e.lim[0] && v[ok] <= e.lim[1])) break; }
-    const keys = Object.keys(e.re), desc = list => list.map(i => `${i[1]} = ${n(v[i[0]])} ${i[3]}`).join(', ');
+    /* in exam words, as on a real paper (17 Dec 2026, Runo: "s = 400 m, t = 100 s. Use v = s ÷ t" read oddly):
+       "Calculate the speed when the distance is 400 m and the time is 100 s. Use the equation: speed = distance ÷ time" */
+    const all = [e.out, ...e.ins], keys = Object.keys(e.re), desc = list => { const p = list.map(i => `the ${i[2]} is ${n(v[i[0]])} ${i[3]}`); return p.slice(0, -1).join(', ') + (p.length > 1 ? ' and ' : '') + p[p.length - 1]; };
+    const words = e.eq.split(' ').map(w => { const sq = w.endsWith('²'), b = sq ? w.slice(0, -1) : w, i = all.find(x => x[1] === b); return i ? i[2] + (sq ? '²' : '') : w; }).join(' ');
     if (!(keys.length && (lvl === 3 || (lvl !== 1 && Math.random() >= .5))))
-      return { q: `Find the ${oname} when ${desc(e.ins)}.${lvl === 1 ? ` Use ${e.eq}.` : ''}`, sub: e.name, pic: physPic(e, v, ok), kind: 'num', v: v[ok], dm: { pid: e.id, v, find: ok }, rel: .005, suf: ounit, show: `${n(v[ok])} ${ounit}`,
-        steps: [`Equation: ${e.eq}`, `${osym} = ${fill(e.sub, v)}`, `= ${n(v[ok])} ${ounit}`] };
+      return { q: `Calculate the ${oname} when ${desc(e.ins)}.${lvl === 1 ? ` Use the equation: ${words}` : ''}`, sub: e.name, pic: physPic(e, v, ok), kind: 'num', v: v[ok], dm: { pid: e.id, v, find: ok }, rel: .005, suf: ounit, show: `${n(v[ok])} ${ounit}`,
+        steps: [`Equation: ${words} (${e.eq})`, `${osym} = ${fill(e.sub, v)}`, `= ${n(v[ok])} ${ounit}`] };
     const k = pick(keys), inn = e.ins.find(i => i[0] === k), known = [[ok, osym, oname, ounit], ...e.ins.filter(i => i[0] !== k)];
-    return { q: `Find the ${inn[2]} when ${desc(known)}.`, sub: e.name + ' · rearranging', pic: physPic(e, v, k), kind: 'num', v: v[k], dm: { pid: e.id, v, find: k }, rel: .005, suf: inn[3], show: `${n(v[k])} ${inn[3]}`,
-      steps: [`Equation: ${e.eq}`, `Rearrange: ${e.re[k][0]}`, `${inn[1]} = ${fill(e.re[k][1], v)}`, `= ${n(v[k])} ${inn[3]}`] };
+    return { q: `Calculate the ${inn[2]} when ${desc(known)}.`, sub: e.name + ' · rearranging', pic: physPic(e, v, k), kind: 'num', v: v[k], dm: { pid: e.id, v, find: k }, rel: .005, suf: inn[3], show: `${n(v[k])} ${inn[3]}`,
+      steps: [`Equation: ${words} (${e.eq})`, `Rearrange: ${e.re[k][0]}`, `${inn[1]} = ${fill(e.re[k][1], v)}`, `= ${n(v[k])} ${inn[3]}`] };
   }
 
   /* ---------- Quotes: fill the missing word ---------- */
