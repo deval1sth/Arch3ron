@@ -95,7 +95,7 @@ const PPPR = (() => {
       return Q(`${k} numbers have a mean of ${m}.\n${k - 1} of the numbers are ${xs.join(', ')}.\nWork out the other number.`, [`M1 ${k} × ${m} = ${k * m}`, `M1 ${k * m} − (${xs.join(" + ")})`, `A1 ${miss}`], num(miss));
     },
     pie() {
-      const T = pick([30, 36, 40, 45, 60, 72, 90, 120]), f = ri(1, T / 3), ang = 360 / T * f; if (!Number.isInteger(ang)) return null;
+      const T = pick([30, 36, 40, 45, 60, 72, 90, 120]), f = ri(Math.ceil(T / 15), T / 3), ang = 360 / T * f; /* at least 24°: a 3° slice for one person is not a real pie chart (19 Dec 2026) */ if (!Number.isInteger(ang)) return null;
       return Math.random() < .5 ? Q(`${T} people were asked their favourite fruit.\n${f} said apples.\nThe results are shown in a pie chart.\nWork out the angle for apples.`, [`M1 360 ÷ ${T} (= ${n(360 / T)}° per person)`, `A1 ${ang}°`], num(ang, ang + '°', { suf: '°' }))
         : Q(`A pie chart shows the results of a survey of ${T} people.\nThe angle for "walk" is ${ang}°.\nHow many people said walk?`, [`M1 ${ang} ÷ 360 × ${T}, or ${ang} ÷ ${n(360 / T)}`, `A1 ${f}`], num(f),
           (() => { /* the pie chart (11.18.15): the other ways to school share the rest in whole people, only the walk angle is marked */
@@ -305,8 +305,8 @@ const PPPR = (() => {
         [`M1 ${C[1]}`, `M1 ${C[2]}`, `A1 ${x.toFixed(1)}${u} (a more accurate answer, e.g. ${x.toFixed(2)}, also scores)`], num(+x.toFixed(1), x.toFixed(1) + u, { suf: f === 3 ? '°' : 'cm', tol: .051 }),
         { t: 'pg', p: [0, 0, r(Math.cos(ang) * 10), 0, r(Math.cos(ang) * 10), r(Math.sin(ang) * 10)], v: ['A', 'B', 'C'], s: C[4], an: [f === 3 ? 'x' : th + '°', '', ''], ra: [1] });
     },
-    stdCtx() {
-      if (Math.random() < .5) { const m = ri(2, 9), d = m * 60 * 3e5, A = sfAns(d);
+    stdCtx(nc) {
+      if (nc || Math.random() < .5) { /* the paper-thickness division stays on calculator papers (Runo, 19 Dec 2026) */ const m = ri(2, 9), d = m * 60 * 3e5, A = sfAns(d);
         return Q(`Light travels about 3 × 10⁵ km in one second.\nWork out how far light travels in ${m} minutes.\nGive your answer in standard form.`,
           [`P1 ${m} × 60 (= ${m * 60} seconds)`, `P1 ${m * 60} × 3 × 10⁵ (= ${n(d)})`, `A1 ${A.show} km`], A); }
       const [t, ts] = pick([[0.01, '1 × 10⁻²'], [0.008, '8 × 10⁻³']]), H = pick(t === 0.01 ? [3, 4, 5, 6, 8] : [4, 6, 8, 12]), N = Math.round(H / t), A = sfAns(N);
@@ -509,9 +509,9 @@ const PPPR = (() => {
     mistakePct() {
       const who = name(), f = ri(0, 2);
       if (f === 0) { const P = pick([40, 60, 80, 120, 150, 240]), r = pick([10, 15, 20, 25, 30]), inc = cl(P * r / 100);
-        return Q(`The price of a bike is £${P}.\nThe price goes up by ${r}%.\n${who} works out the new price.\n${who} writes ${r}% of ${P} = ${P} × ${r} ÷ 100 = ${n(inc)}, so the new price is £${n(inc)}\n${who}'s answer is wrong.\nWhat mistake has ${who} made?`, [`C1 ${who} only found the increase: it must be added to £${P}, so the new price is ${gbp(P + inc)}`]); }
+        return Q(`The price of a bike is £${P}.\nThe price goes up by ${r}%.\n${who} works out the new price.\n${who} writes ${r}% of ${P} = ${P} × ${r} ÷ 100 = ${n(inc)}, so the new price is ${Number.isInteger(inc) ? '£' + inc : gbp(inc)}\n${who}'s answer is wrong.\nWhat mistake has ${who} made?`, [`C1 ${who} only found the increase: it must be added to £${P}, so the new price is ${gbp(P + inc)}`]); }
       if (f === 1) { const old = pick([40, 50, 60, 80, 100, 120, 200]), r = pick([10, 20, 25]), nw = cl(old * (100 - r) / 100), d = old - nw, wr = d / nw * 100;
-        return Q(`The price of a game falls from £${old} to £${n(nw)}.\n${who} works out the percentage decrease.\n${who} writes ${n(d)} ÷ ${n(nw)} × 100 = ${Number.isInteger(wr) ? wr : wr.toFixed(1)}%\n${who}'s answer is wrong.\nWhat mistake has ${who} made?`, [`C1 ${who} divided by the new price; divide by the original price: ${n(d)} ÷ ${old} × 100 = ${r}%`]); }
+        return Q(`The price of a game falls from £${old} to ${Number.isInteger(nw) ? '£' + nw : gbp(nw)}.\n${who} works out the percentage decrease.\n${who} writes ${n(d)} ÷ ${n(nw)} × 100 = ${Number.isInteger(wr) ? wr : wr.toFixed(1)}%\n${who}'s answer is wrong.\nWhat mistake has ${who} made?`, [`C1 ${who} divided by the new price; divide by the original price: ${n(d)} ÷ ${old} × 100 = ${r}%`]); }
       const r = pick([10, 20, 25, 50]), O = pick([20, 40, 60, 80, 120]), N = cl(O * (1 + r / 100)), wr = cl(N * (1 - r / 100));
       return Q(`After a ${r}% increase, the price of a coat is £${n(N)}.\n${who} works out the price before the increase.\n${who} writes ${r}% of ${n(N)} = ${n(cl(N * r / 100))}, and ${n(N)} − ${n(cl(N * r / 100))} = ${gbp(wr)}\n${who}'s answer is wrong.\nWhat mistake has ${who} made?`,
         [`C1 ${who} took ${r}% of the new price; £${n(N)} is ${100 + r}% of the old price, so it was £${n(N)} ÷ ${n(1 + r / 100)} = £${O}`]);
@@ -578,12 +578,19 @@ const PPPR = (() => {
   const MENTAL = new Set(['bidmas', 'negatives']);
   /* the heading a source belongs to, for the last 1-2 mark part (before 14 Dec 2026 it took the heading being filled: "Circles: Round 87.68 to 1 d.p.") */
   const HEAD_OF = src => { const f = FAM_F.find(x => x[4].includes(src)); return f ? f[0] : null; };
+  /* working a non-calculator paper never asks for (19 Dec 2026, Runo: "that question is never gonna come up in non calc"):
+     a product of two 3-figure numbers (16.5 × 12.5, 112 × 15.625), or a long number divided by a decimal (£167.20 ÷ 1.1).
+     30 ÷ 1.75 stays: real papers expect counting up in £1.75s. */
+  const ncHard = t => { if (/estimate/i.test(t)) return false; /* "estimate 86.6 × 4.87" is a non-calculator question */ const sf = s => s.replace(/^0\.0*/, '').replace('.', '').replace(/0+$/, '').length;
+    for (const [, a, op, b] of t.matchAll(/(\d+(?:\.\d+)?)\s*([×÷])\s*(\d+(?:\.\d+)?)/g)) {
+      if (op === '×' ? sf(a) >= 3 && sf(b) >= 3 : /\./.test(b) && sf(b) >= 2 && sf(a) >= 4) return true; }
+    return false; };
   /* one part from a family source; null if it does not fit what is left */
   function make1(src, nc, left, used, hi) {
     if (src.startsWith('L:')) {
       const id = src.slice(2); if (!LEARN.TOPIC[id] || (nc && NEEDS_CALC.test(LEARN.name(id))) || (nc === false && MENTAL.has(id))) return null;
       let best = null, br = 2;
-      for (let t = 0, ok = 0; t < 20 && ok < 4; t++) { const c = LEARN.gen(id, nc && NC_LEVEL1.has(id) ? 1 : hi && LEARN.LEVELLED.has(id) ? ri(2, 3) : undefined); if (!c || !PPP_KINDS.includes(c.kind) || c.kind === 'mcq' || (nc && /…|d\.p\.|s\.f\./.test(c.q + arr(c.steps).join(' '))) || PPP_SEEN.has(c.q) || used.has(qSig(c))) continue;
+      for (let t = 0, ok = 0; t < 20 && ok < 4; t++) { const c = LEARN.gen(id, nc && NC_LEVEL1.has(id) ? 1 : hi && LEARN.LEVELLED.has(id) ? ri(2, 3) : undefined); if (!c || !PPP_KINDS.includes(c.kind) || c.kind === 'mcq' || (nc && (/…|d\.p\.|s\.f\./.test(c.q + arr(c.steps).join(' ')) || ncHard(c.q + ' ' + arr(c.steps).join(' ')))) || PPP_SEEN.has(c.q) || used.has(qSig(c))) continue;
         const bq = pppBankQ(c, 'maths', left); if (!bq || qMax(bq) > left) continue; ok++; const r = recOf(used, SCN(c.q)); if (r < br) { best = [c, bq]; br = r; } if (!r) break; }
       if (!best) return null;
       used.add(qSig(best[0])); touch(used, SCN(best[0].q)); PPP_SEEN.add(best[0].q); return best[1];
@@ -591,7 +598,7 @@ const PPPR = (() => {
     /* Edexcel marks the steps of a word problem as P1 (process) rather than M1 (P1 and M1 are about equally common in 1MA1F mark schemes) */
     const PROCESS = new Set(['money', 'group', 'recipe', 'bestbuy', 'ratioDiff', 'ratioMoney', 'carpet', 'fill', 'offers']);
     const minus = s => s.replace(/(^|[\s(,:])-(\d)/g, '$1−$2'); /* typeset minus signs, as on the paper */
-    const g = freshest(used, () => { for (let t = 0; t < 6; t++) { const x = G[src](nc); if (x && x.s.length <= left && !PPP_SEEN.has(x.q)) return x; } return null; }, 8);
+    const g = freshest(used, () => { for (let t = 0; t < 6; t++) { const x = G[src](nc); if (x && x.s.length <= left && !PPP_SEEN.has(x.q) && !(nc && ncHard(x.q + ' ' + x.s.join(' ')))) return x; } return null; }, 8);
     if (!g) return null;
     PPP_SEEN.add(g.q); touch(used, SCN(g.q));
     return [null, minus(g.q), g.s.map(minus).map(l => PROCESS.has(src) ? l.replace(/^M1 /, 'P1 ') : l), Object.assign(g.a ? { auto: g.a } : {}, g.fig ? { fig: g.fig } : {})];
@@ -599,10 +606,13 @@ const PPPR = (() => {
   /* "Is she correct?": one per paper, as on 30 of the 45 Edexcel papers (and 37 of 51 AQA ones). Turns a worked number question into a claim to check. */
   function claim(it) {
     const q = it.q, a = qX(q).auto; if (!a || a.kind !== 'num' || typeof a.v !== 'number' || it.m < 2) return false;
-    const who = name(), right = Math.random() < .35, wrong = cl(a.v * pick([10, 0.1, 2])) === a.v ? a.v + 1 : cl(a.v * pick([10, 0.1, 2])), said = right ? a.v : wrong;
+    /* a believable slip: x10, /10, x2 or /2, but never 6.4 marbles from a whole-number answer, or half a penny (19 Dec 2026) */
+    const step = a.pre === '£' ? 100 : 1, fits = w => w !== a.v && (a.v <= 0 || w > 0) && (!Number.isInteger(a.v * step) || Number.isInteger(cl(w * step)));
+    const slips = [10, 0.1, 2, 0.5].map(k => cl(a.v * k)).filter(fits);
+    const who = name(), right = Math.random() < .35, wrong = slips.length ? pick(slips) : cl(a.v + 1), said = right ? a.v : wrong;
     const shown = (a.pre || '') + (a.pre === '£' && !Number.isInteger(said) ? said.toFixed(2) : n(said)) + (a.suf ? ' ' + a.suf : ''); /* £15.20, not £15.2 */
     const lines = q[2].slice(0, it.m - 1).concat(`C1 for the conclusion "${right ? 'Yes' : 'No'}" supported by the correct value ${a.show} ("${right ? 'Yes' : 'No'}" on its own, or a reason with no value, scores 0)`); /* Edexcel: C1 for a conclusion supported by correct figures */
-    it.q = [q[0], `${q[1]}\n\n${who} says the answer is ${shown}.\nIs ${who} correct? You must show how you decide.`, lines, Object.assign({ tid: qX(q).tid }, qX(q).fig ? { fig: qX(q).fig } : {}, qX(q).pic ? { pic: qX(q).pic } : {})];
+    it.q = [q[0], `${q[1]}\n\n${who} works out the answer and gets ${shown}.\nIs ${who} correct? You must show how you decide.`, lines, Object.assign({ tid: qX(q).tid }, qX(q).fig ? { fig: qX(q).fig } : {}, qX(q).pic ? { pic: qX(q).pic } : {})];
     return true;
   }
   /* average marks a source gives (sampled once, without using up questions), so a paper short of long parts can try long forms first */
