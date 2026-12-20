@@ -118,6 +118,40 @@ const PIC = (() => {
       [...cols, 'Total'].forEach((h, c) => parts.push(['t', x0 + fw + c * cw + cw / 2, y0 + 17, h, 'mid sm']));
       [...rows, 'Total'].forEach((h, r) => { parts.push(['t', x0 + 6, y0 + (r + 1) * rh + 17, h, 'sm']); grid[r].forEach((v, c) => { if (v !== '') parts.push(['t', x0 + fw + c * cw + cw / 2, y0 + (r + 1) * rh + 17, String(v), 'mid sm' + (v === '?' ? ' hy' : '')]); }); });
       return fig(300, 4 * rh + 16, `Two-way table: ${rows.join(' and ')} by ${cols.join(', ')}, with totals.`, parts); },
+    /* two shapes side by side for "the areas / perimeters / volumes are equal" questions (20 Dec 2026, Runo: the new questions need the
+       diagrams a real paper has). kind 'cube-sph' {r}, 'sq-circ' {r}, 'rect-tri' {L, W, T} (side expressions), 'cuboid-cube' {a, b, s}.
+       Drawn to a fixed shape, not to scale, so the picture never gives the answer away. */
+    pair2: (kind, o) => { const parts = [], W2 = 290, nda = ['t', W2 - 6, 12, 'Not drawn accurately', 'end sm'], cap = (x, s) => parts.push(['t', x, 172, s, 'mid sm']);
+      const sphere = (cx, cy, r, lab, eq = true) => { parts.push(['l', `M${cx + r} ${cy} A${r} ${r} 0 1 1 ${cx + r - .01} ${cy - .5}`]); if (eq) parts.push(['l', `M${cx - r} ${cy} A${r} ${R(r * .26)} 0 0 0 ${cx + r} ${cy}`, 'thin'],
+        ['l', `M${cx - r} ${cy} A${r} ${R(r * .26)} 0 0 1 ${cx + r} ${cy}`, 'thin dash']); const ex = cx + r * .7071, ey = cy - r * .7071; parts.push(['l', `M${cx} ${cy} L${R(ex)} ${R(ey)}`, 'thin'], ['o', cx, cy, 2.6], ['t', R(ex + 6), R(ey - 2), lab, '']); };
+      if (kind === 'cube-sph') { parts.push(...cuboid(1, 1, 1, { w: 'x cm', h: 'x cm', d: 'x cm' }, { scale: 66, x0: 30, y0: 136 })); sphere(212, 92, 52, `${o.r} cm`); cap(80, 'Cube'); cap(212, 'Sphere');
+        return fig(W2, 180, `A cube with edges x cm and a sphere of radius ${o.r} cm. Not drawn accurately.`, [...parts, nda]); }
+      if (kind === 'sq-circ') { parts.push(['l', 'M30 46 H120 V136 H30 Z'], ['t', 75, 154, 'x cm', 'mid'], ['t', 24, 95, 'x cm', 'end']); sphere(210, 91, 50, `${o.r} cm`, false); cap(75, 'Square'); cap(210, 'Circle');
+        return fig(W2, 180, `A square with sides x cm and a circle of radius ${o.r} cm. Not drawn accurately.`, [...parts, nda]); }
+      if (kind === 'rect-tri') { parts.push(['l', 'M14 64 H124 V126 H14 Z'], ['t', 69, 142, `(${o.L}) cm`, 'mid sm'], ['t', 130, 99, `(${o.W}) cm`, 'sm']);
+        const T = [[196, 134], [276, 134], [236, 64]]; parts.push(['l', `M${T[0][0]} ${T[0][1]} L${T[1][0]} ${T[1][1]} L${T[2][0]} ${T[2][1]} Z`]);
+        for (let i = 0; i < 3; i++) { const a = T[i], b = T[(i + 1) % 3], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], u = unit(a, b), nx = -u[1] * 5, ny = u[0] * 5; parts.push(['l', `M${P(m[0] - nx, m[1] - ny)} L${P(m[0] + nx, m[1] + ny)}`, 'thin']); }
+        parts.push(['t', 236, 152, `(${o.T}) cm`, 'mid sm']); cap(69, 'Rectangle'); cap(236, 'Equilateral triangle');
+        return fig(W2, 180, `A rectangle (${o.L}) cm by (${o.W}) cm and an equilateral triangle with sides (${o.T}) cm. Not drawn accurately.`, [...parts, nda]); }
+      parts.push(...cuboid(1.7, .75, .9, { w: `${o.a} cm`, d: `${o.b} cm`, h: 'x cm' }, { scale: 58, x0: 34, y0: 132 }), ...cuboid(1, 1, 1, { w: `${o.s} cm`, h: `${o.s} cm` }, { scale: 52, x0: 210, y0: 132 }));
+      cap(98, 'Cuboid'); cap(250, 'Cube');
+      return fig(W2, 180, `A cuboid ${o.a} cm by ${o.b} cm by x cm and a cube with edges ${o.s} cm. Not drawn accurately.`, [...parts, nda]); },
+    /* column vectors in real notation: tall brackets, top number over bottom number. vs = [[name, top, bottom], ...] */
+    colvec: vs => { const parts = [], step = 300 / vs.length;
+      vs.forEach(([nm, t, b], i) => { const x = i * step + step / 2 - 30; parts.push(['t', x, 56, `${nm} =`, 'end big'], ['l', `M${x + 16} 22 Q${x + 4} 50 ${x + 16} 78`, 'thin'], ['l', `M${x + 64} 22 Q${x + 76} 50 ${x + 64} 78`, 'thin'],
+        ['t', x + 40, 44, num(t), 'mid big'], ['t', x + 40, 72, num(b), 'mid big']); });
+      return fig(300, 96, vs.map(([nm, t, b]) => `${nm} is the column vector ${num(t)} over ${num(b)}`).join('; ') + '.', parts); },
+    /* function machine: input → [box] → [box] → output. inp and out are the values shown under them ('' for none, '?' for the one asked) */
+    machine: (b1, b2, inp, out) => { const parts = [], box = (x, t) => parts.push(['l', `M${x} 30 H${x + 66} V70 H${x} Z`], ['t', x + 33, 56, t, 'mid big']);
+      const arrow = (x1, x2) => parts.push(['l', `M${x1} 50 H${x2} M${x2 - 7} 44 L${x2} 50 L${x2 - 7} 56`, 'thin']);
+      parts.push(['t', 30, 55, 'Input', 'mid']); arrow(56, 82); box(84, b1); arrow(152, 178); box(180, b2); arrow(248, 272); parts.push(['t', 300, 55, 'Output', 'mid']);
+      if (inp !== '') parts.push(['t', 30, 92, String(inp), 'mid big' + (inp === '?' ? ' hy' : '')]); if (out !== '') parts.push(['t', 300, 92, String(out), 'mid big' + (out === '?' ? ' hy' : '')]);
+      return fig(330, 104, `A function machine: input, ${b1}, then ${b2}, output.${inp !== '' ? ` The input is ${inp}.` : ''}${out !== '' ? ` The output is ${out}.` : ''}`, parts); },
+    /* pressure: a solid resting on a floor, the force pushing down and the area in contact. Labels are 'force = 600 N' style, or '?' */
+    press: (thing, F, A) => { const parts = [['l', 'M20 140 H260', 'thin'], ['l', 'M20 140 l-8 8 M44 140 l-8 8 M68 140 l-8 8 M212 140 l-8 8 M236 140 l-8 8 M260 140 l-8 8', 'thin']];
+      parts.push(...cuboid(1.6, .9, .8, {}, { scale: 62, x0: 82, y0: 138 }), ['l', 'M82 138 H181', 'thick hy'], ['t', 136, 158, A, 'mid' + (A.includes('?') ? ' hy' : '')]);
+      parts.push(['l', 'M150 22 V60 M143 53 L150 60 L157 53', ''], ['t', 160, 40, F, F.includes('?') ? 'hy' : ''], ['t', 150, 110, thing, 'mid sm']);
+      return fig(280, 166, `${thing} resting on a floor. Force pushing down: ${F}. Area touching the floor (marked): ${A}.`, parts); },
     rect: (w, h, wl, hl) => { const k = Math.min(160 / w, 100 / h), W = w * k, H = h * k, x = 130 - W / 2, y = 80 - H / 2;
       return fig(260, 160, `A rectangle ${wl} by ${hl}.`, [['l', `M${P(x, y)} H${R(x + W)} V${R(y + H)} H${R(x)} Z`], ['t', 130, y + H + 18, wl, 'mid'], ['t', x - 8, 84, hl, 'end']]); },
 

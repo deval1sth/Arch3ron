@@ -309,16 +309,17 @@ const LEARN = (() => {
   T('fn-machine', 'Function machines', (lvl = 2) => {
     /* [box text, do it, undo it, inverse box text]; ÷ only as the first box, with an input it divides exactly */
     const op = t => { const a = ri(2, 9), b = ri(1, 12); return { m: [`× ${a}`, x => x * a, x => x / a, `÷ ${a}`, 'mul', a], d: [`÷ ${a}`, x => x / a, x => x * a, `× ${a}`, 'div', a], p: [`+ ${b}`, x => x + b, x => x - b, `− ${b}`, 'add', b], s: [`− ${b}`, x => x - b, x => x + b, `+ ${b}`, 'sub', b] }[t]; };
-    const t1 = pick(['m', 'p', 's', 'd']), o1 = op(t1), o2 = op(t1 === 'm' || t1 === 'd' ? pick(['p', 's']) : pick(['m', 'm', t1 === 'p' ? 's' : 'p'])), /* never the same kind of box twice */ mc = `Here is a function machine.\nInput → [ ${o1[0]} ] → [ ${o2[0]} ] → Output`;
+    const t1 = pick(['m', 'p', 's', 'd']), o1 = op(t1), o2 = op(t1 === 'm' || t1 === 'd' ? pick(['p', 's']) : pick(['m', 'm', t1 === 'p' ? 's' : 'p'])), /* never the same kind of box twice */ drawn = typeof PIC !== 'undefined', mc = drawn ? 'Here is a function machine.' : `Here is a function machine.\nInput → [ ${o1[0]} ] → [ ${o2[0]} ] → Output`;
+    const mpic = (i, o) => pic('machine', o1[0], o2[0], i, o);
     const f = lvl === 1 ? 0 : lvl === 3 ? pick([1, 2]) : pick([0, 1, 1, 2]);
     if (f === 2 && t1 !== 'd') { /* the output as an expression in n: a·n + b */
       const g = x => o2[1](o1[1](x)), b = g(0), a = g(1) - b, pr = p => p < 0 ? ` − ${-p}` : p ? ` + ${p}` : '';
-      return { q: `${mc}\nThe input is n.\nWrite an expression, in terms of n, for the output.`, kind: 'expr', lhs: '', vars: ['n'], ans: `${a}n${pr(b)}`, show: `${a === 1 ? '' : a}n${pr(b)}`, hint: 'Type it like 3n + 5 or 3(n + 5)',
+      return { q: `${mc}\nThe input is n.\nWrite an expression, in terms of n, for the output.`, pic: mpic('n', '?'), kind: 'expr', lhs: '', vars: ['n'], ans: `${a}n${pr(b)}`, show: `${a === 1 ? '' : a}n${pr(b)}`, hint: 'Type it like 3n + 5 or 3(n + 5)',
         steps: [`Start with n`, `${o1[0]}: ${o1[4] === 'mul' ? `${o1[5]}n` : `n ${o1[0]}`}`, `${o2[0]}: ${o2[4] === 'mul' ? `${o2[5]}(n ${o1[0]}) = ${a}n${pr(b)}` : `${a === 1 ? '' : a}n${pr(b)}`}`] };
     }
     const inp = t1 === 'd' ? o1[5] * ri(2, 12) : ri(2, 15), mid = o1[1](inp), out = o2[1](mid);
-    if (f === 0) return { q: `${mc}\nThe input is ${inp}.\nWork out the output.`, kind: 'num', v: out, dm: { inp, mid, out, back: false }, show: n(out), steps: [`${inp} ${o1[0]} = ${n(mid)}`, `${n(mid)} ${o2[0]} = ${n(out)}`] };
-    return { q: `${mc}\nThe output is ${n(out)}.\nWork out the input.`, kind: 'num', v: inp, dm: { inp, mid, out, back: true, wrong: o2[2](o1[2](out)) === inp ? null : o2[2](o1[2](out)) /* undoing the first box first */ }, show: n(inp),
+    if (f === 0) return { q: `${mc}\nThe input is ${inp}.\nWork out the output.`, pic: mpic(n(inp), '?'), kind: 'num', v: out, dm: { inp, mid, out, back: false }, show: n(out), steps: [`${inp} ${o1[0]} = ${n(mid)}`, `${n(mid)} ${o2[0]} = ${n(out)}`] };
+    return { q: `${mc}\nThe output is ${n(out)}.\nWork out the input.`, pic: mpic('?', n(out)), kind: 'num', v: inp, dm: { inp, mid, out, back: true, wrong: o2[2](o1[2](out)) === inp ? null : o2[2](o1[2](out)) /* undoing the first box first */ }, show: n(inp),
       steps: ['Work backwards from the output: undo each box, last box first', `Undo ${o2[0]}: ${n(out)} ${o2[3]} = ${n(mid)}`, `Undo ${o1[0]}: ${n(mid)} ${o1[3]} = ${n(inp)}`] };
   });
   T('rearrange', 'Changing the subject of a formula', (lvl = 2) => {
@@ -383,12 +384,12 @@ const LEARN = (() => {
     const k = ri(4, 6), v = k * (k - 1); return { q: `A teacher picks a captain and a vice-captain from ${k} students. One student cannot be both.\nHow many different ways can the teacher do this?`, kind: 'num', v, dm: { ks: [k, k - 1] }, show: String(v), steps: [`Captain: ${k} choices; vice-captain: ${k - 1} choices left`, `${k} × ${k - 1} = ${v}`] };
   });
   T('pressure', 'Pressure (P = F ÷ A)', (lvl = 2) => {
-    const f = lvl === 1 ? 0 : ri(0, 2), [thing, A] = pick([['A box', pick([.5, 1.5, 2, 2.5, 4])], ['A wardrobe', pick([.8, 1.2, 1.5, 2])], ['A crate', pick([.25, .5, 2, 4])], ['A statue', pick([.4, .5, 1.6, 2])]]);
+    const f = lvl === 1 ? 0 : ri(0, 2), [thing, A] = pick([['A box', pick([.5, 1.5, 2, 2.5, 4])], ['A wardrobe', pick([.8, 1.2, 1.5, 2])], ['A crate', pick([.25, .5, 2, 4])], ['A stone block', pick([.4, .5, 1.6, 2])]]), pp = (Fl, Al) => pic('press', thing.slice(2), Fl, Al);
     const P = pick([20, 40, 50, 75, 80, 120, 150, 200, 250, 300, 400]), F = clean(P * A), form = 'pressure = force ÷ area';
     const on = `${thing} rests on a floor. The area of the ${thing.slice(2)} in contact with the floor is ${n(A)} m².`;
-    if (f === 0) return { q: `${thing} exerts a force of ${n(F)} newtons on the floor.\nThe area of the ${thing.slice(2)} in contact with the floor is ${n(A)} m².\nWork out the pressure on the floor in newtons/m².\n${form}`, kind: 'num', v: P, dm: { F, A, find: 'P' }, suf: 'N/m²', show: `${P} N/m²`, steps: [form, `= ${n(F)} ÷ ${n(A)}`, `= ${P} N/m²`] };
-    if (f === 1) return { q: `${on}\nThe pressure on the floor is ${P} newtons/m².\nWork out the force the ${thing.slice(2)} exerts on the floor.\n${form}`, kind: 'num', v: F, dm: { F, A, P, find: 'F' }, suf: 'N', show: `${n(F)} N`, steps: ['Rearrange: force = pressure × area', `= ${P} × ${n(A)}`, `= ${n(F)} N`] };
-    return { q: `${thing} exerts a force of ${n(F)} newtons on the floor.\nThe pressure on the floor is ${P} newtons/m².\nWork out the area in contact with the floor.\n${form}`, kind: 'num', v: A, dm: { F, A, P, find: 'A' }, suf: 'm²', show: `${n(A)} m²`, steps: ['Rearrange: area = force ÷ pressure', `= ${n(F)} ÷ ${P}`, `= ${n(A)} m²`] };
+    if (f === 0) return { q: `${thing} exerts a force of ${n(F)} newtons on the floor.\nThe area of the ${thing.slice(2)} in contact with the floor is ${n(A)} m².\nWork out the pressure on the floor in newtons/m².\n${form}`, pic: pp(`force = ${n(F)} N`, `area = ${n(A)} m²`), kind: 'num', v: P, dm: { F, A, find: 'P' }, suf: 'N/m²', show: `${P} N/m²`, steps: [form, `= ${n(F)} ÷ ${n(A)}`, `= ${P} N/m²`] };
+    if (f === 1) return { q: `${on}\nThe pressure on the floor is ${P} newtons/m².\nWork out the force the ${thing.slice(2)} exerts on the floor.\n${form}`, pic: pp('force = ? N', `area = ${n(A)} m²`), kind: 'num', v: F, dm: { F, A, P, find: 'F' }, suf: 'N', show: `${n(F)} N`, steps: ['Rearrange: force = pressure × area', `= ${P} × ${n(A)}`, `= ${n(F)} N`] };
+    return { q: `${thing} exerts a force of ${n(F)} newtons on the floor.\nThe pressure on the floor is ${P} newtons/m².\nWork out the area in contact with the floor.\n${form}`, pic: pp(`force = ${n(F)} N`, 'area = ? m²'), kind: 'num', v: A, dm: { F, A, P, find: 'A' }, suf: 'm²', show: `${n(A)} m²`, steps: ['Rearrange: area = force ÷ pressure', `= ${n(F)} ÷ ${P}`, `= ${n(A)} m²`] };
   });
   /* ---------- batch 2 (20 Dec 2026): the harder Foundation questions near the end of a paper ---------- */
   T('vectors', 'Column vectors', (lvl = 2) => {
@@ -396,7 +397,8 @@ const LEARN = (() => {
     const [k, m] = lvl === 1 ? pick([[1, 1], [1, -1]]) : lvl === 3 ? pick([[2, 3], [3, -2], [2, -3], [-1, 2]]) : pick([[1, 1], [1, -1], [2, 1], [3, 1], [1, -2], [2, -1]]);
     const x = k * a[0] + m * b[0], y = k * a[1] + m * b[1], term = (c, s, first) => (c < 0 ? (first ? '−' : ' − ') : first ? '' : ' + ') + (Math.abs(c) === 1 ? '' : Math.abs(c)) + s, e = term(k, 'a', true) + term(m, 'b');
     const ka = [k * a[0], k * a[1]], mb = [m * b[0], m * b[1]];
-    return { q: `a = ${col(...a)} and b = ${col(...b)}\n(Column vectors are written here as (top over bottom).)\nWork out ${e} as a column vector.`, kind: 'pair', x, y, show: col(x, y), hint: 'Type the top number, then the bottom, like 4, -2',
+    const vp = pic('colvec', [['a', ...a], ['b', ...b]]);
+    return { q: vp ? `Here are two column vectors, a and b.\nWork out ${e} as a column vector.` : `a = ${col(...a)} and b = ${col(...b)}\n(Column vectors are written here as (top over bottom).)\nWork out ${e} as a column vector.`, pic: vp, kind: 'pair', x, y, show: col(x, y), hint: 'Type the top number, then the bottom, like 4, -2',
       steps: [...(k === 1 ? [] : [`${term(k, 'a', true)} = ${k} × each number in a = ${col(...ka)}`]), ...(Math.abs(m) === 1 ? [] : [`${term(Math.abs(m), 'b', true)} = ${col(Math.abs(m) * b[0], Math.abs(m) * b[1])}`]),
         `${m < 0 ? 'Subtract' : 'Add'} the tops, then the bottoms: top ${n(ka[0])} ${m < 0 ? '−' : '+'} ${par(Math.abs(m) * b[0])} = ${n(x)}, bottom ${n(ka[1])} ${m < 0 ? '−' : '+'} ${par(Math.abs(m) * b[1])} = ${n(y)}`, `${e} = ${col(x, y)}`] };
   });
@@ -419,18 +421,18 @@ const LEARN = (() => {
     if (f === 0) for (;;) { /* rectangle (ax + b) by (cx + d) has the same perimeter as an equilateral triangle of side (ex + g) */
       const x = ri(2, 9), a = ri(1, 3), c = 1, b = ri(1, 9), d = ri(1, 6), e = ri(1, 3), g3 = 2 * ((a + c) * x + b + d) - 3 * e * x; if (g3 <= 0 || g3 % 3) continue; const g = g3 / 3;
       const L = (p, q) => `${p === 1 ? '' : p}x${q ? ` + ${q}` : ''}`, k = 2 * (a + c) - 3 * e; if (k === 0) continue;
-      return { q: `A rectangle has length (${L(a, b)}) cm and width (${L(c, d)}) cm.\nAn equilateral triangle has sides of length (${L(e, g)}) cm.\nThe perimeter of the rectangle is equal to the perimeter of the triangle.\nWork out the value of x.`, kind: 'num', v: x, dm: { x }, show: String(x),
+      return { q: `A rectangle has length (${L(a, b)}) cm and width (${L(c, d)}) cm.\nAn equilateral triangle has sides of length (${L(e, g)}) cm.\nThe perimeter of the rectangle is equal to the perimeter of the triangle.\nWork out the value of x.`, pic: pic('pair2', 'rect-tri', { L: L(a, b), W: L(c, d), T: L(e, g) }), kind: 'num', v: x, dm: { x }, show: String(x),
         steps: [`Rectangle perimeter: 2(${L(a, b)}) + 2(${L(c, d)}) = ${2 * (a + c)}x + ${2 * (b + d)}`, `Triangle perimeter: 3(${L(e, g)}) = ${3 * e}x + ${3 * g}`, `${2 * (a + c)}x + ${2 * (b + d)} = ${3 * e}x + ${3 * g}`, `${n(k)}x = ${n(3 * g - 2 * (b + d))}, so x = ${x}`] };
     }
     if (f === 1) { const r = ri(2, 9); /* square x by x with the same area as a circle of radius r: x² = r²π */
-      return { q: `A square has sides of length x cm. A circle has radius ${r} cm.\nThe area of the square is equal to the area of the circle.\nx = √(kπ). Work out the value of k.`, kind: 'num', v: r * r, dm: { r }, show: String(r * r),
+      return { q: `A square has sides of length x cm. A circle has radius ${r} cm.\nThe area of the square is equal to the area of the circle.\nx = √(kπ). Work out the value of k.`, pic: pic('pair2', 'sq-circ', { r }), kind: 'num', v: r * r, dm: { r }, show: String(r * r),
         steps: ['Area of the square = x²', `Area of the circle = π × ${r}² = ${r * r}π`, `x² = ${r * r}π, so x = √(${r * r}π)`, `k = ${r * r}`] }; }
     if (f === 2) { const r = pick([3, 6, 9]), k = 2 * r * r / 3; /* cube edge x, sphere radius r, equal surface areas: 6x² = 4πr² */
-      return { q: `A cube has edges of length x cm. A sphere has radius ${r} cm.\nSurface area of a sphere = 4πr²\nThe surface area of the cube is equal to the surface area of the sphere.\nx = √(kπ). Work out the value of k.`, kind: 'num', v: k, dm: { r }, show: String(k),
+      return { q: `A cube has edges of length x cm. A sphere has radius ${r} cm.\nSurface area of a sphere = 4πr²\nThe surface area of the cube is equal to the surface area of the sphere.\nx = √(kπ). Work out the value of k.`, pic: pic('pair2', 'cube-sph', { r }), kind: 'num', v: k, dm: { r }, show: String(k),
         steps: ['A cube has 6 square faces: surface area = 6x²', `Sphere: 4 × π × ${r}² = ${4 * r * r}π`, `6x² = ${4 * r * r}π, so x² = ${4 * r * r}π ÷ 6 = ${k}π`, `x = √(${k}π), so k = ${k}`] }; }
     for (;;) { /* cuboid a × b × x with the same volume as a cube of edge s */
       const s = ri(2, 6), a = ri(2, 8), b = ri(2, 8), V = s ** 3; if (V % (a * b) || V / (a * b) < 1 || a === s || b === s) continue; const x = V / (a * b);
-      return { q: `A cuboid measures ${a} cm by ${b} cm by x cm.\nA cube has edges of length ${s} cm.\nThe cuboid and the cube have the same volume.\nWork out the value of x.`, kind: 'num', v: x, dm: { x }, show: String(x),
+      return { q: `A cuboid measures ${a} cm by ${b} cm by x cm.\nA cube has edges of length ${s} cm.\nThe cuboid and the cube have the same volume.\nWork out the value of x.`, pic: pic('pair2', 'cuboid-cube', { a, b, s }), kind: 'num', v: x, dm: { x }, show: String(x),
         steps: [`Volume of the cube = ${s}³ = ${V} cm³`, `Volume of the cuboid = ${a} × ${b} × x = ${a * b}x`, `${a * b}x = ${V}, so x = ${V} ÷ ${a * b} = ${x}`] };
     }
   });

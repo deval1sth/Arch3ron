@@ -20,7 +20,7 @@ const PPPR = (() => {
     () => { const sv = pick([100, 110, 120]), hr = pick([120, 130, 140, 150]); return [sv, hr, `During a run, a student's heart rate is ${hr} beats per minute and their stroke volume is ${sv} cm³.`]; },
     () => { const sv = pick([65, 70, 75]), hr = pick([64, 68, 72, 76]); return [sv, hr, `A nurse measures a patient's heart rate as ${hr} beats per minute. The patient's stroke volume is ${sv} cm³.`]; }])();
   /* a question: q text, s scheme lines (one per mark), a auto answer (optional) */
-  const Q = (q, s, a, fig) => ({ q, s, a, fig }); /* fig: a diagram drawn by figSVG (plus.js) */
+  const Q = (q, s, a, fig, pic) => ({ q, s, a, fig, pic }); /* fig: a diagram drawn by figSVG (plus.js); pic: one from pics.js (PIC) */
   const supr = p => String(p).replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).replace('-', '⁻');
   /* a standard-form answer, checked like the Learn topic's (kind 'sf' compares the value and wants 1 ≤ A < 10) */
   const sfAns = v => { const p = Math.floor(Math.log10(Math.abs(v)) + 1e-9), m = cl(v / Math.pow(10, p)); return { kind: 'sf', v: cl(v), dm: { m, p }, show: `${n(m)} × 10${supr(p)}` }; };
@@ -634,10 +634,10 @@ const PPPR = (() => {
     showShape() {
       if (Math.random() < .55) { const r = pick([3, 6]), k = 2 * r * r / 3;
         return Q(`A cube has edges of length x cm. A sphere has radius ${r} cm.\nSurface area of a sphere = 4πr²\nThe surface area of the cube is equal to the surface area of the sphere.\nShow that x = √(kπ), where k is an integer.`,
-          ['M1 surface area of the cube = 6x²', `M1 surface area of the sphere = 4 × π × ${r}² (= ${4 * r * r}π)`, `M1 6x² = ${4 * r * r}π, so x² = ${k}π`, `A1 x = √(${k}π), with k = ${k}, from full working`]); }
+          ['M1 surface area of the cube = 6x²', `M1 surface area of the sphere = 4 × π × ${r}² (= ${4 * r * r}π)`, `M1 6x² = ${4 * r * r}π, so x² = ${k}π`, `A1 x = √(${k}π), with k = ${k}, from full working`], null, null, PIC.pair2('cube-sph', { r })); }
       const r = ri(2, 9);
       return Q(`A square has sides of length x cm. A circle has radius ${r} cm.\nThe area of the square is equal to the area of the circle.\nShow that x = ${r}√π`,
-        ['M1 area of the square = x²', `M1 area of the circle = π × ${r}² (= ${r * r}π)`, `A1 x² = ${r * r}π, so x = √(${r * r}π) = √${r * r} × √π = ${r}√π, from full working`]);
+        ['M1 area of the square = x²', `M1 area of the circle = π × ${r}² (= ${r * r}π)`, `A1 x² = ${r * r}π, so x = √(${r * r}π) = √${r * r} × √π = ${r}√π, from full working`], null, null, PIC.pair2('sq-circ', { r }));
     },
   };
 
@@ -731,7 +731,7 @@ const PPPR = (() => {
     const g = freshest(used, () => { for (let t = 0; t < 6; t++) { const x = G[src](nc); if (x && x.s.length <= left && !PPP_SEEN.has(x.q) && !(nc && ncHard(x.q + ' ' + x.s.join(' ')))) return x; } return null; }, 8);
     if (!g) return null;
     PPP_SEEN.add(g.q); touch(used, SCN(g.q));
-    return [null, minus(g.q), g.s.map(minus).map(l => PROCESS.has(src) ? l.replace(/^M1 /, 'P1 ') : l), Object.assign(g.a ? { auto: g.a } : {}, g.fig ? { fig: g.fig } : {})];
+    return [null, minus(g.q), g.s.map(minus).map(l => PROCESS.has(src) ? l.replace(/^M1 /, 'P1 ') : l), Object.assign(g.a ? { auto: g.a } : {}, g.fig ? { fig: g.fig } : {}, !g.fig && g.pic ? { pic: g.pic } : {})];
   }
   /* "Is she correct?": one per paper, as on 30 of the 45 Edexcel papers (and 37 of 51 AQA ones). Turns a worked number question into a claim to check. */
   function claim(it) {

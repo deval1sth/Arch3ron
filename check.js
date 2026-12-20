@@ -50,7 +50,7 @@ function gtMake(src, head, g) {
     const q = pppBankQ(c, 'maths', 6); if (!q) return null; q[0] = head; q[3].key = 'gt:' + src; return q;
   }
   if (!PPPR.G[src]) return null; const x = PPPR.G[src](nc); if (!x) return null;
-  return [head, x.q, x.s, Object.assign({ key: 'gt:' + src }, x.a ? { auto: x.a } : {}, x.fig ? { fig: x.fig } : {})];
+  return [head, x.q, x.s, Object.assign({ key: 'gt:' + src }, x.a ? { auto: x.a } : {}, x.fig ? { fig: x.fig } : {}, !x.fig && x.pic ? { pic: x.pic } : {})];
 }
 function gtPaperQs(g) {
   if (typeof PPPR === 'undefined' || typeof pppBankQ !== 'function') return [];
