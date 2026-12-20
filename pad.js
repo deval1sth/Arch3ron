@@ -80,7 +80,7 @@ const WPAD = (() => {
     cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => fit()).observe(cv);
     el._fit = () => { const w = cv.getBoundingClientRect().width; if (w && Math.abs(w - W) > .5) fit(); };
-    el._draw = draw;
+    el._draw = draw; el._st = st; el._wh = () => [W, H];
     return el;
   }
   function el(key) {
@@ -101,27 +101,117 @@ const WPAD = (() => {
   const keyOf = o => { if (!keys.has(o)) keys.set(o, 'q' + (++n)); return keys.get(o); };
   new MutationObserver(() => { for (const p of pads.values()) if (p.isConnected) p._draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode', 'data-skin', 'class'] }); /* new ink colour when the theme changes */
   /* iPad only (Runo's call): iPadOS reports itself as a Mac, so a Mac with a touch screen is an iPad */
-  const on = /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  return { on, el, place, mathsy, keyOf };
+  let test = false; try { test = localStorage.getItem('archeron-padtest') === '1'; } catch (_) {} /* agents' test switch for the local server; nothing in the app sets it */
+  const on = test || /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const peek = key => pads.get(key);
+  return { on, el, peek, place, mathsy, keyOf };
+})();
+
+/* Working on wrong answers (11.18.32): when a question with working on the pad is marked wrong, the working is kept on
+   this device (localStorage, one per topic, never in the save or sync). Next time that topic comes up, a fold above the pad
+   shows the old question, your answer, your working and the right method, so you can find the line that went wrong.
+   Two right answers on the topic after that, or 21 days, and it is dropped. */
+const PADWORK = (() => {
+  const key = () => 'archeron-work-' + (typeof ME !== 'undefined' && ME.active ? ME.active() : 'me0');
+  const DAYS = 21, CAP = 40;
+  function all() {
+    let o; try { o = JSON.parse(localStorage.getItem(key()) || '{}'); } catch (_) { o = {}; }
+    if (!o || typeof o !== 'object' || Array.isArray(o)) o = {};
+    const old = addDays(-DAYS); for (const id of Object.keys(o)) if (!o[id] || !Array.isArray(o[id].w) || !(o[id].d >= old)) delete o[id];
+    return o;
+  }
+  function put(o) {
+    const ids = Object.keys(o); if (ids.length > CAP) ids.sort((a, b) => (o[a].d < o[b].d ? -1 : 1)).slice(0, ids.length - CAP).forEach(id => delete o[id]);
+    try { localStorage.setItem(key(), JSON.stringify(o)); return true; } catch (_) { return false; }
+  }
+  /* strokes as flat whole-pixel lists, points closer than 1.5 px dropped: a page of working is a few KB */
+  function pack(strokes) {
+    return strokes.map(s => { const out = []; let px = -9, py = -9; s.p.forEach((p, i) => { if (i && i < s.p.length - 1 && Math.hypot(p[0] - px, p[1] - py) < 1.5) return; px = p[0]; py = p[1]; out.push(Math.round(p[0]), Math.round(p[1])); }); return out; });
+  }
+  function keep(id, pad, info) {
+    if (!id || !pad || !pad._st.strokes.length) return false;
+    const [W, H] = pad._wh(), o = all();
+    o[id] = Object.assign({ d: dkey(), W: Math.round(W), H: Math.round(H), w: pack(pad._st.strokes), ok: 0 }, info);
+    return put(o);
+  }
+  const get = id => all()[id] || null;
+  function drop(id) { const o = all(); delete o[id]; put(o); }
+  function rightAgain(id) { const o = all(); if (!o[id]) return; if (++o[id].ok >= 2) delete o[id]; put(o); }
+  /* a still picture of saved working, drawn in the current ink colour on the same squared paper */
+  function picture(e) {
+    const cv = h('canvas', { class: 'wpad-old', role: 'img', 'aria-label': 'Your working from last time' }), d = window.devicePixelRatio || 1;
+    cv.width = e.W * d; cv.height = e.H * d; cv.style.aspectRatio = e.W + ' / ' + e.H;
+    requestAnimationFrame(() => paint()); setTimeout(paint, 60);
+    function paint() {
+      const c = cv.getContext('2d'), cs = getComputedStyle(cv.parentElement || document.body);
+      c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, e.W, e.H);
+      c.strokeStyle = cs.getPropertyValue('--wpad-grid').trim() || 'rgba(128,128,128,.15)'; c.lineWidth = 1; c.beginPath();
+      for (let x = 24; x < e.W; x += 24) { c.moveTo(x + .5, 0); c.lineTo(x + .5, e.H); } for (let y = 24; y < e.H; y += 24) { c.moveTo(0, y + .5); c.lineTo(e.W, y + .5); } c.stroke();
+      c.strokeStyle = cs.color; c.lineWidth = 2.2; c.lineCap = 'round'; c.lineJoin = 'round';
+      for (const s of e.w) { if (s.length < 2) continue; c.beginPath(); c.moveTo(s[0], s[1]); if (s.length === 2) c.lineTo(s[0] + .1, s[1]); for (let i = 2; i < s.length; i += 2) c.lineTo(s[i], s[i + 1]); c.stroke(); }
+    }
+    return cv;
+  }
+  function fold(id) {
+    const e = get(id); if (!e) return null;
+    const forget = h('button', { type: 'button', class: 'btn link sm' }, 'Forget this working');
+    forget.addEventListener('click', () => { drop(id); render(); });
+    return acc('pw-' + id, h('span', { class: 'btn link' }, icon('back'), 'Your working when you got this wrong'),
+      h('div', { class: 'pw' },
+        h('p', { class: 'muted xs' }, `${fmtDate(e.d)}. Find the line where it went wrong, then try this one.`),
+        e.q && h('p', { class: 'pw-q' }, e.q),
+        h('p', { class: 'muted xs' }, e.a ? `You answered ${e.a}. ` : '', e.show ? h('span', null, 'Answer: ', h('b', null, e.show)) : null),
+        h('div', { class: 'wpad pw-box' }, h('div', { class: 'wpad-box' }, picture(e))),
+        e.steps && e.steps.length ? h('ol', { class: 'steps' }, e.steps.map(s => h('li', null, s))) : null,
+        forget), { cls: 'pw-acc' });
+  }
+  return { keep, get, drop, rightAgain, fold, picture, all };
 })();
 
 (() => {
   const dp = drillPanel;
   if (!WPAD.on) return;
+  const kept = new WeakSet(), seen = new WeakMap(); /* question objects already saved / that showed an older working */
   drillPanel = function () {
     const r = dp.apply(this, arguments), q = DR && DR.q;
-    return q && DR.state !== 'example' && WPAD.mathsy(q) ? WPAD.place(r, 'd' + WPAD.keyOf(q)) : r;
+    if (!q || DR.state === 'example' || !WPAD.mathsy(q)) return r;
+    const k = 'd' + WPAD.keyOf(q), pad = WPAD.peek(k), st = DR.state;
+    if ((st === 'wrong' || st === 'shown') && !kept.has(q) && pad && pad._st.strokes.length) {
+      kept.add(q); seen.delete(q);
+      PADWORK.keep(q.id, pad, { q: String(q.q).slice(0, 400), a: q.kind === 'mcq' ? (DR.picked != null ? q.options[DR.picked] : '') : String(DRAFT.dr || '').trim().slice(0, 60), show: String(q.show || '').slice(0, 120), steps: (q.steps || []).slice(0, 8).map(s => String(s).slice(0, 200)) });
+    }
+    if (st === 'right' && seen.get(q) === 1) { seen.set(q, 2); PADWORK.rightAgain(q.id); }
+    WPAD.place(r, k);
+    if (st === 'ask' && !kept.has(q)) { const f = PADWORK.fold(q.id); if (f) { if (!seen.has(q)) seen.set(q, 1); const p = WPAD.peek(k); p && p.before(f); } }
+    return r;
   };
   const mp = VIEWS.mpaper;
   VIEWS.mpaper = function () {
-    const r = mp.apply(this, arguments), M = S.mp, q = !MPRES && M && !M.self && M.qs[M.i];
+    const r = mp.apply(this, arguments), M = S.mp;
+    if (MPRES) { /* marked: keep the working of each wrong answer and show it under that question */
+      const lis = r.querySelectorAll('.mpres > li');
+      MPRES.rows.forEach((row, i) => {
+        const pad = !row.ok && WPAD.peek('m' + WPAD.keyOf(row.q)); if (!pad || !pad._st.strokes.length || !lis[i]) return;
+        if (!kept.has(row.q)) { kept.add(row.q); PADWORK.keep(row.q.id, pad, { q: String(row.q.q).slice(0, 400), a: String((row.q.kind === 'mcq' && row.a ? row.q.options[+row.a] : row.a) || '').slice(0, 60), show: String(row.q.show || '').slice(0, 120), steps: (row.q.steps || []).slice(0, 8).map(s => String(s).slice(0, 200)) }); }
+        const [W, H] = pad._wh(); lis[i].append(h('div', { class: 'wpad pw-box' }, h('p', { class: 'muted xs' }, 'Your working'), h('div', { class: 'wpad-box' }, PADWORK.picture({ W: Math.round(W), H: Math.round(H), w: pad._st.strokes.map(s => s.p.flat()) }))));
+      });
+      return r;
+    }
+    const q = M && !M.self && M.qs[M.i];
     return q && WPAD.mathsy(q) ? WPAD.place(r, 'm' + WPAD.keyOf(q)) : r;
   };
   const xq = VIEWS.examq;
   VIEWS.examq = function () {
     const r = xq.apply(this, arguments), E = S.exam, p = E && paperOf(E.pid), q = p && p.qs[E.i];
     if (!q || qX(q).same || E.printed) return r;
-    const calc = p.g === 'Maths' || qX(q).auto && qX(q).auto.kind === 'num';
-    return calc ? WPAD.place(r, 'x' + WPAD.keyOf(E) + '|' + E.i) : r;
+    const x = qX(q), calc = p.g === 'Maths' || x.auto && x.auto.kind === 'num'; if (!calc) return r;
+    const k = 'x' + WPAD.keyOf(E) + '|' + E.i, pad = WPAD.peek(k);
+    /* marked and short of full marks: keep the working under the part's skill, the same id the debrief uses */
+    if (pad && pad._st.strokes.length && E.marked && E.marked[E.i] && qScore(q, E.got[E.i], E.lv[E.i]) < qMax(q)) {
+      const id = x.tid || (x.auto && x.auto.id) || (EXAM_LINK[groupOf(p) + '|' + q[0]] || [])[0];
+      const tag = k + '#' + E.got[E.i].join('') + E.lv[E.i];
+      if (id && LEARN.TOPIC[id] && pad._keptAs !== tag) { pad._keptAs = tag; PADWORK.keep(id, pad, { q: String(q[1]).slice(0, 400), a: String(E.ans[E.i] || '').slice(0, 60), show: x.auto && x.auto.show ? String(x.auto.show).slice(0, 120) : '', steps: x.auto && x.auto.steps ? x.auto.steps.slice(0, 8).map(s => String(s).slice(0, 200)) : qTicks(q).slice(0, 8).map(s => String(s).slice(0, 200)) }); }
+    }
+    return WPAD.place(r, k);
   };
 })();

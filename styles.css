@@ -1699,3 +1699,13 @@ label.chk.d span.t-check{color:var(--on-y)}
 .wpad-cv{display:block;width:100%;height:240px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
 .wpad.tall .wpad-cv{height:480px}
 @media (max-width:520px){.wpad-t{display:none}.wpad-cv{height:200px}.wpad.tall .wpad-cv{height:400px}}
+.wpad-old{display:block;width:100%;height:auto}
+.pw-acc{margin:.5rem 0 0}
+.pw-q{white-space:pre-wrap;margin:.3rem 0}
+.pw-box{margin:.4rem 0}
+.mpres .pw-box{max-width:420px}
+@media print{
+  .ws-head{margin:0 0 6mm}.ws-head h1{font-size:20pt;margin:2mm 0}.ws-sub{font:10pt Arial,sans-serif;color:#444;margin:1mm 0}
+  .ws-key{break-before:page}.ws-key h2{font-size:16pt;margin:2mm 0}
+  .ws-ans>li{break-inside:avoid;margin:0 0 4mm}.ws-ans p{margin:0}.ws-steps{font-size:10pt;color:#333;margin:1mm 0 0}
+}
