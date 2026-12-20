@@ -248,14 +248,14 @@ const DEMO = (() => {
     return { lines, checks: [['answer equals the exact result', (rn / g) * td === tn * (rd / g)], ['fully simplified', gcd(rn / g, rd / g) === 1], ['matches the marked answer', rn / g === q.n && rd / g === q.d]] };
   };
   B['ratio-share'] = q => {
-    const { a, b, tot, part, name } = q.dm, one = tot / (a + b), ans = part * one, other = (a + b - part) * one;
+    const { a, b, tot, part, name } = q.dm, one = tot / (a + b), ans = part * one, other = (a + b - part) * one, L = q.pre === '£' ? '£' : ''; /* sweets and stickers too since 20 Dec 2026 */
     return { lines: [
-      { kind: 'q', say: `£${tot} is shared in the ratio ${a}:${b}.`, math: `${a} : ${b}` },
+      { kind: 'q', say: `${L}${tot} is shared in the ratio ${a}:${b}.`, math: `${a} : ${b}` },
       { say: 'Add the parts to find how many equal shares there are.', math: `${a} + ${b} = ${a + b} parts` },
-      { say: 'Find the value of one part.', math: `£${tot} ÷ ${a + b} = £${n(one)}`, why: 'Each part is the same size, so share the total equally between them.' },
-      { say: `${name} gets ${part} part${part === 1 ? '' : 's'}.`, math: `${part} × £${n(one)} = £${n(ans)}` },
-      { kind: 'answer', math: `${name} gets £${n(ans)}` },
-      { kind: 'check', say: 'Check: the two shares should add back to the total.', math: `£${n(ans)} + £${n(other)} = £${n(ans + other)} ✓` },
+      { say: 'Find the value of one part.', math: `${L}${tot} ÷ ${a + b} = ${L}${n(one)}`, why: 'Each part is the same size, so share the total equally between them.' },
+      { say: `${name} gets ${part} part${part === 1 ? '' : 's'}.`, math: `${part} × ${L}${n(one)} = ${L}${n(ans)}` },
+      { kind: 'answer', math: `${name} ${/pay\?$/.test(q.q) ? 'pays' : 'gets'} ${L}${n(ans)}` },
+      { kind: 'check', say: 'Check: the two shares should add back to the total.', math: `${L}${n(ans)} + ${L}${n(other)} = ${L}${n(ans + other)} ✓` },
       { kind: 'idea', say: 'Total parts → one part → multiply.' }],
       checks: [['shares add to the total', near(ans + other, tot)], ['matches the marked answer', near(ans, q.v)]] };
   };
@@ -309,13 +309,13 @@ const DEMO = (() => {
       checks: [['both methods agree', near(ans, alt)], ['matches the marked answer', near(ans, q.v)]] };
   };
   B['pct-change'] = q => {
-    const { o, nw, up } = q.dm, c = Math.abs(nw - o), p = c / o * 100, m = up ? 1 + p / 100 : 1 - p / 100;
+    const { o, nw, up } = q.dm, c = Math.abs(nw - o), p = c / o * 100, m = up ? 1 + p / 100 : 1 - p / 100, u = /£/.test(q.q) ? '£' : ''; /* not every setting is money (20 Dec 2026) */
     return { lines: [
-      { kind: 'q', say: `The price goes from £${o} to £${nw}.`, math: `£${o} → £${nw}` },
+      { kind: 'q', say: `It goes from ${u}${o} to ${u}${nw}.`, math: `${u}${o} → ${u}${nw}` },
       { say: 'Find the change.', math: up ? `${nw} − ${o} = ${c}` : `${o} − ${nw} = ${c}` },
       { say: 'Divide the change by the ORIGINAL amount, then multiply by 100.', math: `${c} ÷ ${o} × 100 = ${n(p)}%`, why: 'Percentage change always compares with where you started.' },
       { kind: 'answer', math: `${n(p)}% ${up ? 'increase' : 'decrease'}` },
-      { kind: 'check', say: `Check: ${up ? 'increase' : 'decrease'} £${o} by ${n(p)}%.`, math: `£${o} × ${n(m)} = £${n(o * m)} ✓` },
+      { kind: 'check', say: `Check: ${up ? 'increase' : 'decrease'} ${u}${o} by ${n(p)}%.`, math: `${u}${o} × ${n(m)} = ${u}${n(o * m)} ✓` },
       { kind: 'idea', say: 'Change ÷ original × 100.', why: 'Common slip: dividing by the new amount instead of the original.' }],
       checks: [['gets back to the new price', near(o * m, nw)], ['matches the marked answer', near(p, q.v)]] };
   };
@@ -459,10 +459,10 @@ const DEMO = (() => {
   B.prob = q => {
     const { cs, i, not, cols } = q.dm, tot = cs.reduce((a, b) => a + b, 0), num = not ? tot - cs[i] : cs[i], g = gcd(num, tot);
     const lines = [
-      { kind: 'q', say: 'Picture the bag.', fig: FIG.bag(cs, cols) },
-      { say: 'Count all the counters: these are all the possible outcomes.', math: `${cs.join(' + ')} = ${tot}` },
+      { kind: 'q', say: 'Picture all of them.', fig: FIG.bag(cs, cols) },
+      { say: 'Count them all: these are all the possible outcomes.', math: `${cs.join(' + ')} = ${tot}` },
       not ? { say: `Count the ones that are not ${cols[i]}.`, math: `${tot} − ${cs[i]} = ${num}` } : { say: `Count the ${cols[i]} ones.`, math: `${cols[i]}: ${num}` },
-      { say: 'Probability = number of ways it can happen ÷ total.', math: `P = ${fr(num, tot)}`, why: 'Every counter is equally likely to be picked.' }];
+      { say: 'Probability = number of ways it can happen ÷ total.', math: `P = ${fr(num, tot)}`, why: 'Each one is equally likely.' }];
     if (g > 1) lines.push({ say: `Simplify: both divide by ${g}.`, math: `${fr(num, tot)} = ${fr(num / g, tot / g)}`, why: 'Simplifying is optional in probability, but both are right.' });
     lines.push({ kind: 'answer', math: `P = ${fr(num, tot)}${g > 1 ? ' = ' + fr(num / g, tot / g) : ''}` },
       { kind: 'check', say: 'Check: a probability must be between 0 and 1.', math: `0 ≤ ${fr(num, tot)} ≤ 1 ✓` },

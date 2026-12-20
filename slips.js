@@ -99,7 +99,7 @@ const SLIPS = (() => {
     if (S.f === 1) return hit(q, x, [[S.a + S.b * S.c, 'Brackets first, then multiply.']]);
     if (S.f === 2) return hit(q, x, [[(S.a * S.b - S.e) / S.d, 'Do the × and ÷ before the −.']]);
     return hit(q, x, [[S.b * 2 - S.a * S.c, `${S.b}² means ${S.b} × ${S.b}, not ${S.b} × 2.`], [(S.b * S.b - S.a) * S.c, 'Multiply before you subtract.']]); };
-  N['h-revpct'] = (q, x) => { const m0 = q.q.match(/After a (\d+)% (increase|decrease), a price is £([\d.]+)/); if (!m0) return null;
+  N['h-revpct'] = (q, x) => { const m0 = q.dm ? [0, q.dm.p, q.dm.up ? 'increase' : 'decrease', q.dm.now] : q.q.match(/After a (\d+)% (increase|decrease), a price is £([\d.]+)/); if (!m0) return null; /* dm since 20 Dec 2026: the wording varies */
     const p = +m0[1], up = m0[2] === 'increase', now = +m0[3];
     return hit(q, x, [[now * (up ? 1 - p / 100 : 1 + p / 100), `Reverse percentages can't be undone by taking off ${p}%. Divide £${now} by the multiplier ${(100 + (up ? p : -p)) / 100}.`],
       [now - (up ? 1 : -1) * now * p / 100, `${p}% of the new price is not the same as ${p}% of the original. Divide by the multiplier instead.`]]); };
@@ -177,7 +177,7 @@ const SLIPS = (() => {
       : hit(q, x, [[a[0] * b[1] / (a[1] * b[0]), 'For ×, multiply straight across: top × top, bottom × bottom. Flipping is only for ÷.'], [(a[0] + b[0]) / (a[1] + b[1]), 'Multiply the tops and multiply the bottoms. Don\'t add them.']]); };
   F['prob'] = (q, x) => { const { cs, i, not, cols } = q.dm, tot = cs.reduce((p, c) => p + c, 0);
     return hit(q, x, [[not ? cs[i] / tot : (tot - cs[i]) / tot, not ? `That is the chance it IS ${cols[i]}. "Not ${cols[i]}" is 1 minus that.` : `That is the chance it is NOT ${cols[i]}.`],
-      [cs[i] / (tot - cs[i]), 'The bottom of the fraction is the total number of counters.']]); };
+      [cs[i] / (tot - cs[i]), 'The bottom of the fraction is the total number of things you could pick.']]); };
   const gcdN = (p, r) => { while (r) [p, r] = [r, p % r]; return p; };
 
   /* linear expression answers */

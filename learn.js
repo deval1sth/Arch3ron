@@ -32,7 +32,13 @@ const LEARN = (() => {
     if (five) steps.push(`5% = half of 10% = ${n(a / 2)}`);
     if (five && tens) steps.push(`${p}% = ${n(tens * a)} + ${n(a / 2)} = ${n(ans)}`);
     steps.push(`Calculator check: ${p / 100} × ${amt} = ${n(ans)}`);
-    return { q: `Find ${p}% of ${amt}.`, kind: 'num', v: ans, dm: { p, amt }, show: n(ans), steps };
+    /* real settings beside the bare sum (20 Dec 2026, Runo: the same question kept coming back). People and things only when the answer is whole */
+    const who = pick(['Amy', 'Ben', 'Priya', 'Sam', 'Jay', 'Leah']), cnt = Number.isInteger(ans), r = Math.random();
+    if (r < .3) return { q: `Find ${p}% of ${amt}.`, kind: 'num', v: ans, dm: { p, amt }, show: n(ans), steps };
+    if (cnt && r < .65) return { q: pick([`A school has ${amt} students. ${p}% of them walk to school. How many students walk to school?`, `A theatre has ${amt} seats. ${p}% of the seats are sold. How many seats are sold?`,
+      `A farmer has ${amt} sheep. ${p}% of them are black. How many black sheep are there?`, `${amt} people were asked about their favourite sport. ${p}% said football. How many people said football?`, `A factory makes ${amt} phones. ${p}% of them fail a test. How many phones fail the test?`]), kind: 'num', v: ans, dm: { p, amt }, show: n(ans), steps };
+    return { q: pick([`${who} earns £${amt} a week and saves ${p}% of it. How much does ${who} save each week?`, `A charity raises £${amt}. It spends ${p}% on posters. How much does it spend on posters?`,
+      `A bike costs £${amt}. ${who} pays a deposit of ${p}% of the price. How much is the deposit?`, `A shop takes £${amt} on Saturday. ${p}% of this is profit. How much profit does the shop make?`]), kind: 'num', v: ans, dm: { p, amt }, pre: '£', show: '£' + money(ans), tol: .005, steps };
   });
   T('pct-incdec', 'Increase or decrease by a %', (lvl = 2) => {
     /* level 3: awkward percentages on any amount; a multiple of 4 keeps every answer to whole pence */
@@ -44,15 +50,23 @@ const LEARN = (() => {
     for (;;) {
       const o = pick(byL(lvl, [20, 40, 50, 80, 100, 200], [20, 25, 40, 50, 60, 80, 120, 160, 200, 250, 400], [32, 48, 64, 75, 125, 240, 360, 480, 640])), p = pick(byL(lvl, [10, 20, 25, 50], [5, 10, 20, 25, 30, 40, 50, 60, 75], [4, 12, 15, 35, 45, 62.5, 85])), up = Math.random() < .6, c = o * p / 100;
       if (!Number.isInteger(c)) continue;
-      const nw = up ? o + c : o - c;
-      return { q: `A price ${up ? 'rises' : 'falls'} from £${o} to £${nw}. Find the percentage ${up ? 'increase' : 'decrease'}.`, kind: 'num', v: p, dm: { o, nw, up }, suf: '%', show: p + '%',
-        steps: [`Change = ${up ? nw + ' − ' + o : o + ' − ' + nw} = ${c}`, 'Percentage change = change ÷ original × 100', `= ${c} ÷ ${o} × 100 = ${p}%`] };
+      const pc = `Find the percentage ${up ? 'increase' : 'decrease'}.`;
+      /* settings (20 Dec 2026); f scales the numbers to fit the setting, and dm carries the numbers shown, for the worked example and slip hints */
+      const [f, txt] = pick([[1, (a, b) => `A price ${up ? 'rises' : 'falls'} from £${a} to £${b}. ${pc}`], [1, (a, b) => `The number of members of a gym ${up ? 'rises' : 'falls'} from ${a} to ${b}. ${pc}`],
+        [up ? 1000 : 100, (a, b) => `A ${up ? 'house' : 'car'}'s value ${up ? 'goes up' : 'goes down'} from £${a} to £${b}. ${pc}`], [1, (a, b) => `A shop sold ${a} umbrellas in May and ${b} in June. ${pc}`],
+        [5, (a, b) => `The monthly rent of a flat ${up ? 'goes up' : 'goes down'} from £${a} to £${b}. ${pc}`], [10, (a, b) => `A village had ${a} people living in it. Ten years later it has ${b}. ${pc}`]]);
+      const O = o * f, C = c * f, nw = up ? O + C : O - C;
+      return { q: txt(O, nw), kind: 'num', v: p, dm: { o: O, nw, up }, suf: '%', show: p + '%',
+        steps: [`Change = ${up ? nw + ' − ' + O : O + ' − ' + nw} = ${C}`, 'Percentage change = change ÷ original × 100', `= ${C} ÷ ${O} × 100 = ${p}%`] };
     }
   });
   T('frac-of', 'Fraction of an amount', (lvl = 2) => {
     const [k, d] = (() => { const d = pick(byL(lvl, [2, 3, 4, 5, 10], [3, 4, 5, 6, 8, 10], [7, 8, 9, 12, 15])); if (lvl === 1) return [1, d]; let k; do k = ri(1, d - 1); while (gcd(k, d) !== 1); return [k, d]; })();
     const amt = d * ri(...byL(lvl, [2, 10], [3, 15], [8, 40])), one = amt / d, ans = one * k;
-    return { q: `Find ${k}/${d} of ${amt}.`, kind: 'num', v: ans, dm: { k, d, amt }, show: n(ans), steps: [`Divide by the bottom: ${amt} ÷ ${d} = ${one}`, `Multiply by the top: ${one} × ${k} = ${ans}`] };
+    const fr = `${k}/${d}`, who = pick(['Amy', 'Ben', 'Priya', 'Sam', 'Jay', 'Leah']), [fq, unit] = pick([[`Find ${fr} of ${amt}.`, ''], [`A bag holds ${amt} sweets. ${fr} of them are red. How many red sweets are there?`, ''],
+      [`A train has ${amt} passengers. ${fr} of them get off at the first stop. How many passengers get off?`, ''], [`${who} has £${amt}. ${who} spends ${fr} of it on a coat. How much does the coat cost?`, '£'],
+      [`A tank holds ${amt} litres when full. It is ${fr} full. How many litres of water are in the tank?`, 'l'], [`A school trip has ${amt} places. ${fr} of the places are taken. How many places are taken?`, '']]);
+    return { q: fq, kind: 'num', v: ans, dm: { k, d, amt }, ...(unit === '£' ? { pre: '£', show: '£' + ans } : unit ? { suf: 'litres', show: ans + ' litres' } : { show: n(ans) }), steps: [`Divide by the bottom: ${amt} ÷ ${d} = ${one}`, `Multiply by the top: ${one} × ${k} = ${ans}`] };
   });
   T('frac-add', 'Adding and subtracting fractions', (lvl = 2) => {
     /* level 1: one denominator doubles the other (1/3 + 1/6); level 3: bigger, unrelated denominators */
@@ -77,13 +91,24 @@ const LEARN = (() => {
   T('ratio-share', 'Sharing in a ratio', (lvl = 2) => {
     const top = byL(lvl, 4, 7, 9); let a, b; do { a = ri(1, top); b = ri(1, top); } while (a === b || gcd(a, b) !== 1);
     const k = ri(...byL(lvl, [2, 10], [2, 20], [12, 60])), tot = (a + b) * k, who = pick([['Amy', 'Ben'], ['Sam', 'Priya'], ['Jay', 'Mo'], ['Leah', 'Tom']]), w = ri(0, 1), part = w ? b : a, ans = part * k;
-    return { q: `£${tot} is shared between ${who[0]} and ${who[1]} in the ratio ${a}:${b}. How much does ${who[w]} get?`, kind: 'num', v: ans, dm: { a, b, tot, part, name: who[w] }, pre: '£', show: '£' + ans,
-      steps: [`Total parts: ${a} + ${b} = ${a + b}`, `One part: £${tot} ÷ ${a + b} = £${k}`, `${who[w]} gets ${part} part${part === 1 ? '' : 's'}: ${part} × £${k} = £${ans}`] };
+    const [A, B] = who, r = Math.random();
+    if (r < .3) { /* things, not money: the same method with sweets, stickers or shells (a person in each, for the slip messages) */
+      const it = pick(['sweets', 'football stickers', 'shells they collected on a beach', 'marbles']), sq = `${A} and ${B} share ${tot} ${it} in the ratio ${a}:${b}. How many ${it.split(' ')[0] === 'shells' ? 'shells' : it} does ${who[w]} get?`;
+      return { q: sq, kind: 'num', v: ans, dm: { a, b, tot, part, name: who[w] }, show: String(ans),
+        steps: [`Total parts: ${a} + ${b} = ${a + b}`, `One part: ${tot} ÷ ${a + b} = ${k}`, `${who[w]} gets ${part} part${part === 1 ? '' : 's'}: ${part} × ${k} = ${ans}`] }; }
+    const mq = pick([`£${tot} is shared between ${A} and ${B} in the ratio ${a}:${b}. How much does ${who[w]} get?`, `${A} and ${B} win £${tot} in a raffle. They share it in the ratio ${a}:${b}. How much does ${who[w]} get?`,
+      `${A} and ${B} work ${a} hours and ${b} hours on a job and are paid £${tot} together. They share the money in the ratio of their hours, ${a}:${b}. How much does ${who[w]} get?`,
+      `${A} and ${B} share the £${tot} cost of a holiday cottage in the ratio ${a}:${b}. How much does ${who[w]} pay?`]);
+    return { q: mq, kind: 'num', v: ans, dm: { a, b, tot, part, name: who[w] }, pre: '£', show: '£' + ans,
+      steps: [`Total parts: ${a} + ${b} = ${a + b}`, `One part: £${tot} ÷ ${a + b} = £${k}`, `${who[w]} ${/pay\?$/.test(mq) ? 'pays' : 'gets'} ${part} part${part === 1 ? '' : 's'}: ${part} × £${k} = £${ans}`] };
   });
   T('ratio-simp', 'Simplifying ratios', (lvl = 2) => {
     const top = byL(lvl, 5, 9, 12); let p, q; do { p = ri(1, top); q = ri(1, top); } while (p === q || gcd(p, q) !== 1);
     const k = ri(...byL(lvl, [2, 5], [2, 12], [12, 30]));
-    return { q: `Simplify ${p * k}:${q * k}`, kind: 'ratio', dm: { p, q, k }, parts: [p, q], show: `${p}:${q}`, hint: 'Type it like 2:3',
+    const X = p * k, Y = q * k, sq = pick([`Simplify ${X}:${Y}`, `Simplify ${X}:${Y}`, `A recipe uses ${X} g of flour and ${Y} g of sugar. Write the ratio of flour to sugar in its simplest form.`,
+      `A class has ${X} boys and ${Y} girls. Write the ratio of boys to girls in its simplest form.`, `A paint colour is made from ${X} ml of blue paint and ${Y} ml of white paint. Write the ratio of blue to white in its simplest form.`,
+      `In a match, one team scored ${X} points and the other scored ${Y}. Write the ratio of the scores in its simplest form.`]);
+    return { q: sq, kind: 'ratio', dm: { p, q, k }, parts: [p, q], show: `${p}:${q}`, hint: 'Type it like 2:3',
       steps: [`Highest common factor of ${p * k} and ${q * k} is ${k}`, `${p * k} ÷ ${k} = ${p}   and   ${q * k} ÷ ${k} = ${q}`, `Answer: ${p}:${q}`] };
   });
   T('bidmas', 'Order of operations (BIDMAS)', (lvl = 2) => {
@@ -218,12 +243,18 @@ const LEARN = (() => {
     const cols = ['red', 'blue', 'green', 'yellow'], k = lvl === 1 ? 2 : lvl === 3 ? 3 : ri(2, 3), cs = Array.from({ length: k }, () => ri(1, byL(lvl, 6, 9, 15))), tot = cs.reduce((a, b) => a + b), i = ri(0, k - 1), not = lvl === 1 ? false : lvl === 3 ? true : Math.random() < .35;
     const num = not ? tot - cs[i] : cs[i], [sn, sd] = simp(num, tot);
     const list = cs.map((c, j) => `${c} ${cols[j]}`), desc = list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1];
-    return { q: `A bag has ${desc} counters. One is taken at random. What is the probability it is ${not ? 'not ' : ''}${cols[i]}?`, kind: 'frac', dm: { cs, i, not, cols }, n: sn, d: sd, simplest: false, show: fs(num, tot) + (sd !== tot ? ` (= ${fs(sn, sd)})` : ''), hint: 'Type a fraction like 3/8',
-      steps: [`Total counters: ${cs.join(' + ')} = ${tot}`, not ? `Not ${cols[i]}: ${tot} − ${cs[i]} = ${num}` : `${cap(cols[i])} counters: ${num}`, `Probability = ${num}/${tot}${sd !== tot ? ' = ' + fs(sn, sd) : ''}`] };
+    const is = `${not ? 'not ' : ''}${cols[i]}`, pq = pick([`A bag has ${desc} counters. One is taken at random. What is the probability it is ${is}?`, `A box has ${desc} pens. A pen is taken at random. What is the probability it is ${is}?`,
+      `A spinner has ${tot} equal sections: ${desc}. It is spun once. What is the probability it lands on ${not ? 'a colour that is not ' + cols[i] : cols[i]}?`, `A jar has ${desc} marbles. One marble is picked without looking. What is the probability it is ${is}?`,
+      `A drawer has ${desc} socks. One sock is taken out at random. What is the probability it is ${is}?`, `A packet has ${desc} balloons. ${pick(['Amy', 'Ben', 'Priya', 'Sam'])} takes one at random. What is the probability it is ${is}?`]);
+    return { q: pq, kind: 'frac', dm: { cs, i, not, cols }, n: sn, d: sd, simplest: false, show: fs(num, tot) + (sd !== tot ? ` (= ${fs(sn, sd)})` : ''), hint: 'Type a fraction like 3/8',
+      steps: [`Total: ${cs.join(' + ')} = ${tot}`, not ? `Not ${cols[i]}: ${tot} − ${cs[i]} = ${num}` : `${cap(cols[i])}: ${num}`, `Probability = ${num}/${tot}${sd !== tot ? ' = ' + fs(sn, sd) : ''}`] };
   });
   T('compound', 'Compound interest', (lvl = 2) => {
     const P = ri(...byL(lvl, [2, 20], [2, 50], [15, 90])) * 100, r = pick(byL(lvl, [2, 5, 10], [2, 3, 4, 5, 6, 8], [1.5, 2.5, 3.5, 4.5, 7])), y = lvl === 1 ? 2 : ri(2, byL(lvl, 2, 5, 8)), m = 1 + r / 100, v = Math.round(P * Math.pow(m, y) * 100) / 100;
-    return { q: `£${P} is invested at ${r}% compound interest per year. How much is it worth after ${y} years?`, kind: 'num', v, dm: { P, r, y }, tol: .011, pre: '£', show: '£' + v.toFixed(2),
+    const who = pick(['Amy', 'Ben', 'Priya', 'Sam', 'Jay', 'Leah']), yr = `${y} years`;
+    return { q: pick([`£${P} is invested at ${r}% compound interest per year. How much is it worth after ${yr}?`, `${who} puts £${P} in a savings account that pays ${r}% compound interest per year. How much is in the account after ${yr}?`,
+      `${who}'s grandparents invest £${P} for ${who} at ${r}% compound interest per year. Work out the value of the investment after ${yr}.`, `A club saves £${P} in a bank account paying ${r}% compound interest per year. How much will the club have after ${yr}?`,
+      `${who} leaves £${P} in a bond that earns ${r}% compound interest each year. What is the bond worth after ${yr}?`]), kind: 'num', v, dm: { P, r, y }, tol: .011, pre: '£', show: '£' + v.toFixed(2),
       steps: [`Multiplier: 1 + ${r}/100 = ${n(m)}`, `Apply it once per year: £${P} × ${n(m)}${sup(y)}`, `= £${v.toFixed(2)}`] };
   });
   T('rounding', 'Rounding (d.p. and s.f.)', (lvl = 2) => {
@@ -303,7 +334,12 @@ const LEARN = (() => {
   });
   TB('h-revpct', 'Reverse percentages', (lvl = 2) => {
     const p = pick(lvl === 1 ? [10, 20, 25, 50] : [5, 10, 15, 20, 25, 30, 40]), up = Math.random() < .5, orig = ri(4, 60) * 4, m = (100 + (up ? p : -p)) / 100, now = clean(orig * m);
-    return { q: `After a ${p}% ${up ? 'increase' : 'decrease'}, a price is £${money(now)}. What was the original price?`, kind: 'num', v: orig, tol: .005, pre: '£', show: '£' + money(orig),
+    const it = pick(['coat', 'bike', 'phone', 'TV', 'sofa', 'pair of trainers']), N = `£${money(now)}`;
+    const rq = up ? pick([`After a ${p}% increase, a price is ${N}. What was the original price?`, `The price of a ${it} goes up by ${p}%. It now costs ${N}. What did it cost before the increase?`,
+        `A train fare rises by ${p}% to ${N}. What was the fare before it rose?`, `A gym puts its monthly fee up by ${p}%. The new fee is ${N}. What was the old fee?`])
+      : pick([`After a ${p}% decrease, a price is ${N}. What was the original price?`, `In a sale, a ${it} is reduced by ${p}%. The sale price is ${N}. What was the price before the sale?`,
+        `A games console loses ${p}% of its value in a year. It is now worth ${N}. What was it worth a year ago?`, `A shop gives ${p}% off for students. A student pays ${N} for a ${it}. What is the full price?`]);
+    return { q: rq, kind: 'num', v: orig, tol: .005, pre: '£', show: '£' + money(orig), dm: { p, up, now },
       steps: [`The new price is ${up ? 100 + p : 100 - p}% of the original: multiplier ${n(m)}`, 'Undo the multiplier: divide by it', `£${money(now)} ÷ ${n(m)} = £${money(orig)}`] };
   });
   /* Higher only from here: hidden for Foundation students */
