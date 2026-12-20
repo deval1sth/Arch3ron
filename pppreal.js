@@ -55,8 +55,13 @@ const PPPR = (() => {
         return Q(`A ${kg} kg bag of rice is split into portions of ${g} g.\nHow many portions are there?`, [`M1 ${kg} × 1000 = ${kg * 1000} g`, `A1 ${k}`], num(k)); }
       if (f === 1) { const l = pick([1.5, 2, 2.5, 3]), ml = pick([125, 200, 250, 300]); if ((l * 1000) % ml) return null; const k = l * 1000 / ml;
         return Q(`A jug holds ${l} litres of juice.\nEach glass holds ${ml} ml.\nHow many glasses can be filled?`, [`M1 ${l} × 1000 = ${l * 1000} ml`, `A1 ${k}`], num(k)); }
-      if (f === 2) { const km = ri(12, 95) / 10; return Q(`Change ${n(km)} km to metres.`, [`B1 ${n(km * 1000)} m`], num(km * 1000, n(km * 1000) + ' m', { suf: 'm' })); }
-      const cm = ri(105, 895) / 10; return Q(`Change ${n(cm)} cm to millimetres.`, [`B1 ${n(cm * 10)} mm`], num(cm * 10, n(cm * 10) + ' mm', { suf: 'mm' }));
+      if (f === 2) { const km = ri(12, 95) / 10, [a, b] = pick([[`Change ${n(km)} km to metres.`, ''], [`A fun run is ${n(km)} km long.\nHow long is it in metres?`, ''], [`${name()} cycles ${n(km)} km to school.\nWrite this distance in metres.`, '']]);
+        return Q(a + b, [`B1 ${n(km * 1000)} m`], num(km * 1000, n(km * 1000) + ' m', { suf: 'm' })); }
+      /* other everyday conversions beside cm to mm (20 Dec 2026) */
+      const [q, v, u] = pick([(() => { const cm = ri(105, 895) / 10; return [`Change ${n(cm)} cm to millimetres.`, cm * 10, 'mm']; })(), (() => { const g = ri(12, 95) * 50; return [`A bag of flour weighs ${g} g.\nWrite this weight in kilograms.`, g / 1000, 'kg']; })(),
+        (() => { const ml = ri(3, 19) * 125; return [`A bottle holds ${ml} ml of water.\nWrite this in litres.`, ml / 1000, 'litres']; })(), (() => { const m = ri(14, 95) / 10; return [`A shelf is ${n(m)} m long.\nWrite this length in centimetres.`, m * 100, 'cm']; })(),
+        (() => { const h = ri(3, 6) / 2 + .25 * ri(0, 1); return [`A film lasts ${n(h)} hours.\nHow many minutes is this?`, h * 60, 'minutes']; })()]);
+      return Q(q, [`B1 ${n(v)} ${u}`], num(v, n(v) + ' ' + u, { suf: u }));
     },
     time() {
       const h = ri(7, 16), m = pick([5, 10, 15, 20, 35, 40, 45, 50, 55]), d = ri(70, 175), e = h * 60 + m + d, t = (x, y) => String(x).padStart(2, '0') + ':' + String(y).padStart(2, '0');
@@ -76,12 +81,23 @@ const PPPR = (() => {
     },
     charts() {
       const f = ri(0, 2), who = name();
-      if (f === 0) { const k = pick([2, 4, 6, 8, 10, 12, 20]), lab = ['Monday', 'Tuesday', 'Wednesday', 'Thursday'], v = lab.map(() => ri(2, 6) + pick([0, .5])), i = ri(0, 3), s = v[i];
-        return Q(`The pictogram shows the number of people who visited a library on four days.\nOne whole circle represents ${k} people.\nHow many people visited on ${lab[i]}?`, [`B1 ${n(s * k)}`], num(s * k), { t: 'picto', lab, v, k, u: 'people' }); }
-      if (f === 1) { const fr = [ri(2, 9), ri(3, 12), ri(2, 10), ri(1, 6)], t = fr.reduce((a, b, i) => a + b * i, 0);
-        return Q(`${who} records the number of goals scored in some matches.\n\nGoals: 0, 1, 2, 3\nNumber of matches: ${fr.join(', ')}\n\nWork out the total number of goals scored.`, [`M1 0×${fr[0]} + 1×${fr[1]} + 2×${fr[2]} + 3×${fr[3]}`, `A1 ${t}`], num(t)); }
+      /* settings vary (20 Dec 2026, Runo: "we need a variety of scenarios"): the same library, matches and museum came back paper after paper */
+      if (f === 0) { const k = pick([2, 4, 6, 8, 10, 12, 20]), i = ri(0, 3);
+        const [what, u, ask, lab] = pick([['people who visited a library', 'people', 'How many people visited the library on', ['Monday', 'Tuesday', 'Wednesday', 'Thursday']],
+          ['ice creams a café sold', 'ice creams', 'How many ice creams did the café sell on', ['Friday', 'Saturday', 'Sunday', 'Monday']], ['cars washed at a car wash', 'cars', 'How many cars were washed on', ['Thursday', 'Friday', 'Saturday', 'Sunday']],
+          ['cakes a bakery sold', 'cakes', 'How many cakes did the bakery sell on', ['Monday', 'Tuesday', 'Wednesday', 'Thursday']], ['parcels a post office sent', 'parcels', 'How many parcels did the post office send on', ['Monday', 'Tuesday', 'Wednesday', 'Thursday']],
+          ['trees planted by a school eco club', 'trees', 'How many trees were planted on', ['Monday', 'Tuesday', 'Wednesday', 'Thursday']]]), v = lab.map(() => ri(2, 6) + pick([0, .5])), s = v[i];
+        return Q(`The pictogram shows the number of ${what} on four days.\nOne whole circle represents ${k} ${u}.\n${ask} ${lab[i]}?`, [`B1 ${n(s * k)}`], num(s * k), { t: 'picto', lab, v, k, u }); }
+      if (f === 1) { const fr = [ri(2, 9), ri(3, 12), ri(2, 10), ri(1, 6)];
+        const [rec, col, row, tot, x] = pick([['the number of goals scored in some matches', 'Goals', 'Number of matches', 'goals scored', [0, 1, 2, 3]], ['the number of children in some families', 'Children', 'Number of families', 'children', [0, 1, 2, 3]],
+          ['the number of people in each car that drives past a school', 'People in the car', 'Number of cars', 'people in the cars', [1, 2, 3, 4]], ['how many times some students were late this term', 'Times late', 'Number of students', 'times late', [0, 1, 2, 3]],
+          ['the number of letters delivered to each house on a street', 'Letters', 'Number of houses', 'letters delivered', [0, 1, 2, 3]], ['the number of fish caught by each person in a fishing club', 'Fish caught', 'Number of people', 'fish caught', [0, 1, 2, 3]]]);
+        const t = fr.reduce((a, b, i) => a + b * x[i], 0);
+        return Q(`${who} records ${rec}.\n\n${col}: ${x.join(', ')}\n${row}: ${fr.join(', ')}\n\nWork out the total number of ${tot}.`, [`M1 ${x.map((xv, i) => xv + '×' + fr[i]).join(' + ')}`, `A1 ${t}`], num(t)); }
       const lab = ["Mon", "Tue", "Wed", "Thu", "Fri"], v = lab.map(() => 5 * ri(2, 14)), i = ri(0, 4), j = ri(0, 4); if (v[i] <= v[j]) return null;
-      return Q(`The bar chart shows the number of visitors to a museum on five days.\nHow many more visitors were there on ${lab[i]} than on ${lab[j]}?`, [`M1 reads ${v[i]} and ${v[j]}`, `A1 ${v[i] - v[j]}`], num(v[i] - v[j]), { t: 'bar', lab, v, max: 80, step: 5, xl: 'Day', yl: 'Number of visitors' });
+      const [what, more, yl] = pick([['visitors to a museum', 'visitors were there', 'Number of visitors'], ['tickets a cinema sold', 'tickets were sold', 'Number of tickets'], ['people who used a swimming pool', 'people used the pool', 'Number of people'],
+        ['books borrowed from a library', 'books were borrowed', 'Number of books'], ['meals a school canteen served', 'meals were served', 'Number of meals'], ['bikes hired from a bike shop', 'bikes were hired', 'Number of bikes']]);
+      return Q(`The bar chart shows the number of ${what} on five days.\nHow many more ${more} on ${lab[i]} than on ${lab[j]}?`, [`M1 reads ${v[i]} and ${v[j]}`, `A1 ${v[i] - v[j]}`], num(v[i] - v[j]), { t: 'bar', lab, v, max: 80, step: 5, xl: 'Day', yl });
     },
     meanTable() {
       const fr = [ri(1, 6), ri(2, 8), ri(2, 8), ri(1, 5)], x = [1, 2, 3, 4], N = fr.reduce((a, b) => a + b), S = fr.reduce((a, b, i) => a + b * x[i], 0);
@@ -92,7 +108,13 @@ const PPPR = (() => {
     meanMissing() {
       const k = ri(4, 6), m = ri(5, 12), xs = Array.from({ length: k - 1 }, () => ri(2, 18)), miss = k * m - xs.reduce((a, b) => a + b);
       if (miss < 1 || miss > 30) return null;
-      return Q(`${k} numbers have a mean of ${m}.\n${k - 1} of the numbers are ${xs.join(', ')}.\nWork out the other number.`, [`M1 ${k} × ${m} = ${k * m}`, `M1 ${k * m} − (${xs.join(" + ")})`, `A1 ${miss}`], num(miss));
+      const who = name(), [a, b, c, u] = pick([[`${k} numbers have a mean of ${m}.`, `${k - 1} of the numbers are`, 'Work out the other number.', ''],
+        [`${who} sat ${k} spelling tests, each out of 30.\n${who}'s mean score was ${m}.`, `${who}'s scores in ${k - 1} of the tests were`, `Work out ${who}'s score in the other test.`, ''],
+        [`The mean age of ${k} cousins is ${m} years.`, `The ages of ${k - 1} of the cousins are`, 'Work out the age of the other cousin.', ' years'],
+        [`${who} played ${k} games of darts.\nThe mean number of points scored was ${m}.`, `The points in ${k - 1} of the games were`, 'Work out the points scored in the other game.', ''],
+        [`The mean weight of ${k} parcels is ${m} kg.`, `The weights of ${k - 1} of the parcels, in kg, are`, 'Work out the weight of the other parcel.', ' kg'],
+        [`A gardener grew ${k} sunflowers.\nThe mean number of flowers on each plant was ${m}.`, `The numbers of flowers on ${k - 1} of the plants were`, 'Work out the number of flowers on the other plant.', '']]);
+      return Q(`${a}\n${b} ${xs.join(', ')}.\n${c}`, [`M1 ${k} × ${m} = ${k * m}`, `M1 ${k * m} − (${xs.join(" + ")})`, `A1 ${miss}${u}`], num(miss, miss + u, u ? { suf: u.trim() } : {}));
     },
     pie() {
       const T = pick([30, 36, 40, 45, 60, 72, 90, 120]), f = ri(Math.ceil(T / 15), T / 3), ang = 360 / T * f; /* at least 24°: a 3° slice for one person is not a real pie chart (19 Dec 2026) */ if (!Number.isInteger(ang)) return null;
@@ -134,7 +156,11 @@ const PPPR = (() => {
       const k = ri(-2, 3); return Q(`The point (${x}, ${y}) is reflected in the line y = ${k}.\nWrite down the coordinates of its image.`, [`B1 (${x}, ${2 * k - y})`], null, grid([x], [y, 2 * k - y], { ly: k }));
     },
     scale() {
-      if (Math.random() < .55) { const k = pick([2, 4, 5, 10, 20, 25]), c = ri(25, 95) / 10; return Q(`A map has a scale of 1 cm to ${k} km.\nTwo towns are ${n(c)} cm apart on the map.\nWork out the real distance between them.`, [`M1 ${n(c)} × ${k}`, `A1 ${n(c * k)} km`], num(c * k, n(c * k) + ' km', { suf: 'km' })); }
+      const sf = Math.random();
+      if (sf < .2) { const k = pick([20, 25, 50]), c = ri(12, 24); return Q(`A model of a ${pick(['car', 'bus', 'boat', 'lorry'])} is made using a scale of 1 : ${k}.\nThe model is ${c} cm long.\nWork out the length of the real one. Give your answer in metres.`, [`M1 ${c} × ${k} (= ${c * k} cm)`, `A1 ${n(c * k / 100)} m`], num(c * k / 100, n(c * k / 100) + ' m', { suf: 'm' })); }
+      if (sf < .35) { const k = pick([2, 3, 4]), c = ri(15, 45) / 10; return Q(`A plan of a house is drawn using a scale of 1 cm to ${k} m.\nOn the plan, the kitchen is ${n(c)} cm long.\nWork out the real length of the kitchen.`, [`M1 ${n(c)} × ${k}`, `A1 ${n(c * k)} m`], num(c * k, n(c * k) + ' m', { suf: 'm' })); }
+      if (sf < .6) { const k = pick([2, 4, 5, 10, 20, 25]), c = ri(25, 95) / 10, [a, b] = pick([['Two towns are', 'between them'], ['A walking trail is', 'of the trail'], ['A lake is', 'of the lake'], ['Two islands are', 'between them']]), ap = /trail|lake/.test(a);
+        return Q(`A map has a scale of 1 cm to ${k} km.\n${a} ${n(c)} cm ${ap ? 'long' : 'apart'} on the map.\nWork out the real ${ap ? 'length' : 'distance'} ${b}.`, [`M1 ${n(c)} × ${k}`, `A1 ${n(c * k)} km`], num(c * k, n(c * k) + ' km', { suf: 'km' })); }
       const b = ri(10, 340), back = b < 180 ? b + 180 : b - 180, pad = x => String(x).padStart(3, '0');
       return Q(`The bearing of B from A is ${pad(b)}°.\nWork out the bearing of A from B.`, [`M1 ${pad(b)} ${b < 180 ? '+' : '−'} 180`, `A1 ${pad(back)}°`], num(back, pad(back) + '°', { suf: '°' }), { t: 'brg', b, p: ['A', 'B'], al: pad(b) + '°' });
     },
@@ -157,12 +183,23 @@ const PPPR = (() => {
     },
     twoEvents() {
       const r = ri(2, 6), bl = ri(2, 6), t = r + bl, [a, b] = [r * r, t * t], g = gcd(a, b);
-      return Q(`A bag has ${r} red and ${bl} blue counters.\nA counter is taken at random and put back. Then a second counter is taken.\nWork out the probability that both counters are red.`,
+      const txt = pick([`A bag has ${r} red and ${bl} blue counters.\nA counter is taken at random and put back. Then a second counter is taken.\nWork out the probability that both counters are red.`,
+        `A spinner has ${t} equal sections. ${r} are red and ${bl} are blue.\nThe spinner is spun twice.\nWork out the probability that it lands on red both times.`,
+        `A hat holds ${t} raffle tickets. ${r} of them are red and ${bl} are blue.\nA ticket is taken at random, looked at and put back. Then a second ticket is taken.\nWork out the probability that both tickets are red.`,
+        `A box holds ${r} red pens and ${bl} blue pens.\nA pen is taken at random and put back. Then a second pen is taken.\nWork out the probability that both pens are red.`,
+        `A jar holds ${r} red marbles and ${bl} blue marbles.\nA marble is taken at random and put back. Then a second marble is taken.\nWork out the probability that both marbles are red.`]);
+      return Q(txt,
         [`M1 ${r}/${t} × ${r}/${t}`, `A1 ${a}/${b}${g > 1 ? ` or ${a / g}/${b / g}` : ''} (an answer such as "${a} out of ${b}" or "${a} : ${b}" scores A0)`]);
     },
     expected() {
       const p = pick([0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.05]), N = pick([40, 60, 80, 100, 120, 200, 300, 500]);
-      return Q(`The probability that a spinner lands on gold is ${p}.\nThe spinner is spun ${N} times.\nWork out how many times you would expect it to land on gold.`, [`M1 ${p} × ${N}`, `A1 ${n(p * N)} (${n(p * N)}/${N} scores A0)`], num(p * N));
+      const txt = pick([`The probability that a spinner lands on gold is ${p}.\nThe spinner is spun ${N} times.\nWork out how many times you would expect it to land on gold.`,
+        `The probability that a train is late is ${p}.\n${N} trains run on this line in a week.\nWork out an estimate for the number of these trains that will be late.`,
+        `The probability that a seed grows into a plant is ${n(1 - p)}.\nA gardener plants ${N} seeds.\nWork out an estimate for the number of seeds that do not grow.`,
+        `A biased coin is thrown. The probability that it lands on tails is ${p}.\nThe coin is thrown ${N} times.\nWork out an estimate for the number of times it lands on tails.`,
+        `The probability that a basketball player misses a free throw is ${p}.\nThe player takes ${N} free throws.\nWork out an estimate for the number of free throws the player misses.`,
+        `The probability that a battery from a factory is faulty is ${p}.\nA shop buys ${N} of these batteries.\nWork out an estimate for the number of faulty batteries.`]);
+      return Q(txt, [/seed/.test(txt) ? `M1 (1 − ${n(1 - p)}) × ${N}, or ${N} − ${n(1 - p)} × ${N}` : `M1 ${p} × ${N}`, `A1 ${n(p * N)} (${n(p * N)}/${N} scores A0)`], num(p * N));
     },
     venn() {
       const T = ri(25, 40), a = ri(8, 18), b = ri(6, 15), both = ri(2, Math.min(a, b) - 1), nei = T - (a + b - both); if (nei < 1) return null;
@@ -179,7 +216,13 @@ const PPPR = (() => {
     factors() {
       const f = ri(0, 2);
       if (f === 0) { const g = pick([4, 6, 8, 12, 15]), a = g * pick([2, 3, 5]), b = g * pick([3, 4, 7]); if (gcd(a, b) !== g) return null; return Q(`Work out the highest common factor (HCF) of ${a} and ${b}.`, [`B1 ${g}`], num(g)); }
-      if (f === 1) { const a = pick([4, 6, 8, 9, 10]), b = pick([6, 12, 14, 15]), l = a / gcd(a, b) * b; return Q(`Buses leave every ${a} minutes and trams every ${b} minutes.\nThey both leave at 9 am.\nHow many minutes is it until they next leave together?`, [`M1 lists of multiples of ${a} and ${b}`, `A1 ${l}`], num(l)); }
+      if (f === 1) { const a = pick([4, 6, 8, 9, 10]), b = pick([6, 12, 14, 15]), l = a / gcd(a, b) * b; if (a === b) return null;
+        const txt = pick([`Buses leave every ${a} minutes and trams every ${b} minutes.\nThey both leave at 9 am.\nHow many minutes is it until they next leave together?`,
+          `Two lighthouses flash their lights. One flashes every ${a} seconds and the other every ${b} seconds.\nThey flash together at midnight.\nHow many seconds is it until they next flash together?`,
+          `Two runners go round a track. One takes ${a} minutes for a lap and the other takes ${b} minutes.\nThey start together.\nAfter how many minutes are they next together at the start line?`,
+          `Hot dog rolls come in packs of ${a}. Sausages come in packs of ${b}.\nA café wants exactly the same number of rolls and sausages.\nWork out the smallest number of each it can buy.`,
+          `Two bells ring. One rings every ${a} minutes and the other every ${b} minutes.\nThey ring together at noon.\nHow many minutes is it until they next ring together?`]);
+        return Q(txt, [`M1 lists of multiples of ${a} and ${b}`, `A1 ${l}`], num(l)); }
       const N = pick([60, 72, 84, 90, 120, 126, 150, 180]), fs = []; let m = N; for (let p = 2; m > 1; p++) while (m % p === 0) { fs.push(p); m /= p; }
       return Q(`Write ${N} as a product of its prime factors.`, [`M1 a correct factor tree or division ladder`, `A1 ${fs.join(' × ')} (in any order, or with powers; a list such as ${fs.join(', ')} scores A0)`]);
     },
@@ -187,7 +230,8 @@ const PPPR = (() => {
       const d = pick([[3, 8], [2, 5], [7, 20], [1, 4], [3, 4]]), fv = d[0] / d[1], pv = cl(fv * 100 + pick([-2, 1, 2])), dv = cl(fv + pick([-0.03, 0.02, -0.01]));
       const items = [[`${d[0]}/${d[1]}`, fv], [pv + '%', pv / 100], [n(dv), dv]].sort((x, y) => x[1] - y[1]);
       if (new Set(items.map(i => i[1])).size < 3) return null;
-      return Q(`Write these in order, smallest first.\n${d[0]}/${d[1]}     ${pv}%     ${n(dv)}`, [`M1 all three written as decimals (${n(fv)}, ${n(pv / 100)}, ${n(dv)})`, `A1 ${items.map(i => i[0]).join(', ')}`]);
+      const big = Math.random() < .5, shown = [`${d[0]}/${d[1]}`, pv + '%', n(dv)].sort(() => Math.random() - .5); if (big) items.reverse();
+      return Q(`Write these in order, ${big ? 'largest' : 'smallest'} first.\n${shown.join('     ')}`, [`M1 all three written as decimals (${n(fv)}, ${n(pv / 100)}, ${n(dv)})`, `A1 ${items.map(i => i[0]).join(', ')}`]);
     },
     placeval() {
       if (Math.random() < .5) { const ds = [ri(1, 9), ri(0, 9), ri(0, 9), ri(1, 9)], k = ri(1, 3), x = `${ds[0]}.${ds[1]}${ds[2]}${ds[3]}`, dig = x.replace('.', '')[k];
@@ -197,11 +241,20 @@ const PPPR = (() => {
     },
     powers(nc) {
       /* calculator papers: a calculator sum like real 2F/3F (not "Work out 7² + 7", which is mental arithmetic) */
-      if (nc === false) { const x = ri(21, 59) / 10, y = ri(2, 9), z = pick([5, 7, 10, 12, 15, 20, 30, 40]), top = cl(x * x + y), v = top / Math.sqrt(z), r = +v.toFixed(2);
-        if (Math.abs(v * 100 - Math.round(v * 100)) > .49) return null; /* too close to a rounding boundary */
-        return Q(`Use your calculator to work out\n(${n(x)}² + ${y}) ÷ √${z}\nGive your answer correct to 2 decimal places.`, [`B1 ${n(top)} or ${Math.sqrt(z).toFixed(3)}… seen`, `B1 ${r.toFixed(2)}`], num(r, r.toFixed(2), { tol: .0051 })); }
-      if (Math.random() < .5) { const a = ri(2, 5), b = pick([16, 25, 36, 49, 64, 81, 100]); return Q(`Work out ${a}³ − √${b}`, [`B1 ${a ** 3} or ${Math.sqrt(b)} seen`, `B1 ${a ** 3 - Math.sqrt(b)}`], num(a ** 3 - Math.sqrt(b))); }
-      const a = ri(2, 12); return Q(`Work out ${a}² + ${a}`, [`B1 ${a * a + a}`], num(a * a + a));
+      if (nc === false) { const x = ri(21, 59) / 10, y = ri(2, 9), z = pick([5, 7, 10, 12, 15, 20, 30, 40]);
+        /* four calculator sums in turn (20 Dec 2026: the same (x² + y) ÷ √z was on 3 papers in 4) */
+        const [e, v, seen] = pick([[`(${n(x)}² + ${y}) ÷ √${z}`, (x * x + y) / Math.sqrt(z), `${n(cl(x * x + y))} or ${Math.sqrt(z).toFixed(3)}…`],
+          [`√(${n(x)}³ − ${y})`, Math.sqrt(x ** 3 - y), `${n(cl(x ** 3 - y))}`], [`(${n(x)} + ${y})² ÷ ${z}`, (x + y) ** 2 / z, `${n(cl((x + y) ** 2))}`],
+          [`${z} × ${n(x)} ÷ (${y} + √${n(x)})`, z * x / (y + Math.sqrt(x)), `${n(cl(z * x))} or ${(y + Math.sqrt(x)).toFixed(3)}…`]]), r = +v.toFixed(2);
+        if (!(v > 0) || Math.abs(v * 100 - Math.round(v * 100)) > .49) return null; /* too close to a rounding boundary */
+        return Q(`Use your calculator to work out\n${e}\nGive your answer correct to 2 decimal places.`, [`B1 ${seen} seen`, `B1 ${r.toFixed(2)}`], num(r, r.toFixed(2), { tol: .0051 })); }
+      const pf = ri(0, 4);
+      if (pf === 0) { const a = ri(2, 5), b = pick([16, 25, 36, 49, 64, 81, 100]); return Q(`Work out ${a}³ − √${b}`, [`B1 ${a ** 3} or ${Math.sqrt(b)} seen`, `B1 ${a ** 3 - Math.sqrt(b)}`], num(a ** 3 - Math.sqrt(b))); }
+      if (pf === 1) { const a = ri(2, 12); return Q(`Work out ${a}² + ${a}`, [`B1 ${a * a + a}`], num(a * a + a)); }
+      /* more shapes of the same skill (20 Dec 2026) */
+      if (pf === 2) { const b = pick([2, 3, 5, 10]), p = b === 10 ? ri(3, 5) : b === 2 ? ri(4, 7) : ri(2, 4); return Q(`Work out the value of ${b}${supr(p)}`, [`B1 ${b ** p}`], num(b ** p)); }
+      if (pf === 3) { const c = pick([8, 27, 64, 125, 1000]), s = Math.round(Math.cbrt(c)), q = pick([4, 9, 16, 25, 36]); return Q(`Work out ∛${c} × √${q}`, [`B1 ${s} or ${Math.sqrt(q)} seen`, `B1 ${s * Math.sqrt(q)}`], num(s * Math.sqrt(q))); }
+      const a = ri(3, 9), b = ri(2, 4); if (a === b) return null; return Q(`Which is bigger, ${a}² or ${b}³?\nYou must show your working.`, [`B1 ${a}² = ${a * a} and ${b}³ = ${b ** 3}`, `B1 ${a * a > b ** 3 ? a + '²' : a * a < b ** 3 ? b + '³' : 'neither: they are equal'}`]);
     },
     simplify() {
       const v = pick(['y', 'm', 'a', 'w', 'x']), f = ri(0, 4);
@@ -224,12 +277,18 @@ const PPPR = (() => {
     },
     lshape() {
       const L = ri(8, 15), W = ri(5, 10), l = ri(2, L - 3), w = ri(2, W - 2), A = L * W - l * w;
-      return Q(`A rectangle ${L} cm by ${W} cm has a rectangle ${l} cm by ${w} cm cut from one corner.\nWork out the area of the shape that is left.`, [`M1 ${L} × ${W} = ${L * W}, or a correct split into two rectangles`, `M1 ${L * W} − ${l * w}`, `A1 ${A} cm²`], num(A, A + ' cm²', { suf: 'cm²' }), { t: 'lsh', L, W, l, w, u: 'cm' });
+      const [txt, u] = pick([[`A rectangle ${L} cm by ${W} cm has a rectangle ${l} cm by ${w} cm cut from one corner.\nWork out the area of the shape that is left.`, 'cm'],
+        [`A piece of card is a rectangle ${L} cm by ${W} cm.\nA rectangle ${l} cm by ${w} cm is cut from one corner of the card.\nWork out the area of the card that is left.`, 'cm'],
+        [`The diagram shows the plan of an L-shaped room.\nThe room is a ${L} m by ${W} m rectangle with a ${l} m by ${w} m rectangle missing from one corner.\nWork out the area of the floor of the room.`, 'm'],
+        [`A garden is a ${L} m by ${W} m rectangle.\nA shed takes up a ${l} m by ${w} m rectangle in one corner.\nThe rest of the garden is grass.\nWork out the area of the grass.`, 'm'],
+        [`A metal plate is made by cutting a ${l} cm by ${w} cm rectangle from the corner of a ${L} cm by ${W} cm rectangle.\nWork out the area of the metal plate.`, 'cm']]);
+      return Q(txt, [`M1 ${L} × ${W} = ${L * W}, or a correct split into two rectangles`, `M1 ${L * W} − ${l * w}`, `A1 ${A} ${u}²`], num(A, A + ` ${u}²`, { suf: u + '²' }), { t: 'lsh', L, W, l, w, u });
     },
     density(nc) {
       const d = pick([2.5, 2.7, 7.8, 8.5, 0.8, 1.2, 11.3]), V = pick(nc ? [10, 20, 50, 100] : [20, 40, 50, 100, 120, 200]), m = cl(d * V); /* by hand: ÷ 10, 20, 50 or 100 */
-      return Math.random() < .5 ? Q(`A block has mass ${n(m)} g and volume ${V} cm³.\nWork out its density.`, [`M1 ${n(m)} ÷ ${V}`, `A1 ${n(d)} g/cm³`], num(d, n(d) + ' g/cm³', { suf: 'g/cm³' }))
-        : Q(`A metal has density ${n(d)} g/cm³.\nA piece of it has volume ${V} cm³.\nWork out its mass.`, [`M1 ${n(d)} × ${V}`, `A1 ${n(m)} g`], num(m, n(m) + ' g', { suf: 'g' }));
+      const thing = pick(['A block', 'A stone', 'A small statue', 'A paperweight', 'A piece of metal', 'An ornament']), mat = pick(['A metal', 'A type of rock', 'A type of plastic', 'A type of glass', 'An alloy']), obj = pick(['piece', 'block', 'bar']);
+      return Math.random() < .5 ? Q(`${thing} has mass ${n(m)} g and volume ${V} cm³.\nWork out its density.`, [`M1 ${n(m)} ÷ ${V}`, `A1 ${n(d)} g/cm³`], num(d, n(d) + ' g/cm³', { suf: 'g/cm³' }))
+        : Q(`${mat} has density ${n(d)} g/cm³.\nA ${obj} of it has volume ${V} cm³.\nWork out its mass.`, [`M1 ${n(d)} × ${V}`, `A1 ${n(m)} g`], num(m, n(m) + ' g', { suf: 'g' }));
     },
     sector(nc) {
       const r = ri(3, 12), k = pick([2, 4]), nm = k === 2 ? 'semicircle' : 'quarter circle';
@@ -246,8 +305,13 @@ const PPPR = (() => {
       return Q(`Write down the value of ${e}`, [`B1 ${n(v)}`], num(v));
     },
     table() {
-      const m = ri(2, 4) * pick([1, -1]), c = ri(-5, 5), xs = [-1, 0, 1, 2, 3], ys = xs.map(x => m * x + c);
-      return Q(`Complete the table of values for y = ${n(m)}x${c ? (c < 0 ? ' − ' + -c : ' + ' + c) : ''}\n\nx: ${xs.join(', ')}\ny: ?, ?, ?, ?, ?\n\n(Then, in the exam, you would plot the points and join them with one ruled straight line.)`,
+      /* three shapes of table (20 Dec 2026): y = mx + c, y = c − mx, and the quadratic y = x² ± c that Foundation papers also set */
+      const f = ri(0, 2), xs = pick([[-1, 0, 1, 2, 3], [-2, -1, 0, 1, 2], [0, 1, 2, 3, 4]]), c = ri(-5, 5), cs = c ? (c < 0 ? ' − ' + -c : ' + ' + c) : '';
+      if (f === 2) { const q = ri(-4, 4), qx = pick([[-2, -1, 0, 1, 2], [-3, -2, -1, 0, 1, 2, 3]]), ys = qx.map(x => x * x + q);
+        return Q(`Complete the table of values for y = x²${q ? (q < 0 ? ' − ' + -q : ' + ' + q) : ''}\n\nx: ${qx.map(n).join(', ')}\ny: ${qx.map(() => '?').join(', ')}\n\n(Then, in the exam, you would plot the points and join them with a smooth curve.)`,
+          [`B1 at least ${qx.length - 2} values correct`, `B1 all correct: ${ys.map(n).join(', ')} (x = −2 gives ${n(4 + q)}, not ${n(-4 + q)})`]); }
+      const m = ri(2, 4) * (f === 1 ? 1 : pick([1, -1])), k = ri(2, 10), ys = xs.map(x => f === 1 ? k - m * x : m * x + c);
+      return Q(`Complete the table of values for y = ${f === 1 ? `${k} − ${m}x` : n(m) + 'x' + cs}\n\nx: ${xs.map(n).join(', ')}\ny: ?, ?, ?, ?, ?\n\n(Then, in the exam, you would plot the points and join them with one ruled straight line.)`,
         [`B1 at least 3 values correct`, `B1 all correct: ${ys.map(n).join(', ')}`]);
     },
     gradient() {
@@ -256,9 +320,14 @@ const PPPR = (() => {
         : Q(`A straight line has gradient ${n(m)} and passes through (0, ${c}).\nWrite down the equation of the line.`, [`B1 ${mx}`, `B1 y = ${mx}${rest} (no "y =" scores B1 only)`]);
     },
     exchange(nc) {
-      const r = pick([1.15, 1.2, 1.25, 1.3, 1.4]), cur = pick(['euros', 'dollars']), x = pick([40, 60, 80, 120, 150, 250]);
-      return nc || Math.random() < .5 ? Q( /* non-calculator: pounds to euros only (× 1.15 by hand is fine, ÷ 1.15 is not) */`£1 = ${r} ${cur}.\nChange £${x} to ${cur}.`, [`M1 ${x} × ${r}`, `A1 ${n(x * r)} ${cur}`], num(x * r))
-        : Q(`£1 = ${r} ${cur}.\nChange ${n(x * r)} ${cur} to pounds.`, [`M1 ${n(x * r)} ÷ ${r}`, `A1 £${x}`], num(x, '£' + x, { pre: '£' }));
+      const r = pick([1.15, 1.2, 1.25, 1.3, 1.4]), [cur, place] = pick([['euros', 'France'], ['dollars', 'the USA'], ['euros', 'Spain'], ['dollars', 'Canada']]), x = pick([40, 60, 80, 120, 150, 250]), who = name();
+      if (nc || Math.random() < .5) { /* non-calculator: pounds to euros only (× 1.15 by hand is fine, ÷ 1.15 is not) */
+        const txt = pick([`£1 = ${r} ${cur}.\nChange £${x} to ${cur}.`, `${who} is going on holiday to ${place}.\n${who} changes £${x} into ${cur}.\nThe exchange rate is £1 = ${r} ${cur}.\nHow many ${cur} does ${who} get?`,
+          `A school trip to ${place} has a spending limit of £${x} for each student.\nThe exchange rate is £1 = ${r} ${cur}.\nWork out the limit in ${cur}.`]);
+        return Q(txt, [`M1 ${x} × ${r}`, `A1 ${n(x * r)} ${cur}`], num(x * r)); }
+      const txt = pick([`£1 = ${r} ${cur}.\nChange ${n(x * r)} ${cur} to pounds.`, `${who} comes back from ${place} with ${n(x * r)} ${cur}.\nThe exchange rate is £1 = ${r} ${cur}.\nHow much is this in pounds?`,
+        `A pair of headphones costs ${n(x * r)} ${cur} in ${place}.\nThe exchange rate is £1 = ${r} ${cur}.\nWork out the price in pounds.`]);
+      return Q(txt, [`M1 ${n(x * r)} ÷ ${r}`, `A1 £${x}`], num(x, '£' + x, { pre: '£' }));
     },
     similar() {
       const k = pick([2, 3, 1.5, 2.5, 4]), a = ri(3, 9), b = ri(3, 9);
@@ -306,9 +375,13 @@ const PPPR = (() => {
         { t: 'pg', p: [0, 0, r(Math.cos(ang) * 10), 0, r(Math.cos(ang) * 10), r(Math.sin(ang) * 10)], v: ['A', 'B', 'C'], s: C[4], an: [f === 3 ? 'x' : th + '°', '', ''], ra: [1] });
     },
     stdCtx(nc) {
-      if (nc || Math.random() < .5) { /* the paper-thickness division stays on calculator papers (Runo, 19 Dec 2026) */ const m = ri(2, 9), d = m * 60 * 3e5, A = sfAns(d);
-        return Q(`Light travels about 3 × 10⁵ km in one second.\nWork out how far light travels in ${m} minutes.\nGive your answer in standard form.`,
-          [`P1 ${m} × 60 (= ${m * 60} seconds)`, `P1 ${m * 60} × 3 × 10⁵ (= ${n(d)})`, `A1 ${A.show} km`], A); }
+      if (nc || Math.random() < .5) { /* the paper-thickness division stays on calculator papers (Runo, 19 Dec 2026) */ const m = ri(2, 9);
+        /* a rate in standard form for a time in bigger units (20 Dec 2026: light every time read as the same question) */
+        const [rt, r, unit, per, k] = pick([['Light travels about 3 × 10⁵ km in one second.', 3e5, 'minutes', 'seconds', 60], ['A computer can do 4 × 10⁹ calculations in one second.', 4e9, 'minutes', 'seconds', 60],
+          ['A factory makes 2 × 10⁴ bottles each day.', 2e4, 'weeks', 'days', 7], ['A website gets about 5 × 10³ visits every minute.', 5e3, 'hours', 'minutes', 60], ['A machine prints 3 × 10² leaflets every minute.', 3e2, 'hours', 'minutes', 60]]);
+        const d = m * k * r, A = sfAns(d), what = /Light/.test(rt) ? `how far light travels in ${m} ${unit}` : /computer/.test(rt) ? `how many calculations it can do in ${m} ${unit}` : /factory/.test(rt) ? `how many bottles it makes in ${m} ${unit}` : /website/.test(rt) ? `how many visits it gets in ${m} ${unit}` : `how many leaflets it prints in ${m} ${unit}`;
+        return Q(`${rt}\nWork out ${what}.\nGive your answer in standard form.`,
+          [`P1 ${m} × ${k} (= ${m * k} ${per})`, `P1 ${m * k} × ${rt.match(/\d × 10\S+/)[0]} (= ${n(d)})`, `A1 ${A.show}${/Light/.test(rt) ? ' km' : ''}`], A); }
       const [t, ts] = pick([[0.01, '1 × 10⁻²'], [0.008, '8 × 10⁻³']]), H = pick(t === 0.01 ? [3, 4, 5, 6, 8] : [4, 6, 8, 12]), N = Math.round(H / t), A = sfAns(N);
       return Q(`A sheet of paper is ${ts} cm thick.\nA pile of these sheets is ${H} cm high.\nWork out the number of sheets in the pile.\nGive your answer in standard form.`,
         [`M1 ${H} ÷ ${ts} (or ${H} ÷ ${n(t)})`, `A1 ${N}`, `B1 ${A.show} (their answer written in standard form)`], A);
@@ -319,7 +392,7 @@ const PPPR = (() => {
         const P = pick([1500, 2000, 2500, 3000, 4000, 5000]), y = ri(3, 5), rc = pick([2, 2.5, 3, 3.5, 4]), rs = cl(rc + pick([-0.5, 0.25, 0.5])), tc = Math.round(cl(P * Math.pow(1 + rc / 100, y)) * 100) / 100, ic = cl(tc - P), is = cl(P * rs / 100 * y); /* total to the penny first, so total and interest agree (5000 × 1.03³ = 5463.635) */
         if (Math.abs(ic - is) < 3 || Math.abs(ic - is) > .15 * Math.max(ic, is)) continue; /* close enough that it has to be worked out */
         const who = name();
-        return Q(`${who} has £${P} to invest for ${y} years.\nAccount A pays ${rc}% compound interest per year.\nAccount B pays ${rs}% simple interest per year.\n${who} wants the account that pays more interest.\nWhich account should ${who} choose?\nYou must show your working.`,
+        return Q(`${pick([`${who} has £${P} to invest for ${y} years.`, `${who}'s grandparents give ${who} £${P} to save for ${y} years.`, `${who} sells a car for £${P} and wants to save the money for ${y} years.`])}\nAccount A pays ${rc}% compound interest per year.\nAccount B pays ${rs}% simple interest per year.\n${who} wants the account that pays more interest.\nWhich account should ${who} choose?\nYou must show your working.`,
           [`P1 ${P} × ${n(1 + rc / 100)}${supr(y)} (= ${gbp(tc)}), or ${gbp(ic)} interest`, `P1 ${P} × ${n(rs / 100)} × ${y} (= ${gbp(is)} interest), or ${gbp(P + is)} in total`,
             `A1 ${gbp(ic)} and ${gbp(is)} interest (or totals ${gbp(tc)} and ${gbp(P + is)})`, `C1 Account ${ic > is ? 'A' : 'B'}, supported by correct figures`]);
       }
@@ -339,6 +412,15 @@ const PPPR = (() => {
     },
     semiPerim(nc) {
       const d = 2 * ri(3, 10), arc = Math.PI * d / 2, per = arc + d, fig = { t: 'circ', k: 2, lab: d + ' cm', d: 1 };
+      if (Math.random() < .5) { /* the same perimeter as a real job: trim round the whole edge (20 Dec 2026, more settings) */
+        const [shape, trim] = pick([['A rug is in the shape of a semicircle', 'A fringe is sewn all the way round the edge of the rug.\nWork out the length of fringe needed.'],
+          ['A flower bed is in the shape of a semicircle', 'Edging is put all the way round the flower bed.\nWork out the length of edging needed.'],
+          ['A window is in the shape of a semicircle', 'A strip of draught seal goes all the way round the edge of the window.\nWork out the length of seal needed.'],
+          ['A table top is in the shape of a semicircle', 'A metal strip goes all the way round the edge of the table top.\nWork out the length of the strip.']]);
+        const D = 10 * d, ar = Math.PI * D / 2, pr = ar + D, fg = { t: 'circ', k: 2, lab: D + ' cm', d: 1 }; /* real-size objects: 60 to 200 cm across */
+        return nc ? Q(`${shape}.\nThe diameter is ${D} cm.\n${trim}\nGive your answer in terms of π.`, [`M1 π × ${D} ÷ 2 (= ${D / 2}π), the curved part`, `M1 their ${D / 2}π + ${D}`, `A1 ${D / 2}π + ${D} cm (${D / 2}π on its own leaves out the straight edge)`], null, fg)
+          : Q(`${shape}.\nThe diameter is ${D} cm.\n${trim}\nGive your answer correct to 1 decimal place.`, [`M1 π × ${D} ÷ 2 (= ${ar.toFixed(2)}), the curved part`, `M1 their ${ar.toFixed(2)} + ${D}`, `A1 ${pr.toFixed(1)} cm (${ar.toFixed(1)} on its own leaves out the straight edge)`],
+            num(+pr.toFixed(1), pr.toFixed(1) + ' cm', { suf: 'cm', tol: .051 }), fg); }
       return nc ? Q(`The diagram shows a semicircle.\nThe diameter of the semicircle is ${d} cm.\nWork out the perimeter of the semicircle.\nGive your answer in terms of π.`,
         [`M1 π × ${d} ÷ 2 (= ${d / 2}π), the curved part`, `M1 their ${d / 2}π + ${d}`, `A1 ${d / 2}π + ${d} cm (${d / 2}π on its own leaves out the diameter)`], null, fig)
         : Q(`The diagram shows a semicircle.\nThe diameter of the semicircle is ${d} cm.\nWork out the perimeter of the semicircle.\nGive your answer correct to 1 decimal place.`,
@@ -354,7 +436,12 @@ const PPPR = (() => {
     },
     carpet() {
       const L = ri(6, 10), W = ri(4, 7), l = ri(2, L - 3), w = ri(1, W - 2), A = L * W - l * w, p = pick([8, 12, 15, 18.50, 22]), t = cl(A * p), fl = pick(['carpet', 'floor tiles', 'laminate flooring', 'wooden flooring']);
-      return Q(`A floor is a ${L} m by ${W} m rectangle with a ${l} m by ${w} m rectangle missing from one corner.\n${fl[0].toUpperCase() + fl.slice(1)} costs ${gbp(p)} per square metre.\nWork out the cost of ${fl} for the whole floor.`,
+      const txt = pick([`A floor is a ${L} m by ${W} m rectangle with a ${l} m by ${w} m rectangle missing from one corner.\n${fl[0].toUpperCase() + fl.slice(1)} costs ${gbp(p)} per square metre.\nWork out the cost of ${fl} for the whole floor.`,
+        `A garden is a ${L} m by ${W} m rectangle.\nA ${l} m by ${w} m patio fills one corner. The rest of the garden is to be covered with turf.\nTurf costs ${gbp(p)} per square metre.\nWork out the cost of the turf.`,
+        `A play area is a ${L} m by ${W} m rectangle with a ${l} m by ${w} m rectangle missing from one corner.\nSafety matting costs ${gbp(p)} per square metre.\nWork out the cost of covering the whole play area with matting.`,
+        `A school wants artificial grass on a ${L} m by ${W} m yard.\nA ${l} m by ${w} m bike shed stands in one corner and will not be covered.\nArtificial grass costs ${gbp(p)} per square metre.\nWork out the cost of the artificial grass.`,
+        `The floor of a gym is a ${L} m by ${W} m rectangle with a ${l} m by ${w} m rectangle missing from one corner.\nRubber flooring costs ${gbp(p)} per square metre.\nWork out the cost of rubber flooring for the whole floor.`]);
+      return Q(txt,
         [`M1 ${L} × ${W} (= ${L * W}), or a correct first rectangle in a split`, `M1 ${L * W} − ${l * w} (= ${A} m²)`, `M1 their ${A} × ${p}`, `A1 ${gbp(t)}`], num(t, gbp(t), { pre: '£' }), { t: 'lsh', L, W, l, w, u: 'm' });
     },
     fill() {
@@ -371,7 +458,13 @@ const PPPR = (() => {
     },
     ratioMoney() {
       const r = [ri(1, 4), ri(2, 5), ri(3, 6)], k = pick([5, 8, 10, 12, 15, 20, 25]), T = r.reduce((a, b) => a + b) * k, who = [name(), name(), name()]; if (r[2] <= r[0] || new Set(who).size < 3) return null;
-      return Q(`${who[0]}, ${who[1]} and ${who[2]} share £${T} in the ratio ${r.join(' : ')}.\nHow much more does ${who[2]} get than ${who[0]}?`,
+      const [w0, w1, w2] = who, txt = pick([`${w0}, ${w1} and ${w2} share £${T} in the ratio ${r.join(' : ')}.\nHow much more does ${w2} get than ${w0}?`,
+        `${w0}, ${w1} and ${w2} win £${T} in a quiz.\nThey share the prize money in the ratio ${r.join(' : ')}.\nHow much more does ${w2} get than ${w0}?`,
+        `${w0}, ${w1} and ${w2} run a stall at a school fair.\nThey make £${T} profit and share it in the ratio ${r.join(' : ')}.\nHow much more does ${w2} get than ${w0}?`,
+        `A present costs £${T}.\n${w0}, ${w1} and ${w2} share the cost in the ratio ${r.join(' : ')}.\nHow much more does ${w2} pay than ${w0}?`,
+        `A grandmother gives £${T} to her grandchildren ${w0}, ${w1} and ${w2}.\nThe money is shared in the ratio of their ages, ${r.join(' : ')}.\nHow much more does ${w2} get than ${w0}?`,
+        `${w0}, ${w1} and ${w2} wash cars for a weekend and earn £${T}.\nThey share the money in the ratio of the hours they worked, ${r.join(' : ')}.\nHow much more does ${w2} get than ${w0}?`]);
+      return Q(txt,
         [`M1 ${r.join(' + ')} = ${r.reduce((a, b) => a + b)} parts`, `M1 £${T} ÷ ${r.reduce((a, b) => a + b)} = £${k} per part`, `A1 £${(r[2] - r[0]) * k}`], num((r[2] - r[0]) * k, '£' + (r[2] - r[0]) * k, { pre: '£' }));
     },
     midpoint() {
@@ -427,8 +520,8 @@ const PPPR = (() => {
         [`P1 new total = ${T} + ${k} = ${T + k}`, `P1 ${c[0]} now = ${T + k} ÷ ${m} = ${nb}`, `P1 ${c[0]} put in = ${nb} − ${b} = ${ab}`, `A1 ${ar}`], num(ar));
     },
     cubeSA() { /* Q18: a cube from its volume to its surface area, or back (3 marks) */
-      const s = ri(2, 10), V = s * s * s, A = 6 * s * s;
-      return Math.random() < .6 ? Q(`A cube has a volume of ${V} cm³.\nWork out the surface area of the cube.`, [`P1 ∛${V} = ${s} (cm)`, `P1 ${s} × ${s} × 6, or ${s * s} × 6`, `A1 ${A} cm²`], num(A, A + ' cm²', { suf: 'cm²' }))
+      const s = ri(2, 10), V = s * s * s, A = 6 * s * s, c = pick(['A cube', 'A wooden block is a cube. It', 'A box is in the shape of a cube. It', 'A large dice is a cube. It', 'A cube of cheese']);
+      return Math.random() < .6 ? Q(`${c} has a volume of ${V} cm³.\nWork out the surface area of the cube.`, [`P1 ∛${V} = ${s} (cm)`, `P1 ${s} × ${s} × 6, or ${s * s} × 6`, `A1 ${A} cm²`], num(A, A + ' cm²', { suf: 'cm²' }))
         : Q(`The total surface area of a cube is ${A} cm².\nWork out the volume of the cube.`, [`P1 ${A} ÷ 6 = ${s * s}`, `P1 √${s * s} = ${s} (cm)`, `A1 ${V} cm³`], num(V, V + ' cm³', { suf: 'cm³' }));
     },
     densityCount(nc) { /* Q27: density to mass, kg to g, the greatest whole number that fits (3 marks) */
@@ -439,6 +532,11 @@ const PPPR = (() => {
         [`P1 ${n(d)} × ${V} = ${n(g1)} g for one`, `P1 ${M} kg = ${M * 1000} g, then ${M * 1000} ÷ ${n(g1)}${exact ? '' : ` (= ${(M * 1000 / g1).toFixed(2)}…)`}`, `A1 ${c}${exact ? '' : ' (rounded down: part of one does not count)'}`], num(c));
     },
     fibAlg(nc) { /* Q29: a Fibonacci sequence written with a, find a from a later term (3 marks) */
+      if (Math.random() < .45) { /* the other real form: one starting number given, the second is a letter */
+        const p = ri(2, 9), a = nc ? ri(2, 12) : ri(3, 25), T = [[1, 0], [0, 1], [1, 1], [1, 2], [2, 3], [3, 5]], w = pick([3, 4, 5]), [cp, ca] = T[w], v = cp * p + ca * a;
+        const ex = (cp2, ca2) => [cp2 ? n(cp2 * p) : '', ca2 ? (ca2 === 1 ? 'a' : ca2 + 'a') : ''].filter(Boolean).join(' + ');
+        return Q(`The rule for a Fibonacci sequence is: add the two previous terms to get the next term.\nThe first two terms are ${p} and a.\nThe ${w + 1}th term is ${v}.\nWork out the value of a.`,
+          [`P1 terms ${T.slice(2, w + 1).map(t => ex(t[0], t[1])).join(', ')}`, `P1 ${ex(cp, ca)} = ${v}`, `A1 a = ${a}`], num(a, 'a = ' + a)); }
       const k = ri(2, 4), a = nc ? ri(2, 12) : ri(3, 30), t = [1, k, k + 1, 2 * k + 1, 3 * k + 2, 5 * k + 3], w = pick([4, 5]), v = t[w] * a, tm = x => (x === 1 ? '' : x) + 'a';
       return Q(`The first three terms of a Fibonacci sequence are\n${tm(1)}     ${tm(k)}     ${tm(k + 1)}\nThe ${w + 1}th term of this sequence is ${v}.\nWork out the value of a.`,
         [`P1 4th term ${tm(t[3])}${w === 5 ? `, 5th term ${tm(t[4])}` : ''}`, `P1 ${w + 1}th term ${tm(t[w])} = ${v}`, `A1 a = ${a}`], num(a, 'a = ' + a));
