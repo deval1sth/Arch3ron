@@ -67,6 +67,24 @@ function gtPaperQs(g) {
   while (out.length < GT_PN && spare.length) out.push(spare.shift());
   return out;
 }
+/* sciences (20 Dec 2026, Runo: "do the same for the sciences"): questions from the science paper builder, picked by size the way real
+   Edexcel 1SC0 Foundation papers change along the paper (47 real papers, science-patterns-work/question_part_index_v2.tsv): the first
+   third is 34% one-mark parts and 17% parts worth 3+, mostly state, identify and give; the last third (grades 4-5) is 18% one-mark and
+   49% worth 3+, mostly explain and describe. shortcut: Higher grades 6-9 use the same rule with Higher content, not real Higher papers. */
+const GT_SCI = new Set(['physics', 'chemistry', 'biology']), GT_BIG = { 3: 0, 4: 2, 5: 4, 6: 4, 7: 5, 8: 6, 9: 6 };
+function gtSciQs(sid, g) {
+  if (typeof PPPR === 'undefined' || !PPPR.fillPhys) return [];
+  const pool = [];
+  for (const k of [0, 1, 0, 1]) { PPP_SEEN = new Set(); /* two of each paper: Chemistry has few long parts per paper */ try { pool.push(...PPPR.fillPhys(k, 60, [], new Set(), sid, g >= 6)); } catch (e) { console.error(e); } }
+  PPP_SEEN = new Set();
+  const seen = new Set(), ok = it => it && it.q && !seen.has(it.q[1]) && !(it.q[2] && it.q[2].lv), out = [], bigN = GT_BIG[clamp(g, 3, 9)];
+  const take = (test, n) => { for (const it of shuffleA(pool)) { if (out.length >= GT_PN || n <= 0) break; if (ok(it) && test(it)) { seen.add(it.q[1]); out.push(it.q); n--; } } };
+  if (g <= 3) take(it => it.m <= 2, GT_PN);
+  else { take(it => it.m >= 3, bigN); take(it => it.m === 2, GT_PN); take(it => it.m >= 3, GT_PN); }
+  take(it => it.m >= 1, GT_PN); /* a thin subject still makes a full test */
+  for (const q of out) q[3] = Object.assign({}, q[3], { key: 'gt:' + sid });
+  return out;
+}
 let GT_SEL = { sid: null, g: null };
 const gtSubs = () => mySubjects().filter(s => testable(s.id).length >= 3);
 function vGradeTest() {
@@ -74,7 +92,7 @@ function vGradeTest() {
   const sid = subs.some(s => s.id === GT_SEL.sid) ? GT_SEL.sid : subs.some(s => s.id === SUBJ_SEL) ? SUBJ_SEL : subs[0].id;
   const sn = trackSubj(sid), aim = aimOf(sn), maxG = tierFor(sn) === 'F' ? 5 : 9, g = clamp(GT_SEL.g || aim, 3, maxG), hist = tcArr('gt').filter(x => x.t === sid).slice(-6).reverse();
   return h('div', { class: 'stack narrow' },
-    subHero('Mocks', 'Grade tests', 'mocks', sid === 'maths' ? `${GT_PN} exam-style questions of the kinds that sit at that grade on a real paper, most worth several marks. Mark each one with its mark scheme.` : 'Fifteen questions pitched at one grade, marked as you go. A quick way to see whether a grade is secure, and what is holding it back.', 'Mocks'),
+    subHero('Mocks', 'Grade tests', 'mocks', sid === 'maths' || GT_SCI.has(sid) ? `${GT_PN} exam-style questions like the ones at that grade on a real paper, most worth several marks. Mark each one with its mark scheme.` : 'Fifteen questions pitched at one grade, marked as you go. A quick way to see whether a grade is secure, and what is holding it back.', 'Mocks'),
     card('Subject', null, h('div', { class: 'chips' }, subs.map(s => chip([icon(s.icon), s.name], s.id === sid, 'gtSub', { 'data-track': s.id })))),
     card('Grade', h('span', { class: 'muted' }, `your aim: ${aim}`), h('div', { class: 'chips' }, Array.from({ length: maxG - 2 }, (_, k) => k + 3).map(v => chip(`Grade ${v}`, v === g, 'gtGrade', { 'data-g': v }))),
       h('p', { class: 'muted xs' }, maxG === 5 ? 'Foundation tier goes up to grade 5.' : 'Higher grades bring in Higher-tier topics and harder numbers.')),
@@ -303,7 +321,7 @@ Object.assign(ACT, {
   gtGrade(el) { GT_SEL.g = +el.dataset.g; render(); },
   gtGo(el) {
     const sid = el.dataset.track, g = +el.dataset.g;
-    if (sid === 'maths') { const pq = gtPaperQs(g); if (pq.length >= 4) { GT_SEL = { sid, g }; XQ = { sid, label: `Grade ${g} test`, list: pq.map(q => ({ gq: q })), i: 0, res: [], grade: g }; xqOpen(0); return go('xq', '#xqans'); } }
+    if (sid === 'maths' || GT_SCI.has(sid)) { const pq = sid === 'maths' ? gtPaperQs(g) : gtSciQs(sid, g); if (pq.length >= 4) { GT_SEL = { sid, g }; XQ = { sid, label: `Grade ${g} test`, list: pq.map(q => ({ gq: q })), i: 0, res: [], grade: g }; xqOpen(0); return go('xq', '#xqans'); } }
     const qs = gradeQs(sid, g);
     if (qs.length < 5) return toast('Not enough questions in this subject yet');
     GT_SEL = { sid, g }; startTest('grade', sid, qs, { grade: g });
