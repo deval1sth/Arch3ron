@@ -86,3 +86,14 @@ Object.assign(ACT, {
     VIEWS[v] = function () { const r = f.apply(this, arguments), b = mdBanner(); if (b && r && r.firstChild) r.insertBefore(b, r.children[1] || null); return r; };
   }
 })();
+/* abandoning the rehearsal's paper is not finishing it: the step stays, so Start offers the same paper again */
+(() => {
+  const q = ACT.exQuit; if (!q) return;
+  ACT.exQuit = function () {
+    const R = S.tc.reh, mine = R && R.pid && S.exam && R.pid === S.exam.pid;
+    if (mine) R.pid = null; /* before exQuit redraws, or mdState would count the paper as done */
+    const r = q.apply(this, arguments);
+    if (mine && S.exam) { R.pid = S.exam.pid; save(); } /* not abandoned after all (first tap of sure) */
+    return r;
+  };
+})();

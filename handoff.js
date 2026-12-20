@@ -5,7 +5,9 @@
    S.tc.hand = { id, q: the question, at, res: { ok, a, w, W, H, at } once answered, seen: true once the PC has shown it } */
 const HANDOFF = (() => {
   const on = () => typeof SYNC !== 'undefined' && SYNC.on();
-  const cur = () => { const x = S.tc && S.tc.hand; return x && typeof x === 'object' && x.q && typeof x.q === 'object' && Date.now() - (+x.at || 0) < 2 * 86400000 ? x : null; };
+  const cur = () => { const x = S.tc && S.tc.hand; if (!(x && typeof x === 'object' && x.q && typeof x.q === 'object' && Date.now() - (+x.at || 0) < 2 * 86400000)) return null;
+    /* sync merges field by field: an answer to an older question must never sit under a newer one */
+    if (x.res && x.res.id !== x.id) delete x.res; return x; };
   function send() {
     const q = DR && DR.q; if (!q || !on()) return;
     S.tc.hand = { id: Date.now(), q: JSON.parse(JSON.stringify(q)), at: Date.now() };
@@ -21,7 +23,7 @@ const HANDOFF = (() => {
   function answered() {
     const x = cur(); if (!x || !DR || DR.hand !== x.id || x.res || !DR.q || DR.q.id !== x.q.id || DR.q.q !== x.q.q || !['right', 'wrong', 'shown'].includes(DR.state)) return;
     const pad = WPAD.peek('d' + WPAD.keyOf(DR.q)), wh = pad ? pad._wh() : [0, 0];
-    x.res = { ok: DR.state === 'right', a: DR.q.kind === 'mcq' ? (DR.picked != null ? DR.q.options[DR.picked] : '') : String(DRAFT.dr || '').trim().slice(0, 60), at: Date.now(),
+    x.res = { id: x.id, ok: DR.state === 'right', a: DR.q.kind === 'mcq' ? (DR.picked != null ? DR.q.options[DR.picked] : '') : String(DRAFT.dr || '').trim().slice(0, 60), at: Date.now(),
       w: pad ? pad._st.strokes.map(s => s.p.flatMap(p => [Math.round(p[0]), Math.round(p[1])])) : [], W: Math.round(wh[0]), H: Math.round(wh[1]) };
     save(); SYNC.run(true);
   }
