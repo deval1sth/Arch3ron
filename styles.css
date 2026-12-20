@@ -1729,3 +1729,9 @@ html.rm .dr-ans{animation:none}
 #eqs li.eq-known{opacity:.55}
 .banner.hand .pw-box{max-width:360px}
 .ex3{margin:.4rem 0}.ex3-plain{line-height:1.55}
+/* Spot the method (method.js) */
+.spot-opts{display:grid;gap:.5rem;margin:.6rem 0}
+.spot-opts .btn{justify-content:flex-start;text-align:left;white-space:normal;line-height:1.35;padding:.7rem .9rem;border:1px solid var(--line,rgba(127,127,127,.3));background:transparent;color:var(--t)}
+.spot-opts .btn.ok{border-color:var(--g);background:color-mix(in srgb,var(--g) 14%,transparent)}
+.spot-opts .btn.no{border-color:var(--danger,#d4493f);background:color-mix(in srgb,var(--danger,#d4493f) 12%,transparent)}
+.spot-opts .btn:disabled{opacity:1;cursor:default}
