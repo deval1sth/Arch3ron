@@ -41,11 +41,65 @@ let EXV = 'steps';
   drillPanel = function () {
     const r = dp.apply(this, arguments), q = DR && DR.q;
     if (!q || !EXPLAIN[q.id] || !['wrong', 'shown'].includes(DR.state) || !r || !r.querySelector) return r;
-    const steps = r.querySelector('.fb.no ol.steps'); if (!steps) return r;
+    const steps = r.querySelector('.fb.no ol.steps');
+    if (!steps) { /* a question that shows only the answer (some multiple choice): the plain words go under it */
+      const fb = r.querySelector('.fb.no'), row = fb && fb.querySelector('.row');
+      if (row) row.before(h('p', { class: 'ex3-plain' }, EXPLAIN[q.id]));
+      return r;
+    }
     const pick = v => { EXV = v; render(); };
     const chipB = (v, label) => { const b = h('button', { type: 'button', class: 'chip' + (EXV === v ? ' on' : ''), 'aria-pressed': String(EXV === v) }, label); b.addEventListener('click', () => pick(v)); return b; };
     steps.before(h('div', { class: 'chips ex3' }, chipB('steps', 'Steps'), chipB('plain', 'In plain words')));
     if (EXV === 'plain') steps.replaceWith(h('p', { class: 'ex3-plain' }, EXPLAIN[q.id]));
     return r;
   };
+})();
+/* Science (11.18.34): the calculation and method topics, the ones that show steps. Physics equations start with the
+   equation itself, taken from LEARN.PEQ so it always matches the one the question uses. */
+(() => {
+  const PH = {
+    weight: 'Weight is the pull of gravity on a mass: every kilogram is pulled with g newtons. Mass stays the same everywhere; weight changes when g changes (it is smaller on the Moon).',
+    work: 'Work done is energy transferred by a force. Push with F newtons through s metres in the direction of the force, and you transfer F × s joules.',
+    spring: 'Each metre of stretch needs k newtons, so a stiffer spring has a bigger k. Use the extension (how much longer the spring got), not its whole length, and change cm into m first.',
+    speed: 'Speed is the distance covered each second. Distance in metres and time in seconds give metres per second.',
+    accel: 'Acceleration is how much the velocity changes each second. The change is the final velocity minus the starting velocity, so slowing down gives a negative acceleration.',
+    newton2: 'A bigger resultant force gives a bigger acceleration; a bigger mass gives a smaller one. The resultant force is the overall force left once forces pulling in opposite directions are taken away from each other.',
+    momentum: 'Momentum is mass on the move: mass × velocity. A heavy, slow lorry and a light, fast bullet can both have a lot. Like velocity, it has a direction.',
+    ke: 'Kinetic energy is the energy something has because it is moving. Only the speed is squared: square the speed first, multiply by the mass, then halve. Double the speed and the kinetic energy goes up four times.',
+    gpe: 'Lifting something stores energy: mass × g × the height it went up. Use the change in height, in metres.',
+    'power-e': 'Power is how fast energy is transferred: joules every second, which is watts. The time must be in seconds (minutes × 60).',
+    charge: 'Current is how much charge flows past each second, so charge = current × time. The time must be in seconds.',
+    ohm: 'Resistance is how hard it is to push a current through. For the same current, more resistance needs a bigger potential difference.',
+    'power-vi': 'Each coulomb of charge carries V joules, and I coulombs pass every second, so I × V joules are transferred each second.',
+    'power-ir': 'This is the power that heats a resistor. Square the current first, then multiply by the resistance. Double the current and the power goes up four times.',
+    'energy-pt': 'A 2000 W kettle transfers 2000 joules every second, so energy = power × time. The time must be in seconds.',
+    'energy-qv': 'Potential difference is the energy each coulomb of charge carries, so energy = charge × potential difference.',
+    density: 'Density is how much mass is packed into each unit of volume. Keep the units matched: kg with m³ gives kg/m³; g with cm³ gives g/cm³.',
+    wave: 'Every second, f waves go past and each one is a wavelength long, so the wave travels f × λ metres each second. Wavelength in metres, frequency in hertz.'
+  };
+  for (const [id, words] of Object.entries(PH)) {
+    const e = LEARN.PEQ[id]; if (!e || !LEARN.TOPIC['p-' + id]) continue;
+    const d = /^(\S+) = (\S+) ÷ (\S+)$/.exec(e.eq);
+    const how = id === 'ke' ? 'To find the speed: v² = 2 × Eₖ ÷ m, then take the square root.'
+      : id === 'power-ir' ? 'To find the current: I² = P ÷ R, then take the square root.'
+      : d ? `To find one of the others: ${d[2]} = ${d[1]} × ${d[3]}, and ${d[3]} = ${d[2]} ÷ ${d[1]}.`
+      : 'To find one of the quantities on the right, divide the left-hand side by the others.';
+    EXPLAIN['p-' + id] = `${e.eq}. ${words} ${how}`;
+  }
+  Object.assign(EXPLAIN, {
+    'bc-mag': 'Magnification is how many times bigger the picture is than the real thing: image size ÷ actual size. Put both sizes in the same unit first (1 mm = 1000 µm). Magnification has no unit.',
+    'bc-osmosis': 'Percentage change = (final mass − starting mass) ÷ starting mass × 100. A negative answer means the potato lost water by osmosis; a positive one means it took water in.',
+    'bc-mean': 'Add up all the results and divide by how many results there are. If the question says a result is anomalous, leave it out before you work out the mean.',
+    'cc-mr': 'Add up the relative atomic masses of every atom in the formula. A small number after a symbol counts that atom; a small number after a bracket multiplies everything inside it, so Ca(OH)₂ has 1 Ca, 2 O and 2 H.',
+    'cc-pct': 'Percentage by mass = (Ar of the element × how many of its atoms there are) ÷ Mr of the compound × 100. Remember to count the atoms: NH₃ has 3 H.',
+    'cc-conc': 'Concentration in g/dm³ = mass in grams ÷ volume in dm³. Change cm³ into dm³ first by dividing by 1000 (200 cm³ = 0.2 dm³).',
+    'cc-rf': 'Rf = how far the spot moved ÷ how far the solvent moved, both measured from the start line. A spot never moves further than the solvent, so an Rf value is always less than 1.',
+    'cc-rate': 'Mean rate = how much product was made (or reactant used up) ÷ the time it took. 20 cm³ of gas in 40 s is 0.5 cm³/s.',
+    'ph-units': 'Work out how many of the small unit fit in one big one (100 cm in 1 m, 1000 g in 1 kg, 60 s in 1 minute). Changing to a smaller unit, multiply: the number gets bigger. Changing to a bigger unit, divide.',
+    'ph-change': 'Put each change into the equation as a multiplier. In E = P × t, if P halves (× ½) and t doubles (× 2), E changes by ½ × 2 = 1, so it stays the same. If a quantity is squared in the equation, square its change too.',
+    'ce-formula': 'The charges must add up to zero. Zn²⁺ and SO₄²⁻ cancel one to one, so ZnSO₄. For Al³⁺ and O²⁻, two Al³⁺ make 6+ and three O²⁻ make 6−, so Al₂O₃. If you need more than one of a group ion, put it in brackets, like Ca(OH)₂.',
+    'ce-name': 'Name the metal first, then the other part. Only two elements: the second ends in -ide (chloride, oxide). A group with oxygen in it usually ends in -ate (sulfate, nitrate, carbonate). OH is hydroxide.',
+    'ce-word': 'Look for the pattern. Acid + metal → salt + hydrogen. Acid + alkali → salt + water. Acid + carbonate → salt + water + carbon dioxide. A more reactive element pushes a less reactive one out of its compound: chlorine + potassium iodide → potassium chloride + iodine.',
+    'ce-balance': 'You may only change the big numbers in front of a formula, never the small ones inside it. Count each element on both sides and fix one at a time, leaving hydrogen and oxygen until last. In ZnO + HCl → ZnCl₂ + H₂O there are 2 Cl on the right, so you need 2 HCl.'
+  });
 })();
