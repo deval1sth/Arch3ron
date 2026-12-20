@@ -639,16 +639,6 @@ const PPPR = (() => {
       return Q(`A square has sides of length x cm. A circle has radius ${r} cm.\nThe area of the square is equal to the area of the circle.\nShow that x = ${r}√π`,
         ['M1 area of the square = x²', `M1 area of the circle = π × ${r}² (= ${r * r}π)`, `A1 x² = ${r * r}π, so x = √(${r * r}π) = √${r * r} × √π = ${r}√π, from full working`]);
     },
-    /* expand and simplify to reach a given expression (2 or 3 marks) */
-    showAlg() {
-      const L = (a, b) => `${a === 1 ? '' : a === -1 ? '−' : n(a)}x${b ? (b < 0 ? ' − ' : ' + ') + Math.abs(b) : ''}`, f = ri(0, 2);
-      if (f === 0) { const a = ri(2, 7), b = ri(1, 9), c = ri(2, 6), d = ri(1, 9); if (a === c) return null; const A = a - c, B = a * b + c * d;
-        return Q(`Show that ${a}(x + ${b}) − ${c}(x − ${d}) = ${L(A, B)}`, [`M1 expands both brackets correctly: ${a}x + ${a * b} and −${c}x + ${c * d}`, `A1 collects the terms to get ${L(A, B)}, with all the working shown`]); }
-      if (f === 1) { const p = ri(1, 9), q = ri(1, 9), r = ri(1, 9), A = p + q - r; if (!A || p === q) return null;
-        return Q(`Show that (x + ${p})(x + ${q}) − x(x + ${r}) = ${L(A, p * q)}`, [`M1 (x + ${p})(x + ${q}) = x² + ${p}x + ${q}x + ${p * q} (all four terms)`, `M1 x(x + ${r}) = x² + ${r}x`, `A1 subtracts, the x² terms cancel, leaving ${L(A, p * q)}`]); }
-      const p = ri(1, 6), q = ri(1, 6);
-      return Q(`Show that (x + ${p})² − (x − ${q})² = ${L(2 * (p + q), p * p - q * q)}`, [`M1 (x + ${p})² = x² + ${2 * p}x + ${p * p}`, `M1 (x − ${q})² = x² − ${2 * q}x + ${q * q}`, `A1 subtracts to get ${L(2 * (p + q), p * p - q * q)}, with the signs shown`]);
-    }
   };
 
   /* Families: heading, marks per Paper 1 (non-calculator), marks per Paper 2/3 (calculator), place on the paper (0 = start, 2 = end), sources.
@@ -658,7 +648,7 @@ const PPPR = (() => {
     ['Money', 4.0, 4.3, 0.73, ['money', 'group']], ['Number', 6.3, 2.9, 0.99, ['arith', 'L:bidmas']], ['Percentages', 4.4, 4.1, 1.07, ['L:pct-of', 'L:pct-incdec', 'L:pct-change', 'offers', 'offers', 'mistakePct']],
     ['Averages', 4.0, 4.3, 1.25, ['L:averages', 'meanTable', 'meanTable', 'meanMissing', 'meanRatio', 'mistakeMean']], ['Probability', 3.7, 3.2, 1.12, ['L:prob', 'probTable', 'probTable', 'probAdd']], ['Measures', 2.0, 2.1, 0.81, ['units']],
     ['Algebra', 2.7, 2.9, 1.40, ['L:solve-1', 'L:solve-2']], ['Area', 2.5, 3.2, 1.32, ['L:area', 'lshape', 'carpet', 'carpet', 'mistakeArea']], ['Ratio', 5.3, 3.3, 1.32, ['L:ratio-share', 'L:ratio-simp', 'ratioDiff', 'ratioMoney', 'ratioDiff', 'ratioMoney', 'pctRatio', 'mistakeRatio']],
-    ['Fractions', 1.8, 1.1, 0.81, ['L:frac-of', 'L:frac-add', 'L:frac-mul', 'revFrac', 'mistakeFrac']], ['Algebra', 2.1, 3.3, 1.07, ['simplify', 'L:expand', 'L:h-dbl', 'L:h-fact', 'mistakeAlg']], ['Angles', 3.4, 3.2, 1.20, ['L:angles', 'anglesR']],
+    ['Fractions', 1.8, 1.1, 0.81, ['L:frac-of', 'L:frac-add', 'L:frac-mul', 'revFrac', 'mistakeFrac']], ['Algebra', 2.1, 3.3, 1.07, ['simplify', 'L:expand', 'L:h-fact', 'mistakeAlg']], ['Angles', 3.4, 3.2, 1.20, ['L:angles', 'anglesR']],
     ['Sequences', 1.1, 1.7, 1.06, ['L:nth-term', 'seqIn', 'fibAlg']], ['Speed, distance, time', 1.8, 2.6, 1.51, ['L:sdt', 'density', 'densityCount']], ['Volume', 1.1, 1.4, 1.15, ['volume', 'fill', 'cubeSA']],
     ['Circles', 1.0, 1.3, 1.57, ['circleNC', 'sector', 'L:circles', 'semiPerim']], ['Statistics', 2.9, 1.5, 0.75, ['charts']], ['Shapes', 0.3, 0.8, 0.76, ['shapes']], ['Algebra', 1.7, 1.1, 0.99, ['L:substitute', 'formulaRev']],
     ['Scale and bearings', 0.3, 1.2, 0.92, ['scale']], ['Proportion', 1.5, 0.6, 1.12, ['recipe']], ['Inequalities', 0.5, 1.0, 1.48, ['ineq']], ['Probability', 0.3, 0.5, 1.71, ['twoEvents']],
@@ -668,13 +658,22 @@ const PPPR = (() => {
     ['Graphs', 0.4, 0.2, 1.92, ['gradient']], ['Standard form', 0.8, 1.2, 1.68, ['L:std-form', 'stdCtx']], ['Statistics', 0.5, 0.5, 1.48, ['scatter']], ['Graphs', 0.4, 1.1, 1.29, ['exchange']],
     ['Similar shapes', 0.1, 0.4, 1.67, ['similar', 'similarP']], ['Percentages', 0.2, 0.3, 1.6, ['L:h-revpct']], ['Number', 0.2, 0.2, 0.22, ['L:negatives']], ['Pythagoras', 0.3, 0.5, 1.83, ['L:pythag', 'pythagP']],
     ['Graphs', 0.3, 0.1, 0.71, ['midpoint']], ['Angles', 0.7, 0.2, 1.90, ['polygon', 'L:angles']], ['Indices', 0.5, 0.1, 1.44, ['L:h-ind']], ['Compound interest', 0, 1.0, 1.59, ['L:compound', 'interestCmp']],
-    /* 20 Dec 2026 (Runo: questions that could spook me in the mocks): common Edexcel Foundation types the keyword tags missed.
-       shortcut: these rates are estimates from how often the types appear, not counted from the 45 papers like the rows above */
-    ['Error intervals', 0.8, 0.8, 1.3, ['L:err-int']], ['Estimation', 1.4, 0.2, 0.9, ['L:estimate']], ['Algebra', 0.8, 0.8, 0.5, ['L:fn-machine']], ['Algebra', 0.7, 0.7, 1.4, ['L:rearrange']],
-    ['Probability', 1.2, 1.2, 1.1, ['L:freq-tree']], ['Number', 0.7, 0.7, 1.3, ['L:counting']], ['Speed, distance, time', 0.3, 0.9, 1.4, ['L:pressure']],
-    /* batch 2 (same day): end-of-paper questions. Simultaneous equations and solving quadratics were Learn topics already but could not go on a paper */
-    ['Simultaneous equations', 0.6, 0.8, 1.85, ['L:h-sim']], ['Quadratics', 0.5, 0.6, 1.8, ['L:h-quad']], ['Vectors', 0.5, 0.5, 1.6, ['L:vectors']], ['Proportion', 0.4, 0.4, 1.3, ['L:inv-prop']],
-    ['Area', 0.8, 0.8, 1.85, ['showShape', 'L:shape-eq']], ['Algebra', 0.8, 0.8, 1.6, ['showAlg', 'L:expand-simp']]];
+    /* 20 Dec 2026, Runo: "make sure they align with the probabilities ... from analysing the edexcel papers in my ppp folder". The 13 types
+       below were counted by hand-checked keyword search in the 45 real 1MA1F papers (repo/.sim/pdf/edx, read with read.html), marks of the
+       matching part only, ÷ 15 Paper 1s or 30 Papers 2/3; place = mean position on the paper (0 = first question, 2 = last). Counts: error
+       intervals 10 questions, estimates by rounding 9 (all Paper 1), number machines 6, changing the subject 11, frequency trees and two-way
+       tables 14, listing outcomes 8, pressure 5, column vectors 5, simultaneous equations 7 (algebraic), solving quadratics 3, inverse
+       proportion 1, show-that from shapes 6, expanding single brackets 3 and double brackets 5. A show-that on algebra alone (no shape) never appears, so there is none.
+       shortcut: real counting questions ask you to list the outcomes; the counting topic also multiplies (3 starters × 4 mains), which is rarer. */
+    /* The last item of each row below is the real rate [Paper 1, Paper 2/3]. The fill rates before it are set so built papers come out at
+       those real rates: the fill favours types with long parts (papers need half their marks in 3+ mark parts) and gives every type a
+       small floor, so rare 3- and 4-mark types (simultaneous equations, quadratics, show that) overshoot unless entered lower. Checked on
+       180 built papers, 20 Dec 2026. Spooky questions (check.js) weight by the real rates. */
+    ['Error intervals', 0.13, 0.6, 1.75, ['L:err-int'], [0.13, 0.6]], ['Estimation', 2.3, 0, 1.4, ['L:estimate'], [1.73, 0]], ['Algebra', 1.0, 0.2, 0.8, ['L:fn-machine'], [1.0, 0.2]],
+    ['Algebra', 0.26, 0.53, 1.6, ['L:rearrange'], [0.4, 0.53]], ['Probability', 1.0, 1.0, 1.0, ['L:freq-tree'], [1.0, 1.0]], ['Number', 0.13, 0.47, 0.6, ['L:counting'], [0.13, 0.47]],
+    ['Speed, distance, time', 0.4, 0.2, 1.85, ['L:pressure'], [0.53, 0.2]], ['Simultaneous equations', 0.06, 0.3, 1.9, ['L:h-sim'], [0.2, 0.6]], ['Quadratics', 0.06, 0.07, 1.95, ['L:h-quad'], [0.2, 0.2]],
+    ['Vectors', 0.2, 0.17, 1.9, ['L:vectors'], [0.27, 0.23]], ['Proportion', 0, 0.01, 1.2, ['L:inv-prop'], [0, 0.1]], ['Area', 0.3, 0.07, 1.85, ['showShape', 'L:shape-eq'], [1.0, 0.2]],
+    ['Algebra', 0, 0.13, 1.6, ['L:expand-simp'], [0, 0.2]], ['Algebra', 0.13, 0.18, 1.75, ['L:h-dbl'], [0.13, 0.27]]];
   const POS_F = {}; for (const f of FAM_F) POS_F[f[0]] = POS_F[f[0]] == null ? f[3] : Math.min(POS_F[f[0]], f[3]);
   /* Higher (11.14.0): no catalogue of real Higher papers yet, so family rates are set so each strand gets its share of AQA 8300 Higher's
      published weighting (Number 15%, Algebra 30%, Ratio 20%, Geometry 20%, Probability and statistics 15%), using the Higher bank topics.

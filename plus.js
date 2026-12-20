@@ -1000,13 +1000,13 @@ const PPP_CLUSTER = { 'q2-b-homeostasis': EDX.b[6], 'q2-b-genetics': EDX.b[2], '
 const PPP_G = t => ({ biology: 'Biology', chemistry: 'Chemistry', physics: 'Physics' })[t] || trackSubj(t);
 const hrs = m => [Math.floor(m / 60) && `${Math.floor(m / 60)} hour${m >= 120 ? 's' : ''}`, m % 60 && `${m % 60} minutes`].filter(Boolean).join(' ');
 const shuf = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
-const PPP_KINDS = ['mcq', 'num', 'frac', 'ratio', 'lin', 'sf', 'def', 'formula', 'coef', 'eint', 'expr', 'pair', 'roots'];
+const PPP_KINDS = ['mcq', 'num', 'frac', 'ratio', 'lin', 'sf', 'def', 'formula', 'coef', 'eint', 'expr', 'pair', 'roots', 'quad'];
 /* a bank question in exam form: multiple choice is 1 mark; a calculation earns method marks plus the answer; a definition is any 2 of its key points */
 /* bank questions are written without a closing "?" (they read as flashcards); on a paper a question needs one */
 const pppQm = s => typeof s === "string" && /^(What|Which|How|Why|When|Where|Who|Is|Are|Does|Do|Can|Name|State)\b/.test(s) && !/[?.!:)…]\s*$/.test(s) ? (/^(Name|State)\b/.test(s) ? s + "." : s + "?") : s;
 /* 17 Dec 2026: the marks Edexcel 1MA1 gives these Learn questions, instead of one mark per teaching step. Before this,
    "Expand 3(x − 4)" and "Round to 2 significant figures" were worth 3 marks each (real: 1), and solving 6x + 17 = 41 was worth 1 (real: 2). */
-const PPP_REAL_M = { expand: 1, rounding: 1, 'h-ind': 1, 'std-form': 1, 'ratio-simp': 1, prob: 1, 'nth-term': 2, 'pct-of': 2, 'pct-incdec': 2, 'frac-add': 2, 'solve-1': 2, pythag: 3, compound: 3, 'h-revpct': 3, 'err-int': 2, estimate: 2, 'fn-machine': 2, rearrange: 2, 'freq-tree': 2, counting: 2, pressure: 2, vectors: 2, 'inv-prop': 3, 'shape-eq': 3, 'expand-simp': 2 };
+const PPP_REAL_M = { 'h-dbl': 2, 'h-sim': 3, 'h-quad': 3, expand: 1, rounding: 1, 'h-ind': 1, 'std-form': 1, 'ratio-simp': 1, prob: 1, 'nth-term': 2, 'pct-of': 2, 'pct-incdec': 2, 'frac-add': 2, 'solve-1': 2, pythag: 3, compound: 3, 'h-revpct': 3, 'err-int': 2, estimate: 2, 'fn-machine': 2, rearrange: 2, 'freq-tree': 2, counting: 2, pressure: 2, vectors: 2, 'inv-prop': 3, 'shape-eq': 3, 'expand-simp': 2 };
 function pppBankQ(q, track, left) {
   if (q.kind === 'def') { const k = arr(q.points); return k.length ? [LEARN.name(q.id), pppQm(q.q), { any: k, max: Math.min(2, k.length, left) }, { tid: q.id }] : null; }
   if (q.kind === 'mcq') return [LEARN.name(q.id), pppQm(q.q), [`${'ABCD'[q.a]}: ${q.options[q.a]}`], withPic({ tid: q.id, auto: q }, q)];

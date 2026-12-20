@@ -434,20 +434,19 @@ const LEARN = (() => {
         steps: [`Volume of the cube = ${s}³ = ${V} cm³`, `Volume of the cuboid = ${a} × ${b} × x = ${a * b}x`, `${a * b}x = ${V}, so x = ${V} ÷ ${a * b} = ${x}`] };
     }
   });
+  /* single brackets in the real 1MA1F style (5(p + 3) − 2(1 − 2p), 4(x + 3) + 7(4 − 2x), 3(2y − 5) + 7(y + 2)): the 20 Dec 2026 count of the
+     45 papers found these and double brackets (h-dbl), never (x + p)(x + q) − x(x + r) on Foundation */
   T('expand-simp', 'Expand and simplify', (lvl = 2) => {
-    const f = lvl === 1 ? 0 : lvl === 3 ? ri(1, 2) : ri(0, 1), L = (a, b) => lin(a, b, 'x'), s = v => v < 0 ? ` − ${-v}` : ` + ${v}`;
-    if (f === 0) { const a = ri(2, 7), b = ri(1, 9), c = ri(2, 6), d = ri(1, 9), minus = lvl !== 1 && Math.random() < .6, A = minus ? a - c : a + c, B = minus ? a * b + c * d : a * b + c * d * 1;
-      if (minus) { if (A === 0) return M['expand-simp'].gen(lvl); /* a(x + b) − c(x − d) = (a − c)x + ab + cd */
-        return { q: `Expand and simplify ${a}(x + ${b}) − ${c}(x − ${d})`, kind: 'lin', v: 'x', a: A, b: a * b + c * d, dm: { wrongB: a * b - c * d }, show: L(A, a * b + c * d), hint: 'Type it like 3x + 14',
-          steps: [`${a}(x + ${b}) = ${a}x + ${a * b}`, `−${c}(x − ${d}) = −${c}x + ${c * d} (minus times minus is plus)`, `Collect: ${a}x − ${c}x = ${L(A, 0)}, and ${a * b} + ${c * d} = ${a * b + c * d}`, `Answer: ${L(A, a * b + c * d)}`] }; }
-      return { q: `Expand and simplify ${a}(x + ${b}) + ${c}(x + ${d})`, kind: 'lin', v: 'x', a: A, b: B, show: L(A, B), hint: 'Type it like 7x + 26',
-        steps: [`${a}(x + ${b}) = ${a}x + ${a * b}`, `${c}(x + ${d}) = ${c}x + ${c * d}`, `Collect: ${A}x + ${B}`] }; }
-    if (f === 1) { const p = ri(1, 9), q = ri(1, 9), r = ri(1, 9), A = p + q - r, B = p * q; if (!A || p === q) return M['expand-simp'].gen(lvl); /* (x + p)(x + q) − x(x + r) */
-      return { q: `Expand and simplify (x + ${p})(x + ${q}) − x(x + ${r})`, kind: 'lin', v: 'x', a: A, b: B, show: L(A, B), hint: 'Type it like 4x + 10',
-        steps: [`(x + ${p})(x + ${q}) = x² + ${p + q}x + ${B}`, `x(x + ${r}) = x² + ${r}x`, `Subtract: the x² terms cancel, ${p + q}x − ${r}x = ${L(A, 0)}`, `Answer: ${L(A, B)}`] }; }
-    const p = ri(1, 7), q = ri(1, 7), A = 2 * (p + q), B = p * p - q * q; /* (x + p)² − (x − q)² */
-    return { q: `Expand and simplify (x + ${p})² − (x − ${q})²`, kind: 'lin', v: 'x', a: A, b: B, show: L(A, B), hint: 'Type it like 8x + 12',
-      steps: [`(x + ${p})² = (x + ${p})(x + ${p}) = x² + ${2 * p}x + ${p * p}`, `(x − ${q})² = x² − ${2 * q}x + ${q * q}`, `Subtract: x² − x² = 0, ${2 * p}x − (−${2 * q}x) = ${A}x, ${p * p} − ${q * q} = ${n(B)}`, `Answer: ${L(A, B)}`] };
+    const f = lvl === 1 ? 0 : lvl === 3 ? ri(1, 3) : ri(0, 2), v = pick(['x', 'x', 'y', 'p', 'n']), L = (a, b) => lin(a, b, v);
+    const a = ri(2, 7), b = ri(1, 9), c = ri(2, 6), d = ri(1, 9), e = f >= 2 ? ri(2, 4) : 1;
+    /* each form: [question, x coefficient, number, the second bracket expanded, a slip number for the sign] */
+    const F = [[`${a}(${v} + ${b}) + ${c}(${v} + ${d})`, a + c, a * b + c * d, `${c}${v} + ${c * d}`, null],
+      [`${a}(${v} + ${b}) − ${c}(${v} − ${d})`, a - c, a * b + c * d, `−${c}${v} + ${c * d} (minus times minus is plus)`, a * b - c * d],
+      [`${a}(${v} + ${b}) + ${c}(${d} − ${e}${v})`, a - c * e, a * b + c * d, `${c * d} − ${c * e}${v}`, null],
+      [`${a}(${v} + ${b}) − ${c}(${d} − ${e}${v})`, a + c * e, a * b - c * d, `−${c * d} + ${c * e}${v} (minus times minus is plus)`, a * b + c * d]][f];
+    const [txt, A, B, second, wrongB] = F; if (!A) return M['expand-simp'].gen(lvl);
+    return { q: `Expand and simplify ${txt}`, kind: 'lin', v, a: A, b: B, show: L(A, B), hint: `Type it like 3${v} + 14`, dm: wrongB != null ? { wrongB } : undefined,
+      steps: [`${a}(${v} + ${b}) = ${a}${v} + ${a * b}`, `The second bracket: ${second}`, `Collect the ${v} terms and the numbers`, `Answer: ${L(A, B)}`] };
   });
   /* ---------- Maths: harder algebra, trigonometry and percentages, on both tiers. Each takes a level (1 easier, 3 harder) ---------- */
   const TH = (id, name, gen) => { M[id] = { name, gen, tier: 'H' }; }, TB = (id, name, gen) => { M[id] = { name, gen, lv: true }; };

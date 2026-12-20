@@ -67,6 +67,22 @@ function gtPaperQs(g) {
   while (out.length < GT_PN && spare.length) out.push(spare.shift());
   return out;
 }
+/* Spooky questions (20 Dec 2026, Runo: "create new section labelled spooky questions"): the less common types that sit late on real 1MA1F
+   papers and were missing until batches 1 and 2 (error intervals, show that from shapes, simultaneous equations, vectors ...). Each type
+   comes as often as it does on the 45 real papers: weighted by its Paper 1 and Paper 2/3 rates in PPPR.FAM, at most once a test. */
+const GT_SPOOKY = new Set(['L:err-int', 'L:estimate', 'L:fn-machine', 'L:rearrange', 'L:freq-tree', 'L:counting', 'L:pressure', 'L:h-sim', 'L:h-quad', 'L:vectors', 'L:inv-prop', 'showShape', 'L:shape-eq', 'L:expand-simp', 'L:h-dbl']);
+function gtSpookyQs() {
+  if (typeof PPPR === 'undefined' || typeof pppBankQ !== 'function') return [];
+  let pool = []; for (const f of PPPR.FAM) for (const s of f[4]) if (GT_SPOOKY.has(s)) { const R = f[5] || [f[1], f[2]]; pool.push({ s, head: f[0], w: (R[0] + 2 * R[1]) / 3 / f[4].filter(x => GT_SPOOKY.has(x)).length }); }
+  const out = [], seen = new Set();
+  while (out.length < GT_PN && pool.length) {
+    let r = Math.random() * pool.reduce((a, p) => a + p.w, 0), k = pool.findIndex(p => (r -= p.w) <= 0); if (k < 0) k = pool.length - 1;
+    const [p] = pool.splice(k, 1);
+    let q = null; for (let t = 0; t < 4 && !q; t++) { const c = gtMake(p.s, p.head, 5); if (c && !seen.has(c[1])) q = c; }
+    if (q) { seen.add(q[1]); out.push(q); }
+  }
+  return out;
+}
 /* sciences (20 Dec 2026, Runo: "do the same for the sciences"): questions from the science paper builder, picked by size the way real
    Edexcel 1SC0 Foundation papers change along the paper (47 real papers, science-patterns-work/question_part_index_v2.tsv): the first
    third is 34% one-mark parts and 17% parts worth 3+, mostly state, identify and give; the last third (grades 4-5) is 18% one-mark and
@@ -97,7 +113,10 @@ function vGradeTest() {
     card('Grade', h('span', { class: 'muted' }, `your aim: ${aim}`), h('div', { class: 'chips' }, Array.from({ length: maxG - 2 }, (_, k) => k + 3).map(v => chip(`Grade ${v}`, v === g, 'gtGrade', { 'data-g': v }))),
       h('p', { class: 'muted xs' }, maxG === 5 ? 'Foundation tier goes up to grade 5.' : 'Higher grades bring in Higher-tier topics and harder numbers.')),
     B([icon('play'), `Start the grade ${g} test`], 'gtGo', 'primary wide', { 'data-track': sid, 'data-g': g }),
-    hist.length > 0 && card('Your last tries', null, h('ul', { class: 'list' }, hist.map(x => h('li', { class: 'xp-row' }, h('div', { class: 'grow' }, h('b', null, `Grade ${x.g}`), h('small', null, fmtDate(x.d))), h('div', { class: 'num' }, h('b', null, `${x.ok} / ${x.n}${x.m ? ' marks' : ''}`), h('small', null, x.ok / x.n >= .7 ? 'secure' : x.ok / x.n >= .5 ? 'nearly' : 'building')))))),
+    sid === 'maths' && maxG === 5 && card('Spooky questions', null,
+      h('p', { class: 'muted' }, `${GT_PN} of the less common questions that turn up near the end of real Edexcel Foundation papers: error intervals, show that, simultaneous equations, vectors, pressure and more. Each type comes as often as it does on the real papers.`),
+      B([icon('play'), 'Start spooky questions'], 'gtSpooky', 'wide', { 'data-track': sid })),
+    hist.length > 0 && card('Your last tries', null, h('ul', { class: 'list' }, hist.map(x => h('li', { class: 'xp-row' }, h('div', { class: 'grow' }, h('b', null, x.sp ? 'Spooky questions' : `Grade ${x.g}`), h('small', null, fmtDate(x.d))), h('div', { class: 'num' }, h('b', null, `${x.ok} / ${x.n}${x.m ? ' marks' : ''}`), h('small', null, x.ok / x.n >= .7 ? 'secure' : x.ok / x.n >= .5 ? 'nearly' : 'building')))))),
     h('p', { class: 'muted xs center' }, 'A rough guide, not a grade: real grades come from full papers. Topics you miss go into your fix queue.'));
 }
 VIEWS.gtest = vGradeTest; PARENT.gtest = 'mocks'; BACKS.gtest = 'Grade tests';
@@ -319,6 +338,10 @@ Object.assign(ACT, {
   gtOpen(el) { GT_SEL = { sid: el.dataset.track || null, g: null }; go('gtest'); },
   gtSub(el) { GT_SEL = { sid: el.dataset.track, g: null }; render(); },
   gtGrade(el) { GT_SEL.g = +el.dataset.g; render(); },
+  gtSpooky(el) {
+    const sid = el.dataset.track || 'maths', pq = gtSpookyQs(); if (pq.length < 4) return toast('Not enough questions yet');
+    GT_SEL = { sid, g: GT_SEL.g }; XQ = { sid, label: 'Spooky questions', list: pq.map(q => ({ gq: q })), i: 0, res: [], grade: 5, spooky: true }; xqOpen(0); return go('xq', '#xqans');
+  },
   gtGo(el) {
     const sid = el.dataset.track, g = +el.dataset.g;
     if (sid === 'maths' || GT_SCI.has(sid)) { const pq = sid === 'maths' ? gtPaperQs(g) : gtSciQs(sid, g); if (pq.length >= 4) { GT_SEL = { sid, g }; XQ = { sid, label: `Grade ${g} test`, list: pq.map(q => ({ gq: q })), i: 0, res: [], grade: g }; xqOpen(0); return go('xq', '#xqans'); } }
@@ -353,11 +376,12 @@ Object.assign(ACT, {
     if (!max) { const back = XQ.grade ? 'gtest' : 'subject'; XQ = null; return go(back); }
     if (XQ.grade) { /* a maths grade test: marks into the grade test history, topics that dropped marks into the fix queue */
       const g = XQ.grade, pc = got / max, miss = [...new Set(XQ.list.filter((r, k) => XQ.res[k] && XQ.res[k][0] < XQ.res[k][1]).map(r => qX(r.gq).tid).filter(Boolean))];
-      tcArr('gt').push({ t: XQ.sid, g, ok: got, n: max, d: dkey(), m: 1 }); if (S.tc.gt.length > 60) S.tc.gt = S.tc.gt.slice(-60);
-      const added = miss.length ? addFix(miss, `Dropped marks in a grade ${g} test`) : 0;
+      const sp = !!XQ.spooky, what = sp ? 'spooky questions' : `a grade ${g} test`;
+      tcArr('gt').push(Object.assign({ t: XQ.sid, g, ok: got, n: max, d: dkey(), m: 1 }, sp ? { sp: 1 } : {})); if (S.tc.gt.length > 60) S.tc.gt = S.tc.gt.slice(-60);
+      const added = miss.length ? addFix(miss, `Dropped marks in ${what}`) : 0;
       { const dd = ensureDay(dkey()); dd.qa = (dd.qa || 0) + done.length; dd.qr = (dd.qr || 0) + done.filter(d => d[1] > 0 && d[0] >= d[1]).length; }
       dayEv('gtest'); xp(10); save();
-      toast(`${got} / ${max} marks at grade ${g}: ${pc >= .7 ? 'secure at this level' : pc >= .5 ? 'nearly there' : 'building up'}${added ? ` · ${added} topic${added > 1 ? 's' : ''} added to your fix queue` : ''}`, 'big');
+      toast(`${got} / ${max} marks ${sp ? 'on spooky questions' : `at grade ${g}: ${pc >= .7 ? 'secure at this level' : pc >= .5 ? 'nearly there' : 'building up'}`}${added ? ` · ${added} topic${added > 1 ? 's' : ''} added to your fix queue` : ''}`, 'big');
       XQ = null; return go('gtest');
     }
     const pc = got / max, added = pc < .75 ? addFix(fixPick(EXAM_LINK[`${XQ_G[XQ.sid]}|${XQ.label}`] || []), `${got}/${max} on ${XQ.label} exam questions`, true) : 0;
