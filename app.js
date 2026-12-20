@@ -1484,7 +1484,7 @@ function vExamQ() {
           ? `The first ${parts} parts of a ${pppBoard(p.ppp.track)} ${p.g} paper: ${marks} marks, ${hrs(p.mins)}. No marking until the end, like the real thing. Then you mark it yourself against the mark scheme.`
           : `${p.ppp.qn} questions (${parts} parts), ${marks} marks, ${hrs(p.mins)}: the same as the real ${pppBoard(p.ppp.track)} ${p.g} paper. No marking until the end, like the real thing. Then you mark it yourself against the mark scheme.`),
         E.printed ? h('p', { class: 'muted xs' }, 'Sitting it on paper? Write your answers there. When you finish, press Pens down and mark each part here.')
-          : p.g === 'Maths' && h('p', { class: 'muted xs' }, 'Do your working on paper and type the final answer. Fractions like 3/8; standard form like 4.7 x 10^5.'),
+          : p.g === 'Maths' && h('p', { class: 'muted xs' }, (typeof WPAD !== 'undefined' && WPAD.on ? 'Do your working in the pad under each question (or on paper), then type the final answer.' : 'Do your working on paper and type the final answer.') + ' Fractions like 3/8; standard form like 4.7 x 10^5.'),
         isDesk() && B([icon('scroll'), 'Print this paper'], 'printRun', 'link')))
       : i === 0 && how && h('div', { class: 'banner' }, icon('sparkle'), h('div', null, h('b', null, 'How to do this paper'), h('p', null, how))),
     h('div', { class: 'exsplit' + (srcs.length ? ' has-src' : '') }, srcs.length > 0 && h('div', { class: 'ex-src' }, srcs.map(k => acc(`src-${p.id}-${k}`, h('b', { class: 'src-h' }, p.src[k][0]), h('div', { class: 'srcbox' }, p.src[k][1]), { open: true }))),
@@ -1647,7 +1647,7 @@ function vMPaper() {
   return h('div', { class: 'stack narrow' },
     subHero(TRACK_NAME(M.track || 'maths'), 'Generated paper', 'exam', null, 'Exam practice'),
     h('div', { class: 'exdots' }, M.qs.map((_, k) => h('button', { type: 'button', class: 'exdot' + (k === i ? ' on' : '') + (M.ans[k] ? ' done' : ''), 'data-act': 'mpGo', 'data-i': k, 'aria-label': `Question ${k + 1}` }))),
-    i === 0 && h('div', { class: 'banner' }, icon('sparkle'), h('div', null, h('b', null, 'Exam conditions'), h('p', null, (M.track || 'maths') === 'maths' ? 'No feedback until the end, like the real thing. Do your working on paper and type the final answer. Fractions like 3/8; standard form like 4.7 x 10^5.' : 'No feedback until the end, like the real thing. Answer from memory, then it is marked automatically.'))),
+    i === 0 && h('div', { class: 'banner' }, icon('sparkle'), h('div', null, h('b', null, 'Exam conditions'), h('p', null, (M.track || 'maths') === 'maths' ? 'No feedback until the end, like the real thing. ' + (typeof WPAD !== 'undefined' && WPAD.on ? 'Do your working in the pad under each question (or on paper), then type the final answer.' : 'Do your working on paper and type the final answer.') + ' Fractions like 3/8; standard form like 4.7 x 10^5.' : 'No feedback until the end, like the real thing. Answer from memory, then it is marked automatically.'))),
     h('section', { class: 'card qcard exq' },
       h('div', { class: 'drill-meta' }, h('span', { class: 'pill' }, LEARN.name(q.id)), h('span', null, `Question ${i + 1} of ${M.qs.length}`)),
       h('p', { class: 'qtext' }, q.q),

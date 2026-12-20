@@ -1689,3 +1689,13 @@ label.chk.d span.t-check{color:var(--on-y)}
 .tq-an textarea{width:100%;resize:vertical}
 .tq-th{display:flex;align-items:center;gap:10px}
 .tq-th select{flex:1;max-width:340px;width:auto}
+
+/* Working pad (pad.js): squared paper under calculation questions */
+.wpad{margin:.6rem 0 .2rem;color:var(--t);--wpad-grid:rgba(var(--y-rgb),.13)}
+.wpad-bar{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;margin-bottom:.35rem}
+.wpad-h{font-size:.82rem;letter-spacing:.02em}
+.wpad-bar .btn.ghost.on{background:var(--y-soft);border-color:var(--y);color:var(--y)}
+.wpad-box{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--field)}
+.wpad-cv{display:block;width:100%;height:240px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+.wpad.tall .wpad-cv{height:480px}
+@media (max-width:520px){.wpad-t{display:none}.wpad-cv{height:200px}.wpad.tall .wpad-cv{height:400px}}
