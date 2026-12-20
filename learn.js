@@ -390,6 +390,65 @@ const LEARN = (() => {
     if (f === 1) return { q: `${on}\nThe pressure on the floor is ${P} newtons/m².\nWork out the force the ${thing.slice(2)} exerts on the floor.\n${form}`, kind: 'num', v: F, dm: { F, A, P, find: 'F' }, suf: 'N', show: `${n(F)} N`, steps: ['Rearrange: force = pressure × area', `= ${P} × ${n(A)}`, `= ${n(F)} N`] };
     return { q: `${thing} exerts a force of ${n(F)} newtons on the floor.\nThe pressure on the floor is ${P} newtons/m².\nWork out the area in contact with the floor.\n${form}`, kind: 'num', v: A, dm: { F, A, P, find: 'A' }, suf: 'm²', show: `${n(A)} m²`, steps: ['Rearrange: area = force ÷ pressure', `= ${n(F)} ÷ ${P}`, `= ${n(A)} m²`] };
   });
+  /* ---------- batch 2 (20 Dec 2026): the harder Foundation questions near the end of a paper ---------- */
+  T('vectors', 'Column vectors', (lvl = 2) => {
+    const v = () => { let p; do p = ri(-6, 7); while (!p); return p; }, a = [v(), v()], b = [v(), v()], col = (p, q) => `(${n(p)} over ${n(q)})`;
+    const [k, m] = lvl === 1 ? pick([[1, 1], [1, -1]]) : lvl === 3 ? pick([[2, 3], [3, -2], [2, -3], [-1, 2]]) : pick([[1, 1], [1, -1], [2, 1], [3, 1], [1, -2], [2, -1]]);
+    const x = k * a[0] + m * b[0], y = k * a[1] + m * b[1], term = (c, s, first) => (c < 0 ? (first ? '−' : ' − ') : first ? '' : ' + ') + (Math.abs(c) === 1 ? '' : Math.abs(c)) + s, e = term(k, 'a', true) + term(m, 'b');
+    const ka = [k * a[0], k * a[1]], mb = [m * b[0], m * b[1]];
+    return { q: `a = ${col(...a)} and b = ${col(...b)}\n(Column vectors are written here as (top over bottom).)\nWork out ${e} as a column vector.`, kind: 'pair', x, y, show: col(x, y), hint: 'Type the top number, then the bottom, like 4, -2',
+      steps: [...(k === 1 ? [] : [`${term(k, 'a', true)} = ${k} × each number in a = ${col(...ka)}`]), ...(Math.abs(m) === 1 ? [] : [`${term(Math.abs(m), 'b', true)} = ${col(Math.abs(m) * b[0], Math.abs(m) * b[1])}`]),
+        `${m < 0 ? 'Subtract' : 'Add'} the tops, then the bottoms: top ${n(ka[0])} ${m < 0 ? '−' : '+'} ${par(Math.abs(m) * b[0])} = ${n(x)}, bottom ${n(ka[1])} ${m < 0 ? '−' : '+'} ${par(Math.abs(m) * b[1])} = ${n(y)}`, `${e} = ${col(x, y)}`] };
+  });
+  T('inv-prop', 'Inverse proportion', (lvl = 2) => {
+    for (;;) {
+      const [txt, ask, ask2, unit] = pick([[(a, t) => `It takes ${a} builders ${t} days to build a wall.`, b => `How many days would it take ${b} builders?`, T => `How many builders are needed to build it in ${T} days?`, 'days'],
+        [(a, t) => `${a} pumps can empty a pond in ${t} hours.`, b => `How many hours would it take ${b} pumps?`, T => `How many pumps are needed to empty it in ${T} hours?`, 'hours'],
+        [(a, t) => `A farmer has enough food to feed ${a} cows for ${t} days.`, b => `How many days would the food last for ${b} cows?`, T => `How many cows could the food feed for ${T} days?`, 'days'],
+        [(a, t) => `${a} machines can fill an order in ${t} hours.`, b => `How long would it take ${b} machines?`, T => `How many machines are needed to fill it in ${T} hours?`, 'hours'],
+        [(a, t) => `${a} volunteers can deliver all the leaflets in a town in ${t} hours.`, b => `How many hours would it take ${b} volunteers?`, T => `How many volunteers are needed to do it in ${T} hours?`, 'hours']]);
+      const a = ri(2, 12), t = ri(2, 15), W = a * t, back = lvl === 3 || (lvl === 2 && Math.random() < .3);
+      const b = ri(2, 15); if (b === a || W % b) continue; /* back: b is the new time */
+      const ans = W / b, same = /cows/.test(txt(a, t)) ? '(Each cow eats the same amount each day.)' : '(They all work at the same rate.)';
+      return { q: `${txt(a, t)}\n${back ? ask2(b) : ask(b)} ${same}`, kind: 'num', v: ans, dm: { a, t, b }, ...(back ? {} : { suf: unit }), show: back ? String(ans) : `${ans} ${unit}`,
+        steps: [`More of them means less time: this is inverse proportion`, `Find the total work: ${a} × ${t} = ${W} (as if one did it all on their own)`, `Share it out: ${W} ÷ ${b} = ${ans}`] };
+    }
+  });
+  T('shape-eq', 'Forming equations from shapes', (lvl = 2) => {
+    const f = lvl === 1 ? ri(0, 1) : ri(0, 3);
+    if (f === 0) for (;;) { /* rectangle (ax + b) by (cx + d) has the same perimeter as an equilateral triangle of side (ex + g) */
+      const x = ri(2, 9), a = ri(1, 3), c = 1, b = ri(1, 9), d = ri(1, 6), e = ri(1, 3), g3 = 2 * ((a + c) * x + b + d) - 3 * e * x; if (g3 <= 0 || g3 % 3) continue; const g = g3 / 3;
+      const L = (p, q) => `${p === 1 ? '' : p}x${q ? ` + ${q}` : ''}`, k = 2 * (a + c) - 3 * e; if (k === 0) continue;
+      return { q: `A rectangle has length (${L(a, b)}) cm and width (${L(c, d)}) cm.\nAn equilateral triangle has sides of length (${L(e, g)}) cm.\nThe perimeter of the rectangle is equal to the perimeter of the triangle.\nWork out the value of x.`, kind: 'num', v: x, dm: { x }, show: String(x),
+        steps: [`Rectangle perimeter: 2(${L(a, b)}) + 2(${L(c, d)}) = ${2 * (a + c)}x + ${2 * (b + d)}`, `Triangle perimeter: 3(${L(e, g)}) = ${3 * e}x + ${3 * g}`, `${2 * (a + c)}x + ${2 * (b + d)} = ${3 * e}x + ${3 * g}`, `${n(k)}x = ${n(3 * g - 2 * (b + d))}, so x = ${x}`] };
+    }
+    if (f === 1) { const r = ri(2, 9); /* square x by x with the same area as a circle of radius r: x² = r²π */
+      return { q: `A square has sides of length x cm. A circle has radius ${r} cm.\nThe area of the square is equal to the area of the circle.\nx = √(kπ). Work out the value of k.`, kind: 'num', v: r * r, dm: { r }, show: String(r * r),
+        steps: ['Area of the square = x²', `Area of the circle = π × ${r}² = ${r * r}π`, `x² = ${r * r}π, so x = √(${r * r}π)`, `k = ${r * r}`] }; }
+    if (f === 2) { const r = pick([3, 6, 9]), k = 2 * r * r / 3; /* cube edge x, sphere radius r, equal surface areas: 6x² = 4πr² */
+      return { q: `A cube has edges of length x cm. A sphere has radius ${r} cm.\nSurface area of a sphere = 4πr²\nThe surface area of the cube is equal to the surface area of the sphere.\nx = √(kπ). Work out the value of k.`, kind: 'num', v: k, dm: { r }, show: String(k),
+        steps: ['A cube has 6 square faces: surface area = 6x²', `Sphere: 4 × π × ${r}² = ${4 * r * r}π`, `6x² = ${4 * r * r}π, so x² = ${4 * r * r}π ÷ 6 = ${k}π`, `x = √(${k}π), so k = ${k}`] }; }
+    for (;;) { /* cuboid a × b × x with the same volume as a cube of edge s */
+      const s = ri(2, 6), a = ri(2, 8), b = ri(2, 8), V = s ** 3; if (V % (a * b) || V / (a * b) < 1 || a === s || b === s) continue; const x = V / (a * b);
+      return { q: `A cuboid measures ${a} cm by ${b} cm by x cm.\nA cube has edges of length ${s} cm.\nThe cuboid and the cube have the same volume.\nWork out the value of x.`, kind: 'num', v: x, dm: { x }, show: String(x),
+        steps: [`Volume of the cube = ${s}³ = ${V} cm³`, `Volume of the cuboid = ${a} × ${b} × x = ${a * b}x`, `${a * b}x = ${V}, so x = ${V} ÷ ${a * b} = ${x}`] };
+    }
+  });
+  T('expand-simp', 'Expand and simplify', (lvl = 2) => {
+    const f = lvl === 1 ? 0 : lvl === 3 ? ri(1, 2) : ri(0, 1), L = (a, b) => lin(a, b, 'x'), s = v => v < 0 ? ` − ${-v}` : ` + ${v}`;
+    if (f === 0) { const a = ri(2, 7), b = ri(1, 9), c = ri(2, 6), d = ri(1, 9), minus = lvl !== 1 && Math.random() < .6, A = minus ? a - c : a + c, B = minus ? a * b + c * d : a * b + c * d * 1;
+      if (minus) { if (A === 0) return M['expand-simp'].gen(lvl); /* a(x + b) − c(x − d) = (a − c)x + ab + cd */
+        return { q: `Expand and simplify ${a}(x + ${b}) − ${c}(x − ${d})`, kind: 'lin', v: 'x', a: A, b: a * b + c * d, dm: { wrongB: a * b - c * d }, show: L(A, a * b + c * d), hint: 'Type it like 3x + 14',
+          steps: [`${a}(x + ${b}) = ${a}x + ${a * b}`, `−${c}(x − ${d}) = −${c}x + ${c * d} (minus times minus is plus)`, `Collect: ${a}x − ${c}x = ${L(A, 0)}, and ${a * b} + ${c * d} = ${a * b + c * d}`, `Answer: ${L(A, a * b + c * d)}`] }; }
+      return { q: `Expand and simplify ${a}(x + ${b}) + ${c}(x + ${d})`, kind: 'lin', v: 'x', a: A, b: B, show: L(A, B), hint: 'Type it like 7x + 26',
+        steps: [`${a}(x + ${b}) = ${a}x + ${a * b}`, `${c}(x + ${d}) = ${c}x + ${c * d}`, `Collect: ${A}x + ${B}`] }; }
+    if (f === 1) { const p = ri(1, 9), q = ri(1, 9), r = ri(1, 9), A = p + q - r, B = p * q; if (!A || p === q) return M['expand-simp'].gen(lvl); /* (x + p)(x + q) − x(x + r) */
+      return { q: `Expand and simplify (x + ${p})(x + ${q}) − x(x + ${r})`, kind: 'lin', v: 'x', a: A, b: B, show: L(A, B), hint: 'Type it like 4x + 10',
+        steps: [`(x + ${p})(x + ${q}) = x² + ${p + q}x + ${B}`, `x(x + ${r}) = x² + ${r}x`, `Subtract: the x² terms cancel, ${p + q}x − ${r}x = ${L(A, 0)}`, `Answer: ${L(A, B)}`] }; }
+    const p = ri(1, 7), q = ri(1, 7), A = 2 * (p + q), B = p * p - q * q; /* (x + p)² − (x − q)² */
+    return { q: `Expand and simplify (x + ${p})² − (x − ${q})²`, kind: 'lin', v: 'x', a: A, b: B, show: L(A, B), hint: 'Type it like 8x + 12',
+      steps: [`(x + ${p})² = (x + ${p})(x + ${p}) = x² + ${2 * p}x + ${p * p}`, `(x − ${q})² = x² − ${2 * q}x + ${q * q}`, `Subtract: x² − x² = 0, ${2 * p}x − (−${2 * q}x) = ${A}x, ${p * p} − ${q * q} = ${n(B)}`, `Answer: ${L(A, B)}`] };
+  });
   /* ---------- Maths: harder algebra, trigonometry and percentages, on both tiers. Each takes a level (1 easier, 3 harder) ---------- */
   const TH = (id, name, gen) => { M[id] = { name, gen, tier: 'H' }; }, TB = (id, name, gen) => { M[id] = { name, gen, lv: true }; };
   const nz = (a, b) => { let v; do v = ri(a, b); while (!v); return v; };

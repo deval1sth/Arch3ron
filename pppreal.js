@@ -629,6 +629,25 @@ const PPPR = (() => {
         return Q(`A triangle has a base of ${bb} cm and a perpendicular height of ${h} cm.\n${who} works out its area.\n${who} writes ${bb} × ${h} = ${bb * h} cm²\n${who}'s answer is wrong.\nWhat mistake has ${who} made?`, [`C1 ${who} did not halve it: area = ½ × ${bb} × ${h} = ${n(bb * h / 2)} cm²`]); }
       const dm = pick([6, 8, 10, 12, 14, 20]);
       return Q(`A circle has a diameter of ${dm} cm.\n${who} works out its area.\n${who} writes π × ${dm}² = ${dm * dm}π cm²\n${who}'s answer is wrong.\nWhat mistake has ${who} made?`, [`C1 ${who} used the diameter instead of the radius: the radius is ${dm / 2} cm, so the area is π × ${dm / 2}² = ${dm * dm / 4}π cm²`]);
+    },
+    /* 20 Dec 2026 (batch 2, Runo's Q26): "show that" from two shapes with equal surface areas or areas. Marked from the working, so no answer to type */
+    showShape() {
+      if (Math.random() < .55) { const r = pick([3, 6]), k = 2 * r * r / 3;
+        return Q(`A cube has edges of length x cm. A sphere has radius ${r} cm.\nSurface area of a sphere = 4πr²\nThe surface area of the cube is equal to the surface area of the sphere.\nShow that x = √(kπ), where k is an integer.`,
+          ['M1 surface area of the cube = 6x²', `M1 surface area of the sphere = 4 × π × ${r}² (= ${4 * r * r}π)`, `M1 6x² = ${4 * r * r}π, so x² = ${k}π`, `A1 x = √(${k}π), with k = ${k}, from full working`]); }
+      const r = ri(2, 9);
+      return Q(`A square has sides of length x cm. A circle has radius ${r} cm.\nThe area of the square is equal to the area of the circle.\nShow that x = ${r}√π`,
+        ['M1 area of the square = x²', `M1 area of the circle = π × ${r}² (= ${r * r}π)`, `A1 x² = ${r * r}π, so x = √(${r * r}π) = √${r * r} × √π = ${r}√π, from full working`]);
+    },
+    /* expand and simplify to reach a given expression (2 or 3 marks) */
+    showAlg() {
+      const L = (a, b) => `${a === 1 ? '' : a === -1 ? '−' : n(a)}x${b ? (b < 0 ? ' − ' : ' + ') + Math.abs(b) : ''}`, f = ri(0, 2);
+      if (f === 0) { const a = ri(2, 7), b = ri(1, 9), c = ri(2, 6), d = ri(1, 9); if (a === c) return null; const A = a - c, B = a * b + c * d;
+        return Q(`Show that ${a}(x + ${b}) − ${c}(x − ${d}) = ${L(A, B)}`, [`M1 expands both brackets correctly: ${a}x + ${a * b} and −${c}x + ${c * d}`, `A1 collects the terms to get ${L(A, B)}, with all the working shown`]); }
+      if (f === 1) { const p = ri(1, 9), q = ri(1, 9), r = ri(1, 9), A = p + q - r; if (!A || p === q) return null;
+        return Q(`Show that (x + ${p})(x + ${q}) − x(x + ${r}) = ${L(A, p * q)}`, [`M1 (x + ${p})(x + ${q}) = x² + ${p}x + ${q}x + ${p * q} (all four terms)`, `M1 x(x + ${r}) = x² + ${r}x`, `A1 subtracts, the x² terms cancel, leaving ${L(A, p * q)}`]); }
+      const p = ri(1, 6), q = ri(1, 6);
+      return Q(`Show that (x + ${p})² − (x − ${q})² = ${L(2 * (p + q), p * p - q * q)}`, [`M1 (x + ${p})² = x² + ${2 * p}x + ${p * p}`, `M1 (x − ${q})² = x² − ${2 * q}x + ${q * q}`, `A1 subtracts to get ${L(2 * (p + q), p * p - q * q)}, with the signs shown`]);
     }
   };
 
@@ -652,7 +671,10 @@ const PPPR = (() => {
     /* 20 Dec 2026 (Runo: questions that could spook me in the mocks): common Edexcel Foundation types the keyword tags missed.
        shortcut: these rates are estimates from how often the types appear, not counted from the 45 papers like the rows above */
     ['Error intervals', 0.8, 0.8, 1.3, ['L:err-int']], ['Estimation', 1.4, 0.2, 0.9, ['L:estimate']], ['Algebra', 0.8, 0.8, 0.5, ['L:fn-machine']], ['Algebra', 0.7, 0.7, 1.4, ['L:rearrange']],
-    ['Probability', 1.2, 1.2, 1.1, ['L:freq-tree']], ['Number', 0.7, 0.7, 1.3, ['L:counting']], ['Speed, distance, time', 0.3, 0.9, 1.4, ['L:pressure']]];
+    ['Probability', 1.2, 1.2, 1.1, ['L:freq-tree']], ['Number', 0.7, 0.7, 1.3, ['L:counting']], ['Speed, distance, time', 0.3, 0.9, 1.4, ['L:pressure']],
+    /* batch 2 (same day): end-of-paper questions. Simultaneous equations and solving quadratics were Learn topics already but could not go on a paper */
+    ['Simultaneous equations', 0.6, 0.8, 1.85, ['L:h-sim']], ['Quadratics', 0.5, 0.6, 1.8, ['L:h-quad']], ['Vectors', 0.5, 0.5, 1.6, ['L:vectors']], ['Proportion', 0.4, 0.4, 1.3, ['L:inv-prop']],
+    ['Area', 0.8, 0.8, 1.85, ['showShape', 'L:shape-eq']], ['Algebra', 0.8, 0.8, 1.6, ['showAlg', 'L:expand-simp']]];
   const POS_F = {}; for (const f of FAM_F) POS_F[f[0]] = POS_F[f[0]] == null ? f[3] : Math.min(POS_F[f[0]], f[3]);
   /* Higher (11.14.0): no catalogue of real Higher papers yet, so family rates are set so each strand gets its share of AQA 8300 Higher's
      published weighting (Number 15%, Algebra 30%, Ratio 20%, Geometry 20%, Probability and statistics 15%), using the Higher bank topics.

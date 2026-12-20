@@ -41,6 +41,10 @@ const EXPLAIN = {
   'freq-tree': 'Everything adds up. In a frequency tree, the two branches from a box add up to the number in that box. In a two-way table, every row and every column adds up to its total. Find the gap you can fill first, then the next.',
   'counting': 'Each choice can go with every other choice. So multiply the number of choices for each part: 3 starters and 4 mains give 3 × 4 = 12 meals. Adding them would count each one only once.',
   'pressure': 'Pressure is how much force pushes on each square metre: pressure = force ÷ area. The same force on a smaller area gives a bigger pressure. To find the force, multiply pressure by area; to find the area, divide force by pressure.',
+  'vectors': 'A column vector says how far to move: the top number is across (right is positive), the bottom number is up (up is positive). To add vectors, add the tops and add the bottoms. 2a means double both numbers in a.',
+  'inv-prop': 'When more people share a job, it takes less time. Find the total amount of work first (people × time, as if one person did it all), then divide by the new number of people. If the answer goes the wrong way (more people, more time), you have used direct proportion by mistake.',
+  'shape-eq': 'Write each shape’s perimeter, area or volume as an expression, put an equals sign between them, then solve. With π in the question, leave π as π: the answer is often given in terms of π.',
+  'expand-simp': 'Multiply every term inside each bracket by what is outside it, watching the signs (minus times minus is plus). Then collect the x terms together and the number terms together. In a “show that” question, write every line: the marks are for the working.',
 };
 let EXV = 'steps';
 (() => {

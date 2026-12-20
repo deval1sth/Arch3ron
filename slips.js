@@ -101,6 +101,7 @@ const SLIPS = (() => {
     return D.find === 'P' ? hit(q, x, [[D.F * D.A, 'Pressure = force ÷ area: divide, don\'t multiply.'], [D.A / D.F, 'Upside down: force ÷ area, not area ÷ force.']])
       : D.find === 'F' ? hit(q, x, [[D.P / D.A, 'Force = pressure × area: multiply.']]) : hit(q, x, [[D.P / D.F, 'Upside down: area = force ÷ pressure.'], [D.F * D.P, 'Area = force ÷ pressure: divide.']]); };
   N['fn-machine'] = (q, x) => { const D = q.dm; if (!D || !D.back) return null; return hit(q, x, [[D.wrong, 'Undo the boxes in reverse order: the last box first.'], [D.out, 'That is the output. Work backwards to the input.']]); };
+  N['inv-prop'] = (q, x) => { const D = q.dm; if (!D) return null; return hit(q, x, [[D.t * D.b / D.a, 'That treats it as direct proportion. More workers finish faster: find the total work (people × time) first, then share it.'], [D.a * D.t, 'That is the total work. Now divide it by the new number.']]); };
   N['bidmas'] = (q, x) => { const S = q.sl; if (!S) return null;
     if (S.f === 0) return hit(q, x, [[(S.a + S.b) * S.c, 'Multiply before you add (BIDMAS).']]);
     if (S.f === 1) return hit(q, x, [[S.a + S.b * S.c, 'Brackets first, then multiply.']]);

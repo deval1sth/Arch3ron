@@ -74,7 +74,7 @@ Simple interest is different: the same amount is added each year (4% of £500 = 
 ? A jacket costs £51 after a 15% discount. What was the original price? | 51 ÷ 0.85 = £60
 ? 300 rises to 345. Percentage increase? | 45 ÷ 300 × 100 = 15%`);
 
-G('m-ratio', 'maths', 'Ratio and proportion', ['ratio-share', 'ratio-simp'], 'Ratio questions look different every time but always come back to one move: find the value of one part.', `
+G('m-ratio', 'maths', 'Ratio and proportion', ['ratio-share', 'ratio-simp', 'inv-prop'], 'Ratio questions look different every time but always come back to one move: find the value of one part.', `
 ## What a ratio says
 3 : 2 means for every 3 of the first thing there are 2 of the second. There are 5 parts in total.
 ## Simplifying
@@ -101,7 +101,7 @@ Find the value for 1, then multiply up. This is the unitary method.
 ? Share 120 in the ratio 1 : 2 : 3 | 6 parts, one part = 20 → 20, 40, 60
 ? The ratio of boys to girls is 4 : 5 and there are 35 girls. How many boys? | One part = 35 ÷ 5 = 7, so boys = 4 × 7 = 28`);
 
-G('m-algebra', 'maths', 'Algebra: simplify, expand, factorise', ['expand', 'substitute', 'fn-machine', 'rearrange'], 'Algebra is just arithmetic with letters standing in for numbers. These four skills unlock most algebra marks.', `
+G('m-algebra', 'maths', 'Algebra: simplify, expand, factorise', ['expand', 'substitute', 'fn-machine', 'rearrange', 'expand-simp'], 'Algebra is just arithmetic with letters standing in for numbers. These four skills unlock most algebra marks.', `
 ## Simplifying (collecting like terms)
 Like terms have exactly the same letters and powers. Add or subtract their numbers.
 > 5a + 3b − 2a + b = 3a + 4b
@@ -134,7 +134,7 @@ Replace each letter with its number, put negatives in brackets, then use BIDMAS.
 ? Factorise x² + 5x + 6 | (x + 2)(x + 3)
 ? Factorise fully 10y² + 15y | 5y(2y + 3)`);
 
-G('m-equations', 'maths', 'Solving and forming equations', ['solve-1', 'solve-2'], 'An equation is a balance. Whatever you do to one side, do to the other, and the unknown is left on its own.', `
+G('m-equations', 'maths', 'Solving and forming equations', ['solve-1', 'solve-2', 'h-sim', 'h-quad'], 'An equation is a balance. Whatever you do to one side, do to the other, and the unknown is left on its own.', `
 ## One-step and two-step equations
 Undo the operations in reverse order: deal with + and − first, then × and ÷.
 > 5x − 7 = 23 → 5x = 30 → x = 6
@@ -213,7 +213,7 @@ Back bearing = bearing ± 180°.
 ? Two angles in a triangle are 52° and 71°. Find the third and give a reason | 57°, because angles in a triangle add up to 180°
 ? A regular polygon has exterior angles of 24°. How many sides? | 360 ÷ 24 = 15`);
 
-G('m-area', 'maths', 'Area, perimeter, circles and volume', ['area', 'circles'], 'Most of these questions are "choose the right formula, substitute carefully, give the units".', `
+G('m-area', 'maths', 'Area, perimeter, circles and volume', ['area', 'circles', 'shape-eq'], 'Most of these questions are "choose the right formula, substitute carefully, give the units".', `
 ## Area formulae to know
 - Rectangle: length × width
 - Triangle: ½ × base × perpendicular height
