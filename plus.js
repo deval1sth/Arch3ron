@@ -1366,6 +1366,7 @@ function vMocks() {
       typeof vExaminer === 'function' && hubTool('examiner', 'mark', 'Be the examiner', 'Mark real-style answers'),
       typeof vForecast === 'function' && hubTool('forecast', 'curve', 'Mock-day memory', fcLine()),
       hubTool('fix', 'wrench', 'Fix', fx ? `${fx} to fix · topics and mistakes` : 'Nothing waiting. Nice.'),
+      typeof vMockDay === 'function' && mdMine() && hubTool('mockday', 'calendar', 'Mock day rehearsal', 'Sit a whole mock day, in order'),
       typeof weekSheet === 'function' && hubTool('fix', 'scroll', 'Week sheet', "Print this week's fix-ups, new numbers", 'weekSheet'),
       hubTool('numbers', 'chart', 'Stats', `${R.pct}% ready · grades and marks`),
       hubTool('wrapped', 'star', 'Your week, wrapped', 'Last week as a story', 'wrapOpen'),

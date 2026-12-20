@@ -6,7 +6,7 @@
 const WPAD = (() => {
   const pads = new Map(), MAX = 40;
   let penSeen = false;
-  function make(key) {
+  function make(key, opts = {}) {
     const cv = h('canvas', { class: 'wpad-cv', 'aria-label': 'Working pad. Write your working here with a pen, mouse or finger.' });
     const st = { strokes: [], hist: [], erase: false, tall: false, cur: null };
     const tool = (ic, label, fn, cls) => { const b = h('button', { type: 'button', class: 'btn ghost sm' + (cls ? ' ' + cls : ''), 'aria-label': label, title: label }, icon(ic), h('span', { class: 'wpad-t' }, label)); b.addEventListener('click', fn); return b; };
@@ -15,8 +15,8 @@ const WPAD = (() => {
     const undoB = tool('back', 'Undo', () => { if (st.hist.length) { st.strokes = st.hist.pop(); draw(); } });
     const clearB = tool('reset', 'Clear', () => { if (!st.strokes.length) return; snap(); st.strokes = []; draw(); });
     const sizeB = tool('plus', 'Bigger', () => { st.tall = !st.tall; el.classList.toggle('tall', st.tall); sizeB.querySelector('.wpad-t').textContent = st.tall ? 'Smaller' : 'Bigger'; fit(); });
-    const el = h('div', { class: 'wpad' },
-      h('div', { class: 'wpad-bar' }, h('b', { class: 'wpad-h' }, 'Working'), h('span', { class: 'grow' }), penB, eraseB, undoB, clearB, sizeB),
+    const el = h('div', { class: 'wpad' + (opts.draw ? ' draw' : '') },
+      h('div', { class: 'wpad-bar' }, h('b', { class: 'wpad-h' }, opts.draw ? 'Your drawing' : 'Working'), h('span', { class: 'grow' }), penB, eraseB, undoB, clearB, !opts.draw && sizeB),
       h('div', { class: 'wpad-box' }, cv));
     function paintTools() { penB.classList.toggle('on', !st.erase); eraseB.classList.toggle('on', st.erase); penB.setAttribute('aria-pressed', String(!st.erase)); eraseB.setAttribute('aria-pressed', String(st.erase)); }
     paintTools();
@@ -83,9 +83,9 @@ const WPAD = (() => {
     el._draw = draw; el._st = st; el._wh = () => [W, H];
     return el;
   }
-  function el(key) {
+  function el(key, opts) {
     let p = pads.get(key);
-    if (!p) { p = make(key); pads.set(key, p); if (pads.size > MAX) pads.delete(pads.keys().next().value); }
+    if (!p) { p = make(key, opts); pads.set(key, p); if (pads.size > MAX) pads.delete(pads.keys().next().value); }
     return p;
   }
   /* put the pad under the question text and its picture, above the answer box */
