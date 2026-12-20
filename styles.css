@@ -1727,3 +1727,4 @@ html.rm .dr-ans{animation:none}
 #eqs li.eq-sec{display:block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--m);margin:.7rem 0 .2rem;border:0}
 #eqs li.eq-hard b{color:var(--y)}
 #eqs li.eq-known{opacity:.55}
+.banner.hand .pw-box{max-width:360px}
