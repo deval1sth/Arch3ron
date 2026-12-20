@@ -101,7 +101,7 @@ Find the value for 1, then multiply up. This is the unitary method.
 ? Share 120 in the ratio 1 : 2 : 3 | 6 parts, one part = 20 → 20, 40, 60
 ? The ratio of boys to girls is 4 : 5 and there are 35 girls. How many boys? | One part = 35 ÷ 5 = 7, so boys = 4 × 7 = 28`);
 
-G('m-algebra', 'maths', 'Algebra: simplify, expand, factorise', ['expand', 'substitute'], 'Algebra is just arithmetic with letters standing in for numbers. These four skills unlock most algebra marks.', `
+G('m-algebra', 'maths', 'Algebra: simplify, expand, factorise', ['expand', 'substitute', 'fn-machine', 'rearrange'], 'Algebra is just arithmetic with letters standing in for numbers. These four skills unlock most algebra marks.', `
 ## Simplifying (collecting like terms)
 Like terms have exactly the same letters and powers. Add or subtract their numbers.
 > 5a + 3b − 2a + b = 3a + 4b
@@ -268,7 +268,7 @@ sin 30° = 0.5, cos 60° = 0.5, tan 45° = 1, sin 90° = 1, cos 0° = 1.
 ? Adjacent 12, angle 40°. Find the opposite | tan 40 × 12 = 10.07
 ? Opposite 7, hypotenuse 9. Find the angle | sin⁻¹(7 ÷ 9) = 51.1°`);
 
-G('m-prob', 'maths', 'Probability: basics, trees and Venn diagrams', ['prob'], 'Probability is a number from 0 (impossible) to 1 (certain). Write it as a fraction, decimal or percentage, never as "3 in 8".', `
+G('m-prob', 'maths', 'Probability: basics, trees and Venn diagrams', ['prob', 'freq-tree'], 'Probability is a number from 0 (impossible) to 1 (certain). Write it as a fraction, decimal or percentage, never as "3 in 8".', `
 ## Basic probability
 P(event) = number of ways it can happen ÷ total number of outcomes.
 P(not A) = 1 − P(A). All probabilities for one event add up to 1.
@@ -323,7 +323,7 @@ If you know the mean, total = mean × number of values.
 ? The mean of 4 numbers is 15. What is their total? | 60
 ? Which average is affected most by an extreme value? | The mean`);
 
-G('m-number', 'maths', 'Number skills: BIDMAS, negatives, rounding, standard form', ['bidmas', 'negatives', 'rounding', 'std-form'], 'The quick marks at the start of every paper. Get these automatic and you buy time for harder questions.', `
+G('m-number', 'maths', 'Number skills: BIDMAS, negatives, rounding, standard form', ['bidmas', 'negatives', 'rounding', 'std-form', 'estimate', 'err-int', 'counting'], 'The quick marks at the start of every paper. Get these automatic and you buy time for harder questions.', `
 ## Order of operations (BIDMAS)
 Brackets, Indices (powers and roots), Division and Multiplication (left to right), Addition and Subtraction (left to right).
 > 20 − 3 × 4 = 20 − 12 = 8;  (20 − 3) × 4 = 68;  2 + 3² = 11
@@ -376,7 +376,7 @@ On a distance-time graph the gradient is speed. A horizontal line means stopped.
 ? Where does y = 3x + 4 cross the y-axis? | (0, 4)
 ? Are y = 4x + 1 and y = 4x − 7 parallel? | Yes, both have gradient 4`);
 
-G('m-measures', 'maths', 'Speed, units and compound measures', ['sdt'], 'Speed, density and pressure are all "one thing divided by another". Units are where marks are lost.', `
+G('m-measures', 'maths', 'Speed, units and compound measures', ['sdt', 'pressure'], 'Speed, density and pressure are all "one thing divided by another". Units are where marks are lost.', `
 ## Speed, distance, time
 Speed = distance ÷ time; distance = speed × time; time = distance ÷ speed.
 > 150 miles in 2 hours 30 minutes: 150 ÷ 2.5 = 60 mph

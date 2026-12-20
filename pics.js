@@ -105,6 +105,19 @@ const PIC = (() => {
       parts.push(...br(20, 80, 100, 40, `${r}/${T}`, c[0]), ...br(20, 80, 100, 120, `${b}/${T}`, c[1]));
       for (const [y, ys] of [[40, [18, 58]], [120, [102, 142]]]) { parts.push(...br(150, y, 220, ys[0], '?', c[0]), ...br(150, y, 220, ys[1], '?', c[1])); }
       return fig(270, 160, `Tree diagram: first counter ${c[0]} ${r}/${T} or ${c[1]} ${b}/${T}; the second branches are for you to fill in.`, parts); },
+    /* frequency tree (20 Dec 2026): g = [label, number, [label, number], [label, number]]; '' leaves a box empty, '?' marks the one asked */
+    ftree: (N, g1, g2) => { const parts = [], box = (x, y, v, w = 34) => { parts.push(['l', `M${x - w / 2} ${y - 11} H${x + w / 2} V${y + 11} H${x - w / 2} Z`, 'thin']); if (v !== '') parts.push(['t', x, y + 4, String(v), 'mid sm' + (v === '?' ? ' hy' : '')]); };
+      const br = (x1, y1, x2, y2, lab, root) => { const up = y2 < y1; parts.push(['l', `M${x1} ${y1} L${x2} ${y2}`, 'thin'], root ? ['t', (x1 + x2) / 2 - 8, (y1 + y2) / 2 + (up ? -4 : 14), lab, 'end sm'] : ['t', (x1 + x2) / 2 - 10, (y1 + y2) / 2 + (up ? -9 : 18), lab, 'mid sm']); };
+      box(26, 90, N);
+      [[g1, 48], [g2, 132]].forEach(([g, y]) => { br(43, 90, 108, y, g[0], true); box(126, y, g[1]); [[g[2], y - 26], [g[3], y + 26]].forEach(([l, yy]) => { br(143, y, 222, yy, l[0]); box(240, yy, l[1]); }); });
+      return fig(280, 180, `Frequency tree: ${N} split into ${g1[0]} and ${g2[0]}, each split into ${g1[2][0]} and ${g1[3][0]}.`, parts); },
+    /* two-way table: rows and cols are the headings, grid is 3 rows (two groups and Total) × 4 columns (three and Total) of cell text */
+    twoway: (rows, cols, grid) => { const parts = [], cw = 58, fw = 80, rh = 26, W = fw + cw * 4, x0 = (300 - W) / 2, y0 = 8;
+      for (let r = 0; r <= 4; r++) parts.push(['l', `M${x0} ${y0 + r * rh} H${x0 + W}`, 'thin']);
+      for (let c = 0; c <= 5; c++) { const x = c === 0 ? x0 : x0 + fw + (c - 1) * cw; parts.push(['l', `M${x} ${y0} V${y0 + 4 * rh}`, 'thin']); }
+      [...cols, 'Total'].forEach((h, c) => parts.push(['t', x0 + fw + c * cw + cw / 2, y0 + 17, h, 'mid sm']));
+      [...rows, 'Total'].forEach((h, r) => { parts.push(['t', x0 + 6, y0 + (r + 1) * rh + 17, h, 'sm']); grid[r].forEach((v, c) => { if (v !== '') parts.push(['t', x0 + fw + c * cw + cw / 2, y0 + (r + 1) * rh + 17, String(v), 'mid sm' + (v === '?' ? ' hy' : '')]); }); });
+      return fig(300, 4 * rh + 16, `Two-way table: ${rows.join(' and ')} by ${cols.join(', ')}, with totals.`, parts); },
     rect: (w, h, wl, hl) => { const k = Math.min(160 / w, 100 / h), W = w * k, H = h * k, x = 130 - W / 2, y = 80 - H / 2;
       return fig(260, 160, `A rectangle ${wl} by ${hl}.`, [['l', `M${P(x, y)} H${R(x + W)} V${R(y + H)} H${R(x)} Z`], ['t', 130, y + H + 18, wl, 'mid'], ['t', x - 8, 84, hl, 'end']]); },
 

@@ -33,7 +33,14 @@ const EXPLAIN = {
   'h-sim': 'Two equations, two unknowns. Make the number in front of one letter the same in both, then add or subtract the equations so that letter disappears. Solve for the other letter, then put it back into one equation to find the first.',
   'h-trig': 'SOH CAH TOA links an angle to two sides of a right-angled triangle. Label the sides from the angle: opposite, adjacent (next to it) and hypotenuse (the longest, opposite the right angle). Choose the rule that uses the two sides you know or want.',
   'h-ind': 'A power says how many times a number is multiplied by itself. Multiplying with the same base: add the powers. Dividing: subtract them. A power of a power: multiply them. Anything to the power 0 is 1.',
-  'h-revpct': 'You are given the amount AFTER the change and want the original. Work out what percentage you now have (after a 25% increase you have 125%), then divide by the multiplier: £165 ÷ 1.25 = £132. Never just take 25% off the new amount.'
+  'h-revpct': 'You are given the amount AFTER the change and want the original. Work out what percentage you now have (after a 25% increase you have 125%), then divide by the multiplier: £165 ÷ 1.25 = £132. Never just take 25% off the new amount.',
+  'err-int': 'A measurement rounded to 1 decimal place could have been anything up to 0.05 either side: half of the 0.1 it was rounded to. The lowest value rounds to the measurement, so it is included (≤). The highest would round up to the next one, so it is not included (<). Truncated is different: the digits were cut off, so the measurement itself is the lowest value.',
+  'estimate': 'An estimate is a quick, rough answer. Round every number to 1 significant figure (its first non-zero digit, with zeros to keep its size), then work it out with those easy numbers. Never work out the exact answer first: the marks are for the rounding.',
+  'fn-machine': 'A function machine does the boxes in order, left to right. To go backwards from the output, undo each box, starting with the last one: + becomes −, × becomes ÷. With a letter as the input, write what each box does to it.',
+  'rearrange': 'Changing the subject is solving an equation, but with letters left in. Get the new letter on its own by undoing what has been done to it, in reverse order, and do the same thing to both sides every time.',
+  'freq-tree': 'Everything adds up. In a frequency tree, the two branches from a box add up to the number in that box. In a two-way table, every row and every column adds up to its total. Find the gap you can fill first, then the next.',
+  'counting': 'Each choice can go with every other choice. So multiply the number of choices for each part: 3 starters and 4 mains give 3 × 4 = 12 meals. Adding them would count each one only once.',
+  'pressure': 'Pressure is how much force pushes on each square metre: pressure = force ÷ area. The same force on a smaller area gives a bigger pressure. To find the force, multiply pressure by area; to find the area, divide force by pressure.',
 };
 let EXV = 'steps';
 (() => {

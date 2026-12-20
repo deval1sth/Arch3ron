@@ -271,6 +271,125 @@ const LEARN = (() => {
     return { q: `Round ${x} to ${sf} significant figure${sf > 1 ? 's' : ''}.`, kind: 'num', v: ans, dm: { x, sf }, rel: 1e-9, show: String(ans),
       steps: [`The first significant figure is the first non-zero digit: ${ds[0]}`, `The digit after ${sf} s.f. is ${ds[sf]}, so round ${up ? 'up' : 'down'}`, big ? 'Fill the remaining places with zeros to keep the size of the number' : 'Keep the leading zeros', `Answer: ${ans}`] };
   });
+  /* ---------- Edexcel Foundation types that were missing (20 Dec 2026, Runo: "is there not a wider range of questions that could spook me") ---------- */
+  T('err-int', 'Error intervals', (lvl = 2) => {
+    /* [what it was rounded to, half-width or (truncated) width, the measured value]; truncation only from level 2 */
+    const forms = [
+      () => ['correct to 1 decimal place', .05, ri(11, 299) / 10, 1], () => ['correct to the nearest whole number', .5, ri(3, 99), 0],
+      ...(lvl === 1 ? [] : [() => ['correct to the nearest 10', 5, ri(2, 90) * 10, 0], () => ['correct to 2 decimal places', .005, ri(101, 999) / 100, 2], () => ['truncated to 1 decimal place', -.1, ri(11, 299) / 10, 1]]),
+      ...(lvl === 3 ? [() => ['correct to the nearest 100', 50, ri(2, 60) * 100, 0], () => ['truncated to a whole number', -1, ri(3, 99), 0], () => ['correct to 2 significant figures', .05, ri(11, 99) / 10, 1]] : [])];
+    const [how, h, x, dp] = pick(forms)(), tr = h < 0, lo = Number((tr ? x : x - h).toFixed(dp + (tr ? 0 : 1))), hi = Number((tr ? x - h : x + h).toFixed(dp + (tr ? 0 : 1)));
+    /* [setting, letter, unit, largest sensible value]: a 900 cm pencil would be silly */
+    const [ctx, L, u] = pick([[`The length of a pencil is ${n(x)} cm`, 'p', ' cm', 25], [`The mass of a parcel is ${n(x)} kg`, 'm', ' kg', 40], [`The time a runner takes is ${n(x)} seconds`, 't', ' s', 900], [`The height of a plant is ${n(x)} cm`, 'h', ' cm', 200],
+      [`A sample of a chemical has a mass of ${n(x)} g`, 'f', ' g', 1000], [`The width of a room is ${n(x)} m`, 'd', ' m', 15], [`The volume of water in a jug is ${n(x)} ml`, 'v', ' ml', 2000], [`The length of a walk is ${n(x)} m`, 'w', ' m', 1e4]].filter(c => x <= c[3]));
+    const unit = { p: 'length', m: 'mass', f: 'mass', t: 'time', h: 'height', d: 'width', v: 'volume', w: 'length' }[L];
+    return { q: `${ctx}, ${how}.\nComplete the error interval for the ${unit}, ${L}${u}.\n...... ≤ ${L} < ......`, kind: 'eint', lo, hi, L, x, step: tr ? -h : 2 * h, tr, show: `${n(lo)} ≤ ${L} < ${n(hi)}`, hint: `Type it like 7.15 <= ${L} < 7.25`,
+      steps: tr ? [`Truncated means the digits after that place were cut off, never rounded up`, `So ${L} is at least ${n(x)} (included: use ≤)`, `but less than ${n(hi)} (that would truncate to ${n(hi)}: use <)`, `${n(lo)} ≤ ${L} < ${n(hi)}`]
+        : [`${how[0].toUpperCase() + how.slice(1)} means up to half of ${n(2 * h)} either side: ± ${n(h)}`, `Lower end: ${n(x)} − ${n(h)} = ${n(lo)} (this rounds to ${n(x)}, so it is included: use ≤)`, `Upper end: ${n(x)} + ${n(h)} = ${n(hi)} (this would round up, so it is not included: use <)`, `${n(lo)} ≤ ${L} < ${n(hi)}`] };
+  });
+  T('estimate', 'Estimating (round to 1 s.f.)', (lvl = 2) => {
+    /* each number shown to 3 significant figures and well inside its rounding band, so rounding to 1 s.f. is never in doubt */
+    const one = (ks = [-1, 0, 1, 2]) => { const d = ri(2, 9), k = pick(ks); let r; do r = ri(-40, 40) / 100; while (Math.abs(r) < .06); return [Number(((d + r) * 10 ** k).toPrecision(3)), Number((d * 10 ** k).toPrecision(1))]; };
+    for (let t = 0; t < 60; t++) {
+      const f = lvl === 1 ? 0 : ri(0, lvl === 3 ? 3 : 2), [a, A] = one([0, 1, 2]), [b, B] = one(lvl === 1 ? [0, 1] : [-1, 0, 1]), [c, Cc] = one([-1, 0, 1]);
+      let q, v, round, work;
+      if (f === 0) { v = A * B; q = `Work out an estimate for the value of ${n(a)} × ${n(b)}`; round = [[a, A], [b, B]]; work = `${n(A)} × ${n(B)} = ${n(v)}`; }
+      else if (f === 1) { v = A * B / Cc; q = `Work out an estimate for the value of\n${n(a)} × ${n(b)} ÷ ${n(c)}`; round = [[a, A], [b, B], [c, Cc]]; work = `${n(A)} × ${n(B)} = ${n(A * B)}, then ${n(A * B)} ÷ ${n(Cc)} = ${n(v)}`; }
+      else if (f === 2) { const pr = Number((a / 10).toFixed(2)), P = Number((A / 10).toPrecision(1)), [cnt, CN] = one([2]); if (!(pr >= 1)) continue; v = P * CN;
+        q = pick([`Tickets for a show cost £${pr.toFixed(2)} each. ${cnt} tickets are sold.\nWork out an estimate for the total money taken.`, `A school buys ${cnt} calculators at £${pr.toFixed(2)} each.\nWork out an estimate for the total cost.`, `A café sells ${cnt} cups of coffee at £${pr.toFixed(2)} each.\nWork out an estimate for the money taken.`]);
+        round = [[pr, P], [cnt, CN]]; work = `${n(P)} × ${n(CN)} = ${n(v)}`; }
+      else { v = (A + B) / Cc; q = `Work out an estimate for the value of\n(${n(a)} + ${n(b)}) ÷ ${n(c)}`; round = [[a, A], [b, B], [c, Cc]]; work = `(${n(A)} + ${n(B)}) ÷ ${n(Cc)} = ${n(A + B)} ÷ ${n(Cc)} = ${n(v)}`; }
+      v = clean(v); if (!Number.isInteger(clean(v * 100)) || v < .1 || v > 1e6) continue;
+      const exact = clean(f === 0 ? a * b : f === 1 ? a * b / c : f === 2 ? round[0][0] * round[1][0] : (a + b) / c), money = f === 2;
+      return { q, kind: 'num', v, dm: { exact, round }, ...(money ? { pre: '£' } : {}), show: (money ? '£' : '') + n(v),
+        steps: [`Round each number to 1 significant figure: ${round.map(([p, r]) => `${n(p)} → ${n(r)}`).join(', ')}`, `Work it out with the rounded numbers: ${work}`, `Estimate: ${money ? '£' : ''}${n(v)} (the exact answer is about ${n(Number(exact.toPrecision(3)))}, so this is close)`] };
+    }
+    return { q: 'Work out an estimate for the value of 38.7 × 5.13', kind: 'num', v: 200, dm: { exact: 198.531, round: [[38.7, 40], [5.13, 5]] }, show: '200', steps: ['Round each number to 1 significant figure: 38.7 → 40, 5.13 → 5', 'Work it out with the rounded numbers: 40 × 5 = 200', 'Estimate: 200'] };
+  });
+  T('fn-machine', 'Function machines', (lvl = 2) => {
+    /* [box text, do it, undo it, inverse box text]; ÷ only as the first box, with an input it divides exactly */
+    const op = t => { const a = ri(2, 9), b = ri(1, 12); return { m: [`× ${a}`, x => x * a, x => x / a, `÷ ${a}`, 'mul', a], d: [`÷ ${a}`, x => x / a, x => x * a, `× ${a}`, 'div', a], p: [`+ ${b}`, x => x + b, x => x - b, `− ${b}`, 'add', b], s: [`− ${b}`, x => x - b, x => x + b, `+ ${b}`, 'sub', b] }[t]; };
+    const t1 = pick(['m', 'p', 's', 'd']), o1 = op(t1), o2 = op(t1 === 'm' || t1 === 'd' ? pick(['p', 's']) : pick(['m', 'm', t1 === 'p' ? 's' : 'p'])), /* never the same kind of box twice */ mc = `Here is a function machine.\nInput → [ ${o1[0]} ] → [ ${o2[0]} ] → Output`;
+    const f = lvl === 1 ? 0 : lvl === 3 ? pick([1, 2]) : pick([0, 1, 1, 2]);
+    if (f === 2 && t1 !== 'd') { /* the output as an expression in n: a·n + b */
+      const g = x => o2[1](o1[1](x)), b = g(0), a = g(1) - b, pr = p => p < 0 ? ` − ${-p}` : p ? ` + ${p}` : '';
+      return { q: `${mc}\nThe input is n.\nWrite an expression, in terms of n, for the output.`, kind: 'expr', lhs: '', vars: ['n'], ans: `${a}n${pr(b)}`, show: `${a === 1 ? '' : a}n${pr(b)}`, hint: 'Type it like 3n + 5 or 3(n + 5)',
+        steps: [`Start with n`, `${o1[0]}: ${o1[4] === 'mul' ? `${o1[5]}n` : `n ${o1[0]}`}`, `${o2[0]}: ${o2[4] === 'mul' ? `${o2[5]}(n ${o1[0]}) = ${a}n${pr(b)}` : `${a === 1 ? '' : a}n${pr(b)}`}`] };
+    }
+    const inp = t1 === 'd' ? o1[5] * ri(2, 12) : ri(2, 15), mid = o1[1](inp), out = o2[1](mid);
+    if (f === 0) return { q: `${mc}\nThe input is ${inp}.\nWork out the output.`, kind: 'num', v: out, dm: { inp, mid, out, back: false }, show: n(out), steps: [`${inp} ${o1[0]} = ${n(mid)}`, `${n(mid)} ${o2[0]} = ${n(out)}`] };
+    return { q: `${mc}\nThe output is ${n(out)}.\nWork out the input.`, kind: 'num', v: inp, dm: { inp, mid, out, back: true, wrong: o2[2](o1[2](out)) === inp ? null : o2[2](o1[2](out)) /* undoing the first box first */ }, show: n(inp),
+      steps: ['Work backwards from the output: undo each box, last box first', `Undo ${o2[0]}: ${n(out)} ${o2[3]} = ${n(mid)}`, `Undo ${o1[0]}: ${n(mid)} ${o1[3]} = ${n(inp)}`] };
+  });
+  T('rearrange', 'Changing the subject of a formula', (lvl = 2) => {
+    const a = ri(2, 9), b = ri(1, 12), [y, x] = pick([['y', 'x'], ['P', 'k'], ['T', 'w'], ['A', 'm'], ['C', 'n']]);
+    const F = [
+      () => [`${y} = ${a}${x} + ${b}`, `(${y} - ${b})/${a}`, `${x} = (${y} − ${b})/${a}`, [`Subtract ${b} from both sides: ${y} − ${b} = ${a}${x}`, `Divide both sides by ${a}: ${x} = (${y} − ${b})/${a}`]],
+      () => [`${y} = ${a}${x} − ${b}`, `(${y} + ${b})/${a}`, `${x} = (${y} + ${b})/${a}`, [`Add ${b} to both sides: ${y} + ${b} = ${a}${x}`, `Divide both sides by ${a}: ${x} = (${y} + ${b})/${a}`]],
+      () => [`${y} = ${b} + ${a}${x}`, `(${y} - ${b})/${a}`, `${x} = (${y} − ${b})/${a}`, [`Subtract ${b} from both sides: ${y} − ${b} = ${a}${x}`, `Divide both sides by ${a}: ${x} = (${y} − ${b})/${a}`]],
+      () => [`${y} = ${a}(${x} + ${b})`, `${y}/${a} - ${b}`, `${x} = ${y}/${a} − ${b}`, [`Divide both sides by ${a}: ${y}/${a} = ${x} + ${b}`, `Subtract ${b} from both sides: ${x} = ${y}/${a} − ${b}`]],
+      () => [`${y} = (${x} + ${b})/${a}`, `${a}${y} - ${b}`, `${x} = ${a}${y} − ${b}`, [`Multiply both sides by ${a}: ${a}${y} = ${x} + ${b}`, `Subtract ${b} from both sides: ${x} = ${a}${y} − ${b}`]],
+      () => [`${y} = ${x}/${a} + ${b}`, `${a}(${y} - ${b})`, `${x} = ${a}(${y} − ${b})`, [`Subtract ${b} from both sides: ${y} − ${b} = ${x}/${a}`, `Multiply both sides by ${a}: ${x} = ${a}(${y} − ${b})`]]];
+    const G = [ /* formulas with letters only: v = u + at, P = 2l + 2w */
+      () => pick([['v = u + at', 't', '(v - u)/a', 't = (v − u)/a', ['Subtract u from both sides: v − u = at', 'Divide both sides by a: t = (v − u)/a'], ['v', 'u', 'a']],
+        ['v = u + at', 'a', '(v - u)/t', 'a = (v − u)/t', ['Subtract u from both sides: v − u = at', 'Divide both sides by t: a = (v − u)/t'], ['v', 'u', 't']],
+        ['v = u + at', 'u', 'v - a*t', 'u = v − at', ['Subtract at from both sides: u = v − at'], ['v', 'a', 't']],
+        ['P = 2l + 2w', 'l', '(P - 2*w)/2', 'l = (P − 2w)/2', ['Subtract 2w from both sides: P − 2w = 2l', 'Divide both sides by 2: l = (P − 2w)/2'], ['P', 'w']]])];
+    if ((lvl === 3 || (lvl === 2 && Math.random() < .3))) { const [fm, s, ans, show, st, vars] = G[0]();
+      return { q: `Make ${s} the subject of the formula\n${fm}`, kind: 'expr', lhs: s, vars, ans, show, hint: `Type it like ${s} = (v - u)/a`, steps: [...st, show] }; }
+    const [fm, ans, show, st] = pick(lvl === 1 ? F.slice(0, 3) : F)(), ctx = y === 'C' && x === 'n' && Math.random() < .5 ? `The cost, £C, of hiring a bike for n days is given by the formula\n${fm}\nMake n the subject of the formula.` : `Make ${x} the subject of the formula\n${fm}`;
+    return { q: ctx, kind: 'expr', lhs: x, vars: [y], ans, show, hint: `Type it like ${x} = (${y} - 5)/3`, steps: [...st, show] };
+  });
+  T('freq-tree', 'Frequency trees and two-way tables', (lvl = 2) => {
+    if (Math.random() < .5) { /* frequency tree: N splits into two groups, each splits again */
+      /* [the whole group, sentences given (N, A, A1, B2), branch labels, how-many question, probability wording] */
+      const N = ri(6, 15) * 10, A = ri(Math.round(N * .3), Math.round(N * .6)), B = N - A, A1 = ri(Math.round(A * .2), Math.round(A * .7)), B2 = ri(Math.round(B * .2), Math.round(B * .7)), B1 = B - B2;
+      const [intro, says, tg, yn, how, prob] = pick([
+        [`${N} students were asked if they walk to school.`, [`${A} of the students are boys.`, `${A1} of the boys walk to school.`, `${B2} of the girls do not walk to school.`], ['boys', 'girls'], ['walk', 'do not walk'], 'How many girls walk to school?', 'a girl who walks to school'],
+        [`${N} people at a cinema were asked if they bought popcorn.`, [`${A} of the people are adults.`, `${A1} of the adults bought popcorn.`, `${B2} of the children did not buy popcorn.`], ['adults', 'children'], ['popcorn', 'no popcorn'], 'How many children bought popcorn?', 'a child who bought popcorn'],
+        [`${N} people took their driving test at one centre.`, [`${A} of them took the test in the morning.`, `${A1} of the people who took it in the morning passed.`, `${B2} of the people who took it in the afternoon failed.`], ['morning', 'afternoon'], ['passed', 'failed'], 'How many people took the test in the afternoon and passed?', 'someone who took the test in the afternoon and passed'],
+        [`${N} dogs were entered in a show.`, [`${A} of the dogs are puppies.`, `${A1} of the puppies won a prize.`, `${B2} of the adult dogs did not win a prize.`], ['puppies', 'adult dogs'], ['prize', 'no prize'], 'How many adult dogs won a prize?', 'an adult dog that won a prize']]);
+      const tree = pic('ftree', N, [tg[0], A, [yn[0], A1], [yn[1], '']], [tg[1], '', [yn[0], '?'], [yn[1], B2]]), base = `${intro}\n${says.join('\n')}`;
+      const s1 = `${tg[1]}: ${N} − ${A} = ${B}`, s2 = `${tg[1]}, ${yn[0]}: ${B} − ${B2} = ${B1}`;
+      if (lvl === 3 || (lvl === 2 && Math.random() < .35)) return { q: `${base}\nOne of them is chosen at random.\nWhat is the probability that it is ${prob}?`, pic: tree, kind: 'frac', n: B1, d: N, simplest: false, show: `${B1}/${N}`, hint: `Type a fraction like ${B1 + 1}/${N}`,
+        steps: [s1, s2, `Probability = ${B1} out of ${N} = ${B1}/${N}`] };
+      return { q: `${base}\n${how}`, pic: tree, kind: 'num', v: B1, dm: { N, A, B, B2 }, show: String(B1), steps: [s1, s2] };
+    }
+    /* two-way table: two rows, three columns, totals; the asked cell needs one or two steps */
+    const [rows, cols, what] = pick([[['Boys', 'Girls'], ['Zoo', 'Museum', 'Theatre'], 'students chose a school trip'], [['Adults', 'Children'], ['Tea', 'Juice', 'Water'], 'people chose a drink'], [['Year 10', 'Year 11'], ['Football', 'Netball', 'Tennis'], 'students chose a sport'], [['Cats', 'Dogs'], ['Under 2', '2 to 8', 'Over 8'], 'pets were sorted by age in years']]);
+    const c = [[ri(5, 30), ri(5, 30), ri(5, 30)], [ri(5, 30), ri(5, 30), ri(5, 30)]], rt = c.map(r => r[0] + r[1] + r[2]), ct = [0, 1, 2].map(j => c[0][j] + c[1][j]), T = rt[0] + rt[1];
+    const two = lvl === 3 || (lvl === 2 && Math.random() < .5), j = ri(0, 2), cell = (r, k) => String(c[r][k]);
+    if (two) { /* two steps: the top row's total from its cells, the bottom row's total from the grand total, then the missing cell */
+      const grid = [[cell(0, 0), cell(0, 1), cell(0, 2), ''], ['?', cell(1, 1), cell(1, 2), ''], ['', '', '', String(T)]];
+      return { q: `${T} ${what}. The two-way table shows some information about them.\nWork out the number in the box marked ?`, pic: pic('twoway', rows, cols, grid), kind: 'num', v: c[1][0], dm: { T }, show: String(c[1][0]),
+        steps: [`${rows[0]} total: ${c[0][0]} + ${c[0][1]} + ${c[0][2]} = ${rt[0]}`, `${rows[1]} total: ${T} − ${rt[0]} = ${rt[1]}`, `${rows[1]}, ${cols[0]}: ${rt[1]} − ${c[1][1]} − ${c[1][2]} = ${c[1][0]}`] };
+    }
+    const grid = [[cell(0, 0), cell(0, 1), cell(0, 2), String(rt[0])], [j === 0 ? '?' : cell(1, 0), j === 1 ? '?' : cell(1, 1), j === 2 ? '?' : cell(1, 2), ''], [String(ct[0]), String(ct[1]), String(ct[2]), String(T)]];
+    return { q: `${T} ${what}. The two-way table shows some information about their choices.\nWork out the number in the box marked ?`, pic: pic('twoway', rows, cols, grid), kind: 'num', v: c[1][j], dm: { T }, show: String(c[1][j]),
+      steps: [`Use the ${cols[j]} column: total ${ct[j]}`, `${rows[1]}: ${ct[j]} − ${c[0][j]} = ${c[1][j]}`] };
+  });
+  T('counting', 'Counting combinations (product rule)', (lvl = 2) => {
+    const r = lvl === 1 ? ri(0, 1) : lvl === 3 ? ri(3, 6) : ri(0, 6);
+    if (r <= 1) { const [s, m, d] = [ri(2, 6), ri(3, 8), ri(2, 5)], three = r === 1 && lvl !== 1;
+      const [set, A, B, C] = pick([['A restaurant menu has', 'starters', 'main courses', 'desserts'], ['A lunch deal lets you choose one item from each list. There are', 'sandwiches', 'drinks', 'snacks'], ['For a party outfit, Maya can choose from', 'tops', 'pairs of trousers', 'pairs of shoes']]);
+      const v = s * m * (three ? d : 1);
+      return { q: `${set} ${s} ${A}${three ? `, ${m} ${B} and ${d} ${C}` : ` and ${m} ${B}`}.\nHow many different ways are there to choose ${three ? 'one of each' : 'one from each'}?`, kind: 'num', v, dm: { ks: three ? [s, m, d] : [s, m] }, show: String(v),
+        steps: ['Each choice can go with every other choice, so multiply the numbers of choices', `${three ? `${s} × ${m} × ${d}` : `${s} × ${m}`} = ${v}`] };
+    }
+    if (r === 2) { const k = pick([3, 4]); return { q: `A padlock has a code of ${k} digits. Each digit can be any number from 0 to 9.\nHow many different codes are possible?`, kind: 'num', v: 10 ** k, dm: { ks: Array(k).fill(10) }, show: String(10 ** k), steps: [`Each digit has 10 choices`, `${Array(k).fill(10).join(' × ')} = ${10 ** k}`] }; }
+    if (r === 3) return { q: 'A code is made of one letter of the alphabet followed by one digit from 0 to 9.\nHow many different codes are possible?', kind: 'num', v: 260, dm: { ks: [26, 10] }, show: '260', steps: ['26 letters and 10 digits', '26 × 10 = 260'] };
+    if (r === 4) return { q: 'How many three-digit whole numbers are there? (The first digit cannot be 0.)', kind: 'num', v: 900, dm: { ks: [9, 10, 10] }, show: '900', steps: ['First digit: 1 to 9, so 9 choices; the other two digits: 10 choices each', '9 × 10 × 10 = 900'] };
+    if (r === 5) { const h = ri(3, 7), s = ri(3, 8); return { q: `Leo has ${h} hats and some scarves.\nHe can wear one hat and one scarf in ${h * s} different combinations.\nHow many scarves does Leo have?`, kind: 'num', v: s, dm: { ks: [h, h * s] }, show: String(s), steps: [`hats × scarves = combinations, so ${h} × scarves = ${h * s}`, `scarves = ${h * s} ÷ ${h} = ${s}`] }; }
+    const k = ri(4, 6), v = k * (k - 1); return { q: `A teacher picks a captain and a vice-captain from ${k} students. One student cannot be both.\nHow many different ways can the teacher do this?`, kind: 'num', v, dm: { ks: [k, k - 1] }, show: String(v), steps: [`Captain: ${k} choices; vice-captain: ${k - 1} choices left`, `${k} × ${k - 1} = ${v}`] };
+  });
+  T('pressure', 'Pressure (P = F ÷ A)', (lvl = 2) => {
+    const f = lvl === 1 ? 0 : ri(0, 2), [thing, A] = pick([['A box', pick([.5, 1.5, 2, 2.5, 4])], ['A wardrobe', pick([.8, 1.2, 1.5, 2])], ['A crate', pick([.25, .5, 2, 4])], ['A statue', pick([.4, .5, 1.6, 2])]]);
+    const P = pick([20, 40, 50, 75, 80, 120, 150, 200, 250, 300, 400]), F = clean(P * A), form = 'pressure = force ÷ area';
+    const on = `${thing} rests on a floor. The area of the ${thing.slice(2)} in contact with the floor is ${n(A)} m².`;
+    if (f === 0) return { q: `${thing} exerts a force of ${n(F)} newtons on the floor.\nThe area of the ${thing.slice(2)} in contact with the floor is ${n(A)} m².\nWork out the pressure on the floor in newtons/m².\n${form}`, kind: 'num', v: P, dm: { F, A, find: 'P' }, suf: 'N/m²', show: `${P} N/m²`, steps: [form, `= ${n(F)} ÷ ${n(A)}`, `= ${P} N/m²`] };
+    if (f === 1) return { q: `${on}\nThe pressure on the floor is ${P} newtons/m².\nWork out the force the ${thing.slice(2)} exerts on the floor.\n${form}`, kind: 'num', v: F, dm: { F, A, P, find: 'F' }, suf: 'N', show: `${n(F)} N`, steps: ['Rearrange: force = pressure × area', `= ${P} × ${n(A)}`, `= ${n(F)} N`] };
+    return { q: `${thing} exerts a force of ${n(F)} newtons on the floor.\nThe pressure on the floor is ${P} newtons/m².\nWork out the area in contact with the floor.\n${form}`, kind: 'num', v: A, dm: { F, A, P, find: 'A' }, suf: 'm²', show: `${n(A)} m²`, steps: ['Rearrange: area = force ÷ pressure', `= ${n(F)} ÷ ${P}`, `= ${n(A)} m²`] };
+  });
   /* ---------- Maths: harder algebra, trigonometry and percentages, on both tiers. Each takes a level (1 easier, 3 harder) ---------- */
   const TH = (id, name, gen) => { M[id] = { name, gen, tier: 'H' }; }, TB = (id, name, gen) => { M[id] = { name, gen, lv: true }; };
   const nz = (a, b) => { let v; do v = ri(a, b); while (!v); return v; };
@@ -1097,6 +1216,26 @@ const LEARN = (() => {
     if (m) return Number.isInteger(+s) ? { n: +s, d: 1 } : { dec: +s };
     return null;
   }
+  /* a small calculator for typed expressions: numbers, single letters, + − × ÷ * / ^, brackets, 2n and 3(n + 1) meaning times.
+     Returns a function of the letters, or null if it cannot be read */
+  function exprFn(src) {
+    const s = norm(src).replace(/[×]/g, '*').replace(/[÷]/g, '/').replace(/²/g, '^2').replace(/\s/g, ''); if (!s || /[^0-9a-zA-Z.+\-*/^()]/.test(s)) return null;
+    const tk = s.match(/\d+(?:\.\d+)?|[a-zA-Z]|[+\-*/^()]/g); if (!tk || tk.join('') !== s) return null;
+    let i = 0; const peek = () => tk[i], next = () => tk[i++];
+    const prim = () => { const t = next(); if (t == null) throw 0; if (t === '(') { const e = add(); if (next() !== ')') throw 0; return e; } if (t === '-') { const e = pw(); return v => -e(v); } if (t === '+') return pw();
+      if (/^\d/.test(t)) { const k = +t; return () => k; } if (/^[a-zA-Z]$/.test(t)) return v => { if (!(t in v)) throw 0; return v[t]; }; throw 0; };
+    const pw = () => { const b = prim(); if (peek() === '^') { next(); const e = pw(); return v => b(v) ** e(v); } return b; };
+    const mul = () => { let a = pw(); for (;;) { const t = peek(); if (t === '*' || t === '/') { next(); const b = pw(), x = a; a = t === '*' ? v => x(v) * b(v) : v => x(v) / b(v); }
+      else if (t != null && (t === '(' || /^[\da-zA-Z]/.test(t))) { const b = pw(), x = a; a = v => x(v) * b(v); } else return a; } };
+    const add = () => { let a = mul(); for (;;) { const t = peek(); if (t === '+' || t === '-') { next(); const b = mul(), x = a; a = t === '+' ? v => x(v) + b(v) : v => x(v) - b(v); } else return a; } };
+    try { const f = add(); return i === tk.length ? f : null; } catch (e) { return null; }
+  }
+  function exprSame(typed, ans, vars) {
+    const f = exprFn(typed), g = exprFn(ans); if (!f || !g) return null;
+    try { for (let k = 0; k < 5; k++) { const env = Object.fromEntries(vars.map(x => [x, 1.3 + k * 1.7 + vars.indexOf(x) * .61])), p = f(env), r = g(env);
+      if (!Number.isFinite(p)) return false; if (Math.abs(p - r) > 1e-9 * Math.max(1, Math.abs(r))) return false; } } catch (e) { return null; }
+    return true;
+  }
   function parseLin(s, v) {
     s = norm(s).toLowerCase().replace(/\s/g, '').replace(/[×*]/g, '');
     if (!s || !new RegExp(`^[-+0-9.${v}]+$`).test(s)) return null;
@@ -1273,6 +1412,22 @@ const LEARN = (() => {
       if (bare(s) === bare(q.ans)) return { valid: true, ok: true, msg: `Watch the accent: ${q.ans}` };
       if (bare(s).replace(/[-\s]/g, '') === bare(q.ans).replace(/[-\s]/g, '')) return { valid: true, ok: true, msg: `Watch the spelling: ${q.ans}` }; /* co-operate / cooperate */
       return { valid: true, ok: false };
+    }
+    if (q.kind === 'eint') { /* 7.15 ≤ p < 7.25: two numbers, ≤ on the left and < on the right */
+      const t = s.replace(/≤|<=|=</g, 'L').replace(/</g, 'l').replace(/\s/g, ''), m = t.match(/^(-?\d+(?:\.\d+)?)([Ll])[a-z]([Ll])(-?\d+(?:\.\d+)?)$/i);
+      if (!m) return { valid: false, msg: `Type it like 7.15 <= ${q.L} < 7.25` };
+      const lo = +m[1], hi = +m[4], same = (p, r) => Math.abs(p - r) < 1e-9;
+      if (same(lo, q.lo) && same(hi, q.hi)) return m[2] === 'L' && m[3] === 'l' ? { valid: true, ok: true } : { valid: true, ok: false, msg: 'Right numbers. The lower end is included, so it gets ≤ (type <=); the upper end is not, so it gets <.' };
+      if (!q.tr && same(hi - lo, 2 * Math.abs(q.hi - q.lo))) return { valid: true, ok: false, msg: 'Go half a unit either side, not a whole unit.' };
+      if (q.tr && same(lo, q.x - (q.hi - q.lo) / 2)) return { valid: true, ok: false, msg: 'Truncated means cut off, not rounded: the value itself is the lower end.' };
+      return { valid: true, ok: false };
+    }
+    if (q.kind === 'expr') { /* a formula or expression, checked by trying numbers in it: 3(n + 5) and 3n + 15 are both right */
+      let t = s.replace(/\s/g, ''); const eq = t.indexOf('=');
+      if (eq >= 0) { const l = t.slice(0, eq); if (q.lhs && l !== q.lhs) return { valid: false, msg: `Start with ${q.lhs} =` }; t = t.slice(eq + 1); }
+      else if (q.lhs) return { valid: false, msg: `Start with ${q.lhs} =` };
+      if (q.lhs && t.includes(q.lhs)) return { valid: true, ok: false, msg: `${q.lhs} should only be on the left-hand side.` };
+      const ok = exprSame(t, q.ans, q.vars); return ok == null ? { valid: false, msg: q.hint || 'Check the brackets and signs' } : { valid: true, ok };
     }
     if (q.kind === 'formula' || q.kind === 'coef') return CHEM.check(q, s);
     if (q.kind === 'word') {

@@ -94,6 +94,13 @@ const SLIPS = (() => {
     if (D.dp) { const f = 10 ** D.dp; return hit(q, x, [[Math.trunc(D.x * f) / f, 'Look at the next digit: 5 or more rounds up.'], [Math.round(D.x * f * 10) / (f * 10), `Count again: ${D.dp} decimal place${D.dp > 1 ? 's' : ''} after the point.`]]); }
     const big = D.x >= 1, digits = big ? Math.floor(Math.log10(D.x)) + 1 : 0, ans = q.v;
     return hit(q, x, [[big ? ans / 10 ** (digits - D.sf) : null, 'Keep the size of the number: fill the empty places with zeros.'], [big ? Math.floor(D.x / 10 ** (digits - D.sf)) * 10 ** (digits - D.sf) : null, 'Look at the next digit: 5 or more rounds up.']]); };
+  /* 20 Dec 2026: the Edexcel Foundation types added in batch 1 */
+  N['estimate'] = (q, x) => { const D = q.dm; if (!D) return null; return Math.abs(x - D.exact) <= Math.max(.02 * Math.abs(D.exact), .01) ? 'That is the exact answer. An estimate means rounding every number to 1 significant figure first, then working it out.' : null; };
+  N['counting'] = (q, x) => { const D = q.dm; if (!D || !D.ks) return null; return hit(q, x, [[D.ks.reduce((a, b) => a + b, 0), 'Adding the choices counts each one once. Each choice goes with every other choice, so multiply them.']]); };
+  N['pressure'] = (q, x) => { const D = q.dm; if (!D) return null;
+    return D.find === 'P' ? hit(q, x, [[D.F * D.A, 'Pressure = force ÷ area: divide, don\'t multiply.'], [D.A / D.F, 'Upside down: force ÷ area, not area ÷ force.']])
+      : D.find === 'F' ? hit(q, x, [[D.P / D.A, 'Force = pressure × area: multiply.']]) : hit(q, x, [[D.P / D.F, 'Upside down: area = force ÷ pressure.'], [D.F * D.P, 'Area = force ÷ pressure: divide.']]); };
+  N['fn-machine'] = (q, x) => { const D = q.dm; if (!D || !D.back) return null; return hit(q, x, [[D.wrong, 'Undo the boxes in reverse order: the last box first.'], [D.out, 'That is the output. Work backwards to the input.']]); };
   N['bidmas'] = (q, x) => { const S = q.sl; if (!S) return null;
     if (S.f === 0) return hit(q, x, [[(S.a + S.b) * S.c, 'Multiply before you add (BIDMAS).']]);
     if (S.f === 1) return hit(q, x, [[S.a + S.b * S.c, 'Brackets first, then multiply.']]);

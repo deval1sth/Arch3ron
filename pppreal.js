@@ -648,7 +648,11 @@ const PPPR = (() => {
     ['Trigonometry', 0.1, 0.8, 1.88, ['trigExact', 'L:h-trig', 'trigSide']], ['Probability', 0.2, 0.3, 1.89, ['expected']], ['Indices', 2.0, 0.9, 1.05, ['powers']], ['Probability', 1.3, 1.5, 1.30, ['venn']],
     ['Graphs', 0.4, 0.2, 1.92, ['gradient']], ['Standard form', 0.8, 1.2, 1.68, ['L:std-form', 'stdCtx']], ['Statistics', 0.5, 0.5, 1.48, ['scatter']], ['Graphs', 0.4, 1.1, 1.29, ['exchange']],
     ['Similar shapes', 0.1, 0.4, 1.67, ['similar', 'similarP']], ['Percentages', 0.2, 0.3, 1.6, ['L:h-revpct']], ['Number', 0.2, 0.2, 0.22, ['L:negatives']], ['Pythagoras', 0.3, 0.5, 1.83, ['L:pythag', 'pythagP']],
-    ['Graphs', 0.3, 0.1, 0.71, ['midpoint']], ['Angles', 0.7, 0.2, 1.90, ['polygon', 'L:angles']], ['Indices', 0.5, 0.1, 1.44, ['L:h-ind']], ['Compound interest', 0, 1.0, 1.59, ['L:compound', 'interestCmp']]];
+    ['Graphs', 0.3, 0.1, 0.71, ['midpoint']], ['Angles', 0.7, 0.2, 1.90, ['polygon', 'L:angles']], ['Indices', 0.5, 0.1, 1.44, ['L:h-ind']], ['Compound interest', 0, 1.0, 1.59, ['L:compound', 'interestCmp']],
+    /* 20 Dec 2026 (Runo: questions that could spook me in the mocks): common Edexcel Foundation types the keyword tags missed.
+       shortcut: these rates are estimates from how often the types appear, not counted from the 45 papers like the rows above */
+    ['Error intervals', 0.8, 0.8, 1.3, ['L:err-int']], ['Estimation', 1.4, 0.2, 0.9, ['L:estimate']], ['Algebra', 0.8, 0.8, 0.5, ['L:fn-machine']], ['Algebra', 0.7, 0.7, 1.4, ['L:rearrange']],
+    ['Probability', 1.2, 1.2, 1.1, ['L:freq-tree']], ['Number', 0.7, 0.7, 1.3, ['L:counting']], ['Speed, distance, time', 0.3, 0.9, 1.4, ['L:pressure']]];
   const POS_F = {}; for (const f of FAM_F) POS_F[f[0]] = POS_F[f[0]] == null ? f[3] : Math.min(POS_F[f[0]], f[3]);
   /* Higher (11.14.0): no catalogue of real Higher papers yet, so family rates are set so each strand gets its share of AQA 8300 Higher's
      published weighting (Number 15%, Algebra 30%, Ratio 20%, Geometry 20%, Probability and statistics 15%), using the Higher bank topics.
