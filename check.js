@@ -36,6 +36,37 @@ function gradeQs(sid, g) {
   for (let i = 0; out.length < GT_N && i < pool.length * 3; i++) { const q = testQ(pool[i % pool.length], pick(lvlFor(g))); if (q) out.push(q); }
   return out;
 }
+/* 20 Dec 2026, Runo: "I'm seeing one markers that aren't grade 5 questions in the grade 5 section". Maths grade tests now ask
+   paper-style questions (several marks, a mark scheme) from the question types that sit at that grade's point on a real paper:
+   1MA1 papers get harder as they go, and PPPR keeps where each type sits (0 = first question, 2 = last). Foundation bands come from
+   the 45 real 1MA1F papers (the last third is grades 4-5). shortcut: Higher bands are a guess, as FAM_H follows the specification. */
+const GT_PN = 8, GT_BAND = { 3: [0, 1], 4: [1, 1.35], 5: [1.3, 9], 6: [0, 1], 7: [1, 1.4], 8: [1.4, 9], 9: [1.6, 9] };
+function gtMake(src, head, g) {
+  const nc = Math.random() < 1 / 3;
+  if (src.startsWith('L:')) {
+    const id = src.slice(2); if (!LEARN.TOPIC[id] || (nc && NEEDS_CALC.test(LEARN.name(id)))) return null;
+    const c = LEARN.gen(id, LEARN.LEVELLED.has(id) ? pick(lvlFor(g)) : undefined);
+    if (!c || c.kind === 'mcq' || !PPP_KINDS.includes(c.kind)) return null;
+    const q = pppBankQ(c, 'maths', 6); if (!q) return null; q[0] = head; q[3].key = 'gt:' + src; return q;
+  }
+  if (!PPPR.G[src]) return null; const x = PPPR.G[src](nc); if (!x) return null;
+  return [head, x.q, x.s, Object.assign({ key: 'gt:' + src }, x.a ? { auto: x.a } : {}, x.fig ? { fig: x.fig } : {})];
+}
+function gtPaperQs(g) {
+  if (typeof PPPR === 'undefined' || typeof pppBankQ !== 'function') return [];
+  const [lo, up] = GT_BAND[clamp(g, 3, 9)], pairs = [];
+  for (const f of (g >= 6 ? PPPR.FAM_H : PPPR.FAM)) if (f[3] >= lo && f[3] < up) for (const s of f[4]) if (!pairs.some(p => p[0] === s)) pairs.push([s, f[0]]);
+  const out = [], spare = [], seen = new Set(), per = {};
+  for (const [s, head] of shuffleA(pairs)) {
+    if (out.length >= GT_PN) break; if ((per[head] || 0) >= 2) continue;
+    let q = null; for (let t = 0; t < 4 && !q; t++) { const c = gtMake(s, head, g); if (c && !seen.has(c[1])) q = c; }
+    if (!q) continue; seen.add(q[1]);
+    if (g >= 4 && qMax(q) < 2) { spare.push(q); continue; } /* one-mark parts open a paper; they are not what a grade 4+ question looks like */
+    out.push(q); per[head] = (per[head] || 0) + 1;
+  }
+  while (out.length < GT_PN && spare.length) out.push(spare.shift());
+  return out;
+}
 let GT_SEL = { sid: null, g: null };
 const gtSubs = () => mySubjects().filter(s => testable(s.id).length >= 3);
 function vGradeTest() {
@@ -43,12 +74,12 @@ function vGradeTest() {
   const sid = subs.some(s => s.id === GT_SEL.sid) ? GT_SEL.sid : subs.some(s => s.id === SUBJ_SEL) ? SUBJ_SEL : subs[0].id;
   const sn = trackSubj(sid), aim = aimOf(sn), maxG = tierFor(sn) === 'F' ? 5 : 9, g = clamp(GT_SEL.g || aim, 3, maxG), hist = tcArr('gt').filter(x => x.t === sid).slice(-6).reverse();
   return h('div', { class: 'stack narrow' },
-    subHero('Mocks', 'Grade tests', 'mocks', 'Fifteen questions pitched at one grade, marked as you go. A quick way to see whether a grade is secure, and what is holding it back.', 'Mocks'),
+    subHero('Mocks', 'Grade tests', 'mocks', sid === 'maths' ? `${GT_PN} exam-style questions of the kinds that sit at that grade on a real paper, most worth several marks. Mark each one with its mark scheme.` : 'Fifteen questions pitched at one grade, marked as you go. A quick way to see whether a grade is secure, and what is holding it back.', 'Mocks'),
     card('Subject', null, h('div', { class: 'chips' }, subs.map(s => chip([icon(s.icon), s.name], s.id === sid, 'gtSub', { 'data-track': s.id })))),
     card('Grade', h('span', { class: 'muted' }, `your aim: ${aim}`), h('div', { class: 'chips' }, Array.from({ length: maxG - 2 }, (_, k) => k + 3).map(v => chip(`Grade ${v}`, v === g, 'gtGrade', { 'data-g': v }))),
       h('p', { class: 'muted xs' }, maxG === 5 ? 'Foundation tier goes up to grade 5.' : 'Higher grades bring in Higher-tier topics and harder numbers.')),
     B([icon('play'), `Start the grade ${g} test`], 'gtGo', 'primary wide', { 'data-track': sid, 'data-g': g }),
-    hist.length > 0 && card('Your last tries', null, h('ul', { class: 'list' }, hist.map(x => h('li', { class: 'xp-row' }, h('div', { class: 'grow' }, h('b', null, `Grade ${x.g}`), h('small', null, fmtDate(x.d))), h('div', { class: 'num' }, h('b', null, `${x.ok} / ${x.n}`), h('small', null, x.ok / x.n >= .7 ? 'secure' : x.ok / x.n >= .5 ? 'nearly' : 'building')))))),
+    hist.length > 0 && card('Your last tries', null, h('ul', { class: 'list' }, hist.map(x => h('li', { class: 'xp-row' }, h('div', { class: 'grow' }, h('b', null, `Grade ${x.g}`), h('small', null, fmtDate(x.d))), h('div', { class: 'num' }, h('b', null, `${x.ok} / ${x.n}${x.m ? ' marks' : ''}`), h('small', null, x.ok / x.n >= .7 ? 'secure' : x.ok / x.n >= .5 ? 'nearly' : 'building')))))),
     h('p', { class: 'muted xs center' }, 'A rough guide, not a grade: real grades come from full papers. Topics you miss go into your fix queue.'));
 }
 VIEWS.gtest = vGradeTest; PARENT.gtest = 'mocks'; BACKS.gtest = 'Grade tests';
@@ -213,13 +244,14 @@ function vXQ() {
   const { p, q } = c, x = qX(q), m = qMax(q), last = XQ.i === XQ.list.length - 1, srcs = [].concat(x.src || []).filter(k => p.src && p.src[k]);
   SUBJ_SEL = XQ.sid;
   return h('div', { class: 'stack narrow' },
-    subHero(TRACK_NAME(XQ.sid), XQ.label, 'subject', null, TRACK_NAME(XQ.sid)),
+    XQ.grade ? subHero('Grade tests', XQ.label, 'gtest', null, 'Grade tests') : subHero(TRACK_NAME(XQ.sid), XQ.label, 'subject', null, TRACK_NAME(XQ.sid)),
     h('div', { class: 'exdots' + (XQ.list.length <= 16 ? ' fit' : ''), 'aria-label': `Question ${XQ.i + 1} of ${XQ.list.length}` }, XQ.list.map((_, k) => h('button', { type: 'button', class: 'exdot' + (k === XQ.i ? ' on' : '') + (XQ.res[k] ? ' done' : ''), 'data-act': 'xqGo', 'data-i': k, 'aria-label': `Question ${k + 1}` }))),
     srcs.map(k => acc(`xsrc-${p.id}-${k}`, h('b', { class: 'src-h' }, p.src[k][0]), h('div', { class: 'srcbox' }, p.src[k][1]), { open: true })),
     h('section', { class: 'card qcard exq' + (XQ.marked ? ' marked' : '') },
-      h('div', { class: 'drill-meta' }, h('span', { class: 'pill' }, q[0]), h('span', null, `${m} mark${m > 1 ? 's' : ''} · ${xqLevel(m)}${x.mins ? ` · about ${x.mins} min` : ''} · ${p.name.replace(/ \(.*\)$/, '')}`)),
+      h('div', { class: 'drill-meta' }, h('span', { class: 'pill' }, q[0]), h('span', null, `${m} mark${m > 1 ? 's' : ''} · ${xqLevel(m)}${x.mins ? ` · about ${x.mins} min` : ''} · ${XQ.grade ? 'exam style' : p.name.replace(/ \(.*\)$/, '')}`)),
       h('p', { class: 'qtext' }, q[1]),
       x.calc && DEMO.picOf(x.calc) && h('div', { class: 'qpic-w' }, PIC.el(DEMO.picOf(x.calc))),
+      !x.calc && (x.fig || x.pic) && typeof artBox === 'function' && artBox(x), /* paper-style grade test questions carry their own diagram */
       XQ.marked ? [h('p', { class: 'yours' }, h('b', null, 'Your answer: '), XQ.ans || '(left blank)'), xqMark(q),
         h('div', { class: 'row' }, B(last ? 'Finish' : 'Next question', last ? 'xqFinish' : 'xqNext', 'primary grow', { id: 'xq-next' }))]
         : [x.calc ? h('div', { class: 'answer' }, x.calc.pre && h('span', { class: 'adorn' }, x.calc.pre), h('input', { id: 'xqans', 'data-draft': 'xq', value: DRAFT.xq || '', maxlength: 80, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', inputmode: x.calc.kind === 'num' ? 'decimal' : 'text', placeholder: 'Answer', 'aria-label': 'Your answer' }), x.calc.suf && h('span', { class: 'adorn' }, x.calc.suf))
@@ -228,7 +260,8 @@ function vXQ() {
           h('div', { class: 'row' }, B('Mark it', 'xqMarkIt', 'primary grow'), !last ? B('Skip', 'xqGo', 'ghost', { 'data-i': XQ.i + 1 }) : B('Finish without it', 'xqFinish', 'ghost'))]),
     h('p', { class: 'muted xs center' }, `Question ${XQ.i + 1} of ${XQ.list.length}. Mark it honestly: examiners only give a mark for what is clearly there.`));
 }
-VIEWS.xq = vXQ; PARENT.xq = 'learn'; BACKS.xq = 'Exam questions';
+VIEWS.xq = vXQ; BACKS.xq = 'Exam questions';
+Object.defineProperty(PARENT, 'xq', { get: () => XQ && XQ.grade ? 'mocks' : 'learn', enumerable: true, configurable: true }); /* a maths grade test lights Mocks, where it lives */
 function xqSave() {
   const c = xqCur(); if (!c || !XQ.marked) return true;
   if (c.q[2].lv && XQ.lv < 0) { toast('Pick a level first'); return false; }
@@ -269,7 +302,9 @@ Object.assign(ACT, {
   gtSub(el) { GT_SEL = { sid: el.dataset.track, g: null }; render(); },
   gtGrade(el) { GT_SEL.g = +el.dataset.g; render(); },
   gtGo(el) {
-    const sid = el.dataset.track, g = +el.dataset.g, qs = gradeQs(sid, g);
+    const sid = el.dataset.track, g = +el.dataset.g;
+    if (sid === 'maths') { const pq = gtPaperQs(g); if (pq.length >= 4) { GT_SEL = { sid, g }; XQ = { sid, label: `Grade ${g} test`, list: pq.map(q => ({ gq: q })), i: 0, res: [], grade: g }; xqOpen(0); return go('xq', '#xqans'); } }
+    const qs = gradeQs(sid, g);
     if (qs.length < 5) return toast('Not enough questions in this subject yet');
     GT_SEL = { sid, g }; startTest('grade', sid, qs, { grade: g });
   },
@@ -283,7 +318,8 @@ Object.assign(ACT, {
     if (!XQ) return; const c = xqCur(), x = qX(c.q), ans = (DRAFT.xq || '').trim();
     XQ.ans = ans; XQ.marked = true; XQ.auto = '';
     /* a right final answer earns every mark, as it does with a real examiner; otherwise give the method marks yourself */
-    if (x.calc && ans) { const r = LEARN.check(x.calc, ans); if (r.valid && r.ok) { XQ.got = XQ.got.map(() => true); XQ.auto = 'Right answer: full marks.'; } else XQ.auto = `The answer is ${x.calc.show}. Tick any method marks your working earned.`; }
+    const cc = x.calc || (x.auto && x.auto.kind !== 'mcq' && x.auto.show ? x.auto : null); /* grade test questions check their answer like a paper does */
+    if (cc && ans) { const r = LEARN.check(cc, ans); if (r.valid && r.ok) { XQ.got = XQ.got.map(() => true); XQ.auto = 'Right answer: full marks.'; } else XQ.auto = `The answer is ${cc.show}. Tick any method marks your working earned.`; }
     else if (x.def && ans) { XQ.got = LEARN.defTicks({ points: qTicks(c.q) }, ans); XQ.auto = 'The ticks are a first guess from your words. Fix them honestly.'; }
     else if (x.gen && Array.isArray(c.q[2]) && c.q[2].length === 1 && ans && typeof fillOk === 'function' && fillOk(ans, c.q[2][0])) { XQ.got = [true]; XQ.auto = 'That matches the mark scheme.'; }
     if (!(c.q[2] && c.q[2].lv)) xqSave(); /* saved as soon as it is marked, so leaving by Back keeps it */
@@ -296,7 +332,16 @@ Object.assign(ACT, {
   xqFinish() {
     if (!xqSave()) return;
     const done = XQ.res.filter(Boolean), got = done.reduce((a, d) => a + d[0], 0), max = done.reduce((a, d) => a + d[1], 0);
-    if (!max) { XQ = null; return go('subject'); }
+    if (!max) { const back = XQ.grade ? 'gtest' : 'subject'; XQ = null; return go(back); }
+    if (XQ.grade) { /* a maths grade test: marks into the grade test history, topics that dropped marks into the fix queue */
+      const g = XQ.grade, pc = got / max, miss = [...new Set(XQ.list.filter((r, k) => XQ.res[k] && XQ.res[k][0] < XQ.res[k][1]).map(r => qX(r.gq).tid).filter(Boolean))];
+      tcArr('gt').push({ t: XQ.sid, g, ok: got, n: max, d: dkey(), m: 1 }); if (S.tc.gt.length > 60) S.tc.gt = S.tc.gt.slice(-60);
+      const added = miss.length ? addFix(miss, `Dropped marks in a grade ${g} test`) : 0;
+      { const dd = ensureDay(dkey()); dd.qa = (dd.qa || 0) + done.length; dd.qr = (dd.qr || 0) + done.filter(d => d[1] > 0 && d[0] >= d[1]).length; }
+      dayEv('gtest'); xp(10); save();
+      toast(`${got} / ${max} marks at grade ${g}: ${pc >= .7 ? 'secure at this level' : pc >= .5 ? 'nearly there' : 'building up'}${added ? ` · ${added} topic${added > 1 ? 's' : ''} added to your fix queue` : ''}`, 'big');
+      XQ = null; return go('gtest');
+    }
     const pc = got / max, added = pc < .75 ? addFix(fixPick(EXAM_LINK[`${XQ_G[XQ.sid]}|${XQ.label}`] || []), `${got}/${max} on ${XQ.label} exam questions`, true) : 0;
     { const dd = ensureDay(dkey()); dd.qa = (dd.qa || 0) + done.length; dd.qr = (dd.qr || 0) + done.filter(d => d[1] > 0 && d[0] >= d[1]).length; } /* marked exam questions count as answers today on Stats */
     dayEv('xq'); xp(10); save();
