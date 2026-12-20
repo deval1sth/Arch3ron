@@ -1735,3 +1735,4 @@ html.rm .dr-ans{animation:none}
 .spot-opts .btn.ok{border-color:var(--g);background:color-mix(in srgb,var(--g) 14%,transparent)}
 .spot-opts .btn.no{border-color:var(--danger,#d4493f);background:color-mix(in srgb,var(--danger,#d4493f) 12%,transparent)}
 .spot-opts .btn:disabled{opacity:1;cursor:default}
+.gp-list{display:grid;gap:.4rem}.gp-list .btn{justify-content:flex-start;text-align:left;white-space:normal}
