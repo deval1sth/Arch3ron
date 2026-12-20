@@ -779,12 +779,20 @@ const LEARN = (() => {
   });
   CT('bc-osmosis', 'biology', 'Percentage change in mass', () => {
     const s = ri(20, 50) / 10, ch = ri(-12, 12) / 10 || .3, e = clean(s + ch), diff = clean(e - s), p = d1(diff / s * 100);
-    return { q: `A potato cylinder had a mass of ${s.toFixed(1)} g. After soaking it was ${e.toFixed(1)} g. Calculate the percentage change in mass to 1 d.p.`, kind: 'num', sl: { s, e }, v: p, tol: .051, suf: '%', show: n(p) + '%',
+    /* settings vary (13 Dec repeats check): any plant tissue works; the solution must match the way the mass moved */
+    const tis = pick(['potato', 'sweet potato', 'carrot', 'beetroot', 'parsnip']), sol = pick(ch > 0 ? ['distilled water', 'a dilute sugar solution', 'a weak salt solution'] : ['a concentrated sugar solution', 'a strong salt solution', 'a concentrated sucrose solution']),
+      soak = pick([`After soaking in ${sol} it was`, `It was left in ${sol} for 30 minutes. Its mass was then`, `After an hour in ${sol} its mass was`]);
+    return { q: `A ${tis} cylinder had a mass of ${s.toFixed(1)} g. ${soak} ${e.toFixed(1)} g. Calculate the percentage change in mass to 1 d.p.`, kind: 'num', sl: { s, e }, v: p, tol: .051, suf: '%', show: n(p) + '%',
       steps: ['Change = final mass − starting mass', `= ${e.toFixed(1)} − ${s.toFixed(1)} = ${n(diff)} g`, '% change = change ÷ starting mass × 100', `= ${n(diff)} ÷ ${s.toFixed(1)} × 100 = ${n(p)}%${p < 0 ? ' (negative means mass was lost)' : ''}`] };
   });
   CT('bc-mean', 'biology', 'Mean of results', () => {
-    const k = ri(3, 5), xs = Array.from({ length: k }, () => ri(8, 40)), s = sum(xs), m = d1(s / k);
-    return { q: `A student repeated an experiment ${k} times. The results were ${xs.join(', ')}. Calculate the mean to 1 d.p.`, /* no photosynthesis setting: it also sits on Biology Paper 1 */ kind: 'num', v: m, sl: { xs }, tol: .051, show: m.toFixed(1),
+    /* settings come from topic 1 (key concepts), which is on both biology papers; no photosynthesis setting: this also sits on Biology Paper 1 */
+    const [lo, hi, txt, u] = pick([[8, 40, k => `A student repeated an experiment ${k} times. The results were`, ''],
+      [25, 90, k => `A student timed how long amylase took to break down all the starch in a test tube. They did it ${k} times. The times in seconds were`, 's'],
+      [12, 40, k => `A student counted the onion cells in the field of view of a microscope, at ${k} different places on the slide. The counts were`, ''],
+      [60, 240, k => `A student timed how long ${k} agar cubes of the same size took to change colour all the way through as acid diffused in. The times in seconds were`, 's']]);
+    const k = ri(3, 5), xs = Array.from({ length: k }, () => ri(lo, hi)), s = sum(xs), m = d1(s / k);
+    return { q: `${txt(k)} ${xs.join(', ')}. Calculate the mean to 1 d.p.`, ...(u ? { suf: u } : {}), kind: 'num', v: m, sl: { xs }, tol: .051, show: m.toFixed(1) + (u ? ' ' + u : ''),
       steps: [`Add them: ${xs.join(' + ')} = ${s}`, `Divide by how many: ${s} ÷ ${k} = ${m.toFixed(1)}`] };
   });
 
@@ -805,7 +813,9 @@ const LEARN = (() => {
   });
   CT('cc-conc', 'chemistry', 'Concentration (g/dm³)', () => {
     const m = pick([2, 4, 5, 8, 10, 12.5, 20, 25]), v = pick([100, 200, 250, 500]), dm = v / 1000, c = clean(m / dm);
-    return { q: `${n(m)} g of solute is dissolved to make ${v} cm³ of solution. What is the concentration in g/dm³?`, kind: 'num', sl: { m, v }, v: c, rel: .005, suf: 'g/dm³', show: n(c) + ' g/dm³',
+    const sub = pick(['solute', 'copper sulfate', 'sodium chloride', 'sodium hydroxide', 'potassium nitrate', 'sugar']),
+      txt = pick([`${n(m)} g of ${sub} is dissolved in water to make ${v} cm³ of solution.`, `A student makes ${v} cm³ of ${sub === 'solute' ? 'a' : sub} solution using ${n(m)} g of ${sub}.`, `A technician dissolves ${n(m)} g of ${sub} and makes the solution up to ${v} cm³ with water.`]);
+    return { q: `${txt} What is the concentration in g/dm³?`, kind: 'num', sl: { m, v }, v: c, rel: .005, suf: 'g/dm³', show: n(c) + ' g/dm³',
       steps: [`Convert the volume: ${v} cm³ ÷ 1000 = ${n(dm)} dm³`, 'Concentration = mass ÷ volume', `= ${n(m)} ÷ ${n(dm)} = ${n(c)} g/dm³`] };
   });
   CT('cc-rf', 'chemistry', 'Rf values', () => {

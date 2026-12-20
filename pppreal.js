@@ -12,6 +12,13 @@ const PPPR = (() => {
   const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
   const name = () => pick(['Amira', 'Ben', 'Chloe', 'Dev', 'Ella', 'Femi', 'Grace', 'Hassan', 'Isla', 'Jack', 'Kai', 'Leah', 'Maya', 'Noah', 'Priya', 'Sam', 'Tom', 'Zara']);
   const num = (v, show, x) => Object.assign({ kind: 'num', v: cl(v), show: show || n(v) }, x || {});
+  /* science settings (20 Dec repeats check): BMI and cardiac output came back on every biology paper in the same words */
+  const BMIS = (m, h) => pick([`A person has a mass of ${m} kg and a height of ${n(h)} m.`, `At a health check, a nurse measures an adult. Their mass is ${m} kg and their height is ${n(h)} m.`,
+    `A doctor records a patient's height as ${n(h)} m and their mass as ${m} kg.`, `A rugby player is ${n(h)} m tall and has a mass of ${m} kg.`, `Before joining a gym, an adult is weighed and measured: mass ${m} kg, height ${n(h)} m.`]);
+  const CARDS = () => pick([() => { const sv = pick([60, 70, 75, 80]), hr = pick([60, 70, 72, 80]); return [sv, hr, `A person's stroke volume is ${sv} cm³ and their heart rate is ${hr} beats per minute.`]; },
+    () => { const sv = pick([90, 100, 110]), hr = pick([45, 50, 55]); return [sv, hr, `A trained athlete at rest has a heart rate of ${hr} beats per minute and a stroke volume of ${sv} cm³.`]; },
+    () => { const sv = pick([100, 110, 120]), hr = pick([120, 130, 140, 150]); return [sv, hr, `During a run, a student's heart rate is ${hr} beats per minute and their stroke volume is ${sv} cm³.`]; },
+    () => { const sv = pick([65, 70, 75]), hr = pick([64, 68, 72, 76]); return [sv, hr, `A nurse measures a patient's heart rate as ${hr} beats per minute. The patient's stroke volume is ${sv} cm³.`]; }])();
   /* a question: q text, s scheme lines (one per mark), a auto answer (optional) */
   const Q = (q, s, a, fig) => ({ q, s, a, fig }); /* fig: a diagram drawn by figSVG (plus.js) */
   const supr = p => String(p).replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).replace('-', '⁻');
@@ -1031,7 +1038,9 @@ const PPPR = (() => {
       return PQ(`The table shows the pH of five solutions.\n\n${sol.map(s => `Solution ${s[0]}: pH ${s[1]}`).join('   ')}\n\nWhich solution is ${q[0]}?`, [`(1) ${q[1]}`]); },
     chromPrac() { return PQ('Describe how to carry out paper chromatography to separate the dyes in an ink.', ['(1) draw a start line in pencil near the bottom of the paper', '(1) put a small spot of ink on the line', '(1) stand the paper in a solvent (water) with the solvent level below the line', '(1) leave until the solvent has moved most of the way up the paper, then remove and dry'], null, 3); },
     tempPrac() { return PQ('Describe how a student could measure the temperature change when hydrochloric acid reacts with sodium hydroxide solution.', ['(1) put a measured volume of acid in a polystyrene cup', '(1) measure the starting temperature with a thermometer', '(1) add a measured volume of sodium hydroxide solution and stir', '(1) record the highest (or lowest) temperature reached and work out the change'], null, 3); },
-    halTable() { return PQ('The table shows the melting points of some group 7 elements.\n\nfluorine: −220 °C   chlorine: −101 °C   bromine: −7 °C   iodine: 114 °C\n\nDescribe the trend in melting point down group 7.', ['(1) the melting point increases down the group']); },
+    halTable() { const mp = Math.random() < .5, w = mp ? 'melting' : 'boiling', tb = mp ? 'fluorine: −220 °C   chlorine: −101 °C   bromine: −7 °C   iodine: 114 °C' : 'fluorine: −188 °C   chlorine: −34 °C   bromine: 59 °C   iodine: 184 °C',
+        [q, a] = Math.random() < .5 ? [`Describe the trend in ${w} point down group 7.`, `the ${w} point increases down the group`] : mp ? ['Which of these halogens is a solid at room temperature (20 °C)? Use the table.', 'iodine (its melting point is above 20 °C)'] : ['Which of these halogens are gases at room temperature (20 °C)? Use the table.', 'fluorine and chlorine (their boiling points are below 20 °C)'];
+      return PQ(`The table shows the ${w} points of some group 7 elements.\n\n${tb}\n\n${q}`, [`(1) ${a}`]); },
     fracTable() { const fr = [['refinery gases', '1–4', 'below 25'], ['petrol', '5–10', '40–100'], ['kerosene', '10–16', '150–250'], ['diesel', '14–20', '250–350']], i = ri(0, 3);
       return PQ(`The table shows some fractions from crude oil.\n\n${fr.map(f => `${f[0]}: ${f[1]} carbon atoms, boils at ${f[2]} °C`).join('\n')}\n\nWhich fraction has the ${i < 2 ? 'lowest' : 'highest'} boiling point? Use the table.`, [`(1) ${i < 2 ? 'refinery gases' : 'diesel'}`]); },
     apparatus() { const [q, a] = pick([['Name the piece of apparatus used to measure exactly 25.0 cm³ of an acid in a titration.', 'pipette'], ['Name the piece of apparatus used to measure the mass of a solid.', 'balance'], ['Name the piece of apparatus used to measure about 50 cm³ of water.', 'measuring cylinder'],
@@ -1074,7 +1083,8 @@ const PPPR = (() => {
     transport() { const [t, d] = pick([['diffusion', 'the net movement of particles from a higher concentration to a lower concentration'], ['osmosis', 'the movement of water across a partially permeable membrane from a dilute solution to a more concentrated solution'],
         ['active transport', 'the movement of substances against a concentration gradient (low to high), using energy from respiration']]); return PQ(`What is meant by ${t}?`, [`(1) ${d}`]); },
     osmoData() { const m1 = pick([2.0, 2.5, 4.0, 5.0]), p = pick([-20, -10, 10, 20, 15, -15]), m2 = cl(m1 * (1 + p / 100)); if (!Number.isInteger(cl(m2 * 100))) return null; /* 2.875 g would show as 2.88 g and give 15.2%, not 15% */
-      return PQ(`A potato cylinder had a mass of ${m1.toFixed(1)} g. After 30 minutes in a solution, its mass was ${m2.toFixed(2)} g.\nCalculate the percentage change in mass.`, [`(1) (${m2.toFixed(2)} − ${m1.toFixed(1)}) ÷ ${m1.toFixed(1)} × 100`, `(1) ${p > 0 ? '+' : '−'}${Math.abs(p)}%`], u(p, '%')); },
+      const tis = pick(['potato', 'sweet potato', 'carrot', 'beetroot', 'parsnip']), sol = pick(p > 0 ? ['distilled water', 'a dilute sugar solution'] : ['a concentrated sugar solution', 'a strong salt solution']);
+      return PQ(`A ${tis} cylinder had a mass of ${m1.toFixed(1)} g. After ${pick(['30 minutes', '45 minutes', 'an hour'])} in ${sol}, its mass was ${m2.toFixed(2)} g.\nCalculate the percentage change in mass.`, [`(1) (${m2.toFixed(2)} − ${m1.toFixed(1)}) ÷ ${m1.toFixed(1)} × 100`, `(1) ${p > 0 ? '+' : '−'}${Math.abs(p)}%`], u(p, '%')); },
     foodTest() { const [f, r, res] = pick([['starch', 'iodine solution', 'turns blue-black'], ['reducing sugars (glucose)', 'Benedict\'s reagent and heat', 'turns brick red (orange or green for less sugar)'], ['protein', 'biuret reagent', 'turns purple (lilac)'], ['lipids (fats)', 'shake with ethanol, then add water', 'a white emulsion forms']]);
       return PQ(`Describe the test for ${f} and the positive result.`, [`(1) ${r}`, `(1) ${res}`]); },
     enzPrac() { return PQ('Describe how a student could investigate the effect of pH on the activity of amylase.', ['(1) put drops of iodine solution on a spotting tile', '(1) mix starch solution, amylase and a buffer of known pH', '(1) every 30 seconds add a drop of the mixture to the iodine', '(1) record the time until the iodine stays orange-brown (no starch left)', '(1) repeat with buffers of different pH, keeping temperature and volumes the same'], null, 4); },
@@ -1097,7 +1107,7 @@ const PPPR = (() => {
     defence() { return PQ('Give two ways the human body stops pathogens getting in.', ['(1) skin is a barrier', '(1) mucus traps pathogens and cilia move it away', '(1) stomach acid kills pathogens', '(1) lysozyme in tears kills bacteria'], null, 2); },
     vaccine() { return PQ('Explain how a vaccine protects a person from a disease.', ['(1) it contains a dead or weakened (harmless) form of the pathogen (antigens)', '(1) white blood cells make antibodies', '(1) memory cells are made', '(1) so antibodies are made quickly if the real pathogen infects'], null, 3); },
     antibiotic() { return PQ('Explain why antibiotics cannot be used to treat a cold.', ['(1) a cold is caused by a virus', '(1) antibiotics only kill bacteria']); },
-    bmi() { const m = ri(55, 105), h = pick([1.5, 1.6, 1.7, 1.75, 1.8]), b = cl(m / (h * h)); return PQ(`A person has a mass of ${m} kg and a height of ${h} m.\nCalculate their BMI. Give your answer to 1 decimal place.\nBMI = mass ÷ height²`, [`(1) ${m} ÷ ${h}²`, `(1) ${b.toFixed(1)}`], num(+b.toFixed(1), b.toFixed(1), { tol: .051 })); },
+    bmi() { const m = ri(55, 105), h = pick([1.5, 1.6, 1.7, 1.75, 1.8]), b = cl(m / (h * h)); return PQ(`${BMIS(m, h)}\nCalculate their BMI. Give your answer to 1 decimal place.\nBMI = mass ÷ height²`, [`(1) ${m} ÷ ${h}²`, `(1) ${b.toFixed(1)}`], num(+b.toFixed(1), b.toFixed(1), { tol: .051 })); },
     cvd() { return PQ('Give two lifestyle factors that increase the risk of cardiovascular disease.', ['(1) smoking', '(1) obesity (being overweight)', '(1) lack of exercise', '(1) a diet high in fat or salt', '(1) drinking too much alcohol'], null, 2); },
     photo() { return Math.random() < .5 ? PQ('Complete the word equation for photosynthesis: carbon dioxide + water → ______ + ______', ['(1) glucose', '(1) oxygen'])
       : PQ('Name the green substance in chloroplasts that absorbs light.', ['(1) chlorophyll']); },
@@ -1116,7 +1126,7 @@ const PPPR = (() => {
     vessel() { const [v, a] = pick([['arteries', 'thick, muscular, elastic walls to withstand high pressure'], ['veins', 'valves to stop blood flowing backwards'], ['capillaries', 'walls one cell thick for a short diffusion distance']]); return PQ(`Give one way ${v} are adapted to their job.`, [`(1) ${a}`]); },
     respire() { return Math.random() < .5 ? PQ('Complete the word equation for aerobic respiration: glucose + oxygen → ______ + ______', ['(1) carbon dioxide', '(1) water'])
       : PQ('Name the substance made by anaerobic respiration in human muscle cells.', ['(1) lactic acid']); },
-    cardiac() { const sv = pick([60, 70, 75, 80]), hr = pick([60, 70, 72, 80, 90]), co = sv * hr; return PQ(`A person's stroke volume is ${sv} cm³ and their heart rate is ${hr} beats per minute.\nCalculate their cardiac output.\nUse the equation: cardiac output = stroke volume × heart rate`, [`(1) ${sv} × ${hr}`, `(1) ${co} cm³ per minute`], u(co, 'cm³/min')); },
+    cardiac() { const [sv, hr, t] = CARDS(); const co = sv * hr; return PQ(`${t}\nCalculate their cardiac output.\nUse the equation: cardiac output = stroke volume × heart rate`, [`(1) ${sv} × ${hr}`, `(1) ${co} cm³ per minute`], u(co, 'cm³/min')); },
     respPrac() { return PQ('Describe how a student could investigate the rate of respiration of woodlice at different temperatures using a respirometer.', ['(1) put woodlice and soda lime (to absorb carbon dioxide) in the respirometer', '(1) place it in a water bath at a set temperature', '(1) measure how far the coloured liquid moves in a set time', '(1) repeat at different temperatures, keeping the number (mass) of woodlice the same'], null, 3); },
     quadrat() { const sq = pick([4, 5, 6, 8, 10]), cs = Array.from({ length: sq }, () => ri(2, 14)), area = pick([50, 100, 200, 500]), mean = cs.reduce((a, b) => a + b) / sq; if (!Number.isInteger(mean * 10)) return null;
       return PQ(`A student placed ${sq} quadrats, each 1 m², at random in a field of ${area} m². The numbers of daisies were:\n${cs.join(', ')}\nEstimate the number of daisies in the field.`, [`(1) mean = ${cs.reduce((a, b) => a + b)} ÷ ${sq} = ${n(mean)} per m²`, `(1) ${n(mean)} × ${area}`, `(1) ${n(mean * area)}`], num(mean * area)); },
@@ -1127,7 +1137,7 @@ const PPPR = (() => {
       return PQ(`A student counted the bubbles of oxygen given off by pondweed in one minute, with a lamp at different distances.\n\nDistance from lamp (cm): ${ds.join(', ')}\nBubbles per minute: ${b.join(', ')}\n\nDescribe the relationship between the distance from the lamp and the rate of photosynthesis.`, ['(1) as the distance increases, the rate (number of bubbles) decreases', '(1) uses data from the table, eg ' + b[0] + ' bubbles at 10 cm but ' + b[4] + ' at 50 cm']); },
     pulseData() { const r = ri(60, 80), e = r + ri(30, 70); return PQ(`A student's heart rate was ${r} beats per minute at rest and ${e} beats per minute after exercise.\nCalculate the percentage increase in heart rate. Give your answer to the nearest whole number.`, [`(1) (${e} − ${r}) ÷ ${r} × 100`, `(1) ${Math.round((e - r) / r * 100)}%`], u(Math.round((e - r) / r * 100), '%')); },
     glucData() { const t = [0, 30, 60, 90, 120], pk = pick([1, 2]), g = t.map((x, i) => i === pk ? 9 : i < pk ? 5 + i * 2 : Math.max(5, 9 - (i - pk) * 2));
-      return PQ(`The table shows a person's blood glucose concentration after a meal.\n\nTime (minutes): ${t.join(', ')}\nBlood glucose (mmol/dm³): ${g.join(', ')}\n\nExplain why the blood glucose concentration falls after ${t[pk]} minutes.`, ['(1) the pancreas releases insulin', '(1) insulin causes glucose to be taken up by cells (or stored as glycogen in the liver and muscles)']); },
+      return PQ(`${pick(['The table shows a person\'s blood glucose concentration after a meal.', 'A person drinks a glucose drink at time 0. The table shows their blood glucose concentration.', 'A student eats breakfast at time 0. The table shows the student\'s blood glucose concentration.', 'In a hospital test, a nurse measures a patient\'s blood glucose concentration after a sugary snack.'])}\n\nTime (minutes): ${t.join(', ')}\nBlood glucose (mmol/dm³): ${g.join(', ')}\n\nExplain why the blood glucose concentration falls after ${t[pk]} minutes.`, ['(1) the pancreas releases insulin', '(1) insulin causes glucose to be taken up by cells (or stored as glycogen in the liver and muscles)']); },
     potometer() { return PQ('Describe how a student could use a potometer to investigate the effect of wind on the rate of transpiration.', ['(1) set up the potometer with a leafy shoot cut under water (no air bubbles)', '(1) measure how far the air bubble moves in a set time', '(1) repeat with a fan on to make wind, keeping temperature and light the same', '(1) repeat each condition and calculate a mean rate'], null, 3); },
     eutro() { return PQ('Fertiliser runs off fields into a lake.\nExplain why fish in the lake may die.', ['(1) algae grow quickly and block the light', '(1) plants underneath die and are decomposed by bacteria', '(1) the bacteria use up the oxygen in the water'], null, 3); }
   };
@@ -1427,7 +1437,7 @@ const PPPR = (() => {
         return MINI(`A substance has a melting point of ${sg(mp)} °C and a boiling point of ${sg(bp)} °C.`,
           SP('d', 'Give the state of the substance at 20 °C. Give a reason for your answer.', [`(1) ${st}`, `(1) ${why}`]),
           SP('w', 'Describe the arrangement and movement of the particles when the substance is a liquid.', ['(1) the particles are close together (touching) in a random arrangement', '(1) the particles move around each other'])); } },
-      { k: 0, t: 'States of matter and mixtures', b: [], x: /safe to drink|potable/, f: () => MINI('Water from a reservoir is treated to make it safe to drink (potable).',
+      { k: 0, t: 'States of matter and mixtures', b: [], x: /safe to drink|potable/, f: () => MINI(pick(['Water from a reservoir is treated to make it safe to drink (potable).', 'A water company takes water from a river and treats it to make it safe to drink (potable).', 'Rainwater collects in a lake. Before it reaches people\'s taps it is treated to make it potable (safe to drink).', 'A town gets its water from underground rocks (groundwater). The water is treated to make it safe to drink (potable).']),
           SP('w', 'First the water is left in a tank so that large insoluble particles settle to the bottom.\nName this stage.', ['(1) sedimentation']),
           SP('w', 'Next the water is passed through beds of sand and gravel to remove small insoluble particles.\nName this stage.', ['(1) filtration']),
           SP('w', 'Finally chlorine is added to the water.\nExplain why.', ['(1) to kill microorganisms (bacteria) in the water'])) },
@@ -1451,7 +1461,7 @@ const PPPR = (() => {
           SP('w', `Name the ion in ${al} solution that makes it alkaline.`, ['(1) hydroxide ion, OH⁻']),
           SP('w', 'Complete the ionic equation for the neutralisation reaction.\nH⁺ + OH⁻ → ______', ['(1) H₂O (water)'])); } },
       { k: 0, t: 'Extracting metals and equilibria', b: ['w:equil'], f: () => { const [cq, ca] = pick([['Give the temperature used in the Haber process.', '450 °C'], ['Give the pressure used in the Haber process.', '200 atmospheres'], ['Name the catalyst used in the Haber process.', 'iron']]);
-        return MINI('Ammonia is made by the Haber process.\nnitrogen + hydrogen ⇌ ammonia',
+        return MINI(pick(['Ammonia is made by the Haber process.', 'Most ammonia is used to make fertilisers. It is made in industry by the Haber process.', 'A chemical plant makes ammonia from nitrogen and hydrogen.', 'In the Haber process, nitrogen from the air reacts with hydrogen.']) + '\nnitrogen + hydrogen ⇌ ammonia',
           SP('w', 'What does the symbol ⇌ show about this reaction?', ['(1) the reaction is reversible']),
           SP('w', 'In a closed container the reaction reaches dynamic equilibrium.\nWhat is meant by dynamic equilibrium?', ['(1) the forward and backward reactions happen at the same rate', '(1) so the amounts of reactants and products stay the same']),
           SP('w', cq, [`(1) ${ca}`])); } },
@@ -1473,10 +1483,17 @@ const PPPR = (() => {
           SP('w', 'What is a catalyst?', ['(1) a substance that speeds up a reaction', '(1) without being used up (chemically unchanged at the end)']),
           Math.random() < .5 ? SP('w', 'Explain how a catalyst increases the rate of a reaction.', ['(1) it provides a different pathway (route) for the reaction', '(1) with a lower activation energy'])
             : SP('p', 'Describe the test for oxygen, and the result.', ['(1) put a glowing splint in the gas', '(1) the splint relights'])) },
-      { k: 1, t: 'Rates of reaction and energy changes', b: ['w:collide'], x: /collision theory/, f: () => MINI('A student investigates how temperature affects the rate of the reaction between sodium thiosulfate solution and dilute hydrochloric acid.\nThe student times how long it takes for a cross drawn under the flask to disappear.',
+      { k: 1, t: 'Rates of reaction and energy changes', b: ['w:collide'], x: /collision theory/, f: () => { const T = ['(1) the particles have more energy and move faster', '(1) so they collide more often', '(1) and more of the collisions have enough energy to react (the activation energy)'], v = pick([0, 1, 2]);
+        if (v === 0) return MINI('A student investigates how temperature affects the rate of the reaction between sodium thiosulfate solution and dilute hydrochloric acid.\nThe student times how long it takes for a cross drawn under the flask to disappear.',
           SP('p', 'Explain why the cross disappears.', ['(1) a precipitate (solid sulfur) forms, so the mixture turns cloudy']),
-          SP('w', 'At a higher temperature the cross disappears more quickly.\nExplain why, in terms of particles.', ['(1) the particles have more energy and move faster', '(1) so they collide more often', '(1) and more of the collisions have enough energy to react (the activation energy)'], null, 2),
-          SP('p', 'Give one variable the student should keep the same.', ['(1) volume or concentration of the sodium thiosulfate solution, volume or concentration of the acid, or the same cross'])) },
+          SP('w', 'At a higher temperature the cross disappears more quickly.\nExplain why, in terms of particles.', T, null, 2),
+          SP('p', 'Give one variable the student should keep the same.', ['(1) volume or concentration of the sodium thiosulfate solution, volume or concentration of the acid, or the same cross']));
+        const mg = v === 1; /* settings (20 Dec repeats check): same marks, other rate experiments from the course */
+        return MINI(mg ? 'A student drops a piece of magnesium ribbon into dilute hydrochloric acid and collects the gas in a gas syringe.\nThe student repeats the experiment with the acid at different temperatures.'
+            : 'A student adds marble chips (calcium carbonate) to dilute hydrochloric acid in a conical flask and collects the gas in a gas syringe.\nThe student repeats the experiment with the acid at different temperatures.',
+          SP('w', 'Name the gas collected in the gas syringe.', [`(1) ${mg ? 'hydrogen' : 'carbon dioxide'}`]),
+          SP('w', 'At a higher temperature the gas is given off more quickly.\nExplain why, in terms of particles.', T, null, 2),
+          SP('p', 'Give one variable the student should keep the same.', [`(1) ${mg ? 'length (mass) of magnesium ribbon' : 'mass or size of the marble chips'}, or volume or concentration of the acid`])); } },
       { k: 1, t: 'Fuels and Earth science', b: ['d:fracTable'], f: () => { const [fr, us] = pick([['petrol', 'fuel for cars'], ['kerosene', 'fuel for aircraft'], ['diesel oil', 'fuel for some cars, lorries and trains'], ['fuel oil', 'fuel for large ships and some power stations'], ['bitumen', 'surfacing roads and roofs']]);
         return MINI('Crude oil is separated into useful fractions, such as petrol, kerosene, diesel oil, fuel oil and bitumen.',
           SP('w', `Give one use of ${fr}.`, [`(1) ${us}`]),
@@ -1491,10 +1508,13 @@ const PPPR = (() => {
           SP('c', `The mass of ${ox} left is ${n(x)} g.\nCalculate the mass of carbon dioxide given off.`, [`(1) ${n(m)} − ${n(x)} = ${n(co)} g`], u(co, 'g')),
           SP('w', 'Explain why the mass of solid in the crucible goes down.', ['(1) carbon dioxide gas is made and escapes into the air']),
           SP('w', 'Name the type of reaction in which a substance breaks down when it is heated.', ['(1) thermal decomposition'])); } },
-      { k: 1, t: 'Groups in the periodic table', b: [], f: () => MINI('Lithium, sodium and potassium are group 1 metals. They are stored under oil.',
-          SP('w', 'Explain why they are stored under oil.', ['(1) to stop them reacting with oxygen (air) and water']),
+      { k: 1, t: 'Groups in the periodic table', b: [], f: () => { const m = pick(['lithium', 'sodium', 'potassium']);
+        return MINI(pick(['Lithium, sodium and potassium are group 1 metals. They are stored under oil.', `A teacher takes a piece of ${m} out of a jar of oil and cuts it with a knife.`, `${m[0].toUpperCase() + m.slice(1)} is a group 1 metal (an alkali metal). It is kept in a bottle of oil.`]),
+          SP('w', 'Explain why group 1 metals are stored under oil.', ['(1) to stop them reacting with oxygen (air) and water']),
           SP('w', 'Give one way group 1 metals are different from most other metals.', ['(1) they are soft (can be cut with a knife), have low melting points, or have low densities']),
-          SP('w', 'Describe how the reactivity of the group 1 metals changes going down the group.', ['(1) it increases (they become more reactive)'])) },
+          pick([SP('w', 'Describe how the reactivity of the group 1 metals changes going down the group.', ['(1) it increases (they become more reactive)']),
+            SP('w', `${m[0].toUpperCase() + m.slice(1)} reacts with water to form an alkaline solution.\nName the alkali that forms.`, [`(1) ${m} hydroxide`]),
+            SP('w', `${m[0].toUpperCase() + m.slice(1)} fizzes when it reacts with water.\nName the gas given off.`, ['(1) hydrogen'])])); } },
       { k: 1, t: 'Fuels and Earth science', b: [], x: /cracking/, f: () => MINI('Some of the large hydrocarbon molecules from crude oil are cracked.',
           SP('w', 'Describe what happens to the molecules in cracking.', ['(1) large (long-chain) alkane molecules are broken down into smaller molecules']),
           SP('w', 'Explain why cracking is needed.', ['(1) there is more demand for the fractions with small molecules (such as petrol) than crude oil supplies, so cracking makes more of them']),
@@ -1522,19 +1542,22 @@ const PPPR = (() => {
           SP('d', `A student times how long amylase takes to break down all the starch at different pH values.\n\npH: 5, 6, 7, 8\nTime (s): ${ts.join(', ')}\n\nGive the optimum pH of the amylase.`, [`(1) pH ${opt}`], num(opt)),
           SP('p', 'Give one variable the student should keep the same.', ['(1) temperature, or volume or concentration of starch solution, or volume of amylase']),
           SP('w', 'Explain why amylase stops working at a very high temperature.', ['(1) the enzyme is denatured', '(1) the active site changes shape, so the starch no longer fits'])); } },
-      { k: 0, t: 'Key concepts in biology', b: ['d:osmoData', 'c:L:bc-osmosis', 'w:transport'], f: () => { const s0 = pick([2, 2.5, 4]), p = pick([10, 20, -15, -25]), s1 = cl(s0 * (1 + p / 100)), gain = p > 0;
-        return WHOLE(SP('c', `A student investigates osmosis using cylinders of potato.\nA potato cylinder has a mass of ${n(s0)} g. After 30 minutes in a sugar solution its mass is ${n(s1)} g.\nCalculate the percentage change in mass.`, [`(1) change = ${n(s1)} − ${n(s0)} = ${n(cl(s1 - s0))} g`, `(1) ÷ ${n(s0)} (the START mass) × 100`, `(1) ${p > 0 ? '+' : '−'}${Math.abs(p)}%`], u(p, '%')),
-          SP('w', `Explain why the potato cylinder ${gain ? 'gained' : 'lost'} mass.`, [`(1) water moved ${gain ? 'into' : 'out of'} the potato by osmosis`, `(1) from the more dilute solution to the more concentrated solution (${gain ? 'the sugar solution was more dilute than the potato cells' : 'the sugar solution was more concentrated than the potato cells'})`]),
+      { k: 0, t: 'Key concepts in biology', b: ['d:osmoData', 'c:L:bc-osmosis', 'w:transport'], f: () => { const s0 = pick([2, 2.5, 4]), p = pick([10, 20, -15, -25]), s1 = cl(s0 * (1 + p / 100)), gain = p > 0, tis = pick(['potato', 'sweet potato', 'carrot', 'beetroot']), sol = pick(['sugar', 'salt']);
+        return WHOLE(SP('c', `A student investigates osmosis using cylinders of ${tis}.\nA ${tis} cylinder has a mass of ${n(s0)} g. After ${pick(['30 minutes', '45 minutes', 'an hour'])} in a ${sol} solution its mass is ${n(s1)} g.\nCalculate the percentage change in mass.`, [`(1) change = ${n(s1)} − ${n(s0)} = ${n(cl(s1 - s0))} g`, `(1) ÷ ${n(s0)} (the START mass) × 100`, `(1) ${p > 0 ? '+' : '−'}${Math.abs(p)}%`], u(p, '%')),
+          SP('w', `Explain why the ${tis} cylinder ${gain ? 'gained' : 'lost'} mass.`, [`(1) water moved ${gain ? 'into' : 'out of'} the ${tis} by osmosis`, `(1) from the more dilute solution to the more concentrated solution (${gain ? `the ${sol} solution was more dilute than the ${tis} cells` : `the ${sol} solution was more concentrated than the ${tis} cells`})`]),
           SP('p', 'The student blots each cylinder with a paper towel before weighing it.\nSuggest why.', ['(1) to remove water on the surface, so only the water taken in or lost is measured']),
           SP('p', 'Give one variable the student should keep the same.', ['(1) size (length) of the cylinders, or volume of solution, or time, or temperature'])); } },
-      { k: 0, t: 'Health, disease and medicines', b: ['w:spread', 'w:pathogen'], f: () => MINI('Cholera is a disease caused by a bacterium.',
-          SP('w', 'Describe how cholera is spread.', ['(1) by drinking water (or eating food) contaminated with the bacteria']),
-          SP('w', 'Give one way of reducing the spread of cholera.', ['(1) a supply of clean (treated) drinking water, or proper sewage treatment'])) },
+      { k: 0, t: 'Health, disease and medicines', b: ['w:spread', 'w:pathogen'], f: () => { const [d, intro, how, stop] = pick([['cholera', 'Cholera is a disease caused by a bacterium.', 'by drinking water (or eating food) contaminated with the bacteria', 'a supply of clean (treated) drinking water, or proper sewage treatment'],
+          ['tuberculosis', 'Tuberculosis (TB) is a lung disease caused by a bacterium.', 'through the air, in droplets when infected people cough or sneeze', 'infected people stay away from others (isolation), cover the mouth when coughing, good ventilation, or vaccination'],
+          ['malaria', 'Malaria is a disease caused by a protist.', 'by mosquitoes (the vector), which carry the protist from an infected person to another person when they bite', 'sleeping under mosquito nets, insect repellent, insecticides, or draining standing water where mosquitoes breed']]);
+        return MINI(intro,
+          SP('w', `Describe how ${d} is spread.`, [`(1) ${how}`]),
+          SP('w', `Give one way of reducing the spread of ${d}.`, [`(1) ${stop}`])); } },
       { k: 0, t: 'Health, disease and medicines', b: ['w:vaccine', 'w:antibiotic'], f: () => MINI('Doctors use antibiotics and vaccines to reduce the harm done by communicable diseases.',
           SP('w', 'Explain why antibiotics cannot be used to treat diseases caused by viruses.', ['(1) antibiotics kill bacteria (or stop them growing)', '(1) they do not affect viruses']),
           SP('w', 'Explain how a vaccine protects a person from a disease.', ['(1) it contains a dead or weakened (harmless) form of the pathogen, or its antigens', '(1) white blood cells make antibodies and memory cells', '(1) if the real pathogen enters later, antibodies are made quickly, before the person becomes ill'])) },
       { k: 0, t: 'Health, disease and medicines', b: ['c:bmi', 'w:cvd'], f: () => { const H = pick([1.5, 1.6, 1.7, 1.8]), M = ri(60, 100), bmi = cl(Math.round(M / (H * H) * 10) / 10);
-        return MINI(`A person has a mass of ${M} kg and a height of ${n(H)} m.`,
+        return MINI(BMIS(M, H),
           SP('c', 'Calculate their BMI. Give your answer to 1 decimal place.\nBMI = mass ÷ (height)²', [`(1) ${M} ÷ ${n(H)}² (square the height first)`, `(1) ${n(bmi)}`], num(bmi, n(bmi))),
           SP('w', 'Give one other measurement that can be used to judge whether a person is obese.', ['(1) waist : hip ratio']),
           SP('w', 'Name one non-communicable disease that obesity increases the risk of.', ['(1) type 2 diabetes or cardiovascular (heart) disease'])); } },
@@ -1569,8 +1592,8 @@ const PPPR = (() => {
       { k: 1, t: 'Exchange and transport in animals', b: ['w:rbc'], f: () => MINI('Red blood cells carry oxygen around the body.',
           SP('w', 'Red blood cells have no nucleus.\nExplain how this helps them do their job.', ['(1) more room for haemoglobin', '(1) so they can carry more oxygen']),
           SP('w', 'Name the gas that diffuses from the alveoli into the blood.', ['(1) oxygen'])) },
-      { k: 1, t: 'Exchange and transport in animals', b: ['c:cardiac'], f: () => { const sv = pick([70, 75, 80]), hr = pick([60, 70, 72, 80]), co = sv * hr;
-        return MINI(`A person's stroke volume is ${sv} cm³ and their heart rate is ${hr} beats per minute.`,
+      { k: 1, t: 'Exchange and transport in animals', b: ['c:cardiac'], f: () => { const [sv, hr, t] = CARDS(), co = sv * hr;
+        return MINI(t,
           SP('c', 'Calculate their cardiac output.\ncardiac output = stroke volume × heart rate', [`(1) ${sv} × ${hr}`, `(1) ${co} cm³ per minute`], u(co, 'cm³/min')),
           SP('w', 'Explain why heart rate increases during exercise.', ['(1) the muscles respire faster and need more oxygen (and glucose)', '(1) and more carbon dioxide must be removed'])); } },
       { k: 1, t: 'Ecosystems and material cycles', b: ['p:quadrat', 'c:popEst'], f: () => { const mn = pick([3, 4, 5, 6]), A = pick([200, 500, 1200]);
