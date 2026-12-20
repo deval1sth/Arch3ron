@@ -10,7 +10,7 @@ const HANDOFF = (() => {
     if (x.res && x.res.id !== x.id) delete x.res; return x; };
   function send() {
     const q = DR && DR.q; if (!q || !on()) return;
-    S.tc.hand = { id: Date.now(), q: JSON.parse(JSON.stringify(q)), at: Date.now() };
+    S.tc.hand = { id: Date.now(), q: JSON.parse(JSON.stringify(q)), at: Date.now(), seen: false }; /* seen set explicitly: a merge must not carry the last one's over */
     save(); SYNC.run(true); toast('Sent. Open Archeron on your iPad: it is at the top.'); render();
   }
   function open() {
