@@ -227,3 +227,97 @@
 .fb.xp li { margin: .25em 0; }
 .cw-list { list-style: none; margin: 0 0 .6em; padding: 0; }
 .cw-list li { padding: .25em 0; }
+/* ===== 11.18.54: design pass from Runo's Cognito comparison (21 Dec 2026) =====
+   1 a quiet canvas: no ruled lines or glow behind the content; cards carry the interest
+   2 clear layers: canvas (cool grey) < card (white, real edge) < raised card (Next up)
+   3 colour has jobs: blue = do this / where you are; each subject keeps its own colour; the highlighter only marks titles
+   4 smaller page titles, bigger numbers */
+:root[data-ui="fresh"]:not([data-mode="night"]){--bg:#eceff6;--glass:rgba(236,239,246,.9);--veil:rgba(236,239,246,.95);--rule:transparent;
+  --fresh-edge:rgba(28,32,51,.11);--fresh-shadow:0 1px 2px rgba(28,32,51,.05),0 10px 30px -22px rgba(28,32,51,.3)}
+:root[data-ui="fresh"]:not([data-mode="night"]) :is(.card,.lcard,.tool){background:var(--card)}
+:root[data-ui="fresh"] .focus.hero::before{display:none}
+:root[data-ui="fresh"] :is(.hero h1,.focus-title){font-size:clamp(27px,3.4vw,38px);line-height:1.12}
+:root[data-ui="fresh"] .eyebrow{color:var(--m)}
+/* nav: the selected tab is a soft blue tint with a bar, the same blue as every "go" button, not a big highlighter block */
+:root[data-ui="fresh"] nav .t-tabs-pill,:root[data-ui="fresh"][data-mode="night"] nav .t-tabs-pill{background:color-mix(in srgb,var(--y) 11%,transparent);border:0;box-shadow:none}
+:root[data-ui="fresh"] nav button.on{color:var(--y)}
+:root[data-ui="fresh"][data-mode="night"]:not([data-skin]) nav button.on{color:var(--hi)}
+:root[data-ui="fresh"] nav button.on .i{transform:none;filter:none}
+:root[data-ui="fresh"] nav .t-tabs-pill::before{content:"";position:absolute;left:50%;bottom:-8px;width:22px;height:3px;border-radius:3px;background:var(--y);transform:translateX(-50%)}
+@media (min-width:900px){
+  :root[data-ui="fresh"]:not(.ipad) nav{width:96px;gap:4px;padding:84px 10px 20px;justify-content:flex-start;background:var(--card);box-shadow:none}
+  :root[data-ui="fresh"]:not(.ipad) body{padding-left:96px}
+  :root[data-ui="fresh"]:not(.ipad) nav button{min-height:62px;border-radius:14px;font-size:11.5px}
+  :root[data-ui="fresh"]:not(.ipad) nav .t-tabs-pill{border-radius:14px}
+  :root[data-ui="fresh"]:not(.ipad) nav .t-tabs-pill::before{left:-10px;top:50%;bottom:auto;width:3px;height:26px;border-radius:0 3px 3px 0;transform:translateY(-50%)}
+  :root[data-ui="fresh"]:not(.ipad) body>header{background:var(--card)}
+}
+:root[data-ui="fresh"].ipad nav .t-tabs-pill::before{display:none}
+
+/* Focus dashboard (dash.js) */
+:root[data-ui="fresh"] .dash-home{gap:20px}
+:root[data-ui="fresh"] .dh-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px 28px;flex-wrap:wrap;padding:2px 2px 0}
+:root[data-ui="fresh"] .dh-head .focus-title{margin-top:4px;text-align:left}
+:root[data-ui="fresh"] .dh-totals{display:flex;gap:10px;margin:0;padding:0;list-style:none;flex-wrap:wrap}
+:root[data-ui="fresh"] .dh-totals li{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:10px;padding:10px 16px 10px 12px;border:1px solid var(--fresh-edge);border-radius:14px;background:var(--card);box-shadow:var(--fresh-shadow)}
+:root[data-ui="fresh"] .dh-totals .dh-t-ic{grid-row:span 2;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--y-soft);color:var(--y)}
+:root[data-ui="fresh"] .dh-totals .dh-t-ic .i{width:18px;height:18px}
+:root[data-ui="fresh"] .dh-totals b{font-family:var(--head);font-size:21px;line-height:1.05;color:var(--hi);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+:root[data-ui="fresh"] .dh-totals li>span:last-child{font-size:12px;color:var(--m);font-weight:700}
+:root[data-ui="fresh"] .dh-grid{display:grid;gap:20px;align-items:start}
+:root[data-ui="fresh"] .dh-main{display:flex;flex-direction:column;gap:20px;min-width:0}
+@media (min-width:1040px){:root[data-ui="fresh"] .dh-grid{grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr)}}
+/* Next up: the raised card, edged in the next subject's colour */
+:root[data-ui="fresh"] .dh-next{padding:26px 28px;border-color:var(--fresh-edge);box-shadow:0 1px 2px rgba(28,32,51,.06),0 18px 40px -30px rgba(28,32,51,.45);overflow:hidden}
+:root[data-ui="fresh"] .dh-next::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--c)}
+:root[data-ui="fresh"] .dh-n-top{display:flex;gap:16px;align-items:center}
+:root[data-ui="fresh"] .dh-badge{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:17px;background:color-mix(in srgb,var(--c) 13%,var(--card));color:var(--c);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 22%,transparent)}
+:root[data-ui="fresh"] .dh-badge .i{width:28px;height:28px}
+:root[data-ui="fresh"] .dh-next h2{margin:2px 0 0;font-family:var(--head);font-size:clamp(24px,2.6vw,30px);line-height:1.12;letter-spacing:-.03em;color:var(--hi)}
+:root[data-ui="fresh"] .dh-n-meta{margin:4px 0 0;color:var(--m);font-size:14.5px}
+:root[data-ui="fresh"] .dh-next.rest .dh-n-meta{margin-top:14px}
+:root[data-ui="fresh"] .dh-n-in{margin-top:20px;padding:14px 16px;border-radius:14px;background:var(--sunk);border:1px solid var(--line2)}
+:root[data-ui="fresh"] .dh-n-in small{display:block;margin-bottom:6px;color:var(--m);font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+:root[data-ui="fresh"] .dh-n-in ol{margin:0;padding:0;list-style:none;counter-reset:dh}
+:root[data-ui="fresh"] .dh-n-in li{position:relative;padding:5px 0 5px 32px;font-size:14.5px;line-height:1.45;counter-increment:dh}
+:root[data-ui="fresh"] .dh-n-in li::before{content:counter(dh);position:absolute;left:0;top:5px;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:color-mix(in srgb,var(--c) 14%,var(--card));color:var(--c);font-size:12px;font-weight:800}
+:root[data-ui="fresh"] .dh-n-act{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:22px}
+:root[data-ui="fresh"] .dh-n-act .begin{min-height:54px;margin:0}
+:root[data-ui="fresh"] .dash-home .welcome{margin:0}
+/* Your subjects: one row each, in the subject's colour */
+:root[data-ui="fresh"] .dh-subjects{padding:20px 14px 12px}
+:root[data-ui="fresh"] .dh-subjects .card-h{padding:0 8px;margin-bottom:8px}
+:root[data-ui="fresh"] .dh-s-list{display:flex;flex-direction:column}
+:root[data-ui="fresh"] .dh-subj{display:grid;grid-template-columns:40px minmax(0,1fr) 72px 16px;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px;border:0;border-radius:13px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .2s var(--ease)}
+:root[data-ui="fresh"] .dh-subj+.dh-subj{box-shadow:0 -1px 0 var(--line2)}
+:root[data-ui="fresh"] .dh-s-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--c) 13%,var(--card));color:var(--c)}
+:root[data-ui="fresh"] .dh-s-ic .i{width:21px;height:21px}
+:root[data-ui="fresh"] .dh-s-name{display:flex;flex-direction:column;min-width:0}
+:root[data-ui="fresh"] .dh-s-name b{color:var(--hi);font-size:15px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-ui="fresh"] .dh-s-name small{color:var(--m);font-size:12.5px}
+:root[data-ui="fresh"] .dh-s-bar{display:flex;height:7px;border-radius:7px;overflow:hidden;background:color-mix(in srgb,var(--t) 8%,transparent)}
+:root[data-ui="fresh"] .dh-s-bar i{display:block;height:100%;background:var(--c)}
+:root[data-ui="fresh"] .dh-s-bar i.way{background:color-mix(in srgb,var(--c) 35%,transparent)}
+:root[data-ui="fresh"] .dh-subj .at-go{font-size:22px;color:var(--m)}
+@media (hover:hover) and (pointer:fine){
+  :root[data-ui="fresh"] .dh-subj:hover{background:color-mix(in srgb,var(--c) 7%,transparent)}
+  :root[data-ui="fresh"] .dh-subj:hover .at-go{color:var(--c);transform:translateX(3px)}
+}
+:root[data-ui="fresh"] .dh-subj:focus-visible{outline:2px solid var(--y);outline-offset:-2px}
+/* Night is black and white: subject colours go grey like the orbs */
+:root[data-ui="fresh"][data-mode="night"]:not([data-skin]) :is(.dh-next,.dh-subj,.dh-badge){--c:#b4b4bb !important}
+:root[data-ui="fresh"][data-mode="night"] .dh-next{box-shadow:none}
+@media (max-width:560px){
+  :root[data-ui="fresh"] .dh-next{padding:20px}
+  :root[data-ui="fresh"] .dh-subj{grid-template-columns:36px minmax(0,1fr) 48px 12px;gap:10px}
+  :root[data-ui="fresh"] .dh-totals li{padding:8px 12px 8px 9px}
+  :root[data-ui="fresh"] .dh-totals b{font-size:18px}
+}
+:root[data-ui="fresh"] .home.dash-home{max-width:1180px}
+/* selected chips and card icons use the "you are here" blue, like the nav; the highlighter stays on titles only */
+:root[data-ui="fresh"] .chip.on{background:color-mix(in srgb,var(--y) 12%,var(--card));border-color:color-mix(in srgb,var(--y) 55%,transparent);color:var(--y3);box-shadow:inset 0 1px 0 var(--fresh-highlight)}
+:root[data-ui="fresh"][data-mode="night"] .chip.on{color:var(--hi)}
+:root[data-ui="fresh"] .lc-ic{background:var(--y-soft);color:var(--y);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--y) 16%,transparent)}
+:root[data-ui="fresh"] .tile{background:var(--sunk)}
+:root[data-ui="fresh"] :is(.dn-ic,.wc-ic){background:var(--y-soft);color:var(--y)}
+:root[data-ui="fresh"] :is(.goals li,.ppp-loop li)::before{background:var(--y-soft);color:var(--y)}
