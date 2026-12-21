@@ -12,8 +12,9 @@ const WPAD = (() => {
     const tool = (ic, label, fn, cls) => { const b = h('button', { type: 'button', class: 'btn ghost sm' + (cls ? ' ' + cls : ''), 'aria-label': label, title: label }, icon(ic), h('span', { class: 'wpad-t' }, label)); b.addEventListener('click', fn); return b; };
     const penB = tool('pen', 'Pen', () => { st.erase = false; paintTools(); }), eraseB = tool('x', 'Rubber', () => { st.erase = true; paintTools(); });
     const snap = () => { st.hist.push(st.strokes.slice()); if (st.hist.length > 200) st.hist.shift(); }; /* undo steps back one action: a stroke, a rub or a clear */
-    const undoB = tool('back', 'Undo', () => { if (st.hist.length) { st.strokes = st.hist.pop(); draw(); } });
-    const clearB = tool('reset', 'Clear', () => { if (!st.strokes.length) return; snap(); st.strokes = []; draw(); });
+    const ch = () => { if (el._onchange) el._onchange(); }; /* after every stroke, rub, undo or clear */
+    const undoB = tool('back', 'Undo', () => { if (st.hist.length) { st.strokes = st.hist.pop(); draw(); ch(); } });
+    const clearB = tool('reset', 'Clear', () => { if (!st.strokes.length) return; snap(); st.strokes = []; draw(); ch(); });
     const sizeB = tool('plus', 'Bigger', () => { st.tall = !st.tall; el.classList.toggle('tall', st.tall); sizeB.querySelector('.wpad-t').textContent = st.tall ? 'Smaller' : 'Bigger'; fit(); });
     const el = h('div', { class: 'wpad' + (opts.draw ? ' draw' : '') },
       h('div', { class: 'wpad-bar' }, h('b', { class: 'wpad-h' }, opts.draw ? 'Your drawing' : 'Working'), h('span', { class: 'grow' }), penB, eraseB, undoB, clearB, !opts.draw && sizeB),
@@ -74,7 +75,8 @@ const WPAD = (() => {
     });
     const end = e => {
       if (e.pointerId !== id) return; id = null;
-      if (st.cur) { snap(); st.strokes.push(st.cur); st.cur = null; draw(); }
+      if (st.cur) { snap(); st.strokes.push(st.cur); st.cur = null; draw(); ch(); }
+      if (st.rubbing && st.rubbed) ch();
       st.rubbing = false;
     };
     cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
@@ -85,8 +87,22 @@ const WPAD = (() => {
   }
   function el(key, opts) {
     let p = pads.get(key);
-    if (!p) { p = make(key, opts); pads.set(key, p); if (pads.size > MAX) pads.delete(pads.keys().next().value); }
+    if (!p) {
+      p = make(key, opts); pads.set(key, p); if (pads.size > MAX) pads.delete(pads.keys().next().value);
+      if (/^(x|m)\|/.test(key)) { /* paper working: back from the device if the app reloaded, and saved after every change */
+        const w = held()[key]; if (w && Array.isArray(w.w)) p._st.strokes = w.w.map(s => ({ p: s }));
+        p._onchange = () => { const o = held(); o[key] = { d: Date.now(), w: p._st.strokes.map(s => s.p.map(q => [Math.round(q[0]), Math.round(q[1])])) }; hold(o); };
+      }
+    }
     return p;
+  }
+  /* (11.18.46) working on paper questions is kept on this device until the paper is long done: an iPad reloads the app in
+     the background and sync rebuilds the save, and before this the pad came back blank when it was time to mark */
+  const HK = () => 'archeron-padkeep-' + (typeof ME !== 'undefined' && ME.active ? ME.active() : 'me0');
+  function held() { let o; try { o = JSON.parse(localStorage.getItem(HK()) || '{}'); } catch (_) { o = {}; } return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
+  function hold(o) {
+    const old = Date.now() - 4 * 86400000, ks = Object.keys(o).filter(k => o[k] && o[k].d > old).sort((a, b) => o[b].d - o[a].d).slice(0, 80);
+    try { localStorage.setItem(HK(), JSON.stringify(Object.fromEntries(ks.map(k => [k, o[k]])))); } catch (_) {}
   }
   /* put the pad under the question text and its picture, above the answer box */
   function place(root, key) {
@@ -191,21 +207,21 @@ const PADWORK = (() => {
     if (MPRES) { /* marked: keep the working of each wrong answer and show it under that question */
       const lis = r.querySelectorAll('.mpres > li');
       MPRES.rows.forEach((row, i) => {
-        const pad = !row.ok && WPAD.peek('m' + WPAD.keyOf(row.q)); if (!pad || !pad._st.strokes.length || !lis[i]) return;
+        const pad = !row.ok && WPAD.peek('m|' + String(row.q.q).slice(0, 120)); if (!pad || !pad._st.strokes.length || !lis[i]) return;
         if (!kept.has(row.q)) { kept.add(row.q); PADWORK.keep(row.q.id, pad, { q: String(row.q.q).slice(0, 400), a: String((row.q.kind === 'mcq' && row.a ? row.q.options[+row.a] : row.a) || '').slice(0, 60), show: String(row.q.show || '').slice(0, 120), steps: (row.q.steps || []).slice(0, 8).map(s => String(s).slice(0, 200)) }); }
         const [W, H] = pad._wh(); lis[i].append(h('div', { class: 'wpad pw-box' }, h('p', { class: 'muted xs' }, 'Your working'), h('div', { class: 'wpad-box' }, PADWORK.picture({ W: Math.round(W), H: Math.round(H), w: pad._st.strokes.map(s => s.p.flat()) }))));
       });
       return r;
     }
     const q = M && !M.self && M.qs[M.i];
-    return q && WPAD.mathsy(q) ? WPAD.place(r, 'm' + WPAD.keyOf(q)) : r;
+    return q && WPAD.mathsy(q) ? WPAD.place(r, 'm|' + String(q.q).slice(0, 120)) : r;
   };
   const xq = VIEWS.examq;
   VIEWS.examq = function () {
     const r = xq.apply(this, arguments), E = S.exam, p = E && paperOf(E.pid), q = p && p.qs[E.i];
     if (!q || qX(q).same || E.printed) return r;
     const x = qX(q), calc = p.g === 'Maths' || x.auto && x.auto.kind === 'num'; if (!calc) return r;
-    const k = 'x' + WPAD.keyOf(E) + '|' + E.i, pad = WPAD.peek(k);
+    const k = 'x|' + E.pid + '|' + E.i, pad = WPAD.el(k); /* by paper and question, so it survives a reload or a sync */
     /* marked and short of full marks: keep the working under the part's skill, the same id the debrief uses */
     if (pad && pad._st.strokes.length && E.marked && E.marked[E.i] && qScore(q, E.got[E.i], E.lv[E.i]) < qMax(q)) {
       const id = x.tid || (x.auto && x.auto.id) || (EXAM_LINK[groupOf(p) + '|' + q[0]] || [])[0];
