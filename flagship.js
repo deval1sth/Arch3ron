@@ -38,6 +38,7 @@ let XP_OPEN = {};
       a && a.show && h('p', null, h('b', null, 'The answer: '), a.show),
       a && a.steps && a.steps.length && [h('p', { class: 'fb-h' }, 'How to get it'), h('ol', { class: 'steps' }, a.steps.map(s => h('li', null, s)))],
       plain && [h('p', { class: 'fb-h' }, 'In plain words'), h('p', null, plain)],
+      !a && typeof sciWhy === "function" && (L => L.length > 0 && [h("p", { class: "fb-h" }, "Why it's true"), L.map(w => h("p", null, w[2]))])(sciWhy(String(p.g || groupOf(p)).toLowerCase(), q)),
       cmd && [h('p', { class: 'fb-h' }, `"${cmd[1]}" questions`), h('p', null, cmd[2])],
       h('p', { class: 'fb-h' }, 'What each mark is for'),
       h('ul', null, ticks.map(t => { const c = xpCode(String(t)); return h('li', null, h('b', null, String(t)), c && h('span', { class: 'muted xs' }, ' · ' + c)); })),
