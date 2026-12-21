@@ -180,7 +180,7 @@ function dbBar(pc, color, k, label) {
   return h('div', { class: 'hb-b db-bar' }, h('i', { style: `width:${Math.max(0, Math.min(100, pc))}%;background:${color};--d:${k}` }), h('span', null, label));
 }
 function dbTrend(d) {
-  if (d === null || Math.abs(d) < 5) return null;
+  if (d === null || d < 5) return null; /* rises only (Runo, 8 Dec 2026): a topic that went down shows nothing */
   return h('em', { class: 'db-tr ' + (d > 0 ? 'up' : 'dn'), role: 'img', 'aria-label': `${d > 0 ? 'up' : 'down'} ${Math.abs(d)} points on earlier papers` }, `${d > 0 ? '↑' : '↓'}${Math.abs(d)}`);
 }
 function dbTile(sign, n, unit, label, sub) {

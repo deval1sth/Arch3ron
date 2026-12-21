@@ -221,3 +221,9 @@
 :root[data-ui="fresh"] .desk-s{scrollbar-width:thin;scrollbar-color:rgba(var(--fg-rgb),.2) transparent}
 /* Type the quote: "nearly" and "here it is" stay calm, in the accent colour (11.18.24) */
 :root[data-ui="fresh"] .fb.tqn{background:color-mix(in srgb,var(--y) 9%,var(--card));border-color:color-mix(in srgb,var(--y) 30%,var(--line))}
+/* flagship.js: a flagged-stuck question dot, and the explain box */
+.exdot.stuck { box-shadow: 0 0 0 2px var(--warn, #e0a030); }
+.fb.xp ul { margin: .3em 0 .6em 1.1em; padding: 0; }
+.fb.xp li { margin: .25em 0; }
+.cw-list { list-style: none; margin: 0 0 .6em; padding: 0; }
+.cw-list li { padding: .25em 0; }
