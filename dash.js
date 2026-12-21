@@ -8,11 +8,13 @@ const DH_C = { maths: '#f06418', biology: '#1f9d55', chemistry: '#0f9a94', physi
   geography: '#0891b2', business: '#d93a3a', re: '#e0457f', history: '#b7791f', compsci: '#475569', french: '#2563eb', spanish: '#c98a00' };
 const dhFresh = () => document.documentElement.dataset.ui === 'fresh';
 function dhTotals() {
-  let all = null; try { all = typeof statsFor === 'function' ? statsFor(statRange('all').from, dkey()) : null; } catch (e) { all = null; }
-  const m = masteredAll(), cell = (v, l, ic) => h('li', null, h('span', { class: 'dh-t-ic' }, icon(ic)), h('b', null, v), h('span', null, l));
-  return [all && all.qa > 0 && cell(all.qa.toLocaleString('en-GB'), 'questions answered', 'check'),
-    all && all.mins > 0 && cell(fmtHours(all.mins), 'focused', 'hourglass'),
-    m > 0 && cell(m.toLocaleString('en-GB'), m === 1 ? 'topic mastered' : 'topics mastered', 'star')].filter(Boolean);
+  const S2 = from => { try { return typeof statsFor === 'function' ? statsFor(from, dkey()) : null; } catch (e) { return null; } };
+  const all = S2(statRange('all').from), wk = S2(statRange('week').from) || {}, m = masteredAll();
+  const rise = (n, txt) => n > 0 ? h('small', { class: 'dh-t-sub' }, txt) : null; /* rises only: nothing shows on a quiet week */
+  const cell = (v, l, ic, sub) => h('li', null, h('span', { class: 'dh-t-ic' }, icon(ic)), h('b', null, v), h('span', null, l), sub);
+  return [all && all.qa > 0 && cell(all.qa.toLocaleString('en-GB'), 'questions answered', 'check', rise(wk.qa, `${(wk.qa || 0).toLocaleString('en-GB')} this week`)),
+    all && all.mins > 0 && cell(fmtHours(all.mins), 'focused', 'hourglass', rise(wk.mins, `${fmtHours(wk.mins || 0)} this week`)),
+    m > 0 && cell(m.toLocaleString('en-GB'), m === 1 ? 'topic mastered' : 'topics mastered', 'star', h('small', { class: 'dh-t-sub calm' }, 'never taken away'))].filter(Boolean);
 }
 /* the next set, opened up: what it is, what it holds, and the one button */
 function dhNext(item, rest, planned) {

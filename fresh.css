@@ -342,3 +342,69 @@
   :root[data-ui="fresh"] #view>.stack.narrow:has(>.subj-tabs){max-width:980px}
   :root[data-ui="fresh"] .me-card{max-width:none}
 }
+/* 11.18.56 dashboard refinement (drafted by Codex, reviewed by Claude): wing-cornered icon tiles (the bat's wing),
+   rewarding totals with rises only, Next up as the one tinted hero card, a quieter subjects panel, striped "under way" bars */
+:root[data-ui="fresh"] .dash-home .eyebrow{color:var(--m);font-size:11.5px;font-weight:800;letter-spacing:.08em;line-height:1.3}
+:root[data-ui="fresh"] .dash-home small{font-size:12.5px;line-height:1.45}
+:root[data-ui="fresh"] .dh-head{align-items:flex-end;gap:16px 24px}
+:root[data-ui="fresh"] .dh-totals{justify-content:flex-end}
+:root[data-ui="fresh"] .dh-totals li{grid-template-columns:40px 1fr;grid-template-rows:auto auto auto;column-gap:12px;min-width:170px;padding:11px 16px 10px 13px;border-radius:15px;position:relative;overflow:hidden}
+:root[data-ui="fresh"] :is(.dh-t-ic,.dh-badge,.dh-s-ic,.dash-home .at-ic){display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c,var(--y)) 12%,var(--card));border:1px solid color-mix(in srgb,var(--c,var(--y)) 18%,transparent);border-radius:12px 12px 12px 4px;color:var(--c,var(--y));box-shadow:none}
+:root[data-ui="fresh"] .dh-totals .dh-t-ic{grid-row:1/span 3;width:40px;height:40px;border-radius:12px 12px 12px 4px;background:color-mix(in srgb,var(--y) 12%,var(--card))}
+:root[data-ui="fresh"] .dh-totals .dh-t-ic .i{width:19px;height:19px}
+:root[data-ui="fresh"] .dh-totals b{font-size:26px;letter-spacing:-.04em}
+:root[data-ui="fresh"] .dh-totals li>span:not(.dh-t-ic){color:var(--m);font-size:12.5px;font-weight:600;line-height:1.25}
+:root[data-ui="fresh"] .dh-t-sub{grid-column:2;margin-top:2px;color:var(--g);font-size:12px!important;font-weight:700}
+:root[data-ui="fresh"] .dh-t-sub::before{content:"▲";margin-right:4px;font-size:8px;vertical-align:1px}
+:root[data-ui="fresh"] .dh-t-sub.calm{color:var(--m)}
+:root[data-ui="fresh"] .dh-t-sub.calm::before{content:none}
+:root[data-ui="fresh"] .dh-grid,:root[data-ui="fresh"] .dh-main{gap:22px}
+:root[data-ui="fresh"]:not([data-mode="night"]) .dash-home :is(.card,.dh-totals li){border:1px solid var(--fresh-edge);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 1px 2px rgba(28,32,51,.04),0 8px 24px -16px rgba(28,32,51,.22)}
+:root[data-ui="fresh"] .dh-next{border-radius:22px;padding:26px;background:linear-gradient(color-mix(in srgb,var(--c) 6%,var(--card)),var(--card) 130px)}
+:root[data-ui="fresh"]:not([data-mode="night"]) .dh-next{box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 2px 4px rgba(28,32,51,.06),0 14px 30px -18px rgba(28,32,51,.3)}
+:root[data-ui="fresh"] .dh-badge{flex:0 0 60px;width:60px;height:60px}
+:root[data-ui="fresh"] .dh-badge .i{width:27px;height:27px}
+:root[data-ui="fresh"] .dh-next h2{margin:3px 0 4px;font-size:30px;line-height:1.05}
+:root[data-ui="fresh"] .dh-n-meta{margin:0;font-size:13.5px;line-height:1.45}
+:root[data-ui="fresh"] .dh-n-in{margin:22px 0 4px;padding:0 0 0 16px;background:transparent;border:0;border-left:2px solid color-mix(in srgb,var(--c) 35%,transparent);border-radius:0}
+:root[data-ui="fresh"] .dh-n-in>small{margin-bottom:8px;color:color-mix(in srgb,var(--c) 70%,var(--hi));font-size:13.5px;font-weight:700;letter-spacing:0;text-transform:none}
+:root[data-ui="fresh"] .dh-n-in li{padding:4px 0 4px 30px;color:var(--t);font-size:14.5px;line-height:1.45}
+:root[data-ui="fresh"] .dh-n-in li::before{top:4px;width:20px;height:20px;border:1px solid color-mix(in srgb,var(--c) 26%,transparent);font-size:11px}
+:root[data-ui="fresh"] .dh-n-act{gap:16px}
+:root[data-ui="fresh"] .dh-next .begin{box-shadow:0 6px 14px -8px color-mix(in srgb,var(--y) 70%,transparent)}
+:root[data-ui="fresh"] .dash-home .also{padding:20px;border-radius:18px}
+:root[data-ui="fresh"]:not([data-mode="night"]) .dash-home .also{background:color-mix(in srgb,var(--card) 70%,var(--bg))}
+:root[data-ui="fresh"] .dash-home .at-ic{width:38px;height:38px}
+:root[data-ui="fresh"] .dash-home .at-row b{font-size:14.5px}
+:root[data-ui="fresh"] .dh-subjects{padding:0;border-radius:18px;overflow:hidden}
+:root[data-ui="fresh"] .dh-subjects .card-h{min-height:58px;margin:0;padding:0 20px;background:color-mix(in srgb,var(--sunk) 60%,var(--card));border-bottom:1px solid var(--line2)}
+:root[data-ui="fresh"] .dh-subjects .card-h .eyebrow{margin:0}
+:root[data-ui="fresh"] .dh-s-list{padding:4px 10px 10px}
+:root[data-ui="fresh"] .dh-subj{position:relative;grid-template-columns:40px minmax(0,1fr) 96px 16px;min-height:64px;padding:9px 8px;border-radius:12px}
+:root[data-ui="fresh"] .dh-subj+.dh-subj{box-shadow:none}
+:root[data-ui="fresh"] .dh-subj+.dh-subj::before{content:"";position:absolute;top:0;left:60px;right:8px;height:1px;background:var(--line2)}
+:root[data-ui="fresh"] .dh-s-name b{font-size:15.5px;line-height:1.25}
+:root[data-ui="fresh"] .dh-s-name small{margin-top:2px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-ui="fresh"] .dh-s-bar{gap:2px;height:8px;border-radius:8px}
+:root[data-ui="fresh"] .dh-s-bar i{border-radius:8px}
+:root[data-ui="fresh"] .dh-s-bar i.way{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--c) 55%,transparent) 0 3px,transparent 3px 6px)}
+:root[data-ui="fresh"] .dash-home :is(button,a):focus-visible{outline:2px solid var(--y);outline-offset:2px}
+:root[data-ui="fresh"]:not(.rm) :is(.dh-totals li,.dh-subj,.dash-home .at-row,.dh-next){transition:background-color .18s var(--ease),border-color .18s var(--ease),box-shadow .18s var(--ease),transform .18s var(--ease)}
+:root[data-ui="fresh"]:not(.rm) .dh-s-bar i{transform-origin:left center;animation:dh-grow .7s var(--ease) both}
+:root[data-ui="fresh"]:not(.rm) .dh-totals li{animation:dh-rise .42s var(--ease) both}
+:root[data-ui="fresh"]:not(.rm) .dh-totals li:nth-child(2){animation-delay:40ms}
+:root[data-ui="fresh"]:not(.rm) .dh-totals li:nth-child(3){animation-delay:80ms}
+@media (hover:hover) and (pointer:fine){
+  :root[data-ui="fresh"]:not(.rm) .dh-totals li:hover{transform:translateY(-2px)}
+  :root[data-ui="fresh"] .dh-subj:hover{background:color-mix(in srgb,var(--c) 6%,var(--card))}
+}
+:root[data-ui="fresh"]:not(.rm) .dh-subj:active{transform:scale(.99)}
+@keyframes dh-grow{from{transform:scaleX(0)}}
+@keyframes dh-rise{from{opacity:0;transform:translateY(5px)}}
+@media (max-width:560px){
+  :root[data-ui="fresh"] .dh-totals li{min-width:0}
+  :root[data-ui="fresh"] .dh-totals b{font-size:21px}
+  :root[data-ui="fresh"] .dh-next{padding:21px 18px}
+  :root[data-ui="fresh"] .dh-subj{grid-template-columns:40px minmax(0,1fr) 64px 12px;gap:8px}
+  :root[data-ui="fresh"] .dh-s-name small{white-space:normal}
+}
