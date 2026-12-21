@@ -10,7 +10,7 @@ const WPAD = (() => {
   function make(key, opts = {}) {
     const cv = h('canvas', { class: 'wpad-cv', 'aria-label': 'Working pad. Write your working here with a pen, mouse or finger.' });
     const st = { strokes: [], hist: [], erase: false, tall: false, cur: null };
-    const tool = (ic, label, fn, cls) => { const b = h('button', { type: 'button', class: 'btn ghost sm' + (cls ? ' ' + cls : ''), 'aria-label': label, title: label }, icon(ic), h('span', { class: 'wpad-t' }, label)); b.addEventListener('click', fn); return b; };
+    const tool = (ic, label, fn, cls) => { const b = h('button', { type: 'button', class: 'btn ghost sm' + (cls ? ' ' + cls : ''), 'aria-label': label, title: label }, icon(ic), h('span', { class: 'wpad-t' }, label)); let by = ''; b.addEventListener('pointerdown', e => { by = e.pointerType; }); b.addEventListener('click', e => { if (by === 'touch' && penSeen) return; fn(e); }); return b; }; /* once a pen is in use, a palm or finger on a tool does nothing (11.18.48) */
     const penB = tool('pen', 'Pen', () => { st.erase = false; paintTools(); }), eraseB = tool('x', 'Rubber', () => { st.erase = true; paintTools(); });
     const snap = () => { st.hist.push(st.strokes.slice()); if (st.hist.length > 200) st.hist.shift(); }; /* undo steps back one action: a stroke, a rub or a clear */
     const ch = () => { if (el._onchange) el._onchange(); }; /* after every stroke, rub, undo or clear */
@@ -101,7 +101,9 @@ const WPAD = (() => {
      or a palm on the question does not highlight text or move the page mid-sum */
   let down = false;
   function busy(on) { down = on; document.documentElement.classList.toggle('wpad-busy', on); if (!on) { const s = getSelection && getSelection(); if (s && s.rangeCount && !s.isCollapsed) s.removeAllRanges(); } }
-  document.addEventListener('selectstart', e => { if (down) e.preventDefault(); });
+  let lastTouch = 0; document.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') lastTouch = Date.now(); }, true);
+  /* (11.18.48) with a pad on screen and a pen in use, a palm or finger long-press never starts a selection (answer boxes still can) */
+  document.addEventListener('selectstart', e => { if (down) return e.preventDefault(); const t = e.target && (e.target.nodeType === 1 ? e.target : e.target.parentElement); if (t && t.closest('input,textarea')) return; if (penSeen && Date.now() - lastTouch < 2000 && document.querySelector('.wpad')) e.preventDefault(); });
   document.addEventListener('touchmove', e => { if (down) e.preventDefault(); }, { passive: false });
   function el(key, opts) {
     let p = pads.get(key);

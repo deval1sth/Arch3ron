@@ -1741,3 +1741,4 @@ html.rm .dr-ans{animation:none}
 .wpad-busy,.wpad-busy *{-webkit-user-select:none!important;user-select:none!important}
 @media (pointer:coarse){.qcard:has(.wpad){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.qcard:has(.wpad) input,.qcard:has(.wpad) textarea{-webkit-user-select:text;user-select:text}.wpad-bar .btn{min-height:40px;padding-inline:.7rem}}
 .wpad-hint{font-size:.72rem;color:var(--m)}
+.wpad,.wpad *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
