@@ -20,11 +20,15 @@ function applyMotion() {
 /* Look: the page (Paper, Night or match the phone) and your highlighter colour. index.html applies the same choice before first paint. */
 const THEMES = [['lime', 'Lime', '#b6ef4f'], ['pink', 'Pink', '#ff9fd4'], ['orange', 'Orange', '#ffb65c'], ['sky', 'Sky', '#85d5ff'], ['lilac', 'Lilac', '#c8b4ff']];
 const MODES = [['paper', 'Paper'], ['night', 'Night'], ['crimson', 'Black and red'], ['auto', 'Match my phone']];
+/* whole-app colour themes (themes.css, 11.18.60): [id, name, mood, dark?, page, card, accent]. Picking one replaces the Page choice. index.html keeps the same lists. */
+const SKINS = [['mist', 'Mist', 'Calm and soft', 0, '#eeedf8', '#fdfcff', '#5664d4'], ['notebook', 'Notebook', 'Warm paper', 0, '#f3ecdd', '#fffdf6', '#1f4f91'], ['sunrise', 'Sunrise', 'Bold and bright', 0, '#fff1eb', '#fffaf7', '#c84232'], ['dusk', 'Dusk', 'Bat, evening', 0, '#f2ebf5', '#fffaff', '#6e348c'],
+  ['cave', 'Midnight cave', 'Bat, deep blue', 1, '#070b16', '#111a2d', '#3484ff'], ['moonlit', 'Moonlit', 'Bat, silver moon', 1, '#161b25', '#252c38', '#f4d66c'], ['forest', 'Forest', 'Dark and focused', 1, '#081510', '#13271e', '#68dba9'], ['ember', 'Ember', 'Warm dark', 1, '#160d09', '#2a1b14', '#f0ae4d']];
 const MQ_DARK = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const root = document.documentElement, mode = (S && S.mode) || 'paper', hl = (S && S.theme) || 'lime';
-  if (mode === 'night' || mode === 'crimson' || (mode === 'auto' && MQ_DARK.matches)) root.dataset.mode = 'night'; else delete root.dataset.mode;
-  if (mode === 'crimson') root.dataset.skin = 'crimson'; else delete root.dataset.skin;
+  const sk = SKINS.find(x => x[0] === mode);
+  if (mode === 'night' || mode === 'crimson' || (sk && sk[3]) || (mode === 'auto' && MQ_DARK.matches)) root.dataset.mode = 'night'; else delete root.dataset.mode;
+  if (mode === 'crimson' || sk) root.dataset.skin = mode; else delete root.dataset.skin;
   if (hl === 'lime') delete root.dataset.hl; else root.dataset.hl = hl;
   root.dataset.text = (S && S.text) || 'normal';
   try { localStorage.setItem('archeron-look', mode + ' ' + hl); } catch (e) {}
@@ -182,7 +186,7 @@ function normalize(raw, only, into) {
   part('look', ['theme', 'achV', 'mode', 'motion', 'sound', 'motionHint', 'wrapSeen', 'text', 'seb'], () => {
     const OLD_HL = { amethyst: 'lilac', abyss: 'sky', frost: 'sky' }; /* the five dark schemes before 8.3 */
     s.theme = THEMES.some(t => t[0] === r.theme) ? r.theme : OLD_HL[r.theme] || 'lime'; s.achV = num(r.achV);
-    s.mode = MODES.some(m => m[0] === r.mode) ? r.mode : 'paper';
+    s.mode = MODES.some(m => m[0] === r.mode) || SKINS.some(m => m[0] === r.mode) ? r.mode : 'paper';
     s.motion = ['auto', 'full', 'reduced'].includes(r.motion) ? r.motion : 'auto'; s.sound = ['off', 'quiet', 'normal'].includes(r.sound) ? r.sound : 'quiet'; s.motionHint = !!r.motionHint; s.wrapSeen = isKey(r.wrapSeen) ? r.wrapSeen : '';
     s.text = ['normal', 'large', 'xl'].includes(r.text) ? r.text : 'normal'; s.seb = r.seb !== false;
   });
@@ -2013,6 +2017,9 @@ function vMe() {
         card('Look', null, h('h3', null, 'Interface'), h('p', { class: 'muted xs' }, 'Fresh is the new look (December 2026). Classic puts the app back exactly as it was. Saved on this device only.'),
           h('div', { class: 'chips' }, [['fresh', 'Fresh'], ['classic', 'Classic']].map(([v, l]) => chip(l, (document.documentElement.dataset.ui === 'fresh' ? 'fresh' : 'classic') === v, 'uiLook', { 'data-v': v }))),
           h('h3', null, 'Page'),h('div', { class: 'chips' }, MODES.map(([v, l]) => chip(l, S.mode === v, 'mode', { 'data-v': v }))),
+          h('h3', null, 'Themes'), h('p', { class: 'muted xs' }, 'The whole app in one set of colours. Pick a Page above to go back.'),
+          h('div', { class: 'skins' }, SKINS.map(([id, name, mood, , pg, cd, ac]) => h('button', { type: 'button', class: 'skin' + (S.mode === id ? ' on' : ''), 'data-act': 'mode', 'data-v': id, 'aria-pressed': String(S.mode === id), style: `--sb:${pg};--sc:${cd};--sa:${ac}` },
+            h('span', { class: 'sk-pv', 'aria-hidden': 'true' }, h('i'), h('i')), h('b', null, name), h('small', null, mood)))),
           h('h3', null, 'Highlighter'), h('div', { class: 'themes' }, THEMES.map(t => t[0] === 'lime' && S.mode === 'crimson' ? ['lime', 'Red', '#de2c39'] : t).map(([id, name, a]) => h('button', { type: 'button', class: 'theme' + (S.theme === id ? ' on' : ''), 'data-act': 'theme', 'data-v': id, 'aria-pressed': String(S.theme === id), style: `--ta:${a}` },
           h('span', { class: 'th-sw' }), h('b', null, name)))),
           h('label', { class: 'toggle' }, h('input', { type: 'checkbox', checked: S.bgfx, 'data-act': 'bgfx', role: 'switch' }),
@@ -2283,7 +2290,7 @@ const ACT = {
   emblem(el) { S.profile.emblem = el.dataset.id; save(); render(); },
   theme(el) { const t = THEMES.find(x => x[0] === el.dataset.v); if (!t) return; S.theme = t[0]; save(); applyTheme(); render(); toast(t[1] + ' highlighter'); },
   uiLook(el) { const v = el.dataset.v === 'classic' ? 'classic' : 'fresh'; try { localStorage.setItem('archeron-ui', v); } catch (e) {} if (v === 'fresh') document.documentElement.dataset.ui = 'fresh'; else delete document.documentElement.dataset.ui; render(); toast(v === 'fresh' ? 'Fresh look on' : 'Classic look back'); },
-  mode(el) { const m = MODES.find(x => x[0] === el.dataset.v); if (!m) return; S.mode = m[0]; save(); applyTheme(); render(); toast('Page: ' + m[1]); },
+  mode(el) { const m = MODES.find(x => x[0] === el.dataset.v) || SKINS.find(x => x[0] === el.dataset.v); if (!m) return; S.mode = m[0]; save(); applyTheme(); render(); toast((SKINS.includes(m) ? 'Theme: ' : 'Page: ') + m[1]); },
   sound(el) { S.sound = el.dataset.v; save(); SFX.setLevel(S.sound); SFX.play('correct'); render(); },
   motion(el) { S.motion = el.dataset.v; S.motionHint = true; save(); applyMotion(); render({ enter: true }); if (!REDUCED) toast('Full motion on', 'big'); },
   achCat(el) { ACH_CAT = el.dataset.k; render(); },
