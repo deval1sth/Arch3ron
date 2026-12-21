@@ -408,3 +408,49 @@
   :root[data-ui="fresh"] .dh-subj{grid-template-columns:40px minmax(0,1fr) 64px 12px;gap:8px}
   :root[data-ui="fresh"] .dh-s-name small{white-space:normal}
 }
+/* 11.18.57 question screens (drafted by Codex, reviewed by Claude): the question card is the hero with a blue top bar
+   (green when right, red when wrong), Check is the one big button, Hint/notes/Show me go quiet; the empty board shrinks
+   to a small dashed hint and Notes takes the height; on PC the question sits next to its board instead of a gap */
+:root[data-ui="fresh"] .qcard{position:relative;overflow:hidden;border-radius:22px}
+:root[data-ui="fresh"] .qcard.ask{padding:30px 32px}
+:root[data-ui="fresh"]:not([data-mode="night"]) .qcard.ask{box-shadow:0 2px 4px rgba(28,32,51,.05),0 16px 34px -20px rgba(28,32,51,.3)}
+:root[data-ui="fresh"] .qcard::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--y)}
+:root[data-ui="fresh"] .qcard.right::before{background:var(--g)}
+:root[data-ui="fresh"] .qcard:is(.wrong,.shown)::before{background:rgb(var(--no-rgb))}
+:root[data-ui="fresh"] .qcard .drill-meta .pill{border:0;background:var(--y-soft);color:var(--y3);font-size:12.5px;font-weight:700}
+:root[data-ui="fresh"][data-mode="night"] .qcard .drill-meta .pill{color:var(--hi)}
+:root[data-ui="fresh"] .qcard .drill-meta>span:not(.pill){color:var(--m);font-size:12.5px}
+:root[data-ui="fresh"] .qcard .qtext{margin:14px 0 20px;font-size:clamp(20px,2vw,26px);line-height:1.4}
+:root[data-ui="fresh"] .qcard:not(.dq-drill .qcard) .answer{min-height:58px;border-radius:14px}
+:root[data-ui="fresh"] .qcard:not(.dq-drill .qcard) .answer input{font-size:20px;font-weight:700}
+:root[data-ui="fresh"] .qcard .row{gap:8px;margin-top:16px}
+:root[data-ui="fresh"] .qcard .row .btn.primary{min-height:50px;flex:1 1 180px}
+:root[data-ui="fresh"] .qcard .row>.btn.ghost{border-color:transparent;background:transparent;box-shadow:none;color:var(--m);font-weight:700}
+:root[data-ui="fresh"] .qcard .row .hint-btn .i{color:var(--y)}
+@media (hover:hover){:root[data-ui="fresh"] .qcard .row>.btn.ghost:hover{border-color:transparent;background:var(--y-soft);color:var(--y)}}
+:root[data-ui="fresh"] .qcard .fb{border-radius:12px;padding:14px 16px;font-size:15px}
+:root[data-ui="fresh"] .qcard .fb.ok{border-left:4px solid var(--g)}
+:root[data-ui="fresh"] .qcard .fb.no{border-left:4px solid rgb(var(--no-rgb))}
+:root[data-ui="fresh"] .dock-board:has(>.dock-empty){flex:0 0 auto}
+:root[data-ui="fresh"] .dock-board>.dock-empty{flex:0 0 auto;display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px 12px;padding:20px;border:1.5px dashed color-mix(in srgb,var(--y) 30%,var(--fresh-edge));border-radius:18px;background:color-mix(in srgb,var(--y) 3%,var(--card));box-shadow:none}
+:root[data-ui="fresh"] .dock-empty::before{content:"✎";grid-row:1/span 2;display:grid;place-items:center;width:40px;height:40px;border-radius:12px 12px 12px 4px;background:var(--y-soft);color:var(--y);font-size:18px}
+:root[data-ui="fresh"] .dock-empty>:not(.card-h){grid-column:2;margin:0}
+:root[data-ui="fresh"] :is(.dock-empty,.dock-notes) .card-h h2{font-size:17px}
+:root[data-ui="fresh"] :is(.dock-empty,.dock-notes) .card-h .muted{font-size:12.5px}
+:root[data-ui="fresh"] .dock-board:has(>.dock-empty)~.dock-notes{flex:1;min-height:0}
+:root[data-ui="fresh"] .dock-notes textarea{flex:1 1 0;height:auto;max-height:none;min-height:160px;resize:none;padding:12px 14px;border:1px solid var(--fresh-edge);border-radius:12px;background:var(--sunk);font-size:14.5px}
+:root[data-ui="fresh"] .dock-notes textarea:focus{border-color:var(--y);outline:0;box-shadow:0 0 0 4px var(--y-soft)}
+:root[data-ui="fresh"]:not(.rm) :is(.qcard .btn,.qcard .answer,.dock-notes textarea){transition:border-color .18s var(--ease),background-color .18s var(--ease),color .18s var(--ease),box-shadow .18s var(--ease)}
+@media (min-width:1180px){
+  :root[data-ui="fresh"] body.has-dock #view>.stack.narrow{max-width:860px;margin-left:auto;margin-right:0}
+  :root[data-ui="fresh"] body.has-dock #view>.stack.narrow>.muted.xs.center{text-align:left;font-size:12.5px}
+}
+@media (max-width:720px){
+  :root[data-ui="fresh"] .qcard.ask{padding:22px 20px}
+  :root[data-ui="fresh"] .qcard .qtext{font-size:20px}
+}
+/* a wrong answer or Show me is a calm "here is how" moment, not a red alarm (Runo's no-failure-states rule): purple "rest" tint */
+:root[data-ui="fresh"] .qcard:is(.wrong,.shown)::before{background:var(--rest)}
+:root[data-ui="fresh"] .qcard .fb.no{border:1px solid rgba(var(--rest-rgb),.22);border-left:4px solid var(--rest);background:var(--rest-soft)}
+:root[data-ui="fresh"] .qcard .fb.no .fb-h{color:var(--hi)}
+:root[data-ui="fresh"] #view .card:is(.qcard.wrong,.qcard.shown) .answer input{border-color:rgba(var(--rest-rgb),.4)}
