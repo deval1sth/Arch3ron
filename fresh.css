@@ -321,3 +321,24 @@
 :root[data-ui="fresh"] .tile{background:var(--sunk)}
 :root[data-ui="fresh"] :is(.dn-ic,.wc-ic){background:var(--y-soft);color:var(--y)}
 :root[data-ui="fresh"] :is(.goals li,.ppp-loop li)::before{background:var(--y-soft);color:var(--y)}
+/* 11.18.55 (drafted by Codex, reviewed by Claude): the hub pages under their orbs get the same treatment as Focus.
+   Learn: Next for you and Your progress side by side, the tools a grid of tiles. Mocks/Toolkit: cards two across.
+   Subject pages: wider, cards two across, the next lesson marked in blue */
+:root[data-ui="fresh"] .card h2{font-size:19px;letter-spacing:-.02em}
+:root[data-ui="fresh"] .card .eyebrow + *{margin-top:8px}
+:root[data-ui="fresh"] .muted.xs.center{margin-top:4px;color:var(--m)}
+:root[data-ui="fresh"] #view>.stack:has(>.orbhub.sm) .tools-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+:root[data-ui="fresh"] #view>.stack:has(>.orbhub.sm) .tools-row .btn.ghost{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:10px;min-height:92px;padding:16px;border:1px solid var(--fresh-edge);border-radius:var(--r-sm);background:var(--card);box-shadow:var(--fresh-shadow);color:var(--hi);font-weight:700;text-align:left}
+:root[data-ui="fresh"] #view>.stack:has(>.orbhub.sm) .tools-row .btn.ghost .i{width:20px;height:20px;padding:8px;box-sizing:content-box;border-radius:10px;background:var(--y-soft);color:var(--y)}
+:root[data-ui="fresh"] #view>.stack:has(>.orbhub.sm) .lc-d{font-size:15px}
+:root[data-ui="fresh"] #view>.stack:has(>.orbhub.sm) .bar{height:10px}
+@media (hover:hover){:root[data-ui="fresh"] #view>.stack:has(>.orbhub.sm) .tools-row .btn.ghost:hover{border-color:var(--y)}}
+:root[data-ui="fresh"] #view>.stack.narrow:has(>.subj-tabs)>.ls-cta{border-left:4px solid var(--y);padding:18px 20px}
+@media (min-width:1100px){
+  :root[data-ui="fresh"] #view>.stack:is(:has(>.orbhub.sm),.dash.mockhub,:has(>.orbhub:not(.sm):not(.many):not(.dq-hub)),.narrow:has(>.subj-tabs)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;align-items:start}
+  :root[data-ui="fresh"] #view>.stack>:is(.orbhub,.tools-row,.muted.xs.center,.me-card,.hero,.subj-tabs,.ls-cta){grid-column:1/-1}
+  :root[data-ui="fresh"] #view>.stack:has(>.orbhub.sm):not(:has(>.card.also))>.t-tilt{grid-column:1/-1}
+  :root[data-ui="fresh"] #view>.stack:has(>.orbhub.sm)>.tools-row{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  :root[data-ui="fresh"] #view>.stack.narrow:has(>.subj-tabs){max-width:980px}
+  :root[data-ui="fresh"] .me-card{max-width:none}
+}
