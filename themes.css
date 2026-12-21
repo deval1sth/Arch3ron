@@ -129,3 +129,22 @@
 :root:root:root:is([data-skin="archeron"],[data-skin="archeron-night"]) :is(.eyebrow,.dh-s-head h2,.dh-s-head p){color:var(--a-pink)}
 :root:is([data-skin="archeron"],[data-skin="archeron-night"]) .btn.primary{background:linear-gradient(180deg,color-mix(in srgb,var(--y) 88%,#fff),var(--y))}
 :root[data-skin="archeron"] .btn.primary{box-shadow:0 10px 22px -12px rgba(58,79,240,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+/* 11.18.62 Black: true black for OLED screens and late nights. Cards are only a breath lighter and held by hairlines, text is
+   soft white (not glaring), the main button is white with black text, and your pink highlighter is the one colour on the page.
+   Unlike Night, subject colours stay, muted a little so nothing glows. Designed by Claude. */
+:root:root[data-skin="black"][data-skin]{
+  --bg:#000;--card:#0a0a0b;--card2:#151517;--solid:#0e0e10;--field:#050506;--sunk:rgba(255,255,255,.035);--fg-rgb:245,245,247;
+  --line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.07);--t:#ededf0;--m:#9a9aa3;--hi:#fff;
+  --y:#f5f5f7;--y2:#fff;--y3:#e4e4e8;--on-y:#000;--y-rgb:245,245,247;--y-soft:rgba(255,255,255,.075);
+  --ember:#ff9c57;--em-rgb:255,156,87;--g:#4fd48a;--g-rgb:79,212,138;--g-soft:rgba(79,212,138,.12);--on-g:#03140a;
+  --rest:#b9adff;--rest-rgb:185,173,255;--rest-soft:rgba(185,173,255,.12);--danger:#ff8d97;--no-rgb:255,141,151;
+  --inv:#ededf0;--on-inv:#000;--glass:rgba(0,0,0,.8);--veil:rgba(0,0,0,.94);--scrim:rgba(0,0,0,.74);
+  --shadow:none;--shadow-up:0 0 0 1px rgba(255,255,255,.08);--rule:transparent;
+  --fresh-surface:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,0));--fresh-edge:rgba(255,255,255,.1);--fresh-highlight:rgba(255,255,255,.055);--fresh-glow:rgba(255,255,255,.1);--fresh-shadow:0 0 #0000;
+  color-scheme:dark;
+}
+:root:root[data-skin="black"]:not([data-hl]){--hl:#ff9fd4;--hl-ink:#000}
+:root[data-skin="black"]{background:#000}
+:root[data-skin="black"] :is(.orb,.dq-orb,.bgb,.dh-s-ic,.dh-badge,.lc-ic){filter:saturate(.75) brightness(.92)}
+:root:root[data-skin="black"] .btn.primary{background:#f5f5f7;color:#000;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 8px 24px -14px rgba(255,255,255,.35)}
+@media (hover:hover){:root[data-skin="black"] .card:is(button,a):hover,:root[data-skin="black"] .dh-subj:hover{border-color:rgba(255,255,255,.22)}}

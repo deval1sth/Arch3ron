@@ -21,7 +21,7 @@ function applyMotion() {
 const THEMES = [['lime', 'Lime', '#b6ef4f'], ['pink', 'Pink', '#ff9fd4'], ['orange', 'Orange', '#ffb65c'], ['sky', 'Sky', '#85d5ff'], ['lilac', 'Lilac', '#c8b4ff']];
 const MODES = [['paper', 'Paper'], ['night', 'Night'], ['crimson', 'Black and red'], ['auto', 'Match my phone']];
 /* whole-app colour themes (themes.css, 11.18.60): [id, name, mood, dark?, page, card, accent]. Picking one replaces the Page choice. index.html keeps the same lists. */
-const SKINS = [['archeron', 'Archeron', 'Signature: blue and pink', 0, '#eef0f8', '#ffffff', '#3a4ff0'], ['archeron-night', 'Archeron night', 'Signature, dark', 1, '#0a0c1a', '#13162b', '#7584ff'],
+const SKINS = [['archeron', 'Archeron', 'Signature: blue and pink', 0, '#eef0f8', '#ffffff', '#3a4ff0'], ['archeron-night', 'Archeron night', 'Signature, dark', 1, '#0a0c1a', '#13162b', '#7584ff'], ['black', 'Black', 'Pure black, for screens', 1, '#000000', '#0a0a0b', '#f5f5f7'],
   ['mist', 'Mist', 'Calm and soft', 0, '#eeedf8', '#fdfcff', '#5664d4'], ['notebook', 'Notebook', 'Warm paper', 0, '#f3ecdd', '#fffdf6', '#1f4f91'], ['sunrise', 'Sunrise', 'Bold and bright', 0, '#fff1eb', '#fffaf7', '#c84232'], ['dusk', 'Dusk', 'Bat, evening', 0, '#f2ebf5', '#fffaff', '#6e348c'],
   ['cave', 'Midnight cave', 'Bat, deep blue', 1, '#070b16', '#111a2d', '#3484ff'], ['moonlit', 'Moonlit', 'Bat, silver moon', 1, '#161b25', '#252c38', '#f4d66c'], ['forest', 'Forest', 'Dark and focused', 1, '#081510', '#13271e', '#68dba9'], ['ember', 'Ember', 'Warm dark', 1, '#160d09', '#2a1b14', '#f0ae4d']];
 const MQ_DARK = matchMedia('(prefers-color-scheme: dark)');
