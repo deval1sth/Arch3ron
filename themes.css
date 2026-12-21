@@ -97,3 +97,35 @@
 .sk-pv i{border-radius:6px;background:var(--sc)}
 .sk-pv i:last-child{background:var(--sa)}
 .skin b{font-size:14px}.skin small{color:var(--m);font-size:12px}
+/* 11.18.61 Archeron, the signature theme (light and dark): the brand's biro blue with the pink highlighter as its partner colour,
+   a faint blue and pink dawn behind the page, pink small labels, and a slightly deeper, lit main button. Designed by Claude. */
+:root:root[data-skin="archeron"][data-skin]{
+  --bg:#eef0f8;--card:#fff;--card2:#eceffa;--solid:#fff;--field:#fff;--sunk:rgba(24,28,60,.04);--fg-rgb:22,26,51;
+  --line:rgba(24,28,60,.12);--line2:rgba(24,28,60,.07);--t:#161a33;--m:#565c7d;--hi:#0d1030;
+  --y:#3a4ff0;--y2:#1d2580;--y3:#2b3bc9;--on-y:#fff;--y-rgb:58,79,240;--y-soft:rgba(58,79,240,.09);
+  --ember:#c2410c;--em-rgb:194,65,12;--g:#0f7f4b;--g-rgb:15,127,75;--g-soft:rgba(15,127,75,.1);--on-g:#fff;
+  --rest:#6a4bd6;--rest-rgb:106,75,214;--rest-soft:rgba(106,75,214,.09);--danger:#c92f43;--no-rgb:201,47,67;
+  --inv:#161a33;--on-inv:#fff;--glass:rgba(244,245,251,.86);--veil:rgba(238,240,248,.95);--scrim:rgba(16,20,48,.4);
+  --shadow:0 1px 2px rgba(24,28,60,.05),0 12px 30px -20px rgba(40,52,140,.3);--shadow-up:0 2px 4px rgba(24,28,60,.05),0 24px 48px -22px rgba(40,52,140,.42);--rule:transparent;
+  --fresh-surface:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.12));--fresh-edge:rgba(40,52,140,.11);--fresh-highlight:rgba(255,255,255,.85);--fresh-glow:rgba(58,79,240,.2);--fresh-shadow:0 1px 1px rgba(24,28,60,.03),0 16px 40px -26px rgba(40,52,140,.38);
+  --a-pink:#b42f75;color-scheme:light;
+}
+:root:root[data-skin="archeron-night"][data-skin]{
+  --bg:#0a0c1a;--card:#13162b;--card2:#1c2040;--solid:#161a32;--field:#0e1122;--sunk:rgba(0,0,0,.3);--fg-rgb:238,240,255;
+  --line:rgba(200,208,255,.13);--line2:rgba(200,208,255,.08);--t:#eef0ff;--m:#a9afd0;--hi:#fff;
+  --y:#7584ff;--y2:#cdd3ff;--y3:#b9c1ff;--on-y:#0a0c1a;--y-rgb:117,132,255;--y-soft:rgba(117,132,255,.14);
+  --ember:#ffab70;--em-rgb:255,171,112;--g:#5ad69e;--g-rgb:90,214,158;--g-soft:rgba(90,214,158,.13);--on-g:#06190f;
+  --rest:#c7b4ff;--rest-rgb:199,180,255;--rest-soft:rgba(199,180,255,.13);--danger:#ff98a6;--no-rgb:255,152,166;
+  --inv:#eef0ff;--on-inv:#13162b;--glass:rgba(10,12,26,.86);--veil:rgba(10,12,26,.95);--scrim:rgba(0,0,0,.66);
+  --shadow:0 2px 5px rgba(0,0,0,.3),0 16px 34px -18px rgba(0,0,0,.8);--shadow-up:0 4px 8px rgba(0,0,0,.35),0 26px 52px -20px rgba(0,0,0,.9);--rule:transparent;
+  --fresh-surface:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.008));--fresh-edge:rgba(200,208,255,.12);--fresh-highlight:rgba(255,255,255,.07);--fresh-glow:rgba(117,132,255,.2);--fresh-shadow:0 0 #0000;
+  --a-pink:#ff8cc6;color-scheme:dark;
+}
+:root:root:is([data-skin="archeron"],[data-skin="archeron-night"]):not([data-hl]){--hl:#ff9fd4;--hl-ink:#3b0d2a}
+/* the dawn: blue from the top left, pink from the top right, fixed so it stays put while you scroll */
+:root[data-skin="archeron"] body{background:radial-gradient(1100px 520px at 8% -8%,rgba(58,79,240,.13),transparent 70%) fixed,radial-gradient(900px 480px at 96% -6%,rgba(255,105,180,.12),transparent 70%) fixed,var(--bg)}
+:root[data-skin="archeron-night"]{background:radial-gradient(1100px 520px at 8% -8%,rgba(117,132,255,.16),transparent 70%) fixed,radial-gradient(900px 480px at 96% -6%,rgba(255,105,180,.1),transparent 70%) fixed,var(--bg)}
+/* pink is the partner colour: small labels and the "next up" rule */
+:root:root:root:is([data-skin="archeron"],[data-skin="archeron-night"]) :is(.eyebrow,.dh-s-head h2,.dh-s-head p){color:var(--a-pink)}
+:root:is([data-skin="archeron"],[data-skin="archeron-night"]) .btn.primary{background:linear-gradient(180deg,color-mix(in srgb,var(--y) 88%,#fff),var(--y))}
+:root[data-skin="archeron"] .btn.primary{box-shadow:0 10px 22px -12px rgba(58,79,240,.55),inset 0 1px 0 rgba(255,255,255,.35)}
