@@ -215,8 +215,9 @@ function dbView(sc) {
 
   /* the numbers */
   const tiles = h('div', { class: 'tiles db-in', style: st() },
-    A.last ? dbTile(pc >= pctOf(A.last) ? '+' : '−', Math.abs(pc - pctOf(A.last)), '', 'vs last paper', `${pctOf(A.last)}% on ${fmtDate(A.last.date)}`) : dbTile('', null, '', 'vs last paper', `first ${A.who} paper`),
-    dbTile('', A.best, '%', 'best before', A.best === null ? 'nothing to beat yet' : A.pb ? 'beaten' : A.best === pc ? 'equalled' : `${A.best - pc} points away`),
+    /* rises only (Runo, 8 Dec 2026): a lower score than last time shows the last paper plainly, never a minus */
+    A.last ? (pc >= pctOf(A.last) ? dbTile('+', pc - pctOf(A.last), '', 'vs last paper', `${pctOf(A.last)}% on ${fmtDate(A.last.date)}`) : dbTile('', pctOf(A.last), '%', 'last paper', fmtDate(A.last.date))) : dbTile('', null, '', 'vs last paper', `first ${A.who} paper`),
+    dbTile('', A.best, '%', 'best before', A.best === null ? 'nothing to beat yet' : A.pb ? 'beaten' : A.best === pc ? 'equalled' : 'your best so far'),
     dbTile('', A.avg5, '%', 'recent average', A.avg5 === null ? 'needs 2 papers' : `your last ${A.n5}`));
   const trow = (t, k) => h('li', null, h('div', { class: 'hb-l' }, h('b', null, t.topic), dbTrend(t.d)),
     dbBar(t.pc, t.pc >= 75 ? 'var(--g)' : t.pc >= 45 ? 'var(--y)' : 'var(--ember)', k, `${t.got}/${t.max}`));
