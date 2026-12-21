@@ -1736,3 +1736,8 @@ html.rm .dr-ans{animation:none}
 .spot-opts .btn.no{border-color:var(--danger,#d4493f);background:color-mix(in srgb,var(--danger,#d4493f) 12%,transparent)}
 .spot-opts .btn:disabled{opacity:1;cursor:default}
 .gp-list{display:grid;gap:.4rem}.gp-list .btn{justify-content:flex-start;text-align:left;white-space:normal}
+/* pen pad polish (11.18.47): no selection while writing; on touch screens, a question with a pad never selects text,
+   and the pad's tools are big enough to hit with a finger */
+.wpad-busy,.wpad-busy *{-webkit-user-select:none!important;user-select:none!important}
+@media (pointer:coarse){.qcard:has(.wpad){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.qcard:has(.wpad) input,.qcard:has(.wpad) textarea{-webkit-user-select:text;user-select:text}.wpad-bar .btn{min-height:40px;padding-inline:.7rem}}
+.wpad-hint{font-size:.72rem;color:var(--m)}
