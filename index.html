@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="fresh.css">
 <link rel="stylesheet" href="themes.css">
 <link rel="stylesheet" href="notes.css">
+<link rel="stylesheet" href="play.css">
 <title>Archeron</title>
 <script>/* apply the saved page and highlighter before first paint (app.js applyTheme writes this; the theme lists match app.js SKINS) */
 try { var L = (localStorage.getItem('archeron-look') || '').split(' '), R = document.documentElement, LD = ' archeron-night black cave moonlit forest ember '.indexOf(' ' + L[0] + ' ') >= 0, LK = LD || ' crimson archeron mist notebook sunrise dusk '.indexOf(' ' + L[0] + ' ') >= 0, N = L[0] === 'night' || L[0] === 'crimson' || LD || (L[0] === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -139,5 +140,6 @@ setTimeout(function () {
 <script src="write.js"></script>
 <script src="dash.js"></script>
 <script src="mathin.js"></script>
+<script src="stuck.js"></script>
 </body>
 </html>
