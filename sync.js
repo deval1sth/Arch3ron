@@ -133,8 +133,27 @@ const SYNC = (() => {
   });
   let memBase = null; /* the same, in memory: a retry in this visit stays right even where IndexedDB is missing */
   const getBase = () => idb('readonly', s => s.get(K)).catch(() => null).then(b => b || memBase);
-  const setBase = (sha, json) => { memBase = { sha, json }; return idb('readwrite', s => s.put({ sha, json }, K)).catch(() => null); };
-  const dropBase = () => { memBase = null; return idb('readwrite', s => s.delete(K)).catch(() => null); };
+  const setBase = (sha, json) => { memBase = { sha, json }; memPending = null; return idb('readwrite', s => { s.put({ sha, json }, K); s.delete(K + '-pending'); }) /* settled: an old upload must never become the base again */.catch(() => null); };
+  const dropBase = () => { memBase = memPending = null; return idb('readwrite', s => { s.delete(K); s.delete(K + '-pending'); }).catch(() => null); };
+  /* the copy being uploaded, kept before it is sent. If GitHub saved it but the reply was lost (the page froze, the network
+     dropped), the next sync finds it in the repository and takes it as the base, instead of merging this device's own
+     progress in a second time. Git names each file version by a hash of its bytes, so this device can work that name out. */
+  let memPending = null;
+  const blobSha = async json => { const u = new TextEncoder().encode(json), head = new TextEncoder().encode('blob ' + u.length + '\0'), all = new Uint8Array(head.length + u.length);
+    all.set(head); all.set(u, head.length); return [...new Uint8Array(await crypto.subtle.digest('SHA-1', all))].map(b => b.toString(16).padStart(2, '0')).join(''); };
+  async function landed(rem, base, refused) {
+    const p = await getPending(); if (!p || !rem || (base && (base.sha === rem.sha || base.json === p))) return base;
+    const sha = await blobSha(p);
+    if (sha !== rem.sha) {
+      if (refused) return base; /* GitHub just turned it down */
+      const r = await gh(`/repos/${cfg.repo}/git/blobs/${sha}`);
+      if (r.status === 404) return base; /* it never got there */
+      if (!r.ok) throw fail(r); /* no clear answer: wait, rather than guess and count twice */
+    }
+    await setBase(sha, p); return { sha, json: p };
+  }
+  const getPending = () => idb('readonly', s => s.get(K + '-pending')).catch(() => null).then(p => p || memPending);
+  const setPending = json => { memPending = json; return idb('readwrite', s => s.put(json, K + '-pending')).catch(() => null); };
   const b64e = s => { const u = new TextEncoder().encode(s); let t = ''; for (let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(t); };
   const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(String(s).replace(/\s/g, '')), c => c.charCodeAt(0)));
   const gh = (path, opt = {}, c = cfg) => fetch(API + path, Object.assign({ cache: 'no-store' }, opt, { headers: Object.assign({ Authorization: 'Bearer ' + c.token, Accept: 'application/vnd.github+json' }, opt.headers || {}) }));
@@ -162,10 +181,10 @@ const SYNC = (() => {
     if (!cfg) return;
     if (st.busy) { st.again = true; return; }
     if (!navigator.onLine) { st.err = manual ? 'Offline. Sync runs again when you are back online.' : st.err; if (manual) render(); return; }
-    st.busy = true; clearTimeout(st.timer); let brought = false;
+    st.busy = true; clearTimeout(st.timer); let brought = false, refused = false;
     try {
       for (let tries = 0; tries < 3; tries++) {
-        const rem = await getRemote(), base = await getBase();
+        const rem = await getRemote(), base = await landed(rem, await getBase(), refused);
         if (rem && !(base && base.sha === rem.sha)) { /* the other device changed the copy there since this one last synced */
           let remote; try { remote = normalize(JSON.parse(rem.json)); } catch (e) { remote = null; }
           if (!remote || normSkipped.length) throw 'The copy on GitHub could not be read, so it was left alone. This device still saves normally.';
@@ -184,8 +203,10 @@ const SYNC = (() => {
         }
         const json = JSON.stringify(S);
         if (rem && json === rem.json) { await setBase(rem.sha, json); break; }
+        await setPending(json);
         const sha = await put(json, rem && rem.sha);
         if (sha) { await setBase(sha, json); break; }
+        refused = true;
         if (tries === 2) throw 'Your other device kept saving at the same moment, so this one has not uploaded yet. It tries again when you next save or open the app.'; /* was reported as synced */
       }
       st.err = ''; st.at = Date.now(); keep();
