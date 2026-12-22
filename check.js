@@ -238,7 +238,7 @@ function xqMakers(ids, label) {
       const method = q0.steps.slice(0, -1).filter(s => s.length <= 140).slice(0, 2);
       return [label, q0.q, [...method.map(s => `Method: ${s}`), `Answer: ${q0.show}`], { gen: true, key: 'c:' + id, calc: q0 }];
     });
-    for (const s of SEQS.filter(x => x.topic === id)) out.push(() => {
+    for (const s of SEQS.filter(x => x.topic === id && !SPEC.seqOff(x))) out.push(() => {
       const pr = s.title.match(/^(Required|Core) practical: /i);
       const ask = pr ? `Describe how you would carry out the ${pr[1].toLowerCase()} practical: ${s.title.slice(pr[0].length)}.`
         : /^How /.test(s.title) ? `Explain ${s.title.charAt(0).toLowerCase() + s.title.slice(1)}.` : `Describe the stages, in order: ${s.title}.`, m = Math.min(6, s.steps.length);

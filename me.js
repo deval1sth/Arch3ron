@@ -122,7 +122,7 @@ const ME = (() => {
     const mathsTier = (me.subs.find(s => s.id === 'maths') || {}).tier;
     for (const id of Object.keys(LEARN.TOPIC)) {
       const t = LEARN.TOPIC[id].subject, tx = topicText(id), rl = topicRelig(id);
-      if (!tracks.has(t) || (LEARN.TOPIC[id].tier === 'H' && mathsTier !== 'Higher') || (t === 'englit' && tx && lit && !(lit.texts || []).includes(tx)) || (t === 're' && rl && re && !(re.relig || []).includes(rl))) out[id] = true;
+      if (!tracks.has(t) || (LEARN.TOPIC[id].tier === 'H' && mathsTier !== 'Higher') || SPEC.topicOff(id, me) || (t === 'englit' && tx && lit && !(lit.texts || []).includes(tx)) || (t === 're' && rl && re && !(re.relig || []).includes(rl))) out[id] = true;
     }
     return out;
   }
@@ -200,7 +200,7 @@ const ME = (() => {
     load(b) { D.avail[+b.dataset.w] = +b.dataset.v; err = ''; paint(); },
     photo() { root.querySelector('#su-file').click(); },
     finish() {
-      const me = { mx: 1, name: D.name.trim().slice(0, 24), av: D.av, year: D.year, subs: D.subs.map(s => ({ ...s })), mock: D.mock, exams: D.exams, avail: { ...D.avail }, ok: true };
+      const me = { mx: 1, sx: 1, name: D.name.trim().slice(0, 24), av: D.av, year: D.year, subs: D.subs.map(s => ({ ...s })), mock: D.mock, exams: D.exams, avail: { ...D.avail }, ok: true };
       apply(me, true); close();
       try { sessionStorage.setItem(WHO, active); } catch (e) {}
       location.reload();
@@ -304,12 +304,13 @@ const ME = (() => {
     if (!r || typeof r !== 'object' || !Array.isArray(r.subs)) return null;
     const av = r.av && r.av.k === 'p' && typeof r.av.d === 'string' && r.av.d.length < 200000 && /^data:image\/(jpeg|png|webp);base64,/.test(r.av.d) ? { k: 'p', d: r.av.d }
       : { k: 'a', i: Math.min(23, Math.max(0, Math.round(+(r.av && r.av.i) || 0))) };
-    const subs = r.subs.filter(s => s && byId[s.id]).slice(0, 20).map(s => ({ id: s.id, board: !r.mx && s.id === 'maths' && s.board === 'AQA' ? 'Edexcel' : BOARDS.includes(s.board) ? s.board : defBoard(s.id), tier: byId[s.id].tier ? (s.tier === 'Foundation' ? 'Foundation' : 'Higher') : null,
+    const subs = r.subs.filter(s => s && byId[s.id]).slice(0, 20).map(s => ({ id: s.id, board: s.board === 'AQA' && ((!r.mx && s.id === 'maths') || (!r.sx && s.id === 'combined')) ? 'Edexcel' : BOARDS.includes(s.board) ? s.board : defBoard(s.id), tier: byId[s.id].tier ? (s.tier === 'Foundation' ? 'Foundation' : 'Higher') : null,
       cur: GR(s.cur), tgt: GR(s.tgt), texts: s.id === 'englit' ? (Array.isArray(s.texts) ? s.texts : []).filter(k => TEXTS.some(t => t[0] === k)) : undefined,
       relig: s.id === 're' ? (Array.isArray(s.relig) ? s.relig : []).filter(k => RELIG.some(t => t[0] === k)) : undefined }));
     const avail = {}; for (let w = 0; w < 7; w++) avail[w] = Math.min(3, Math.max(0, Math.round(+(r.avail && r.avail[w]) || 0)));
-    /* mx: Maths moved to Edexcel once (Runo's board is Edexcel 1MA1, 13 Dec 2026); after that, a board picked in set-up stays */
-    return { mx: 1, name: String(r.name || '').slice(0, 24), av, year: r.year === 10 ? 10 : 11, ok: !!r.ok, subs, mock: DAY.test(r.mock) ? r.mock : defaultsFor(11).mock, exams: DAY.test(r.exams) ? r.exams : defaultsFor(11).exams, avail };
+    /* mx: Maths moved to Edexcel once (Runo's board is Edexcel 1MA1, 13 Dec 2026); after that, a board picked in set-up stays.
+       sx: the same for Combined Science (Edexcel 1SC0, 22 Dec 2026), so spec.js knows which course it is */
+    return { mx: 1, sx: 1, name: String(r.name || '').slice(0, 24), av, year: r.year === 10 ? 10 : 11, ok: !!r.ok, subs, mock: DAY.test(r.mock) ? r.mock : defaultsFor(11).mock, exams: DAY.test(r.exams) ? r.exams : defaultsFor(11).exams, avail };
   }
 
   /* The person who used Archeron before profiles: a first guess at their set-up from what was typed on this device (subjects,
@@ -321,9 +322,9 @@ const ME = (() => {
       return { id, board: defBoard(id), tier: c.tier ? (+tgt && +tgt <= 5 ? 'Foundation' : 'Higher') : null, cur, tgt, texts: id === 'englit' ? TEXTS.map(t => t[0]) : undefined, relig: id === 're' ? RELIG.map(t => t[0]) : undefined };
     });
     const avail = {}; for (let w = 0; w < 7; w++) { const n = (S.plan[w] || []).reduce((a, s) => a + (s.kind === 'train' ? s.sets : 0), 0); avail[w] = n >= 5 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0; }
-    S.me = { name: (S.profile.name || 'Me').slice(0, 24), av: { k: 'a', i: Math.floor(Math.random() * 24) }, year: 11, subs, mock: S.mock, exams: defaultsFor(11).exams, avail };
+    S.me = { mx: 1, sx: 1, name: (S.profile.name || 'Me').slice(0, 24), av: { k: 'a', i: Math.floor(Math.random() * 24) }, year: 11, subs, mock: S.mock, exams: defaultsFor(11).exams, avail };
     const tr = tracks(), mt = subs[0].tier;
-    for (const id of Object.keys(LEARN.TOPIC)) if (!tr.has(LEARN.TOPIC[id].subject) || (LEARN.TOPIC[id].tier === 'H' && mt !== 'Higher')) S.hidden[id] = true;
+    for (const id of Object.keys(LEARN.TOPIC)) if (!tr.has(LEARN.TOPIC[id].subject) || (LEARN.TOPIC[id].tier === 'H' && mt !== 'Higher') || SPEC.topicOff(id, S.me)) S.hidden[id] = true;
     const p = idx.list.find(x => x.id === LEGACY); if (p) { p.name = S.me.name; p.av = S.me.av; saveIdx(); }
     save();
   }

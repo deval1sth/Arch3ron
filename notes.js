@@ -18,10 +18,10 @@ const NOTE_PAL = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d
 
 /* ---------- glossary: every definition Archeron already teaches, kept apart by subject (one word can mean two things:
    "development" in Geography, "proportion" in Maths) ---------- */
-let GLOSS = null;
+let GLOSS = null, GLOSS_M = '';
 function gloss() {
-  if (GLOSS) return GLOSS;
-  GLOSS = {};
+  if (GLOSS && GLOSS_M === SPEC.mode()) return GLOSS;
+  GLOSS = {}; GLOSS_M = SPEC.mode();
   for (const [k] of NOTE_SUBJ) GLOSS[k] = {};
   for (const [id, t] of Object.entries(LEARN.TOPIC)) {
     if (t.type !== 'def' || !GLOSS[t.subject]) continue;

@@ -798,7 +798,7 @@ const PPPR = (() => {
   /* ---------- Higher-only Combined Science content (11.14.1) ----------
      Edexcel 1SC0 Higher papers cover the same topics as Foundation (same topic marks per paper), plus the Higher-only (HT) points below.
      shortcut: topic and kind weights come from the real Foundation papers; re-rate from real Higher papers if they are ever catalogued. */
-  const HI_SCI = { 'Motion and forces': ['c:L:p-momentum', 'c:momForce'], 'Key concepts in chemistry': ['c:moles', 'c:reactMass'],
+  const HI_SCI = { 'Motion and forces': ['c:L:p-momentum', 'c:momForce'], 'Key concepts in chemistry': ['c:moles', 'c:reactMass'], 'Magnetism and the motor effect': ['w:motor'], 'Electromagnetic induction': ['w:inducePd'],
     'Animal coordination, control and homeostasis': ['w:thyroxine', 'w:adrenaline', 'w:clomifene'] };
   /* ---------- Edexcel Combined Science Physics (1PF / 2PF), 11.11.2 ----------
      Built from ChatGPT's re-tag of 15 real papers (science-patterns-work/topic-weights.tsv, question_part_index_v2.tsv).
@@ -872,8 +872,19 @@ const PPPR = (() => {
       : PQ('Name one magnetic material.', ['(1) iron, steel, nickel or cobalt']); },
     motor() { return Math.random() < .5 ? PQ('Give two ways of increasing the force on a current-carrying wire in a magnetic field.', ['(1) increase the current', '(1) use a stronger magnet (greater magnetic flux density)', '(1) increase the length of wire in the field'], null, 2)
       : PQ('A current-carrying wire in a magnetic field feels a force.\nGive two ways of reversing the direction of this force.', ['(1) reverse the direction of the current', '(1) reverse the direction of the magnetic field (swap the poles of the magnet)'], null, 2); },
-    induce() { return Math.random() < .5 ? PQ('Give two ways of increasing the potential difference induced when a magnet is moved into a coil of wire.', ['(1) move the magnet faster', '(1) use a stronger magnet', '(1) use a coil with more turns'], null, 2)
-      : PQ('Explain why electricity is transmitted in the National Grid at a very high potential difference.', ['(1) the current is lower', '(1) so less energy is wasted heating the cables']); },
+    /* 12.2, 12.7, 12.8 and 12.9: the parts of this topic that Foundation papers can ask */
+    magUse() { const [q, s, any] = pick([['State two things that affect the strength of the magnetic field around a long straight wire carrying a current.', ['(1) the size of the current', '(1) the distance from the wire']],
+        ['Describe the shape of the magnetic field around a long straight wire carrying a current.', ['(1) circles around the wire', '(1) all with the wire at the centre (concentric)']],
+        ['Describe the magnetic field inside a solenoid that is carrying a current.', ['(1) strong', '(1) almost uniform (the same strength and direction)']],
+        ['The current in a long straight wire is reversed.\nWhat happens to the magnetic field around the wire?', ['(1) the direction of the field reverses']],
+        ['Describe how a student could show that a current in a wire creates a magnetic field.', ['(1) put a plotting compass near the wire', '(1) switch the current on and see the needle move']]]); return PQ(q, s, null, any); },
+    inducePd() { return PQ('Give two ways of increasing the potential difference induced when a magnet is moved into a coil of wire.', ['(1) move the magnet faster', '(1) use a stronger magnet', '(1) use a coil with more turns'], null, 2); },
+    induce() { const [q, s] = pick([['Explain why electricity is transmitted in the National Grid at a very high potential difference.', ['(1) the current is lower', '(1) so less energy is wasted heating the cables']],
+        ['State where a step-up transformer is used in the National Grid, and what it does.', ['(1) between the power station and the transmission cables', '(1) it increases the potential difference']],
+        ['Explain why step-down transformers are used in the National Grid.', ['(1) they decrease the potential difference', '(1) to a safer value for homes']]]); return PQ(q, s); },
+    /* 13.10: the power equation for a 100% efficient transformer */
+    trans() { const Vs = pick([6, 12, 24]), Is = pick([2, 4, 5, 10]), Vp = 240, Ip = cl(Vs * Is / Vp);
+      return PQ(`A transformer is 100% efficient.\nThe potential difference across the primary coil is ${Vp} V.\nThe potential difference across the secondary coil is ${Vs} V and the current in the secondary coil is ${Is} A.\nCalculate the current in the primary coil.\nUse the equation: Vp × Ip = Vs × Is`, [`(1) ${Vp} × Ip = ${Vs} × ${Is} (= ${Vs * Is})`, `(1) ${n(Ip)} A`], u(Ip, 'A')); },
     shc() { const m = pick([0.5, 1, 1.5, 2, 2.5]), t1 = ri(12, 25), dT = pick([10, 20, 25, 30, 40]), E = cl(m * 4200 * dT);
       return PQ(`${n(m)} kg of water is heated from ${t1} °C to ${t1 + dT} °C.\nThe specific heat capacity of water is 4200 J/kg °C.\nCalculate the energy needed.\nUse the equation: change in thermal energy = mass × specific heat capacity × change in temperature`, [`(1) change in temperature = ${dT} °C`, `(1) ${n(m)} × 4200 × ${dT}`, `(1) ${E} J`], u(E, 'J')); },
     state() { const [q, a] = pick([['What happens to the temperature of ice while it is melting?', 'it stays the same (constant)'], ['Name the change of state from gas to liquid.', 'condensing (condensation)'], ['Name the change of state from liquid to gas at the boiling point.', 'boiling (evaporating)']]); return PQ(q, [`(1) ${a}`]); },
@@ -894,7 +905,7 @@ const PPPR = (() => {
       ['Light and the electromagnetic spectrum', 2.7, ['w:emOrder', 'w:emUse', 'w:emHarm']], ['Radioactivity', 10.0, ['w:radProp', 'd:half', 'd:halfTable', 'w:atom', 'm:L:pr-particles']]],
     [['Key concepts of physics', 7.8, ['w:units', 'w:si', 'c:L:ph-units']], ['Energy: forces doing work', 8.4, ['c:L:p-work', 'c:L:p-power-e', 'c:eff']], ['Forces and their effects', 1.9, ['c:resultant']],
       ['Electricity and circuits', 17.8, ['c:L:p-ohm', 'c:L:p-charge', 'c:L:p-power-vi', 'c:L:p-power-ir', 'c:L:p-energy-pt', 'c:L:p-energy-qv', 'w:series', 'p:ivPrac', 'd:resTab', 'w:plug', 'm:L:q2-p-electricity']],
-      ['Magnetism and the motor effect', 7.8, ['w:field', 'w:motor', 'm:L:q2-p-waves-magnets']], ['Electromagnetic induction', 2.8, ['w:induce']],
+      ['Magnetism and the motor effect', 7.8, ['w:field', 'w:magUse', 'm:L:q2-p-waves-magnets']], ['Electromagnetic induction', 2.8, ['w:induce', 'c:trans']],
       ['Particle model', 10.8, ['c:L:p-density', 'c:shc', 'w:state', 'w:gasP', 'p:densPrac', 'm:L:q2-p-particles']], ['Forces and matter', 3.0, ['c:L:p-spring', 'd:springTab', 'w:elastic', 'p:springPrac']]]];
   /* marks per kind on a real paper (6-mark answer from the written pool comes on top) */
   const PKIND = [{ c: 17.6, w: 21, d: 13.5, p: 5, m: 1 }, { c: 22.9, w: 16.3, d: 11.9, p: 5, m: 1 }];
@@ -912,12 +923,13 @@ const PPPR = (() => {
     'b-hormones': /glucagon|FSH|\bLH\b/, /* Higher only in Edexcel 1SC0 */
     'b-heart': /statin|stent/i /* 2BF transport: treating heart disease is 1BF topic 5 */
   };
-  function makeP(src, left, used, track = 'physics') {
+  function makeP(src, left, used, track = 'physics', hi = false) {
     const k = src[0], name = src.slice(2);
     if (name.startsWith('L:')) {
       const id = name.slice(2); if (!LEARN.TOPIC[id]) return null;
       let best = null, br = 2;
       for (let t = 0, ok = 0; t < 20 && ok < 4; t++) { const c = LEARN.gen(id); if (!c || !PPP_KINDS.includes(c.kind) || (k !== 'm' && c.kind === 'mcq') || PPP_SEEN.has(c.q) || used.has(qSig(c))) continue;
+        if (SPEC.notOnPaper(id, c.fact && c.fact[0], hi)) continue; /* not in Combined Science at this tier (spec.js) */
         if (OFF[id] && OFF[id].test(c.q + ' ' + (c.kind === 'mcq' ? c.options[c.a] : c.show || ''))) continue;
         const bq = pppBankQ(c, track, left); if (!bq || qMax(bq) > left) continue; ok++; const r = recOf(used, SCN(c.q)); if (r < br) { best = [c, bq]; br = r; } if (!r) break; }
       if (!best) return null;
@@ -974,7 +986,7 @@ const PPPR = (() => {
       let src = shuf(f[2]).filter(sn => anyOpen ? !srcDone.has(SAME[sn] || sn) && !dead.has(sn) : (cnt[sn] || 0) < (guard > 250 ? 9 : 2));
       if (anyOpen && src.length && src.every(stale)) src = src.concat(f[2].filter(sn => isL(sn) && (cnt[sn] || 0) === 1 && !dead.has(sn)));
       src.sort((a, b) => (stale(a) - stale(b)) || score(b) - score(a)); /* not used last paper first, then the kind the paper needs */
-      let bq = null, used1 = null; for (const sname of src) { if ((bq = makeP(sname, left, used, track)) && !stems.has(stem(bq[1])) && (guard > 200 || !clash(bq[1]))) { used1 = sname; break; } bq = null; dead.add(sname); }
+      let bq = null, used1 = null; for (const sname of src) { if ((bq = makeP(sname, left, used, track, hi)) && !stems.has(stem(bq[1])) && (guard > 200 || !clash(bq[1]))) { used1 = sname; break; } bq = null; dead.add(sname); }
       if (!bq) continue; stems.add(stem(bq[1])); skillsOf(bq[1]).forEach(x => skills.add(x));
       srcDone.add(SAME[used1] || used1); cnt[used1] = (cnt[used1] || 0) + 1; touch(used, sk + used1);
       bq[0] = f[0]; bq[3].pk = used1[0]; const m = qMax(bq); out.push({ q: bq, m }); got.set(f[0], got.get(f[0]) + m); kg[used1[0]] += m; left -= m;
@@ -1110,8 +1122,9 @@ const PPPR = (() => {
     osmoData() { const m1 = pick([2.0, 2.5, 4.0, 5.0]), p = pick([-20, -10, 10, 20, 15, -15]), m2 = cl(m1 * (1 + p / 100)); if (!Number.isInteger(cl(m2 * 100))) return null; /* 2.875 g would show as 2.88 g and give 15.2%, not 15% */
       const tis = pick(['potato', 'sweet potato', 'carrot', 'beetroot', 'parsnip']), sol = pick(p > 0 ? ['distilled water', 'a dilute sugar solution'] : ['a concentrated sugar solution', 'a strong salt solution']);
       return PQ(`A ${tis} cylinder had a mass of ${m1.toFixed(1)} g. After ${pick(['30 minutes', '45 minutes', 'an hour'])} in ${sol}, its mass was ${m2.toFixed(2)} g.\nCalculate the percentage change in mass.`, [`(1) (${m2.toFixed(2)} − ${m1.toFixed(1)}) ÷ ${m1.toFixed(1)} × 100`, `(1) ${p > 0 ? '+' : '−'}${Math.abs(p)}%`], u(p, '%')); },
-    foodTest() { const [f, r, res] = pick([['starch', 'iodine solution', 'turns blue-black'], ['reducing sugars (glucose)', 'Benedict\'s reagent and heat', 'turns brick red (orange or green for less sugar)'], ['protein', 'biuret reagent', 'turns purple (lilac)'], ['lipids (fats)', 'shake with ethanol, then add water', 'a white emulsion forms']]);
-      return PQ(`Describe the test for ${f} and the positive result.`, [`(1) ${r}`, `(1) ${res}`]); },
+    starch() { const [q, s] = pick([['Describe the test for starch and the positive result.', ['(1) add iodine solution', '(1) it turns blue-black']],
+        ['Amylase breaks down starch. A student adds a drop of the mixture to iodine solution every 30 seconds.\nHow can the student tell when all the starch has been broken down?', ['(1) the iodine solution stays orange-brown (it no longer turns blue-black)']],
+        ['A student investigates how pH affects the activity of amylase.\nExplain why the student puts the tubes in a water bath.', ['(1) to keep the temperature constant', '(1) because temperature also affects the rate of the enzyme']]]); return PQ(q, s); },
     enzPrac() { return PQ('Describe how a student could investigate the effect of pH on the activity of amylase.', ['(1) put drops of iodine solution on a spotting tile', '(1) mix starch solution, amylase and a buffer of known pH', '(1) every 30 seconds add a drop of the mixture to the iodine', '(1) record the time until the iodine stays orange-brown (no starch left)', '(1) repeat with buffers of different pH, keeping temperature and volumes the same'], null, 4); },
     mitosis() { return Math.random() < .5 ? PQ('Give two reasons why cells divide by mitosis.', ['(1) growth', '(1) repair of damaged tissue', '(1) replacing old cells', '(1) asexual reproduction'], null, 2)
       : PQ('How many cells are produced when one cell divides by mitosis, and how do they compare with the parent cell?', ['(1) two cells', '(1) genetically identical to the parent cell']); },
@@ -1140,7 +1153,8 @@ const PPPR = (() => {
     photoPrac() { return PQ('Describe how a student could investigate the effect of light intensity on the rate of photosynthesis in pondweed.', ['(1) place the pondweed in water at different distances from a lamp', '(1) count the bubbles of oxygen (or measure the volume of gas) in a set time, eg 1 minute', '(1) keep the temperature the same, eg with a water bath or heat shield', '(1) repeat at each distance and calculate a mean'], null, 3); },
     xylem() { return Math.random() < .5 ? PQ('Describe the job of the xylem.', ['(1) transports water and mineral ions from the roots to the leaves']) : PQ('Describe the job of the phloem.', ['(1) transports sugars (sucrose) around the plant (translocation)']); },
     transpire() { return PQ('Give two conditions that increase the rate of transpiration.', ['(1) higher temperature', '(1) more wind (air movement)', '(1) lower humidity', '(1) higher light intensity'], null, 2); },
-    hormone() { const [h, g, j] = pick([['insulin', 'the pancreas', 'lowers blood glucose concentration'], ['adrenaline', 'the adrenal glands', 'prepares the body for fight or flight (raises heart rate)'], ['thyroxine', 'the thyroid gland', 'controls the metabolic rate'], ['testosterone', 'the testes', 'controls male secondary sexual characteristics'], ['oestrogen', 'the ovaries', 'controls the menstrual cycle and female secondary sexual characteristics']]);
+    hormone() { const [h, g, j] = pick([['insulin', 'the pancreas', 'lowers blood glucose concentration'], ['adrenaline', 'the adrenal glands'], ['thyroxine', 'the thyroid gland'], ['testosterone', 'the testes'], ['oestrogen', 'the ovaries', 'controls the menstrual cycle and female secondary sexual characteristics']]);
+      if (!j) return PQ(`Name the ${h === 'testosterone' ? 'organs' : h === 'adrenaline' ? 'glands' : 'gland'} that produce${h === 'thyroxine' ? 's' : ''} ${h}.`, [`(1) ${g}`]); /* what adrenaline and thyroxine do is Higher only */
       return PQ(`Name the gland that produces ${h} and give one effect of ${h}.`, [`(1) ${g}`, `(1) ${j}`]); },
     diabetes() { return Math.random() < .5 ? PQ('Describe how type 1 diabetes is treated.', ['(1) injections of insulin']) : PQ('Give two ways type 2 diabetes can be controlled.', ['(1) a diet low in sugar (carbohydrates)', '(1) regular exercise', '(1) losing weight', '(1) medication'], null, 2); },
     homeo() { return PQ('What is meant by homeostasis?', ['(1) keeping the internal conditions of the body constant (eg temperature, blood glucose, water)']); },
@@ -1171,7 +1185,7 @@ const PPPR = (() => {
     adrenaline() { return PQ('Explain how adrenaline prepares the body for fight or flight.', ['(1) increases heart rate', '(1) increases blood pressure', '(1) increases blood flow to the muscles', '(1) raises blood glucose (the liver turns glycogen into glucose)'], null, 3); },
     clomifene() { return PQ('Explain how clomifene therapy can help a woman who does not ovulate to become pregnant.', ['(1) it increases the release of FSH and LH', '(1) so eggs mature and are released (ovulation)']); } });
   const BIO = [
-    [['Key concepts in biology', 23.2, ['w:organelle', 'w:plantOnly', 'w:prokaryote', 'c:magnify', 'c:L:bc-mag', 'w:microscope', 'w:enzyme', 'd:enzData', 'w:digest', 'w:transport', 'd:osmoData', 'c:L:bc-osmosis', 'p:foodTest', 'p:enzPrac', 'm:L:b-cells']],
+    [['Key concepts in biology', 23.2, ['w:organelle', 'w:plantOnly', 'w:prokaryote', 'c:magnify', 'c:L:bc-mag', 'w:microscope', 'w:enzyme', 'd:enzData', 'w:digest', 'w:transport', 'd:osmoData', 'c:L:bc-osmosis', 'p:starch', 'p:enzPrac', 'm:L:b-cells']],
       ['Cells and control', 4.2, ['w:mitosis', 'w:stem', 'w:reflex', 'm:L:b-nerves']], ['Genetics', 9.4, ['w:meiosis', 'w:dna', 'c:cross', 'w:terms', 'm:L:b-genes']],
       ['Natural selection and genetic modification', 6.1, ['w:natsel', 'w:evidence', 'p:breeding', 'w:gm']], ['Health, disease and medicines', 17.0, ['w:pathogen', 'w:spread', 'w:defence', 'w:vaccine', 'w:antibiotic', 'c:bmi', 'w:cvd', 'm:L:b-disease', 'd:L:bc-mean']]],
     [['Key concepts in biology', 4.8, ['w:organelle', 'c:magnify', 'w:microscope', 'd:osmoData', 'w:transport']], ['Plant structures and their functions', 12.5, ['w:photo', 'w:limiting', 'p:photoPrac', 'd:photoData', 'w:xylem', 'w:transpire', 'p:potometer', 'm:L:b-plants']],

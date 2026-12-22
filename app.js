@@ -586,7 +586,7 @@ const badgeTotal = ACH.reduce((t, a) => t + a.t.length, 0);
 
 /* ---------- flashcards ---------- */
 function cardsOf(k) {
-  return [...DECKS[k].cards.map((c, i) => ({ id: k + i, f: c[0], b: c[1] })), ...(S.custom[k] || []).map(c => ({ id: c.id, f: c.f, b: c.b, custom: true }))];
+  return [...DECKS[k].cards.map((c, i) => ({ id: k + i, f: c[0], b: c[1] })).filter(c => !SPEC.cardOff(k, c.f)), ...(S.custom[k] || []).map(c => ({ id: c.id, f: c.f, b: c.b, custom: true }))];
 }
 function dueCards(k) { const t = dkey(); return cardsOf(k).filter(o => { const s = S.cards[o.id]; return !s || s.due <= t; }); }
 /* ---------- Type the quote (the English decks) ----------
@@ -1088,7 +1088,7 @@ const SUBJ_TAB = {};
 function vSubject() {
   const s = SUBJ_BY[SUBJ_SEL] || mySubjects()[0], ids = topicsFor(s.id), tab = SUBJ_TAB[s.id] || 'learn';
   const group = (type, title) => { const g = ids.filter(id => LEARN.TOPIC[id].type === type); return g.length ? card(title, h('span', { class: 'muted' }, g.length + (g.length === 1 ? ' topic' : ' topics')),
-    h('ul', { class: 'topics' }, g.map(id => h('li', null, h('button', { type: 'button', 'data-act': 'drill', 'data-topic': id }, h('span', null, LEARN.name(id), LEARN.TOPIC[id].size ? h('small', null, ` · ${LEARN.TOPIC[id].size} ${LEARN.TOPIC[id].type === 'def' ? 'terms' : LEARN.TOPIC[id].type === 'vocab' ? 'words' : 'facts'}`) : null), starsEl(id)))))) : null; };
+    h('ul', { class: 'topics' }, g.map(id => h('li', null, h('button', { type: 'button', 'data-act': 'drill', 'data-topic': id }, h('span', null, LEARN.name(id), LEARN.TOPIC[id].size ? h('small', null, ` · ${LEARN.itemsOf(id).length} ${LEARN.TOPIC[id].type === 'def' ? 'terms' : LEARN.TOPIC[id].type === 'vocab' ? 'words' : 'facts'}`) : null), starsEl(id)))))) : null; };
   const extras = s.id === 'englit' ? [B([icon('edit'), 'Plan an essay'], 'go', 'ghost', { 'data-tab': 'write' }), B([icon('cards'), 'Quote flashcards'], 'go', 'ghost', { 'data-tab': 'cards' })]
     : s.id === 're' ? [B([icon('edit'), 'Plan a 12-mark answer'], 'go', 'ghost', { 'data-tab': 'write' })]
     : s.id === 'englang' ? [B([icon('book'), 'Question guides and writing'], 'go', 'ghost', { 'data-tab': 'write' })]
@@ -2081,6 +2081,7 @@ function focusKey(el) {
 /* Sebastian's idle animations are drawn on the main thread (SVG), so they pause whenever he is scrolled out of sight */
 const SEB_IO = 'IntersectionObserver' in window ? new IntersectionObserver(es => { for (const e of es) e.target.classList.toggle('off', !e.isIntersecting); }) : null;
 function render(o = {}) {
+  SPEC.settle(); /* here, not only at start-up, so a restored or synced older save is covered too */
   const fk = o.enter ? null : focusKey(document.activeElement);
   renderedDay = dkey();
   hdr();

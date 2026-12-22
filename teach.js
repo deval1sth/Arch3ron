@@ -20,7 +20,7 @@ function lessonFor(id) {
 }
 function lessonMeta(lid) {
   const [k, id] = [lid.slice(0, 1), lid.slice(2)];
-  if (k === 'g') { const g = STUDY_BY[id]; if (!g) return null; return { lid, title: g.title, subj: g.subj, topics: g.topics.filter(t => LEARN.TOPIC[t]), mins: readMins(g) + 3 }; }
+  if (k === 'g') { const g = STUDY_BY[id]; if (!g) return null; return { lid, title: g.title, subj: g.subj, topics: SPEC.topics(g.topics).filter(t => LEARN.TOPIC[t]), mins: readMins(g) + 3 }; }
   const T = LEARN.TOPIC[id]; if (!T) return null;
   return { lid, title: T.name, subj: T.subject, topics: [id], mins: FACTY.has(T.type) ? 4 : 6 };
 }
@@ -55,7 +55,7 @@ const kw = s => new Set(String(s).toLowerCase().replace(/[^a-z ]+/g, ' ').split(
 const overlap = (a, b) => { let n = 0; for (const w of a) if (b.has(w)) n++; return n; };
 function splitGuide(g) {
   const secs = []; let cur = { h: null, lines: [] };
-  for (const raw of g.body.trim().split('\n')) { const l = raw.trim(); if (!l) continue; if (l.startsWith('## ')) { if (cur.h || cur.lines.length) secs.push(cur); cur = { h: l.slice(3), lines: [] }; } else cur.lines.push(l); }
+  for (const raw of SPEC.guide(g.body).trim().split('\n')) { const l = raw.trim(); if (!l) continue; if (l.startsWith('## ')) { if (cur.h || cur.lines.length) secs.push(cur); cur = { h: l.slice(3), lines: [] }; } else cur.lines.push(l); }
   if (cur.h || cur.lines.length) secs.push(cur);
   return secs;
 }
@@ -65,7 +65,7 @@ const withId = (q, id) => { if (q) { q.id = id; q.sub = q.sub || LEARN.name(id);
 function sectionQ(g, sec, used) {
   const text = kw(sec.h + ' ' + sec.lines.join(' ')), head = kw(sec.h || ''), hasEx = sec.lines.some(l => l.startsWith('> '));
   let best = null, top = 0;
-  for (const t of g.topics) {
+  for (const t of SPEC.topics(g.topics)) {
     const T = LEARN.TOPIC[t]; if (!T || !usable(t)) continue;
     if (T.type === 'calc') { const o = overlap(head, kw(T.name)), sc = o * 3 + (hasEx ? 1 : 0); if (o && sc > top && !used.has(t)) { top = sc; best = { calc: t }; } }
     else if (FACTY.has(T.type)) for (const it of LEARN.itemsOf(t)) {
@@ -98,7 +98,7 @@ function buildLesson(lid, focusTopic) {
       const q = sectionQ(g, s, used); if (q) steps.push({ k: 'ask', q });
       for (const [cq, ca] of checks.slice(0, 2)) steps.push({ k: 'check', q: cq, a: ca });
     }
-    const seq = SEQS.find(s => M.topics.includes(s.topic) && LEARN.TOPIC[s.topic]); if (seq) steps.push({ k: 'ask', q: orderQ(seq) });
+    const seq = SEQS.find(s => M.topics.includes(s.topic) && LEARN.TOPIC[s.topic] && !SPEC.seqOff(s)); if (seq) steps.push({ k: 'ask', q: orderQ(seq) });
   } else {
     const id = lid.slice(2), T = LEARN.TOPIC[id];
     if (FACTY.has(T.type)) {
@@ -111,7 +111,7 @@ function buildLesson(lid, focusTopic) {
         const core = it.a.replace(/^(it|they|the|a|an|to)\s+(?=\S)/i, ''), w = core.replace(/[^A-Za-z']/g, ''), alt = core !== it.a ? [it.a.replace(/[^A-Za-z']/g, '')] : undefined;
         steps.push({ k: 'ask', q: withId(short ? { kind: 'word', key: it.k, q: it.p, w, alt, show: it.a, hint: `Type it: starts with “${core[0]}”, ${w.length} letters`, steps: [`${it.p} → ${it.a}`] } : it.q(), id) });
       }
-      const seq = SEQS.find(s => s.topic === id); if (seq) steps.push({ k: 'ask', q: orderQ(seq) });
+      const seq = SEQS.find(s => s.topic === id && !SPEC.seqOff(s)); if (seq) steps.push({ k: 'ask', q: orderQ(seq) });
     } else {
       const G = GUIDES[id], ex = LEARN.gen(id, 1), d = ex && typeof DEMO !== 'undefined' ? DEMO.build(ex) : null;
       if (G) { steps.push({ k: 'read', h: 'The big idea', lead: G[0], body: '' }); steps.push({ k: 'method', h: 'The method', list: G[1] }); }
@@ -342,9 +342,9 @@ function pickSeq(list) {
   const fresh = list.filter(s => !S.items[seqKey(s)]); if (fresh.length) return pick(fresh);
   return list.slice().sort((a, b) => (S.items[seqKey(a)] || [0, 0, 0, 0])[2] - (S.items[seqKey(b)] || [0, 0, 0, 0])[2] || Math.random() - .5)[0];
 }
-const seqsFor = id => SEQS.filter(s => s.topic === id && LEARN.TOPIC[s.topic]);
+const seqsFor = id => SEQS.filter(s => s.topic === id && LEARN.TOPIC[s.topic] && !SPEC.seqOff(s));
 function orderFor(track) {
-  const ids = new Set(topicsFor(track)), list = SEQS.filter(s => ids.has(s.topic));
+  const ids = new Set(topicsFor(track)), list = SEQS.filter(s => ids.has(s.topic) && !SPEC.seqOff(s));
   return list.length ? orderQ(pickSeq(list)) : null;
 }
 function matchQ(id) {
@@ -433,7 +433,7 @@ function notesOpen(el) {
     h('div', { class: 'card' },
       h('div', { class: 'nt-top' }, h('div', null, h('p', { class: 'eyebrow' }, SUBJ_BY[g.subj].name + ' · topic notes'), h('h2', null, g.title)), B('Close', 'notesClose', 'ghost sm', { id: 'nt-x' })),
       before && h('p', { class: 'muted xs nt-note' }, 'Read before answering, so this question counts like a hint. Next time, try it first and open the notes if you get it wrong.'),
-      h('p', { class: 'lede' }, g.lead), h('article', { class: 'guide-body' }, guideBody(g.body))));
+      h('p', { class: 'lede' }, g.lead), h('article', { class: 'guide-body' }, guideBody(SPEC.guide(g.body)))));
   document.body.append(box); box.querySelector('#nt-x').focus({ preventScroll: true });
 }
 const notesClose = () => { document.getElementById('notes')?.remove(); const a = $('#ans'); if (a && DR && DR.state === 'ask' && kbFocusOk(a)) a.focus({ preventScroll: true }); };

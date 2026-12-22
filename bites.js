@@ -10,17 +10,18 @@ const ANT = [['increase', 'decrease'], ['increases', 'decreases'], ['increased',
   ['always', 'never'], ['anode', 'cathode'], ['series', 'parallel'], ['dominant', 'recessive'], ['aerobic', 'anaerobic'], ['transverse', 'longitudinal'],
   ['conductor', 'insulator'], ['acidic', 'alkaline'], ['acid', 'alkali'], ['heated', 'cooled'], ['absorbed', 'released'], ['absorbs', 'releases'], ['top', 'bottom'],
   ['maximum', 'minimum'], ['cooler', 'hotter'], ['wider', 'narrower'], ['thicker', 'thinner'], ['upwards', 'downwards'], ['add', 'subtract']];
-const TERMS_C = {};
+const TERMS_C = {}; /* by course too: spec.js leaves some terms out */
 /* the key terms a subject's lessons can blank out: its defined terms and short recall answers */
 function termsFor(subj) {
-  if (TERMS_C[subj]) return TERMS_C[subj];
+  const ck = SPEC.mode() + '|' + subj;
+  if (TERMS_C[ck]) return TERMS_C[ck];
   const set = new Set();
   for (const t of (SUBJ_BY[subj] || { topics: [] }).topics) {
     const T = LEARN.TOPIC[t]; if (!T) continue;
     if (T.type === 'def') for (const it of LEARN.itemsOf(t)) set.add(it.p);
     if (T.type === 'recall') for (const it of LEARN.itemsOf(t)) if (it.a.length <= 24 && it.a.split(' ').length <= 2 && /^[A-Za-z][A-Za-z' -]+$/.test(it.a)) set.add(it.a);
   }
-  return TERMS_C[subj] = [...set].filter(t => t.length >= 4 || /^[A-Z]{3,}$/.test(t)).sort((a, b) => b.length - a.length);
+  return TERMS_C[ck] = [...set].filter(t => t.length >= 4 || /^[A-Z]{3,}$/.test(t)).sort((a, b) => b.length - a.length);
 }
 const sentences = t => t.match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)/g)?.map(s => s.trim()).filter(Boolean) || [t];
 let TOG_TURN = 0;
@@ -76,9 +77,10 @@ function fillOk(typed, ans) {
   return lev(t, a) <= (a.length >= 10 ? 2 : a.length >= 5 ? 1 : 0); /* small typos are fine: spelling is not what is being tested */
 }
 /* every key term and every word in the opposites list, across all subjects, normalised like the answers */
-let FILL_KNOWN = null;
+let FILL_KNOWN = null, FILL_M = '';
 function fillKnown() {
-  if (FILL_KNOWN) return FILL_KNOWN;
+  if (FILL_KNOWN && FILL_M === SPEC.mode()) return FILL_KNOWN;
+  FILL_M = SPEC.mode();
   FILL_KNOWN = new Set(ANT.flat().map(wfNorm));
   for (const s of LEARN.SUBJECTS) for (const w of termsFor(s.id)) { const n = wfNorm(w); FILL_KNOWN.add(n); FILL_KNOWN.add(n + 's'); }
   return FILL_KNOWN;

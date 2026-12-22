@@ -515,7 +515,7 @@ Which disease is caused by a protist spread by mosquitoes|Malaria|Cholera;Tuberc
 What causes Chalara ash dieback|A fungus|A virus;A bacterium;A protist
 How is tuberculosis spread|Through the air|In dirty water;By mosquitoes;By eating undercooked food
 How does the skin protect against pathogens|Acts as a barrier and produces antimicrobial secretions|Makes antibodies;Engulfs pathogens;Makes antibiotics
-What do white blood cells do|Engulf pathogens, make antibodies and antitoxins|Carry oxygen;Clot blood;Digest food
+What do white blood cells do|Engulf pathogens and make antibodies|Carry oxygen;Clot blood;Digest food
 What is a vaccine|A dead or weakened pathogen that triggers immunity|An antibiotic;A painkiller;A type of white blood cell
 Why don't antibiotics work on viruses|Viruses live inside cells where antibiotics cannot reach them|Viruses are too big;Viruses are bacteria;Antibiotics only work on fungi
 What is antibiotic resistance|Bacteria evolving so antibiotics no longer kill them|Humans becoming immune to antibiotics;Viruses resisting vaccines;Fungi resisting heat

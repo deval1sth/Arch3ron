@@ -443,20 +443,15 @@ Each enzyme has an optimum pH. Pepsin (stomach protease) works best at about pH 
 - Amylase: starch → sugars (made in salivary glands, pancreas, small intestine)
 - Protease: proteins → amino acids (stomach, pancreas, small intestine)
 - Lipase: lipids → fatty acids + glycerol (pancreas, small intestine)
-- Bile (made in liver, stored in gall bladder) is NOT an enzyme. It neutralises stomach acid and emulsifies fats into small droplets, giving lipase a larger surface area.
-## Food tests
-- Starch: iodine turns orange-brown → blue-black.
-- Sugars: Benedict's solution, heat in a water bath → brick red.
-- Protein: Biuret reagent turns blue → purple.
-- Lipids: Sudan III stains a red layer.
+## Testing for starch
+Iodine solution turns from orange-brown to blue-black if starch is there. If it stays orange-brown, there is no starch.
 ## Core practical: pH and amylase
 Mix amylase and starch at different pHs. Every 30 seconds take a drop and test with iodine on a spotting tile. Record the time until iodine stops turning blue-black: the shortest time is the optimum pH. Keep temperature constant with a water bath.
 ! Saying the enzyme is "killed". Enzymes are not alive: they are DENATURED.
-! Calling bile an enzyme.
 * For "explain" marks link three steps: temperature too high → active site changes shape → substrate no longer fits.
 ? What happens to an enzyme above its optimum temperature? | The active site changes shape (denatures) so the substrate cannot fit
 ? Which enzyme digests fats, and into what? | Lipase; fatty acids and glycerol
-? How does bile help digestion? | Neutralises stomach acid and emulsifies fats, increasing surface area for lipase`);
+? In the amylase practical, how do you know the starch has all been broken down? | The iodine stays orange-brown instead of turning blue-black`);
 
 G('b-energy', 'biology', 'Photosynthesis and respiration', ['b-energy', 'b-plants', 'd-b-energy'], 'Two reactions that are almost the reverse of each other. Learn both equations word for word.', `
 ## Photosynthesis
@@ -470,7 +465,9 @@ Farmers use greenhouses with heaters, lamps and extra CO₂ to increase growth, 
 ## Uses of glucose in plants
 Respiration; converted to insoluble starch for storage; cellulose for cell walls; fats and oils for storage; combined with nitrate ions to make amino acids for proteins.
 ## Core practical: light intensity and photosynthesis
-Count oxygen bubbles from pondweed (or time the colour change of hydrogencarbonate indicator around algal balls) with a lamp at different distances. Rate increases as the lamp gets closer. Light intensity follows an inverse square law: halve the distance, four times the light.
+Count oxygen bubbles from pondweed (or time the colour change of hydrogencarbonate indicator around algal balls) with a lamp at different distances. Rate increases as the lamp gets closer.
+## Inverse square law (Higher only)
+Light intensity follows an inverse square law: halve the distance, four times the light.
 ## Aerobic respiration
 glucose + oxygen → carbon dioxide + water. Happens continuously in mitochondria. Exothermic: transfers energy for movement, keeping warm and building molecules.
 ## Anaerobic respiration
@@ -493,21 +490,21 @@ Microorganisms that cause infectious disease: bacteria, viruses, fungi and proti
 - Bacteria reproduce quickly and release toxins that damage tissues.
 - Viruses live and reproduce inside cells, damaging them.
 ## Diseases to know
-- Measles (virus): fever and red rash, spread by droplets. Prevented by vaccination.
-- HIV (virus): flu-like illness then attacks immune cells; leads to AIDS. Spread by sexual contact and body fluids. Controlled with antiretroviral drugs.
-- Tobacco mosaic virus (plants): mosaic pattern on leaves, less photosynthesis.
-- Salmonella (bacteria): food poisoning from undercooked food. UK poultry is vaccinated.
-- Gonorrhoea (bacteria): STD, treated with antibiotics; some strains are now resistant. Condoms prevent spread.
-- Rose black spot (fungus): black spots, leaves fall, less photosynthesis. Treated with fungicides.
-- Malaria (protist): spread by mosquitoes; recurring fever. Prevented with nets and insecticides.
+- Cholera (bacteria): causes diarrhoea. Spread in dirty water. Prevented with clean drinking water and by treating sewage.
+- Tuberculosis, TB (bacteria): damages the lungs. Spread through the air when infected people cough or sneeze. Reduced by treating infected people quickly and keeping them apart from others.
+- Chalara ash dieback (fungus): ash trees lose their leaves and get damaged bark (lesions). Spread through the air. Reduced by removing infected trees and not moving ash trees around.
+- Malaria (protist): damages the blood and liver. Spread by mosquitoes, which are the vector. Reduced with mosquito nets and insecticides.
+- HIV (virus): destroys white blood cells, which leads to AIDS. A sexually transmitted infection (STI), also spread by sharing needles. Reduced by using condoms and not sharing needles.
+- Chlamydia (bacteria): an STI. Reduced by using condoms, and by testing people and treating them with antibiotics.
 ## Non-specific defences
-Skin is a barrier; nose hairs and mucus trap particles; cilia in the trachea move mucus up; stomach acid kills pathogens.
+- Physical barriers: skin keeps pathogens out; mucus traps them; cilia move the mucus away from the lungs.
+- Chemical defences: lysozyme in tears kills bacteria; hydrochloric acid in the stomach kills pathogens.
 ## The immune system: white blood cells
 - Phagocytosis: they engulf and digest pathogens.
 - They produce antibodies that lock on to specific antigens on the pathogen.
-- They produce antitoxins that neutralise toxins.
+- They produce memory lymphocytes, which stay in the blood and respond much faster if the same pathogen comes back.
 ## Vaccination
-A dead or inactive form of the pathogen is injected. White blood cells make antibodies. If the real pathogen enters later, the right antibodies are made very quickly, so you do not become ill. If most people are vaccinated, the disease cannot spread easily (herd immunity).
+A dead or inactive form of the pathogen is injected. White blood cells make antibodies and memory lymphocytes. If the real pathogen enters later, the right antibodies are made very quickly, so you do not become ill.
 ## Medicines
 - Antibiotics kill bacteria inside the body. They do NOT work on viruses.
 - Painkillers treat symptoms but do not kill pathogens.
@@ -518,7 +515,8 @@ Preclinical testing on cells, tissues and animals → clinical trials on healthy
 * "Explain how a vaccine works" has a clear three-step answer: dead pathogen → antibodies made → fast response next time.
 ? Why can't antibiotics treat a cold? | Colds are caused by viruses; antibiotics only kill bacteria
 ? What is a placebo used for? | A comparison, to check the drug's effect is real
-? Give three ways white blood cells protect us | Phagocytosis, antibodies, antitoxins`);
+? How is cholera spread, and how is it prevented? | In dirty water; prevented with clean drinking water and treated sewage
+? Give three ways white blood cells protect us | Engulfing pathogens, making antibodies, making memory lymphocytes`);
 
 G('b-homeostasis', 'biology', 'Homeostasis: nerves, hormones and blood glucose', ['b-hormones', 'b-nerves', 'd-b-homeostasis'], 'Keeping conditions inside the body stable. Learn the reflex arc and the blood glucose loop as step-by-step sequences.', `
 ## Homeostasis
@@ -534,14 +532,16 @@ Use the ruler-drop test or a computer. Repeat, take a mean, and investigate a fa
 ## The endocrine system
 Glands secrete hormones into the blood, which carry them to target organs. Hormonal responses are slower than nervous ones but last longer.
 - Pituitary gland: the "master gland" that controls other glands.
-- Pancreas: insulin; thyroid: thyroxine; adrenal glands: adrenaline; ovaries: oestrogen; testes: testosterone.
+- Pancreas: insulin; thyroid: thyroxine; adrenal glands: adrenaline; ovaries: oestrogen and progesterone; testes: testosterone.
 ## Controlling blood glucose
 - Blood glucose rises after a meal → pancreas releases insulin → cells take in glucose; liver and muscles store it as glycogen → blood glucose falls.
 - Type 1 diabetes: the pancreas does not make enough insulin. Treated with insulin injections.
 - Type 2 diabetes: body cells stop responding to insulin. Linked to obesity. Treated with a carbohydrate-controlled diet and exercise.
 ## Reproductive hormones
-FSH (pituitary) makes eggs mature; oestrogen builds the uterus lining; LH (pituitary) triggers ovulation; progesterone maintains the lining. Contraceptive pills use hormones to stop eggs maturing or being released.
-! Mixing up glucose, glycogen and glucagon. Glycogen is the STORE.
+Oestrogen makes the uterus lining build up. An egg is released from an ovary (ovulation). Progesterone keeps the lining thick; if there is no pregnancy it falls, and the lining breaks down (a period). Contraceptive pills use hormones to stop eggs being released.
+## FSH, LH and glucagon (Higher only)
+FSH (pituitary) makes eggs mature; LH (pituitary) triggers ovulation. When blood glucose is too low, the pancreas releases glucagon, which makes the liver turn glycogen back into glucose.
+! Mixing up glucose and glycogen. Glycogen is the STORE.
 ! Describing a reflex with the brain deciding. Reflexes bypass conscious thought.
 * Sequence questions are easy marks: learn the chains in order, word for word.
 ? What is the role of the relay neurone in a reflex arc? | Carries the impulse from the sensory neurone to the motor neurone in the spinal cord
@@ -567,7 +567,7 @@ Mitosis makes two identical body cells for growth and repair. Meiosis makes four
 ## Sex determination
 Females XX, males XY. Each egg carries X; sperm carry X or Y, so there is a 50% chance of a boy or a girl.
 ## Inherited disorders
-Polydactyly (extra fingers or toes) is caused by a DOMINANT allele. Cystic fibrosis (a disorder of cell membranes) is caused by a RECESSIVE allele. Embryo screening can detect them but raises ethical issues (cost, discarded embryos, "designer babies").
+Polydactyly (extra fingers or toes) is caused by a DOMINANT allele. Cystic fibrosis (a disorder of cell membranes) is caused by a RECESSIVE allele.
 ! Mixing up genotype and phenotype.
 ! Giving a ratio when the question asks for a probability (or the reverse).
 * Show the gametes clearly in your Punnett square. There is often a mark just for that.
@@ -588,13 +588,15 @@ Differences between individuals are caused by genes, the environment, or both. M
 ## Antibiotic resistance as evidence
 A mutation makes some bacteria resistant. The antibiotic kills the others. Resistant bacteria survive, reproduce quickly and spread. To slow this: only prescribe antibiotics when needed, finish the course, and limit their use in farming.
 ## Evidence for evolution
-Fossils show how organisms changed over time (though the record is incomplete). Antibiotic resistance shows evolution happening now.
+Antibiotic resistance shows evolution happening now. For human evolution there are two kinds of evidence:
+- Fossils: Ardi (4.4 million years ago), Lucy (3.2 million years ago) and Leakey's finds (1.6 million years ago).
+- Stone tools: they became more complex over time, and can be dated from their surroundings.
 ## Selective breeding
 Humans choose parents with desired characteristics (high milk yield, disease resistance), breed them, select the best offspring and repeat over many generations. Risk: inbreeding, which reduces variation and increases inherited disorders.
 ## Genetic engineering
 Adding a gene from one organism to another, such as bacteria making human insulin or GM crops that resist pests. Benefits include bigger yields; concerns include effects on wild populations and long-term health.
 ## Classification
-Linnaeus: kingdom, phylum, class, order, family, genus, species. Binomial names use genus and species (Homo sapiens). The three-domain system (Archaea, Bacteria, Eukarya) is based on chemical analysis.
+Living things used to be sorted into five kingdoms. Genetic analysis (comparing DNA) led scientists to suggest three domains instead: Archaea, Bacteria and Eukarya.
 ! Saying organisms "decide" or "try" to adapt. Mutations are random; selection picks which survive.
 * Use the words: variation, competition, survive, reproduce, pass on alleles, over many generations.
 ? Why are antibiotic-resistant bacteria becoming more common? | Resistant bacteria survive antibiotics, reproduce and pass on the resistance
@@ -624,7 +626,7 @@ Evaporation and transpiration → condensation into clouds → precipitation →
 - Population estimate = mean per quadrat × number of quadrats that would fit in the whole area.
 - Use a belt transect (quadrats placed along a line) to see how distribution changes, e.g. away from a hedge.
 ## Biodiversity and human impact
-Biodiversity is the variety of species. Human impacts: pollution, deforestation, peat bog destruction, global warming. Protection: breeding programmes, protecting habitats, field margins and hedgerows, reducing deforestation and recycling.
+Biodiversity is the variety of species. Human impacts: fish farming, bringing in non-native species, and eutrophication (fertiliser washing into lakes and rivers). Ways to protect it: conservation of animals and habitats, and reforestation (replanting trees).
 ! Food chain arrows pointing the wrong way: they point TO the organism that eats.
 * For sampling: random placement, many quadrats, calculate a mean, scale up.
 ? 4 quadrats of 1 m² have 6, 9, 5 and 8 daisies. The field is 200 m². Estimate the population | Mean 7 per m² × 200 = 1400
@@ -681,7 +683,7 @@ Giant covalent structures (diamond, graphite, silicon dioxide):
 - Graphite: layers, each carbon bonded to 3 others, layers slide (soft, slippery), one delocalised electron per atom so it conducts.
 - Graphene: a single layer of graphite; fullerenes and nanotubes are hollow carbon molecules.
 ## Metallic bonding
-Positive metal ions in a sea of delocalised electrons. Strong attraction → high melting points. Delocalised electrons carry charge and heat → good conductors. Layers slide → malleable. Alloys contain different-sized atoms that distort the layers so they cannot slide, making alloys harder.
+Positive metal ions in a sea of delocalised electrons. Strong attraction → high melting points. Delocalised electrons carry charge and heat → good conductors. Layers slide → malleable.
 ## Polymers
 Very long molecules made from repeating units, held together by stronger intermolecular forces than small molecules, so most are solids at room temperature.
 ## States of matter
@@ -739,7 +741,9 @@ Potassium, sodium, lithium, calcium, magnesium, (carbon), zinc, iron, (hydrogen)
 ## Extracting metals
 Metals less reactive than carbon (zinc, iron, copper) are extracted by heating their oxides with carbon (reduction). More reactive metals (aluminium) need electrolysis, which costs more energy.
 ## Oxidation and reduction
-Oxidation = gain of oxygen (or loss of electrons). Reduction = loss of oxygen (or gain of electrons). OIL RIG: Oxidation Is Loss, Reduction Is Gain (of electrons).
+Oxidation = gain of oxygen. Reduction = loss of oxygen. Heating a metal oxide with carbon reduces it: the carbon takes the oxygen.
+## Oxidation and reduction with electrons (Higher only)
+Oxidation is also the loss of electrons, and reduction the gain of electrons. OIL RIG: Oxidation Is Loss, Reduction Is Gain.
 ## Acids and alkalis
 - Acids produce H⁺ ions in water (pH below 7). Alkalis produce OH⁻ ions (pH above 7). pH 7 is neutral.
 - Neutralisation: H⁺ + OH⁻ → H₂O.
@@ -762,8 +766,8 @@ Add acid from a burette to a measured volume of alkali with an indicator until i
 G('c-electrolysis', 'chemistry', 'Electrolysis', ['c-reactions', 'ce-word', 'd-c-changes'], 'Using electricity to split ionic compounds. Positive ions go to the negative electrode; negative ions go to the positive electrode.', `
 ## The basics
 An ionic compound is melted or dissolved so its ions can move (the electrolyte). Two electrodes are connected to a power supply.
-- Cathode: the NEGATIVE electrode. Positive ions (metals, hydrogen) move here and GAIN electrons (reduction).
-- Anode: the POSITIVE electrode. Negative ions (non-metals) move here and LOSE electrons (oxidation).
+- Cathode: the NEGATIVE electrode. Positive ions (metals, hydrogen) move here and GAIN electrons.
+- Anode: the POSITIVE electrode. Negative ions (non-metals) move here and LOSE electrons.
 Memory aid: PANIC. Positive Anode, Negative Is Cathode.
 ## Molten compounds
 The metal forms at the cathode, the non-metal at the anode.
@@ -775,14 +779,14 @@ Water also provides H⁺ and OH⁻ ions.
 > Sodium chloride solution: hydrogen at the cathode, chlorine at the anode, sodium hydroxide left in solution
 > Copper sulfate solution: copper at the cathode, oxygen at the anode
 ## Extracting aluminium
-Aluminium oxide is dissolved in molten cryolite to lower the melting point and save energy. Aluminium forms at the cathode. Oxygen forms at the carbon anodes, which react to make carbon dioxide, so the anodes must be replaced regularly.
+Aluminium is more reactive than carbon, so heating its oxide with carbon does not work. It is extracted by electrolysis of molten aluminium oxide instead: aluminium forms at the cathode and oxygen at the anode. This uses a lot of energy, so it costs more than using carbon.
 ## Core practical: electrolysis of copper sulfate
 With inert (graphite) electrodes, copper forms at the cathode and oxygen at the anode. With copper electrodes, the anode loses mass as copper dissolves and the cathode gains copper; a bigger current moves more copper in the same time. Gas tests: hydrogen (squeaky pop with a lit splint), oxygen (relights a glowing splint), chlorine (bleaches damp litmus paper).
 ! Mixing up cathode and anode charges.
 ! Predicting sodium at the cathode for sodium chloride SOLUTION. Sodium is more reactive than hydrogen, so hydrogen forms.
 * Write "metal at cathode, non-metal at anode" for molten questions; apply the two rules for solutions.
 ? What forms at each electrode when molten zinc chloride is electrolysed? | Zinc at the cathode, chlorine at the anode
-? Why must the anodes be replaced in aluminium extraction? | Oxygen reacts with the carbon anodes to make carbon dioxide
+? Why is aluminium extracted by electrolysis and not with carbon? | It is more reactive than carbon, so carbon cannot take its oxygen
 ? What is the test for chlorine? | It bleaches damp litmus paper`);
 
 G('c-rates', 'chemistry', 'Rates of reaction and energy changes', ['c-rates', 'cc-rate', 'd-c-energy'], 'Collision theory explains every rate question: particles must collide with enough energy.', `
@@ -820,9 +824,9 @@ Crude oil is a finite mixture of hydrocarbons formed from ancient plankton. Most
 Crude oil is heated until it evaporates. Vapour rises up a column that is hot at the bottom and cooler at the top. Each fraction condenses at the level where the temperature equals its boiling point.
 Short-chain hydrocarbons: low boiling point, runny (low viscosity), very flammable, collected at the top (petrol, gases). Long chains: high boiling point, viscous, collected at the bottom (bitumen).
 ## Cracking
-Breaks long, less useful hydrocarbons into shorter, more useful ones, including alkenes. Uses a catalyst and heat, or steam at high temperature.
+Breaks long, less useful hydrocarbons into shorter, more useful ones, including alkenes. Uses heat and a catalyst.
 > decane → octane + ethene (C₁₀H₂₂ → C₈H₁₈ + C₂H₄)
-Alkenes have a C=C double bond. Test: bromine water turns from orange to colourless.
+Alkenes have a C=C double bond, so they are unsaturated. Alkanes have single bonds only, so they are saturated.
 ## Combustion
 Complete (plenty of oxygen): hydrocarbon + oxygen → carbon dioxide + water.
 Incomplete (limited oxygen): carbon monoxide (toxic) and soot (carbon) are made.
@@ -831,13 +835,13 @@ Today: about 80% nitrogen, 20% oxygen, small amounts of argon and carbon dioxide
 ## Greenhouse gases and climate change
 Carbon dioxide, methane and water vapour absorb heat radiated from the Earth. Human activity (burning fossil fuels, deforestation, cattle farming) increases them. Effects: rising sea levels, extreme weather, changes to habitats and food production.
 ## Pollutants
-Sulfur dioxide and nitrogen oxides cause acid rain and breathing problems; particulates (soot) cause global dimming and lung damage; carbon monoxide stops the blood carrying oxygen.
+Sulfur dioxide and nitrogen oxides cause acid rain and breathing problems; soot can damage the lungs and makes buildings dirty; carbon monoxide stops the blood carrying oxygen.
 ## Water
-Potable water: filter, then sterilise (chlorine, ozone or UV). Sea water can be desalinated by distillation or reverse osmosis, but both use lots of energy.
+Potable water: leave big bits to settle (sedimentation), filter, then add chlorine to kill microbes. Sea water can be made drinkable by distillation, but that uses lots of energy.
 ! Saying carbon monoxide causes acid rain. That is sulfur dioxide and nitrogen oxides.
 * Fractional distillation answers need: heat, evaporate, cooler higher up, condense at their boiling points.
 ? Give the general formula of alkanes | CₙH₂ₙ₊₂
-? What is the test for an alkene? | Bromine water turns from orange to colourless
+? Why is cracking useful? | It turns long hydrocarbons that few people need into shorter, more useful ones, and makes alkenes
 ? Name two products of incomplete combustion | Carbon monoxide and soot (carbon)`);
 
 /* ================= PHYSICS ================= */
@@ -906,8 +910,8 @@ G('p-particles', 'physics', 'Particle model and radioactivity', ['pr-particles',
 ## Density
 ρ = m ÷ V. Solids are usually densest (particles close and ordered), gases least dense.
 Core practical: for a solid, measure the mass on a balance and the volume (regular: measure the sides; irregular: the water it displaces in a eureka can or measuring cylinder). For a liquid, measure the mass of a known volume.
-## States and internal energy
-Internal energy = total kinetic + potential energy of the particles. Heating raises temperature OR changes state. During a change of state the temperature stays the same while energy breaks bonds.
+## Heating and changes of state
+Heating increases the energy stored in a substance: it raises the temperature OR changes the state. During a change of state the temperature stays the same while energy breaks bonds.
 Specific latent heat: E = m L (energy to change the state of 1 kg without changing temperature).
 ## Gas pressure
 Gas particles move randomly and collide with the container walls. Higher temperature → faster particles → more frequent, harder collisions → higher pressure (at constant volume).
@@ -948,20 +952,18 @@ a = Δv ÷ t.
 ## Motion graphs
 - Distance–time: gradient = speed. Flat = stationary. Curve = accelerating.
 - Velocity–time: gradient = acceleration. Area under the graph = distance travelled. Flat = constant velocity.
-## Terminal velocity
-A falling object speeds up, so air resistance increases until it equals weight. The resultant force is then zero, so it falls at a constant (terminal) velocity. Opening a parachute increases air resistance, so it decelerates to a new, lower terminal velocity.
 ## Stopping distance
 Stopping distance = thinking distance + braking distance.
 - Thinking distance increases with speed, tiredness, alcohol, drugs, distractions.
 - Braking distance increases with speed, wet or icy roads, worn tyres or brakes, and greater mass.
 ## Springs (core practical)
 F = k e (up to the limit of proportionality). Hang masses, measure extension (new length − original length). The graph is a straight line through the origin until the limit. The work done in stretching the spring (energy stored) = ½ × k × e².
-## Momentum
+## Momentum (Higher only)
 p = m v. In a collision, total momentum before = total momentum after.
 ! Using total length instead of extension for springs.
-! Saying a parachutist "goes up" when the parachute opens. They slow down.
-* Terminal velocity answers need: speed increases → air resistance increases → equals weight → resultant force zero → constant speed.
-? Weight of 70 kg on Earth? | 686 N
+! Thinking a moving object needs a resultant force to keep going. At a constant velocity the resultant force is zero.
+* When speed and direction stay the same, write "the resultant force is zero". That sentence is often worth a mark.
+? Weight of 70 kg on Earth? | 700 N (70 × 10)
 ? A 1500 kg car accelerates at 2 m/s². Resultant force? | 3000 N
 ? What does the area under a velocity–time graph show? | Distance travelled`);
 
@@ -984,7 +986,9 @@ Radio, microwaves, infrared, visible, ultraviolet, X-rays, gamma. All travel at 
 Waves reflect off surfaces. Refraction is a change of direction when a wave crosses into a new material, because its speed changes. Light slows and bends towards the normal when entering glass.
 ## Magnetism
 Like poles repel, unlike poles attract. Field lines go from north to south and are closest where the field is strongest. A permanent magnet makes its own field; an induced magnet only becomes magnetic in a field (iron, steel, nickel, cobalt).
-Electromagnet: a coil of wire (solenoid) around an iron core; stronger with more current or more turns. A wire carrying a current in a magnetic field feels a force: the motor effect.
+Electromagnet: a coil of wire (solenoid) around an iron core; stronger with more current or more turns.
+## The motor effect (Higher only)
+A wire carrying a current in a magnetic field feels a force.
 ! Saying sound is transverse.
 ! Mixing up wavelength and amplitude on a diagram.
 * Learn the EM spectrum order: Raging Martians Invaded Venus Using X-ray Guns.
@@ -1428,7 +1432,7 @@ Id-ul-Fitr ends Ramadan. Id-ul-Adha remembers Ibrahim's willingness to sacrifice
 /* ================= views ================= */
 const STUDY_BY = Object.fromEntries(STUDY.map(g => [g.id, g]));
 let STUDY_SUBJ = 'all', GUIDE_SEL = null, GUIDE_BACK = 'study';
-const readMins = g => Math.max(3, Math.round(g.body.split(/\s+/).length / 170));
+const readMins = g => Math.max(3, Math.round(SPEC.guide(g.body).split(/\s+/).length / 170));
 function guideBody(body) {
   const out = []; let list = null, kind = null;
   const flush = () => { if (list) out.push(list); list = null; kind = null; };
@@ -1469,10 +1473,10 @@ function vGuide() {
   return h('div', { class: 'stack narrow guide-v' + (side ? ' gsplit' : '') },
     subHero(SUBJ_BY[g.subj].name, g.title, GUIDE_BACK, null, GUIDE_BACK === 'session' ? 'Back to your session' : GUIDE_BACK === 'subject' ? SUBJ_BY[g.subj].name : 'Guides'),
     h('p', { class: 'lede' }, g.lead),
-    side ? h('div', { class: 'gs-row' }, h('article', { class: 'card guide-body' }, guideBody(g.body)), side) : h('article', { class: 'card guide-body' }, guideBody(g.body)),
+    side ? h('div', { class: 'gs-row' }, h('article', { class: 'card guide-body' }, guideBody(SPEC.guide(g.body))), side) : h('article', { class: 'card guide-body' }, guideBody(SPEC.guide(g.body))),
     sebFactCard(`${g.title} ${g.topics.map(LEARN.name).join(' ')}`, g.subj, 'g' + g.id),
-    g.topics.length > 0 && card('Practise this now', null, h('p', { class: 'muted xs' }, 'Questions are generated fresh, and wrong ones come back until they stick.'),
-      h('div', { class: 'chips' }, g.topics.map(t => chip([icon('play'), LEARN.name(t)], false, 'guideDrill', { 'data-topic': t })))),
+    SPEC.topics(g.topics).length > 0 && card('Practise this now', null, h('p', { class: 'muted xs' }, 'Questions are generated fresh, and wrong ones come back until they stick.'),
+      h('div', { class: 'chips' }, SPEC.topics(g.topics).map(t => chip([icon('play'), LEARN.name(t)], false, 'guideDrill', { 'data-topic': t })))),
     h('div', { class: 'row' }, S.read[g.id] ? h('span', { class: 'pill won' }, `✓ Read ${fmtDate(S.read[g.id])}`) : B([icon('check'), 'Mark as read'], 'guideRead', 'primary', { 'data-id': g.id }),
       next && B(['Next: ', next.title], 'guide', 'ghost', { 'data-id': next.id })));
 }

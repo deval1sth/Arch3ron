@@ -131,8 +131,8 @@ Polymer|A very large molecule made from many small repeating units called monome
   'd-c-changes': ['chemistry', 'Chemical changes: key terms', `
 Conservation of mass|No atoms are lost or made in a chemical reaction, so the total mass of the products equals the total mass of the reactants.|no atoms lost or made;mass of products equals mass of reactants
 Concentration|The mass of solute in a given volume of solution, for example in g/dm³.|mass of solute;per volume of solution
-Oxidation|The gain of oxygen (or the loss of electrons).|gain of oxygen
-Reduction|The loss of oxygen (or the gain of electrons).|loss of oxygen
+Oxidation|The gain of oxygen. (Higher tier: also the loss of electrons.)|gain of oxygen
+Reduction|The loss of oxygen. (Higher tier: also the gain of electrons.)|loss of oxygen
 Reactivity series|A list of metals in order of how reactive they are.|metals in order of reactivity
 Displacement reaction|A reaction where a more reactive element takes the place of a less reactive element in a compound.|more reactive element;replaces a less reactive one in a compound
 Acid|A substance that produces hydrogen ions (H⁺) in aqueous solution. Its pH is below 7.|produces hydrogen ions;in solution;pH below 7

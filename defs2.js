@@ -158,7 +158,7 @@ Carbon monoxide|A toxic gas from incomplete combustion that stops the blood carr
 Acid rain|Rain made acidic by sulfur dioxide and nitrogen oxides from burning fuels.|sulfur dioxide or nitrogen oxides;from burning fuels
 Global dimming|Reduced sunlight reaching the ground because of particulates (soot) in the air.|particulates;less sunlight
 Monomer|A small molecule that joins with others to make a polymer.|small molecule;joins to form a polymer
-Sterilisation of water|Killing microbes in water using chlorine, ozone or ultraviolet light.|kills microbes;chlorine, ozone or UV
+Sterilisation of water|Killing microbes in water, for example by adding chlorine (chlorination).|kills microbes;adding chlorine
 Sustainable development|Development that meets the needs of people today without stopping future generations from meeting theirs.|needs of today;not harming future generations`],
 
   /* ---------------- Physics ---------------- */

@@ -1133,6 +1133,9 @@ const LEARN = (() => {
     RECENT.push(r.k); if (RECENT.length > 40) RECENT.shift();
     return [r.it, r.k];
   }
+  /* course filter (spec.js, 11.19.1): facts not on your course are left out everywhere questions and lists are made */
+  let scopeOff = () => null, scopeMode = () => '', scopeKeep = () => false;
+  const live = (id, items, f) => { const o = scopeOff(id); return o && o.size ? items.filter(x => !o.has(f(x))) : items; };
   const R = {};
   for (const [id, [subject, title, text]] of Object.entries(typeof BANKS !== 'undefined' ? BANKS : {})) {
     const items = text.trim().split('\n').map(l => l.split('|')).filter(p => p.length >= 2)
@@ -1141,11 +1144,11 @@ const LEARN = (() => {
   }
   const termLike = it => !it.d && it.a.length <= 32 && it.q.length >= 25 && /^[A-Z]/.test(it.a) && !/\d/.test(it.a);
   function genRecall(id) {
-    const t = R[id], [it, key] = choose(t.items, x => id + '|' + x.q);
+    const [it, key] = choose(live(id, R[id].items, x => x.q), x => id + '|' + x.q);
     return recallQ(id, it, key);
   }
   function recallQ(id, it, key = hkey(id + '|' + it.q), plain = false) {
-    const t = R[id], fact = [it.q, it.a];
+    const t = { name: R[id].name, items: live(id, R[id].items, x => x.q) }, fact = [it.q, it.a];
     const others = t.items.filter(x => x.a !== it.a && termLike(x));
     if (!plain && termLike(it) && others.length >= 3 && Math.random() < .35) {
       const options = shuffle([it.q, ...shuffle(others).slice(0, 3).map(x => x.q)]);
@@ -1168,11 +1171,11 @@ const LEARN = (() => {
     DF[id] = { name: title, subject, items };
   }
   function genDef(id) {
-    const t = DF[id], [it, key] = choose(t.items, x => id + '|' + x.t);
+    const [it, key] = choose(live(id, DF[id].items, x => x.t), x => id + '|' + x.t);
     return defQ(id, it, key, Math.random() < .35);
   }
   function defQ(id, it, key = hkey(id + '|' + it.t), mcq = true) {
-    const t = DF[id], fact = [it.t, it.d];
+    const t = { name: DF[id].name, items: live(id, DF[id].items, x => x.t) }, fact = [it.t, it.d];
     if (mcq) {
       const options = shuffle([it.d, ...shuffle(t.items.filter(x => x !== it)).slice(0, 3).map(x => x.d)]);
       return { kind: 'mcq', key, fact, q: `Which is the correct definition of “${it.t}”?`, sub: t.name, options, a: options.indexOf(it.d), show: it.d, steps: [`${it.t}: ${it.d}`] };
@@ -1213,8 +1216,8 @@ const LEARN = (() => {
   }
   /* every fact, definition and word in a topic, with its memory key: lessons teach them and quick question types reuse them */
   function itemsOf(id) {
-    if (R[id]) return R[id].items.map(it => ({ k: hkey(id + '|' + it.q), p: it.q, a: it.a, q: () => recallQ(id, it, undefined, true) }));
-    if (DF[id]) return DF[id].items.map(it => ({ k: hkey(id + '|' + it.t), p: it.t, a: it.d, pts: it.k, q: (mcq = true) => defQ(id, it, undefined, mcq) }));
+    if (R[id]) return live(id, R[id].items, x => x.q).map(it => ({ k: hkey(id + '|' + it.q), p: it.q, a: it.a, q: () => recallQ(id, it, undefined, true) }));
+    if (DF[id]) return live(id, DF[id].items, x => x.t).map(it => ({ k: hkey(id + '|' + it.t), p: it.t, a: it.d, pts: it.k, q: (mcq = true) => defQ(id, it, undefined, mcq) }));
     if (VB[id]) return VB[id].items.map(it => ({ k: hkey('vocab|' + it.w), p: it.w, a: it.m, e: it.e, q: (r = .6) => vocabQ(id, it, undefined, r) }));
     return [];
   }
@@ -1499,7 +1502,14 @@ const LEARN = (() => {
 
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   let BANK = null;
+  /* every memory key by subject; facts not on your course are left out, unless already learned */
   function bank() {
+    const all = fullBank(); if (!scopeMode()) return all;
+    const skip = new Set();
+    for (const [set, f] of [[R, x => x.q], [DF, x => x.t]]) for (const [id, t] of Object.entries(set)) { const o = scopeOff(id); if (o && o.size) for (const it of t.items) if (o.has(f(it))) { const k = hkey(id + '|' + f(it)); if (!scopeKeep(k)) skip.add(k); } }
+    return Object.fromEntries(Object.entries(all).map(([s, b]) => [s, Object.fromEntries(Object.entries(b).map(([kind, ks]) => [kind, ks.filter(k => !skip.has(k))]))]));
+  }
+  function fullBank() {
     if (BANK) return BANK;
     BANK = {};
     const add = (subj, kind, k) => { const b = BANK[subj] = BANK[subj] || { def: [], recall: [], eq: [], vocab: [] }; b[kind].push(k); };
@@ -1520,5 +1530,5 @@ const LEARN = (() => {
     }
     return { bad };
   }
-  return { TUNE, LEVELLED, MATHS, PHYS, PEQ: P, QUOTES, RECALL, SUBJECTS, TOPIC, gen, check, defTicks, selfTest, levelTest, name, trackOf, bank, itemsOf, hkey, chooseQuote: choose, parseNum, parseFrac, parseLin, setItemInfo: f => { itemInfo = f; }, setQuoteSource: f => { quoteSource = f; } };
+  return { TUNE, LEVELLED, MATHS, PHYS, PEQ: P, QUOTES, RECALL, SUBJECTS, TOPIC, gen, check, defTicks, selfTest, levelTest, name, trackOf, bank, itemsOf, hkey, chooseQuote: choose, parseNum, parseFrac, parseLin, setItemInfo: f => { itemInfo = f; }, setScope: (off, mode, keep) => { scopeOff = off; scopeMode = mode; scopeKeep = keep; }, setQuoteSource: f => { quoteSource = f; } };
 })();

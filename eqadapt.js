@@ -21,7 +21,7 @@ function eqScore(deck, i) {
     for (const h3 of box.querySelectorAll('h3')) {
       const deck = Object.keys(DECKS).find(k => DECKS[k].name === h3.textContent), ul = h3.nextElementSibling;
       if (!deck || !ul || ul.tagName !== 'UL') continue;
-      const rows = [...ul.children].map((li, i) => ({ li, i, ...eqScore(deck, i) }));
+      const rows = [...ul.children].map((li, i) => ({ li, i, ...eqScore(deck, i) })).filter(r => !SPEC.cardOff(deck, DECKS[deck].cards[r.i][0])); /* after pairing by position, so no equation shifts */
       const hard = rows.filter(r => r.miss > 0).sort((a, b) => b.miss - a.miss), known = rows.filter(r => r.know), mid = rows.filter(r => !r.miss && !r.know);
       for (const r of hard) r.li.classList.add('eq-hard');
       for (const r of known) r.li.classList.add('eq-known');

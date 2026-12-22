@@ -231,11 +231,11 @@ function printPaper(p, printed) {
 /* ---------- Study: the guide on the left, its questions on the right ---------- */
 let GSIDE = null;
 function guideSide(g) {
-  if (!isDesk() || !g.topics.length) return null;
-  const t = g.topics.includes(GSIDE) ? GSIDE : g.topics[0];
+  const gt = SPEC.topics(g.topics); if (!isDesk() || !gt.length) return null;
+  const t = gt.includes(GSIDE) ? GSIDE : gt[0];
   if (!DR || DR.ctx !== 'gside' || DR.topic !== t) startDrill(LEARN.trackOf(t), t, 'gside');
   return h('aside', { class: 'card gside' }, h('div', { class: 'card-h' }, h('h2', null, 'Practise as you read'), h('span', { class: 'muted' }, 'fresh questions')),
-    g.topics.length > 1 && h('div', { class: 'chips' }, g.topics.map(id => chip(LEARN.name(id), id === t, 'gsideTopic', { 'data-topic': id }))), drillPanel());
+    gt.length > 1 && h('div', { class: 'chips' }, gt.map(id => chip(LEARN.name(id), id === t, 'gsideTopic', { 'data-topic': id }))), drillPanel());
 }
 
 Object.assign(PLUSACT, {

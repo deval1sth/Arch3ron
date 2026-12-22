@@ -313,13 +313,13 @@ async function backupNow() {
 PLUSACT.backupLater = () => { S.backupSnooze = dkey(); save(); render(); };
 
 /* ---------- Search everything ---------- */
-let SIDX = null;
+let SIDX = null, SIDX_M = '';
 function searchIndex() {
-  if (!SIDX) {
-    SIDX = []; const lines = t => String(t).split('\n').map(l => l.trim()).filter(l => l && l.includes('|'));
-    for (const g of STUDY) SIDX.push({ k: 'Guide', t: g.title, d: g.lead, s: (SUBJ_BY[g.subj] || {}).name || '', body: g.body, gid: g.id });
-    for (const src of [DEFS, typeof DEFS_MORE !== 'undefined' ? DEFS_MORE : {}]) for (const [id, [, title, txt]] of Object.entries(src)) for (const l of lines(txt)) { const [t, d] = l.split('|'); SIDX.push({ k: 'Definition', t, d, s: title, topic: id }); }
-    for (const [id, [, title, txt]] of Object.entries(BANKS)) for (const l of lines(txt)) { const [t, d] = l.split('|'); SIDX.push({ k: 'Fact', t, d, s: title, topic: id }); }
+  if (!SIDX || SIDX_M !== SPEC.mode()) {
+    SIDX = []; SIDX_M = SPEC.mode(); const lines = t => String(t).split('\n').map(l => l.trim()).filter(l => l && l.includes('|'));
+    for (const g of STUDY) SIDX.push({ k: 'Guide', t: g.title, d: g.lead, s: (SUBJ_BY[g.subj] || {}).name || '', body: SPEC.guide(g.body), gid: g.id });
+    for (const src of [DEFS, typeof DEFS_MORE !== 'undefined' ? DEFS_MORE : {}]) for (const [id, [, title, txt]] of Object.entries(src)) for (const l of lines(txt)) { const [t, d] = l.split('|'); if (!SPEC.isOff(id, t.trim())) SIDX.push({ k: 'Definition', t, d, s: title, topic: id }); }
+    for (const [id, [, title, txt]] of Object.entries(BANKS)) for (const l of lines(txt)) { const [t, d] = l.split('|'); if (!SPEC.isOff(id, t.trim())) SIDX.push({ k: 'Fact', t, d, s: title, topic: id }); }
     for (const [id, [title, txt]] of Object.entries(VOCAB)) for (const l of lines(txt)) { const [t, m, ex] = l.split('|'); SIDX.push({ k: 'Word', t, d: `${m}. "${ex}"`, s: title, topic: id }); }
   }
   const decks = [];

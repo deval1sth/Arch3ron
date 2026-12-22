@@ -39,10 +39,10 @@ function fcCalib() {
   return (FC_CAL = { len: L.length, who: S, right: fit(right, .5, 15), miss: fit(miss, .1, 2), n: right.length + miss.length });
 }
 const FC_SOLID = 0.85, FC_SOON = 10; /* solid = at least 85% likely to come back on the day; the top-up line reviews 10 days before */
-let FC_IX = null;
+let FC_IX = null, FC_M = '';
 function fcIndex() {
-  if (FC_IX) return FC_IX;
-  FC_IX = new Map();
+  if (FC_IX && FC_M === SPEC.mode()) return FC_IX;
+  FC_IX = new Map(); FC_M = SPEC.mode();
   for (const id of Object.keys(LEARN.TOPIC)) if (FACTY.has(LEARN.TOPIC[id].type)) for (const it of LEARN.itemsOf(id)) if (!FC_IX.has(it.k)) FC_IX.set(it.k, { id, it });
   return FC_IX;
 }
