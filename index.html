@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="teach.css">
 <link rel="stylesheet" href="fresh.css">
 <link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="notes.css">
 <title>Archeron</title>
 <script>/* apply the saved page and highlighter before first paint (app.js applyTheme writes this; the theme lists match app.js SKINS) */
 try { var L = (localStorage.getItem('archeron-look') || '').split(' '), R = document.documentElement, LD = ' archeron-night black cave moonlit forest ember '.indexOf(' ' + L[0] + ' ') >= 0, LK = LD || ' crimson archeron mist notebook sunrise dusk '.indexOf(' ' + L[0] + ' ') >= 0, N = L[0] === 'night' || L[0] === 'crimson' || LD || (L[0] === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -124,6 +125,16 @@ setTimeout(function () {
 <script src="mixup.js"></script>
 <script src="sciwhy.js"></script>
 <script src="flagship.js"></script>
+<script src="diagrams.js"></script>
+<script src="diagrams2.js"></script>
+<script src="notes.js"></script>
+<script src="notes-bio.js"></script>
+<script src="notes-chem.js"></script>
+<script src="notes-phys.js"></script>
+<script src="notes-maths.js"></script>
+<script src="notes-eng.js"></script>
+<script src="notes-geo.js"></script>
+<script src="notes-bus.js"></script>
 <script src="write.js"></script>
 <script src="dash.js"></script>
 <script src="mathin.js"></script>
