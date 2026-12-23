@@ -131,7 +131,7 @@ const successCheck = () => { const s = h('span', { class: 't-success-check', 'da
 const digits = (n, animate) => h('span', { class: 't-digit-group' + (animate ? ' is-animating' : '') }, String(n).split('').map(c => h('span', { class: 't-digit' }, c)));
 /* Transitions.dev "Card hover tilt": outer wrapper is the flat hit area, the card inside tilts */
 function tilt(el) { el.classList.add('t-tilt-card'); el.append(h('span', { class: 't-tilt-glare', 'aria-hidden': 'true' })); return h('div', { class: 't-tilt' }, el); }
-const BACKS = { daily: 'Daily questions', dailyarc: 'Daily questions archive', lab: 'Experimental', ppp: 'PPP mode', feedback: 'Writing feedback', search: 'Search', ready: 'Readiness', mockstart: 'Mock hall', week: 'Weekly review', study: 'Guides', listen: 'Listen', guide: 'Guide', session: 'Your session', stats: 'Learned', numbers: 'Stats', exam: 'Exam practice', home: 'Focus', learn: 'Learn', tools: 'Toolkit', profile: 'Profile', mocks: 'Mocks', wrapped: 'Wrapped', subject: 'Subject' };
+const BACKS = { daily: 'Daily questions', dailyarc: 'Daily questions archive', lab: 'Experimental', ppp: 'PPP mode', feedback: 'Writing feedback', search: 'Search', ready: 'Readiness', week: 'Weekly review', study: 'Guides', listen: 'Listen', guide: 'Guide', session: 'Your session', stats: 'Learned', numbers: 'Stats', home: 'Focus', learn: 'Learn', tools: 'Toolkit', profile: 'Profile', mocks: 'Mocks', wrapped: 'Wrapped', subject: 'Subject' };
 const hero = (eyebrow, title, lede) => h('div', { class: 'hero' }, h('p', { class: 'eyebrow' }, eyebrow), h('h1', null, title), lede && h('p', { class: 'lede' }, lede));
 /* the small label above a title is dropped when it would only repeat the back button ("Mocks" twice) */
 const subHero = (eyebrow, title, back, lede, backLabel, bl = backLabel || BACKS[back]) => h('div', { class: 'hero' },
@@ -1102,8 +1102,8 @@ function vSubject() {
     group('def', 'Definitions'), group('vocab', s.id === 'englit' ? 'Essay vocabulary: spell it, know it, use it' : 'Descriptive vocabulary: spell it, know it, use it'), group('recall', 'Key facts'), group('eq', 'Equations and formulae'), group('calc', s.id === 'maths' ? 'Topics' : s.id === 'physics' ? 'Equations' : 'Calculations'), group('quote', 'Quotes'),
     !ids.length && card(null, null, h('p', { class: 'muted' }, 'All topics in this subject are hidden. Turn them back on in Settings.'))];
   else if (tab === 'exam') body = [
-    h('div', { class: 'row' }, EXAMS.some(p => p.name.toLowerCase().startsWith(s.name.toLowerCase())) && B([icon('scroll'), 'Practice papers'], 'go', 'ghost', { 'data-tab': 'exam' }),
-      B([icon('sparkle'), 'Generated paper'], S.mp && (S.mp.track || 'maths') === s.id ? 'mpResume' : 'mpNew', 'ghost', { 'data-track': s.id }), tests && B([icon('trophy'), 'Grade test'], 'gtOpen', 'ghost', { 'data-track': s.id })),
+    h('div', { class: 'row' }, PPP_SPEC[s.id] && B([icon('scroll'), 'Full papers'], 'mockGo', 'ghost', { 'data-track': s.id }),
+      B([icon('sparkle'), S.mp && (S.mp.track || 'maths') === s.id ? 'Resume generated paper' : 'Generated paper'], S.mp && (S.mp.track || 'maths') === s.id ? 'mpResume' : 'mpNew', 'ghost', { 'data-track': s.id }), tests && B([icon('trophy'), 'Grade test'], 'gtOpen', 'ghost', { 'data-track': s.id })),
     typeof xqList === 'function' && xqList(s)];
   else body = [typeof nextLessonBtn === 'function' && nextLessonBtn(s), typeof lessonList === 'function' && lessonList(s),
     card('Watch and read', h('span', { class: 'muted' }, 'free, opens in a new tab'), h('ul', { class: 'links' }, sitesFor(s.id).map(([n, u, d]) => ext(u, n, d))))];
@@ -1396,7 +1396,8 @@ function sessionRow(s, day) {
       'aria-pressed': String(!!done[j]), 'aria-label': `Set ${j + 1} of ${n}: ${s.label}` }))));
 }
 
-/* Exam practice: answer exam-style questions, mark against the mark scheme, record by paper and topic.
+/* Sitting a paper: answer exam-style questions, mark against the mark scheme, record by paper and topic.
+   The old Exam practice page (fixed papers) went in 11.20.1: papers start from PPP mode. EXAMS stays, as PPP, Exam questions by topic and the mock day rehearsal draw on it.
    Schemes (exam.js, papers.js): [points] one mark each · {any, max} capped · {lv, look} levels-based. */
 let EXRES = null;
 const paperOf = id => (S.exam && S.exam.paper && S.exam.paper.id === id && S.exam.paper) || EXAMS.find(p => p.id === id); /* a PPP paper is built fresh and lives with its run */
@@ -1413,44 +1414,10 @@ function qTicks(q) { const s = q[2]; return Array.isArray(s) ? s : s.any || s.lo
 const qX = q => q[3] || {};
 const marksOf = p => p.qs.reduce((n, q) => n + qMax(q), 0);
 const groupOf = p => p.g || p.name.split(' ')[0];
-/* the fixed papers below never change, so each subject also offers a new paper in the real format, built by PPP (plus.js) */
-const GROUP_TRACK = { Maths: 'maths', Biology: 'biology', Chemistry: 'chemistry', Physics: 'physics', 'English Language': 'englang', 'English Literature': 'englit', Geography: 'geography', Business: 'business', RE: 're' };
-function freshRow(g) {
-  const t = GROUP_TRACK[g]; if (!t || typeof PPP_SPEC === 'undefined' || !PPP_SPEC[t] || !mySubjects().some(x => x.id === t)) return null;
-  return h('div', { class: 'fresh' }, h('p', { class: 'muted xs' }, h('b', null, 'New paper, real format: '), 'different questions each time, timed like the real one.'),
-    h('div', { class: 'row' }, PPP_SPEC[t].map((sp, k) => [B([icon('play'), sp.n], 'pppGo', 'primary sm', { 'data-track': t, 'data-k': k, title: sp.t }),
-      B(icon('scroll'), 'pppPrint', 'ghost sm icon-only desk-only', { 'data-track': t, 'data-k': k, 'aria-label': `Print a new ${sp.n}`, title: `Print a new ${sp.n}` })])));
-}
 function qScore(q, ticks, lv) { const s = q[2]; if (s.lv) return Math.max(0, lv); const n = ticks.filter(Boolean).length; return s.any ? Math.min(n, s.max) : n; }
 const qDone = (E, k, q) => E.marked[k] && (!q[2].lv || E.lv[k] >= 0);
 const qType = q => qX(q).auto && qX(q).auto.kind !== 'mcq' ? 'Calculation' : q[2].lv ? 'Extended writing' : /^(Calculate|Work out)/.test(q[1]) ? 'Calculation' : qMax(q) >= 3 ? 'Extended writing' : 'Recall';
 const nums = (lo, hi) => Array.from({ length: hi - lo + 1 }, (_, k) => lo + k);
-function vExam() {
-  const run = S.exam && paperOf(S.exam.pid), tops = {};
-  for (const sc of S.scores) for (const t of sc.tp) { const k = sc.subj + '|' + t.topic; const o = tops[k] = tops[k] || { subj: sc.subj, topic: t.topic, got: 0, max: 0 }; o.got += t.got; o.max += t.max; }
-  const topics = Object.values(tops).sort((a, b) => a.got / a.max - b.got / b.max);
-  const shown = EXAMS.filter(paperFits).sort((a, b) => !!b.tier - !!a.tier), groups = [...new Set(EXAMS.map(groupOf))].filter(g => shown.some(p => groupOf(p) === g)); /* full papers before 6-mark sets */
-  return h('div', { class: 'stack narrow' + (EXRES ? ' w2 w2n' : '') },
-    subHero('Mocks', 'Exam practice', 'mocks', 'Write your answer, then mark it against the mark scheme like an examiner. Scores go into Past papers, by paper and by topic.'),
-    EXRES && examReport(EXRES),
-    run && card('In progress', null, h('p', null, h('b', null, run.name), h('small', { class: 'muted' }, ` · question ${S.exam.i + 1} of ${run.qs.length}`)),
-      h('div', { class: 'row' }, B([icon('play'), 'Carry on'], 'exStart', 'primary', { 'data-id': run.id }), B('Abandon', 'exQuit', 'link'))),
-    card('Generated papers', h('span', { class: 'muted' }, 'any subject'), h('p', { class: 'muted xs' }, 'Quick practice sets, not the real exam format: a fresh set every time, weighted to your weak topics, marked automatically. Long sets cover more topics and count more towards your predicted grade.'),
-      h('div', { class: 'chips' }, chip('Quick · 20 questions', GP_LEN === 20, 'gpLen', { 'data-n': 20 }), chip('Long · 40 questions', GP_LEN === 40, 'gpLen', { 'data-n': 40 })),
-      S.mp && B([icon('play'), `Resume ${TRACK_NAME(S.mp.track || 'maths')} paper (Q${S.mp.i + 1})`], 'mpResume', 'primary'),
-      h('div', { class: 'chips' }, mySubjects().map(x => chip([icon(x.icon), x.name], false, 'mpNew', { 'data-track': x.id })))),
-    groups.map(g => card(g, null, EXAM_HOW[g] && h('p', { class: 'muted xs how' }, EXAM_HOW[g]), freshRow(g),
-      h('ul', { class: 'list' }, shown.filter(p => groupOf(p) === g).map(p => {
-      const done = S.scores.filter(x => x.paper.startsWith(p.name)), best = done.length ? Math.max(...done.map(pctOf)) + '%' : '–', label = p.name.slice(g.length).trim();
-      return h('li', { class: 'xp-row' }, h('div', { class: 'grow' }, h('b', null, label.charAt(0).toUpperCase() + label.slice(1)), h('small', null, `${p.qs.length} questions · ${marksOf(p)} marks · about ${p.mins} min`)),
-        h('div', { class: 'num' }, h('b', null, best), h('small', null, done.length ? `best of ${done.length}` : 'not tried')),
-        h('div', { class: 'row' }, B(run && run.id === p.id ? 'Resume' : 'Start', 'exStart', 'ghost sm', { 'data-id': p.id }), !(run && run.id === p.id) && B([icon('flame'), 'Mock'], 'mockGo', 'ghost sm', { 'data-id': p.id, 'aria-label': `Timed mock, ${p.mins} minutes` }), B(icon('scroll'), 'printPaper', 'ghost icon-only desk-only', { 'data-id': p.id, 'aria-label': `Print ${p.name}` })));
-    })))),
-    card('Results by topic', h('span', { class: 'muted' }, 'weakest first'), topics.length
-      ? h('ul', { class: 'hbars' }, topics.map(t => h('li', null, h('div', { class: 'hb-l' }, h('b', null, t.topic), h('small', null, t.subj)),
-        h('div', { class: 'hb-b' }, h('i', { style: `width:${t.got / t.max * 100}%;background:${SUBJ_COLOR[t.subj] || 'var(--y)'}` }), h('span', null, Math.round(t.got / t.max * 100) + '%')))))
-      : h('p', { class: 'muted' }, 'Finish a paper and every topic gets a score here, so you can see exactly where marks are slipping.')));
-}
 function markPanel(q, E, i) {
   const s = q[2], m = qMax(q), list = qTicks(q).map((pt, j) => h('label', { class: 'chk' + (E.got[i][j] ? ' d' : '') },
     h('input', { type: 'checkbox', checked: E.got[i][j], 'data-act': 'exTick', 'data-j': j }), checkBox(), h('span', null, pt)));
@@ -1470,7 +1437,7 @@ function markPanel(q, E, i) {
 }
 function vExamQ() {
   const p = S.exam && paperOf(S.exam.pid);
-  if (!p) return vExam();
+  if (!p) return vPPP();
   const E = S.exam, i = E.i, q = p.qs[i], x = qX(q), m = qMax(q), last = i === p.qs.length - 1;
   const sit = !!p.ppp && E.ph !== 'mark', show = !sit && (E.marked[i] || x.same); /* PPP: sit the whole paper first, then mark it */
   const total = p.qs.reduce((n, qq, k) => n + (qDone(E, k, qq) ? qScore(qq, E.got[k], E.lv[k]) : 0), 0), done = p.qs.filter((qq, k) => qDone(E, k, qq)).length;
@@ -1480,7 +1447,7 @@ function vExamQ() {
   const got = show ? qScore(q, E.got[i], E.lv[i]) : 0;
   const opts = sit && !a ? q[1].split('\n').filter(l => /^[A-D]  /.test(l)) : []; /* a written multiple-choice question gets tick boxes too */
   return h('div', { class: 'stack narrow' },
-    subHero(p.subj, p.name.replace(/^PPP /, ''), p.ppp ? 'ppp' : 'exam', null, p.ppp ? 'PPP mode' : 'Exam practice'),
+    subHero(p.subj, p.name.replace(/^PPP /, ''), 'ppp', null, 'PPP mode'),
     h('div', { class: 'exdots', 'aria-label': `Part ${i + 1} of ${p.qs.length}` }, p.qs.map((qq, k) => h('button', { type: 'button', class: 'exdot' + (k === i ? ' on' : '') + ((sit ? E.ans[k] : qDone(E, k, qq)) ? ' done' : '') + (k && qX(qq).g0 ? ' gs' : ''), 'data-act': 'exGo', 'data-i': k, 'aria-label': `Question ${qX(qq).n || k + 1}` }))),
     mockBar(),
     !E.end && hallBtn() && h('div', { class: 'row end' }, hallBtn()),
@@ -1613,13 +1580,14 @@ const EXACT = {
     const added = tps.filter(t => t.got / t.max < .75).reduce((a, t) => a + addFix(fixPick(EXAM_LINK[g + '|' + t.topic] || []), `${t.got}/${t.max} on ${t.topic} (${p.name})`, true), 0) + (lostIds.length ? addFix([...new Set(lostIds)], `Lost marks on ${p.name}`, true) : 0);
     if (added) setTimeout(() => toast(`${added} topic${added > 1 ? 's' : ''} added to your fix queue`), 1600);
     EXRES = { name, got, max, tp: tps, subj: p.subj, timed, mins: p.mins, used, marked: n, total: p.qs.length, ppp: !!p.ppp, self, sid: sc.id };
-    S.exam = null; DRAFT.ex = ''; save(); go(p.ppp ? 'ppp' : 'exam');
+    S.exam = null; DRAFT.ex = ''; save(); go('ppp');
   }
 };
 
 /* Generated Maths paper: a fresh paper from the question generators, no feedback until the end, then marked automatically */
 const MUST4 = new Set(['pct-of', 'pct-incdec', 'frac-of', 'ratio-share', 'solve-1', 'expand', 'substitute', 'area', 'angles', 'averages', 'prob', 'rounding', 'negatives', 'bidmas', 'sdt', 'nth-term', 'pythag', 'circles']);
-let MPRES = null, GP_LEN = 40; /* generated paper length: full length by default, since more questions make the grade more reliable */
+let MPRES = null;
+const GP_LEN = 20; /* generated papers are the short option; PPP mode has the full ones */
 const trackSubj = t => (LEARN.SUBJECTS.find(x => x.id === t) || { subj: 'Maths' }).subj;
 /* a fresh auto-marked paper for any subject: Maths is calculations only; others skip definitions (those are self-marked) */
 function makePaper(track = 'maths', n = 20) {
@@ -1646,11 +1614,12 @@ function makePaper(track = 'maths', n = 20) {
 const qSig = q => q.key ? 'k' + q.key : q.id + '|' + String(q.q).slice(0, 80);
 function vMPaper() {
   if (MPRES) return mpResults();
-  const M = S.mp; if (!M) return vExam();
+  const M = S.mp; if (!M) return vPPP();
+  SUBJ_SEL = M.track || 'maths'; /* Back goes to this subject */
   if (M.self) return vSelfMark(M);
   const i = M.i, q = M.qs[i], last = i === M.qs.length - 1;
   return h('div', { class: 'stack narrow' },
-    subHero(TRACK_NAME(M.track || 'maths'), 'Generated paper', 'exam', null, 'Exam practice'),
+    subHero(TRACK_NAME(M.track || 'maths'), 'Generated paper', 'subject', null, TRACK_NAME(M.track || 'maths')),
     h('div', { class: 'exdots' }, M.qs.map((_, k) => h('button', { type: 'button', class: 'exdot' + (k === i ? ' on' : '') + (M.ans[k] ? ' done' : ''), 'data-act': 'mpGo', 'data-i': k, 'aria-label': `Question ${k + 1}` }))),
     i === 0 && h('div', { class: 'banner' }, icon('sparkle'), h('div', null, h('b', null, 'Exam conditions'), h('p', null, (M.track || 'maths') === 'maths' ? 'No feedback until the end, like the real thing. ' + (typeof WPAD !== 'undefined' && WPAD.on ? 'Do your working in the pad under each question (or on paper), then type the final answer.' : 'Do your working on paper and type the final answer.') + ' Fractions like 3/8; standard form like 4.7 x 10^5.' : 'No feedback until the end, like the real thing. Answer from memory, then it is marked automatically.'))),
     h('section', { class: 'card qcard exq' },
@@ -1668,9 +1637,9 @@ function vMPaper() {
     h('div', { class: 'row center' }, B('Abandon paper', 'mpQuit', 'link')));
 }
 function mpResults() {
-  const R = MPRES;
+  const R = MPRES; SUBJ_SEL = R.track || 'maths';
   return h('div', { class: 'stack narrow w2 w2n' },
-    subHero(TRACK_NAME(R.track || 'maths'), 'Generated paper marked', 'exam', null, 'Exam practice'),
+    subHero(TRACK_NAME(R.track || 'maths'), 'Generated paper marked', 'subject', null, TRACK_NAME(R.track || 'maths')),
     R.self && selfCard(R.self),
     card(null, null, h('p', { class: 'big-score' }, `${R.score} / ${R.rows.length}`, h('small', null, ` · ${Math.round(R.score / R.rows.length * 100)}% · about a grade ${gradeFor(trackSubj(R.track || 'maths'), Math.round(R.score / R.rows.length * 100))}`)),
       h('p', { class: 'muted' }, R.added ? `${R.added} topic${R.added > 1 ? 's' : ''} you got wrong ${R.added > 1 ? 'are' : 'is'} now in your fix queue.` : R.score === R.rows.length ? 'Full marks. Generate another; it will be different.' : 'Saved to Past papers.'),
@@ -1691,11 +1660,10 @@ const MPACT = {
     if (len > 20) toast(`Long set: ${qs.length} questions, about ${Math.round(qs.length * 1.5)} minutes`); DRAFT.mp = ''; MPRES = null; save(); go('mpaper', '#mpans'); scrollTo({ top: 0 });
   },
   mpResume() { MPRES = null; DRAFT.mp = S.mp.ans[S.mp.i] || ''; go('mpaper', '#mpans'); },
-  gpLen(el) { GP_LEN = +el.dataset.n; render(); },
   mpPick(el) { S.mp.ans[S.mp.i] = String(el.dataset.o); save(); render(); },
   mpGo(el) { const M = S.mp; if (M.qs[M.i].kind !== 'mcq') M.ans[M.i] = (DRAFT.mp || '').trim().slice(0, 40); M.i = +el.dataset.i; DRAFT.mp = M.ans[M.i] || ''; save(); render({ focus: '#mpans' }); },
-  mpQuit() { if (!sure('Abandon this paper? Nothing will be saved.')) return; S.mp = null; save(); go('exam'); },
-  mpDone() { MPRES = null; go('exam'); },
+  mpQuit() { if (!sure('Abandon this paper? Nothing will be saved.')) return; S.mp = null; save(); go('subject'); },
+  mpDone() { MPRES = null; go('subject'); },
   mpFinish() {
     if (!S.mp) return; const M = S.mp; if (M.qs[M.i].kind !== 'mcq') M.ans[M.i] = (DRAFT.mp || '').trim().slice(0, 40);
     const track = M.track || 'maths', subj = trackSubj(track), tn = TRACK_NAME(track);
@@ -1752,8 +1720,8 @@ function vStats() {
     rows.map(r => card(r.s.name, h('span', { class: 'pill' }, `${r.T ? Math.round(r.L / r.T * 100) : 0}%`),
       r.parts.map(([n, l, t, tried]) => h('div', { class: 'prow' }, h('div', { class: 'prow-h' }, h('span', null, n), h('small', null, `${l} learned · ${tried} tried / ${t}`)),
         h('div', { class: 'bar two', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(t ? l / t * 100 : 0) }, h('i', { class: 'tried', style: `width:${t ? tried / t * 100 : 0}%` }), h('i', { style: `width:${t ? l / t * 100 : 0}%` })))),
-      r.papers.length ? h('p', { class: 'muted xs' }, `Exam practice: latest ${pctOf(r.papers[r.papers.length - 1])}%, best ${Math.max(...r.papers.map(pctOf))}% over ${r.papers.length} paper${r.papers.length > 1 ? 's' : ''}${r.tg ? ` · target ${r.tg}%` : ''}.`)
-        : h('p', { class: 'muted xs' }, 'No exam practice yet for this subject.'))));
+      r.papers.length ? h('p', { class: 'muted xs' }, `Papers: latest ${pctOf(r.papers[r.papers.length - 1])}%, best ${Math.max(...r.papers.map(pctOf))}% over ${r.papers.length} paper${r.papers.length > 1 ? 's' : ''}${r.tg ? ` · target ${r.tg}%` : ''}.`)
+        : h('p', { class: 'muted xs' }, 'No papers yet for this subject.'))));
 }
 
 /* Past papers */
@@ -2042,8 +2010,8 @@ function vMe() {
 
 /* ---------- shell ---------- */
 const TABS = [['home', 'flame', 'Focus'], ['daily', 'star', 'Daily'], ['learn', 'sparkle', 'Learn'], ['mocks', 'scroll', 'Mocks'], ['numbers', 'chart', 'Stats'], ['tools', 'grid', 'Toolkit']];
-const PARENT = { dailyarc: 'daily', lab: 'tools', ppp: 'mocks', feedback: 'learn', exam: 'mocks', examq: 'mocks', mpaper: 'mocks', mockstart: 'mocks', wrapped: 'mocks', profile: 'tools', stats: 'numbers', ready: 'numbers', week: 'numbers', study: 'learn', guide: 'learn', session: 'home', listen: 'learn', today: 'home', drill: 'learn', subject: 'learn', write: 'learn', cards: 'learn', papers: 'numbers', lists: 'tools', fix: 'mocks', plan: 'tools', me: 'tools' };
-const VIEWS = { daily: vDailyHub, dailyarc: vDailyArc, lab: vLab, ppp: vPPP, feedback: vFeedback, search: vSearch, ready: progView('ready', vReady), mockstart: vMockStart, week: progView('week', vWeek), home: vHome, learn: vLearn, subject: vSubject, drill: vDrill, write: vWrite, study: vStudy, guide: vGuide, session: vSession, mocks: vMocks, wrapped: vWrapped, profile: vProfile, tools: vTools, today: planView('today', vToday), papers: progView('papers', vPapers), exam: vExam, examq: vExamQ, mpaper: vMPaper, stats: progView('stats', vStats), numbers: progView('numbers', vNumbers), cards: vCards, lists: vLists, fix: vFixAll, plan: planView('plan', vPlan), me: vMe };
+const PARENT = { dailyarc: 'daily', lab: 'tools', ppp: 'mocks', feedback: 'learn', examq: 'mocks', mpaper: 'learn', wrapped: 'mocks', profile: 'tools', stats: 'numbers', ready: 'numbers', week: 'numbers', study: 'learn', guide: 'learn', session: 'home', listen: 'learn', today: 'home', drill: 'learn', subject: 'learn', write: 'learn', cards: 'learn', papers: 'numbers', lists: 'tools', fix: 'mocks', plan: 'tools', me: 'tools' };
+const VIEWS = { daily: vDailyHub, dailyarc: vDailyArc, lab: vLab, ppp: vPPP, feedback: vFeedback, search: vSearch, ready: progView('ready', vReady), week: progView('week', vWeek), home: vHome, learn: vLearn, subject: vSubject, drill: vDrill, write: vWrite, study: vStudy, guide: vGuide, session: vSession, mocks: vMocks, wrapped: vWrapped, profile: vProfile, tools: vTools, today: planView('today', vToday), papers: progView('papers', vPapers), examq: vExamQ, mpaper: vMPaper, stats: progView('stats', vStats), numbers: progView('numbers', vNumbers), cards: vCards, lists: vLists, fix: vFixAll, plan: planView('plan', vPlan), me: vMe };
 const ORDER = t => { const p = PARENT[t] || t, i = TABS.findIndex(x => x[0] === p); return i * 10 + (PARENT[t] ? 5 : 0); };
 let renderedDay = dkey();
 

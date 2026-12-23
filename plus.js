@@ -55,26 +55,8 @@ function predictCard() {
     h('p', { class: 'muted xs' }, 'A rough guide: it uses recent grade boundaries (Edexcel for Maths and Science, AQA for the rest), which change every year. On Foundation tier, 5 is the top grade.'));
 }
 
-/* ---------- Mock hall: timed papers under exam conditions ---------- */
-let MOCK_PID = null, MOCK_PREV = null;
-const isCalc = p => /calculator/i.test(p.name) && !/non-calculator/i.test(p.name);
-function vMockStart() {
-  const p = paperOf(MOCK_PID);
-  if (!p) return vExam();
-  const rules = [['Phone on Do Not Disturb, face down, out of reach', 'moon'], ['Pen, pencil and paper ready. Write your working on paper', 'edit'],
-    [p.subj === 'Maths' ? (isCalc(p) ? 'Calculator allowed on this paper' : 'No calculator on this paper') : 'No notes, no revision guides open', 'shield'],
-    ['If you get stuck, move on and come back. Do not leave anything blank', 'bolt']];
-  const tried = subjPts(p.subj).filter(x => x.paper.startsWith(p.name));
-  return h('div', { class: 'stack narrow' },
-    subHero('Mock hall', p.name, 'exam', null, 'Exam practice'),
-    h('section', { class: 'card mockgate' },
-      h('div', { class: 'mg-time' }, h('b', null, String(p.mins)), h('span', null, 'minutes')),
-      h('div', { class: 'mg-facts' }, h('span', null, `${p.qs.length} questions`), h('span', null, `${marksOf(p)} marks`), h('span', null, tried.length ? `best so far ${Math.max(...tried.map(pctOf))}%` : 'first attempt')),
-      h('p', { class: 'muted xs center' }, `Grade ${aimOf(p.subj)} (your aim) needs about ${boundFor(p.subj, aimOf(p.subj))}% on a real paper.`)),
-    card('Before you turn over', null, h('ul', { class: 'rules' }, rules.map(([t, ic]) => h('li', null, icon(ic), h('span', null, t))))),
-    h('div', { class: 'row center' }, B([icon('play'), 'Turn over the paper'], 'mockBegin', 'primary wide')),
-    h('p', { class: 'muted xs center' }, 'The clock keeps running if you leave the app, just like the real exam. When time is up, writing locks and you mark what you have.'));
-}
+/* ---------- the clock on a timed paper ---------- */
+let MOCK_PREV = null;
 const mockLeftS = E => Math.round((E.end - Date.now()) / 1000);
 function mockBar() {
   const E = S.exam; if (!E || !E.end) return null;
@@ -177,16 +159,12 @@ const PLUSACT = {
     if (!T.run) STUDYACT.sessTimer(); else go('session');
     toast('Session planned and the 25-minute timer is running'); scrollTo({ top: 0 });
   },
+  /* a timed mock is always a real-format paper: open PPP mode on that subject (for Science, the one with fewest papers so far) */
   mockGo(el) {
-    const p = el.dataset.id ? paperOf(el.dataset.id) : EXAMS.filter(e => e.subj === el.dataset.subj && paperFits(e)).sort((a, b) => subjPts(a.subj).filter(x => x.paper.startsWith(a.name)).length - subjPts(b.subj).filter(x => x.paper.startsWith(b.name)).length)[0];
-    if (!p) return toast('No practice paper for that subject yet');
-    MOCK_PID = p.id; go('mockstart'); scrollTo({ top: 0 });
-  },
-  mockBegin() {
-    const p = paperOf(MOCK_PID); if (!p) return;
-    if (S.exam && !sure('You have another paper in progress. Abandon it and sit this mock?')) return;
-    S.exam = null; MOCK_PREV = null;
-    EXACT.exStart({ dataset: { id: p.id, timed: '1' } });
+    const n = id => S.scores.filter(x => x.paper.startsWith(`PPP ${TRACK_NAME(id)} Paper`)).length;
+    const t = el.dataset.track || mySubjects().filter(x => x.subj === el.dataset.subj && PPP_SPEC[x.id]).map(x => x.id).sort((a, b) => n(a) - n(b))[0];
+    if (!t) return toast('No practice paper for that subject yet');
+    DRAFT.pppT = t; EXRES = null; go('ppp'); scrollTo({ top: 0 });
   },
   weekFix() { const n = addFix(weekSlips().map(x => x[0]), 'Weekly review: kept slipping'); toast(n ? `${n} topic${n > 1 ? 's' : ''} added to next week` : 'Already in your fix queue'); render(); },
   weekNote() { S.notes[weekStart()] = str(DRAFT.wk || '', 2000).trim(); save(); toast('Reflection saved'); render(); }
@@ -1245,9 +1223,9 @@ function pppStart(track, k, printed) {
   EXRES = null; exOpen(0); go('examq', '#exans'); scrollTo({ top: 0 });
 }
 function vPPP() {
-  const papers = S.scores.filter(x => /^PPP /.test(x.paper)), corrections = S.queue.length, run = S.exam && S.exam.paper;
+  const papers = S.scores.filter(x => /^PPP /.test(x.paper)), corrections = S.queue.length, run = S.exam && paperOf(S.exam.pid); /* also a fixed paper: the rehearsal's Geography 3, or one started before 11.20.1 */
   const bySubj = {}; for (const p of papers) (bySubj[p.subj] = bySubj[p.subj] || []).push(pctOf(p));
-  const T = PPP_SPEC[DRAFT.pppT] ? DRAFT.pppT : sessRank()[0], R = EXRES && EXRES.ppp ? EXRES : null;
+  const T = PPP_SPEC[DRAFT.pppT] ? DRAFT.pppT : sessRank()[0], R = EXRES;
   return h('div', { class: 'stack narrow' + (R ? ' w2 w2n' : '') },
     subHero('Mocks', 'PPP mode', 'mocks', 'Pure past papers, done properly: sit a paper in the real exam format, mark it against the mark scheme, then correct every mistake before the next one.'),
     R && examReport(R), R && R.self && (R.self.total > 0 || Object.keys(R.self.why).length > 0) && selfCard(R.self),
@@ -1361,7 +1339,6 @@ function vMocks() {
       B([icon('flame'), `Sit a timed ${nm.s} paper`], 'mockGo', 'primary', { 'data-subj': nm.s })];
   return h('div', { class: 'stack dash mockhub' },
     mockOrbs('Mocks', `${fmtDate(S.mock)} · ${R.pct}% ready`, [
-      hubTool('exam', 'edit', 'Exam practice', S.exam ? 'Paper in progress · carry on' : 'Timed mocks and practice papers'),
       typeof vGradeTest === 'function' && hubTool('gtest', 'trophy', 'Grade tests', 'Fifteen questions at one grade'),
       typeof vExaminer === 'function' && hubTool('examiner', 'mark', 'Be the examiner', 'Mark real-style answers'),
       typeof vForecast === 'function' && hubTool('forecast', 'curve', 'Mock-day memory', fcLine()),
@@ -1370,8 +1347,8 @@ function vMocks() {
       typeof weekSheet === 'function' && hubTool('fix', 'scroll', 'Week sheet', "Print this week's fix-ups, new numbers", 'weekSheet'),
       hubTool('numbers', 'chart', 'Stats', `${R.pct}% ready · grades and marks`),
       hubTool('wrapped', 'star', 'Your week, wrapped', 'Last week as a story', 'wrapOpen'),
-      hubTool('ppp', 'scroll', 'PPP mode', 'New real-format papers: sit, mark, correct')].filter(Boolean)),
-    card('Do this next', h('span', { class: 'pill' }, 'moves your grades most'), ...doNext, h('div', { class: 'row' }, B('Choose a different paper', 'go', 'link', { 'data-tab': 'exam' }))),
+      hubTool('ppp', 'scroll', 'PPP mode', S.exam ? 'Paper in progress · carry on' : 'New real-format papers: sit, mark, correct')].filter(Boolean)),
+    card('Do this next', h('span', { class: 'pill' }, 'moves your grades most'), ...doNext, h('div', { class: 'row' }, B('Choose a different paper', 'go', 'link', { 'data-tab': 'ppp' }))),
     card('Predicted grades', B('Details', 'go', 'link sm', { 'data-tab': 'stats' }),
       h('ul', { class: 'mg' }, rows.map(({ s, p, aim }) => h('li', { class: p && typeof p.g === 'number' && p.g >= aim ? 'ok' : '' },
         h('b', null, s), h('span', { class: 'mg-bar', role: 'img', 'aria-label': p ? `${p.pc}%, aim about ${boundFor(s, aim)}%` : 'no paper yet' }, h('i', { style: `width:${p ? p.pc : 0}%` }), h('em', { style: `left:${boundFor(s, aim)}%` })),

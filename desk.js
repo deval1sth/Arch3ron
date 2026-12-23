@@ -244,7 +244,6 @@ Object.assign(PLUSACT, {
   eqs() { eqSheet(); },
   sideBegin() { if (TAB !== 'home') go('home'); ACT.tgl(); },
   gsideTopic(el) { GSIDE = el.dataset.topic; DR = null; render(); },
-  printPaper(el) { const p = paperOf(el.dataset.id); if (p) printPaper(p); },
   pppPrint(el) { if (pppStart(el.dataset.track, +el.dataset.k, true) !== false) printPaper(paperOf(S.exam.pid), true); },
   printRun() { const p = S.exam && paperOf(S.exam.pid); if (p) printPaper(p, S.exam.printed); }
 });

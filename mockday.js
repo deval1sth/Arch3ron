@@ -80,8 +80,8 @@ Object.assign(ACT, {
   },
   mdStop() { delete S.tc.reh; save(); render(); }
 });
-(() => { /* while a rehearsal is on, Exam practice, PPP mode and the Mocks hub say what comes next */
-  for (const v of ['ppp', 'exam', 'mocks']) {
+(() => { /* while a rehearsal is on, PPP mode and the Mocks hub say what comes next */
+  for (const v of ['ppp', 'mocks']) {
     const f = VIEWS[v]; if (!f) continue;
     VIEWS[v] = function () { const r = f.apply(this, arguments), b = mdBanner(); if (b && r && r.firstChild) r.insertBefore(b, r.children[1] || null); return r; };
   }

@@ -119,7 +119,7 @@ function gradesTable(st) {
 }
 function marksCard(st, R) {
   if (!st.papers.length) return card('Marks', null, h('p', { class: 'muted' }, R.prev ? 'No papers in this period. A timed paper is the best way to see where you really stand.' : 'No papers yet. Log or sit one and your marks appear here.'),
-    h('div', { class: 'row' }, B([icon('flame'), 'Sit a paper'], 'go', 'primary sm', { 'data-tab': 'exam' }), B('Log a paper', 'go', 'link', { 'data-tab': 'papers' })));
+    h('div', { class: 'row' }, B([icon('flame'), 'Sit a paper'], 'go', 'primary sm', { 'data-tab': 'ppp' }), B('Log a paper', 'go', 'link', { 'data-tab': 'papers' })));
   const bySubj = {};
   for (const p of st.papers) { bySubj[p.subj] = bySubj[p.subj] || []; bySubj[p.subj].push(pctOf(p)); }
   const subRows = Object.entries(bySubj).map(([s, a]) => [s, Math.round(a.reduce((x, y) => x + y, 0) / a.length), `${a.length} paper${a.length > 1 ? 's' : ''}`]).sort((a, b) => b[1] - a[1]);
@@ -146,6 +146,22 @@ function lostMarksCard(st) {
     h('h3', null, 'By question type'), stBars(st.lostT.map(([k, v]) => [k, v]), () => 'var(--danger)'),
     h('h3', null, 'Topics worth the most'), stBars(top.map(t => [t.topic, t.marks, t.subj, t.subj]), s => SUBJ_COLOR[s] || 'var(--y)'),
     h('div', { class: 'row' }, B([icon('wrench'), 'Fix these'], 'go', 'ghost sm', { 'data-tab': 'fix' })));
+}
+/* each topic on the last 3 papers it came up in, so one fixed since stops looking weak. All time, whatever the period above */
+function topicResults() {
+  const by = {};
+  for (const sc of S.scores.slice().sort(byDateId).reverse()) for (const t of sc.tp) {
+    const o = by[sc.subj + '|' + t.topic] = by[sc.subj + '|' + t.topic] || { subj: sc.subj, topic: t.topic, got: 0, max: 0, n: 0 };
+    if (o.n < 3) { o.got += t.got; o.max += t.max; o.n++; }
+  }
+  return Object.values(by).sort((a, b) => a.got / a.max - b.got / b.max || b.max - a.max);
+}
+function topicCard() {
+  const all = topicResults(); if (!all.length) return null;
+  const list = rows => h('ul', { class: 'hbars' }, rows.map(t => h('li', null, h('div', { class: 'hb-l' }, h('b', null, t.topic), h('small', null, `${t.subj} · ${t.got}/${t.max} marks`)),
+    h('div', { class: 'hb-b' }, h('i', { style: `width:${t.got / t.max * 100}%;background:${SUBJ_COLOR[t.subj] || 'var(--y)'}` }), h('span', null, Math.round(t.got / t.max * 100) + '%')))));
+  return card('Results by topic', h('span', { class: 'muted' }, 'weakest first'), h('p', { class: 'muted xs' }, 'From the last 3 papers each topic came up in.'),
+    list(all.slice(0, 8)), all.length > 8 && acc('topicres', h('span', { class: 'btn link' }, `Show the other ${all.length - 8}`), list(all.slice(8)), { cls: '' }));
 }
 function recordsCard() {
   const all = statsFor(statRange('all').from, dkey()), sk = streaks();
@@ -191,6 +207,7 @@ function vNumbers() {
     marksCard(st, R),
     practiceCard(st),
     lostMarksCard(st),
+    topicCard(),
     recordsCard());
 }
 
