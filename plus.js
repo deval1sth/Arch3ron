@@ -723,36 +723,36 @@ PLUSACT.sebFact = el => {
 
 /* ---------- One Fix page: topics to retrain (the fix ladder, app.js fixStep), mistakes to redo, marks lost on papers ---------- */
 const fixCount = () => S.queue.length + S.mistakes.filter(m => !m.fixed && m.redo <= dkey()).length;
-/* Warm-up, Standard, Exam: the stages behind you filled, the one you are on with its 2 right-in-a-row dots */
+/* the stages behind you filled, the one you are on marked; the fact ladder also shows its 2 right-in-a-row dots */
 function fixLadder(x) {
-  const st = x.st || 1, r = Math.min(2, x.r || 0);
-  return h('div', { class: 'fl', role: 'img', 'aria-label': `${FIX_ST[st - 1]} stage, ${r} of 2 right in a row` },
-    FIX_ST.map((l, i) => h('span', { class: 'fl-s' + (i + 1 < st ? ' done' : i + 1 === st ? ' on' : '') }, l,
-      i + 1 === st && h('i', { class: 'fl-dots' }, [0, 1].map(j => h('em', { class: j < r ? 'hit' : '' }))))));
+  const st = x.st || 1, r = Math.min(2, x.r || 0), calc = fxRoute(x.id), N = fixNames(x.id);
+  return h('div', { class: 'fl', role: 'img', 'aria-label': calc ? `${N[st - 1]} stage` : `${N[st - 1]} stage, ${r} of 2 right in a row` },
+    N.map((l, i) => h('span', { class: 'fl-s' + (i + 1 < st ? ' done' : i + 1 === st ? ' on' : '') }, l,
+      i + 1 === st && !calc && h('i', { class: 'fl-dots' }, [0, 1].map(j => h('em', { class: j < r ? 'hit' : '' }))))));
 }
 const fixWhy = o => [o.x.why, o.lost ? `${o.lost} mark${o.lost > 1 ? 's' : ''} lost on papers this month` : '', `since ${fmtDate(o.x.date)}`].filter(Boolean).join(' · ');
 const fixGuide = id => STUDY.find(g => g.topics.includes(id));
 function fixTopics() {
   const R = fixRanked(), top = R.slice(0, 3), rest = R.slice(3), bySubj = {};
   for (const o of rest) (bySubj[LEARN.trackOf(o.x.id)] = bySubj[LEARN.trackOf(o.x.id)] || []).push(o);
-  const done = (x) => x.st === 3 && x.r >= 2 && x.date === dkey(); /* Exam passed today: it checks back tomorrow */
+  const act = o => fxWait(o.x) ? 'Practise it' : fxRoute(o.x.id) ? ['Fix it', 'See how it is done', 'Fix it line by line'][o.x.st === 1 ? o.x.how === 'know' ? 1 : 2 : 0] : `Drill it · ${FIX_ST[(o.x.st || 1) - 1]}`;
   return [
     card('Fix next', h('span', { class: 'muted' }, 'biggest first'),
-      h('p', { class: 'muted xs' }, 'Ranked by marks lost on recent papers, how often you miss it, and how close it is to fixed. Each one climbs Warm-up, Standard, Exam: 2 right in a row moves it up. A broken method gets re-taught first: more practice will not fix it.'),
+      h('p', { class: 'muted xs' }, 'Maths and Science calculations: one full question with no topic name. Get it wrong and you find the exact step that broke, fix that step, then try again. Facts climb Warm-up, Standard, Exam. Nothing counts as fixed until it is right again on a later day.'),
       h('ol', { class: 'fx-next' }, top.map((o, k) => { const g = fixGuide(o.x.id);
         return h('li', { class: 'fx-in', style: `--d:${k}` },
           h('div', { class: 'fx-top' }, h('b', null, LEARN.name(o.x.id)), h('span', { class: 'muted xs' }, TRACK_NAME(LEARN.trackOf(o.x.id)))),
-          fixLadder(o.x), h('small', { class: 'muted' }, done(o.x) ? 'Exam level done today. It comes back tomorrow to check it stuck.' : fixWhy(o)),
+          fixLadder(o.x), h('small', { class: 'muted' }, fxWait(o.x) ? (o.x.how === 'slip' || o.x.how === 'misread' ? 'You know this one: it was a slip. A surprise check comes on another day.' : 'Done for today. A surprise check comes on another day.') : fixWhy(o)),
           o.method && h('p', { class: 'fx-method' }, h('b', null, 'Method first. '), `${skill(o.x.id).n} tries, ${Math.round(skill(o.x.id).ok / skill(o.x.id).n * 100)}% right: more practice will not fix this. Re-learn the method${g ? ' in the guide' : ''}, then drill: it opens with a worked example.`),
           h('div', { class: 'row' }, o.method && g ? [B([icon('book'), 'Re-learn the method'], 'guide', 'primary sm', { 'data-id': g.id }), B([icon('play'), 'Drill it'], 'drill', 'ghost sm', { 'data-topic': o.x.id })]
-            : [B([icon('play'), `Drill it · ${FIX_ST[(o.x.st || 1) - 1]}`], 'drill', 'primary sm', { 'data-topic': o.x.id }), g && B([icon('book'), 'Guide'], 'guide', 'ghost sm', { 'data-id': g.id })])); })),
-      h('div', { class: 'row' }, B([icon('play'), 'Today\'s 4 · about 14 questions each'], 'drill', 'primary', { 'data-track': 'fixday' }),
+            : [B([icon('play'), act(o)], 'drill', 'primary sm', { 'data-topic': o.x.id }), g && B([icon('book'), 'Guide'], 'guide', 'ghost sm', { 'data-id': g.id })])); })),
+      h('div', { class: 'row' }, B([icon('play'), 'Today\'s fixes'], 'drill', 'primary', { 'data-track': 'fixday' }),
         S.queue.length > 4 && B('Mix them all', 'drill', 'ghost', { 'data-track': 'fix' }))),
     rest.length > 0 && card('The rest', h('span', { class: 'muted' }, 'by subject'),
       Object.entries(bySubj).map(([sid, L]) => acc('fixg-' + sid, h('b', null, TRACK_NAME(sid)), h('ul', { class: 'fx-list' }, L.map(o => h('li', null,
         h('button', { type: 'button', class: 'fx-row', 'data-act': 'drill', 'data-topic': o.x.id }, h('span', { class: 'grow' }, h('b', null, LEARN.name(o.x.id)), h('small', null, fixWhy(o))),
-          h('span', { class: 'fx-pips', role: 'img', 'aria-label': FIX_ST[(o.x.st || 1) - 1] + ' stage' }, [1, 2, 3].map(i => h('i', { class: i < (o.x.st || 1) ? 'done' : i === (o.x.st || 1) ? 'on' : '' }))),
-          h('small', { class: 'fx-st' }, o.method ? 'Method first' : FIX_ST[(o.x.st || 1) - 1]))))), { cls: '' })))];
+          h('span', { class: 'fx-pips', role: 'img', 'aria-label': fixNames(o.x.id)[(o.x.st || 1) - 1] + ' stage' }, [1, 2, 3].map(i => h('i', { class: i < (o.x.st || 1) ? 'done' : i === (o.x.st || 1) ? 'on' : '' }))),
+          h('small', { class: 'fx-st' }, o.method ? 'Method first' : fixNames(o.x.id)[(o.x.st || 1) - 1]))))), { cls: '' })))];
 }
 function vFixAll() {
   const open = S.mistakes.filter(m => !m.fixed).sort((a, b) => a.redo < b.redo ? -1 : 1), M = DRAFT.mis;
@@ -763,7 +763,7 @@ function vFixAll() {
     h('div', { class: 'tiles fix-tiles' }, /* progress that can never be lost, not counts of what is left */
       h('div', { class: 'tile' }, h('b', { 'data-count': wk }, String(wk)), h('span', null, 'fixed this week')),
       h('div', { class: 'tile' }, h('b', { 'data-count': all }, String(all)), h('span', null, 'fixed in total')),
-      h('div', { class: 'tile' }, h('b', null, String(S.queue.filter(x => x.st === 3).length)), h('span', null, 'at Exam level'))),
+      h('div', { class: 'tile' }, h('b', null, String(S.queue.filter(x => x.st === 3).length)), h('span', null, 'at the last stage'))),
     h('div', { class: 'twocol' }, h('div', { class: 'twocol-c' }, S.queue.length ? fixTopics() : card('Topics to fix', null, h('p', { class: 'muted' }, 'Nothing to fix. Topics you lose marks on, in practice or on papers, land here by themselves.'))),
     h('div', { class: 'twocol-c' }, log.length > 0 && card('Recently fixed', null, h('ul', { class: 'fx-log' }, log.map(([id, d]) => h('li', null, icon('check'), h('b', null, LEARN.name(id)), h('small', { class: 'muted' }, fmtDate(d)))))),
     card('Mistakes to redo', h('span', { class: 'muted' }, 'ones you added'), open.length ? fixList(open) : h('p', { class: 'muted' }, 'Nothing waiting. After a paper or homework, add what tripped you up below.'),
@@ -1231,7 +1231,7 @@ function vPPP() {
     R && examReport(R), R && R.self && (R.self.total > 0 || Object.keys(R.self.why).length > 0) && selfCard(R.self),
     h('ol', { class: 'ppp-loop' },
       h('li', { class: run ? 'on' : '' }, h('b', null, 'Sit it'), h('small', null, `Real format: the same marks, time and number of questions as the ${pppBoard(T)} paper`)),
-      h('li', { class: corrections ? 'on' : '' }, h('b', null, 'Correct it'), h('small', null, 'Climb each topic you got wrong from Warm-up to Exam level')),
+      h('li', { class: corrections ? 'on' : '' }, h('b', null, 'Correct it'), h('small', null, 'Find the step that broke in each question, fix it, then prove it on another day')),
       h('li', null, h('b', null, 'Next paper'), h('small', null, 'New short questions every time, aimed at your weak spots'))),
     corrections > 0 && card('Corrections first', h('span', { class: 'pill' }, `${corrections} to fix`), h('p', { class: 'muted xs' }, 'Doing another paper before fixing these just repeats the same mistakes. Clear them, then sit the next one.'),
       B([icon('wrench'), 'Do the corrections'], 'drill', 'primary', { 'data-track': 'fix' })),
