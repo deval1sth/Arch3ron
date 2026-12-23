@@ -30,3 +30,16 @@
 .fun-sl input{width:100%;height:32px;accent-color:var(--c)}
 .fun-seg{margin:0}.fun-say{margin:0;min-height:3em}
 @media (prefers-reduced-motion:reduce){.fun-card{transition:none}}
+.fun-toy{position:relative}.fun-bigb{align-self:flex-end;margin-bottom:-4px}
+.fun-toy.big{position:fixed;inset:0;z-index:900;overflow:auto;border-radius:0;margin:0;padding:14px max(16px,calc((100vw - 1300px)/2));transform:none}
+body:has(.fun-toy.big) #view{view-transition-name:none}body:has(.fun-toy.big){overflow:hidden} /* a named page is its own layer, which kept the big view under the menus */
+.fun-toy.big .fun-cv{max-width:calc(74vh * 1.67)}
+.fun-lab{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.fun-lab p{margin:0}.fun-pred{display:flex;flex-direction:column;gap:10px}.fun-pred:empty{display:none}
+.fun-q{font-size:18px;font-weight:650}.fun-opts{display:flex;flex-wrap:wrap;gap:10px}
+.fun-res{padding:12px 14px;border-left:3px solid var(--c);background:var(--sunk);border-radius:0 12px 12px 0}
+.fun-part{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--sunk)}.fun-part:empty{display:none}
+.fun-pt{display:grid;grid-template-columns:repeat(8,minmax(38px,64px));gap:5px}
+.fun-pt button{font:inherit;font-weight:700;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--sunk);min-height:44px;padding:2px;cursor:pointer;line-height:1.1}
+.fun-pt button:disabled{opacity:.35;cursor:default}
+.fun-pt button:hover:not(:disabled),.fun-pt button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
