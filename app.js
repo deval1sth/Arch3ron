@@ -833,6 +833,7 @@ function missionFor(label) {
 /* the name of what a set is actually about once any swap is applied; every screen uses this, so they agree */
 const setTitle = label => { const M = missionFor(label); return (M.swap ? TRACK_NAME(M.subj) : label).replace(/5-a-day/g, '5\u2011a\u2011day'); }; /* non-breaking hyphens: the title never splits as "5-a-" / "day" */
 function swapFor(tr) {
+  if (tr === 'maths') return null; /* Runo, 24 Dec 2026: a Maths set always stays Maths */
   const subj = trackSubj(tr === 'science' ? 'biology' : tr);
   /* A subject nobody has touched for a week takes the set, but only from whichever subject has had the most practice this week,
      so the time comes from the subject with the most to spare. Found by the 50-student simulation (Oct 2026): subjects planned
