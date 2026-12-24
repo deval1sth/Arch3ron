@@ -177,7 +177,7 @@ function vTerms() {
       h('select', { id: 'ktt', 'aria-label': 'Topic' }, h('option', { value: '' }, 'All topics'), topics.map(id => h('option', { value: id, selected: id === KT.topic }, LEARN.name(id).replace(/: key terms$/i, '')))),
       B(KT.hide ? 'Show meanings' : 'Cover meanings', 'ktHide', 'ghost sm'),
       KT.topic ? B([ntMark('target'), 'Test me'], 'drill', 'primary sm', { 'data-topic': KT.topic }) : null),
-    h('nav', { class: 'kt-az', 'aria-label': 'Jump to letter' }, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c => letters.includes(c) ? h('a', { href: '#kt-' + c, 'data-act': 'ktJump', 'data-c': c }, c) : h('span', null, c))),
+    h('div', { class: 'kt-az', role: 'navigation', 'aria-label': 'Jump to letter' }, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c => letters.includes(c) ? h('a', { href: '#kt-' + c, 'data-act': 'ktJump', 'data-c': c }, c) : h('span', null, c))),
     missed > 0 && h('p', { class: 'muted xs' }, `${missed} word${missed > 1 ? 's' : ''} here you have missed before. ${KT.topic ? 'Test me drills this topic.' : 'Pick a topic to drill it.'}`),
     !L.length ? card(null, null, h('p', { class: 'muted' }, 'No words match that.')) :
     letters.map(c => h('section', { class: 'card kt-sec', id: 'kt-' + c }, h('span', { class: 'kt-letter' }, c),

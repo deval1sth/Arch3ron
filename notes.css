@@ -74,11 +74,11 @@
 .kt-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .kt-bar input{flex:1 1 220px;min-width:0}
 .kt-bar select{flex:0 1 230px}
-.kt-az{display:flex;flex-wrap:wrap;gap:2px;padding:6px;border-radius:14px;background:var(--card);border:1px solid var(--line);position:sticky;top:8px;z-index:5}
+.kt-az{display:flex;flex-wrap:wrap;gap:2px;padding:6px;border-radius:14px;background:var(--card);border:1px solid var(--line);position:sticky;top:calc(72px + env(safe-area-inset-top));z-index:5}
 .kt-az a,.kt-az span{display:grid;place-items:center;min-width:30px;height:30px;border-radius:8px;font-weight:700;font-size:13px;text-decoration:none}
 .kt-az a{color:var(--t)}.kt-az a:hover{background:var(--card2)}
 .kt-az span{color:var(--m);opacity:.4}
-.kt-sec{position:relative;padding-top:26px;scroll-margin-top:60px}
+.kt-sec{position:relative;padding-top:26px;scroll-margin-top:100px}
 .kt-letter{position:absolute;top:-12px;left:18px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:4px 11px;font:800 14px/1 var(--nt-hand)}
 .kt-row{display:grid;grid-template-columns:minmax(130px,220px) 1fr auto;gap:6px 18px;padding:12px 2px;border-bottom:1px solid var(--line);align-items:baseline}
 .kt-row:last-child{border-bottom:0}
@@ -88,7 +88,7 @@
 .kt-row.missed .kt-mk{background:#f59e0b}
 .kt-row.known .kt-mk{background:var(--g);border-radius:2px;width:9px;height:5px;border:0;transform:rotate(-45deg) translateY(-2px);background:none;box-shadow:inset 2px -2px 0 var(--g)}
 .kt-cover{all:unset;cursor:pointer;padding:6px 12px;border-radius:10px;border:1px dashed var(--line);color:var(--m);font-size:14px}
-@media (max-width:640px){.kt-row{grid-template-columns:1fr}.kt-row small{white-space:normal}}
+@media (max-width:640px){.kt-az{position:static}.kt-row{grid-template-columns:1fr}.kt-row small{white-space:normal}}
 
 /* cheat sheet poster: always light, like paper */
 .cs-poster{--ink:#1d2433;color:var(--ink);background:#fffdf7;background-image:radial-gradient(#e9e4d6 1px,transparent 1px);background-size:18px 18px;border-radius:20px;padding:26px clamp(14px,3vw,30px) 18px;border:1px solid #e6dfcc;box-shadow:0 30px 60px -40px rgba(0,0,0,.5);max-width:1100px;margin:0 auto;width:100%}
