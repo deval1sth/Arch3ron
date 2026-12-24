@@ -394,7 +394,7 @@ function quickPanel(q) {
         : [h('ol', { class: 'ord-list' }, ord.map((i, k) => h('li', null, h('button', { type: 'button', class: 'ord-placed', 'data-act': 'ordBack', 'data-i': k }, q.steps[i])))),
           left.length ? h('div', { class: 'ord-pool' }, left.map(i => h('button', { type: 'button', class: 'opt ord-opt', 'data-act': 'ordPick', 'data-i': i }, q.steps[i]))) : null]];
   } else {
-    const mt = DR.mt = DR.mt || { sel: null, p: {} }, usedR = new Set(Object.values(mt.p));
+    const mt = DR.mt = DR.mt || { sel: 0, p: {} }, usedR = new Set(Object.values(mt.p));
     body = [h('p', { class: 'muted xs' }, done ? 'The right pairs:' : 'Tap one on the left, then its answer.'),
       h('div', { class: 'mt-grid' + (done ? ' done' : '') }, q.L.map((l, i) => {
         const r = mt.p[i], good = r === q.ans[i];
@@ -491,7 +491,7 @@ Object.assign(ACT, {
   notesClose,
   ordPick(el) { if (!DR || DR.state !== 'ask') return; (DR.ord = DR.ord || []).push(+el.dataset.i); SFX.play('click'); render(); },
   ordBack(el) { if (!DR || DR.state !== 'ask') return; DR.ord.splice(+el.dataset.i, 1); render(); },
-  mtL(el) { if (!DR || DR.state !== 'ask') return; const i = +el.dataset.i, mt = DR.mt = DR.mt || { sel: null, p: {} }; mt.sel = mt.sel === i ? null : i; render(); },
+  mtL(el) { if (!DR || DR.state !== 'ask') return; const i = +el.dataset.i, mt = DR.mt = DR.mt || { sel: 0, p: {} }; mt.sel = i; render(); }, /* never a toggle: the next one is already selected after each pair, so tapping it used to switch it off */
   mtR(el) {
     if (!DR || DR.state !== 'ask' || !DR.mt || DR.mt.sel == null) return;
     const j = +el.dataset.i, mt = DR.mt; for (const k of Object.keys(mt.p)) if (mt.p[k] === j) delete mt.p[k];
