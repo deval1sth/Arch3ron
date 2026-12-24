@@ -891,7 +891,8 @@ function todayQueue() {
 function ringEl(compact) {
   const r = h('div', { class: 'ring' + (T.mode === 'break' ? ' brk' : '') + (T.run ? ' live' : '') + (compact ? ' compact' : '') });
   r.innerHTML = '<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--y2)"/><stop offset=".55" style="stop-color:var(--y)"/><stop offset="1" style="stop-color:var(--ember)"/></linearGradient></defs><circle class="halo" cx="60" cy="60" r="54"/><circle class="trk" cx="60" cy="60" r="54"/><circle id="tr" class="prg" cx="60" cy="60" r="54"/></svg>';
-  r.querySelector('#tr').style.strokeDasharray = String(RING);
+  const c = r.querySelector('#tr'); c.style.strokeDasharray = String(RING);
+  c.style.strokeDashoffset = String(RING * (T.left / tTotal())); /* drawn in place: every tap rebuilds the ring, and one born full swept back each time */
   r.append(h('div', { class: 'ring-c' }, h('div', { id: 'tm', class: 'time', role: 'timer' }, fmt(Math.ceil(T.left))), !compact && h('small', null, T.mode === 'focus' ? 'focus' : 'rest')));
   return r;
 }
