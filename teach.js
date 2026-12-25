@@ -82,6 +82,8 @@ function pickItems(id, n) {
   const pool = [...fresh, ...weak, ...its.filter(it => !fresh.includes(it) && !weak.includes(it))];
   return pool.slice(0, n);
 }
+/* the calculation guides whose method lines are steps with one right order. The rest are lists of rules (mean, median, mode...), with no order to ask for */
+const REAL_ORDER = new Set(['pct-change', 'frac-add', 'ratio-share', 'ratio-simp', 'bidmas', 'solve-1', 'substitute', 'nth-term', 'inv-prop', 'h-revpct', 'bc-mean', 'cc-mr', 'ce-formula', 'bz-breakeven', 'bz-arr']);
 function buildLesson(lid, focusTopic) {
   const M = lessonMeta(lid); if (!M) return [];
   const steps = [], used = new Set();
@@ -115,7 +117,7 @@ function buildLesson(lid, focusTopic) {
     } else {
       const G = GUIDES[id], ex = LEARN.gen(id, 1), d = ex && typeof DEMO !== 'undefined' ? DEMO.build(ex) : null;
       if (G) { steps.push({ k: 'read', h: 'The big idea', lead: G[0], body: '' }); steps.push({ k: 'method', h: 'The method', list: G[1] }); }
-      if (G && G[1].length >= 3) steps.push({ k: 'ask', q: orderQ({ id: 'm-' + id, topic: id, title: `${T.name}: the method`, steps: G[1] }) });
+      if (G && REAL_ORDER.has(id)) steps.push({ k: 'ask', q: orderQ({ id: 'm-' + id, topic: id, title: `${T.name}: the method`, steps: G[1] }) });
       if (ex) steps.push({ k: 'example', q: ex, d: d && d.ok ? d : null, fallback: G && G[2] });
       if (G) steps.push({ k: 'read', h: 'Exam tip', lead: G[3], body: '' });
       for (const l of [1, 2, 2]) { const q = LEARN.gen(id, l); if (q) steps.push({ k: 'ask', q: withId(q, id) }); }
@@ -336,7 +338,7 @@ const shuffleA = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { con
 const seqKey = s => LEARN.hkey('seq|' + s.title);
 function orderQ(s) {
   let order; do order = shuffleA(s.steps.map((_, i) => i)); while (order.every((v, i) => v === i));
-  return { kind: 'order', id: s.topic, key: seqKey(s), q: s.title, sub: 'Put it in order', items: order, steps: s.steps, show: s.steps.join(' → '), seq: s.id, swap: s.swap };
+  return { kind: 'order', id: s.topic, key: seqKey(s), q: s.title, sub: 'Put it in order', items: order, steps: s.steps, show: s.steps.join(' → '), seq: s.id, free: s.free };
 }
 function pickSeq(list) {
   const fresh = list.filter(s => !S.items[seqKey(s)]); if (fresh.length) return pick(fresh);
@@ -389,13 +391,13 @@ function quickPanel(q) {
   let body;
   if (q.kind === 'order') {
     const ord = DR.ord = DR.ord || [], left = q.items.filter(i => !ord.includes(i));
-    body = [h('p', { class: 'muted xs' }, done ? 'The right order:' : 'Tap the steps in the right order. Tap a placed step to take it back.'),
+    body = [h('p', { class: 'muted xs' }, done ? 'The right order:' : 'Pick the steps in the right order. Pick a placed step to take it back.'),
       done ? h('ol', { class: 'ord-list done' }, q.steps.map((s, i) => h('li', { class: ord[i] === i ? 'ok' : st === 'shown' ? '' : 'no' }, s, st === 'wrong' && ord[i] !== i && h('small', null, `you put: ${q.steps[ord[i]] || '–'}`))))
         : [h('ol', { class: 'ord-list' }, ord.map((i, k) => h('li', null, h('button', { type: 'button', class: 'ord-placed', 'data-act': 'ordBack', 'data-i': k }, q.steps[i])))),
           left.length ? h('div', { class: 'ord-pool' }, left.map(i => h('button', { type: 'button', class: 'opt ord-opt', 'data-act': 'ordPick', 'data-i': i }, q.steps[i]))) : null]];
   } else {
     const mt = DR.mt = DR.mt || { sel: 0, p: {} }, usedR = new Set(Object.values(mt.p));
-    body = [h('p', { class: 'muted xs' }, done ? 'The right pairs:' : 'Tap one on the left, then its answer.'),
+    body = [h('p', { class: 'muted xs' }, done ? 'The right pairs:' : 'Pick one on the left, then its answer.'),
       h('div', { class: 'mt-grid' + (done ? ' done' : '') }, q.L.map((l, i) => {
         const r = mt.p[i], good = r === q.ans[i];
         return h('div', { class: 'mt-row' + (done ? (good ? ' ok' : ' no') : '') },
@@ -416,7 +418,7 @@ function quickPanel(q) {
 function qkCheck() {
   if (!DR || !DR.q || DR.state !== 'ask') return;
   const q = DR.q;
-  if (q.kind === 'order') { const ord = DR.ord || []; if (ord.length !== q.items.length) return; const w = q.swap; if (w != null && ord[w] === w + 1 && ord[w + 1] === w) { ord[w] = w; ord[w + 1] = w + 1; } const right = ord.filter((v, i) => v === i).length; finishAnswer({ valid: true, ok: right === ord.length, msg: right === ord.length ? '' : `${right} of ${ord.length} in the right place.` }); }
+  if (q.kind === 'order') { const ord = DR.ord || []; if (ord.length !== q.items.length) return; const [fi, lo, hi] = q.free || [-1], at = ord.indexOf(fi); if (at >= lo && at <= hi && ord.filter(v => v !== fi).every((v, k, a) => !k || v > a[k - 1])) ord.sort((a, b) => a - b); /* another right order: shown as the listed one */ const right = ord.filter((v, i) => v === i).length; finishAnswer({ valid: true, ok: right === ord.length, msg: right === ord.length ? '' : `${right} of ${ord.length} in the right place.` }); }
   else { const p = (DR.mt || { p: {} }).p, right = q.ans.filter((r, i) => p[i] === r).length; finishAnswer({ valid: true, ok: right === q.L.length, msg: right === q.L.length ? '' : `${right} of ${q.L.length} pairs right.` }); }
 }
 
@@ -489,8 +491,8 @@ Object.assign(ACT, {
   nudge,
   notesOpen,
   notesClose,
-  ordPick(el) { if (!DR || DR.state !== 'ask') return; (DR.ord = DR.ord || []).push(+el.dataset.i); SFX.play('click'); render(); },
-  ordBack(el) { if (!DR || DR.state !== 'ask') return; DR.ord.splice(+el.dataset.i, 1); render(); },
+  ordPick(el) { if (!DR || DR.state !== 'ask') return; (DR.ord = DR.ord || []).push(+el.dataset.i); SFX.play('click'); render({ focus: DR.ord.length === DR.q.items.length ? '[data-act="qkCheck"]' : '.ord-opt' }); }, /* the picked step has left the list, so the keyboard moves to the next one */
+  ordBack(el) { if (!DR || DR.state !== 'ask') return; DR.ord.splice(+el.dataset.i, 1); render({ focus: '.ord-opt' }); },
   mtL(el) { if (!DR || DR.state !== 'ask') return; const i = +el.dataset.i, mt = DR.mt = DR.mt || { sel: 0, p: {} }; mt.sel = i; render(); }, /* never a toggle: the next one is already selected after each pair, so tapping it used to switch it off */
   mtR(el) {
     if (!DR || DR.state !== 'ask' || !DR.mt || DR.mt.sel == null) return;

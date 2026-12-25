@@ -69,8 +69,10 @@ const wfNorm = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '');
 function lev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
   for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
 function fillOk(typed, ans) {
-  const t = wfNorm(typed), a = wfNorm(ans);
-  if (!t) return false;
+  /* numbers and their signs must match exactly: 560 is not a typing slip for 5600, nor 273 for −273 */
+  const plain = s => String(s).normalize('NFKC').replace(/\^/g, '').replace(/[−–]/g, '-').replace(/(^|[=(,])\s*-\s+(?=\d)/g, '$1-'), nums = s => (plain(s).replace(/([a-z0-9])-/gi, '$1;').match(/-?(?:\d{1,3}(?:[ ,]\d{3})+(?!\d)|\d+)(?:\.\d+)?/g) || []).map(n => n.replace(/[ ,]/g, '')).join('|');
+  const t = wfNorm(plain(typed)), a = wfNorm(plain(ans));
+  if (!t || nums(typed) !== nums(ans)) return false;
   if (t === a || t === a + 's' || t === a + 'es' || a === t + 's') return true;
   if (fillKnown().has(t)) return false; /* a different real term ("endothermic" for "exothermic", "alkene" for "alkane") is a wrong answer, not a typo */
   if ([['hyper', 'hypo'], ['exo', 'endo'], ['homo', 'hetero']].some(([x, y]) => (t.startsWith(x) && a.startsWith(y)) || (t.startsWith(y) && a.startsWith(x)))) return false; /* opposite prefixes */

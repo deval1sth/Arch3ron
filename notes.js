@@ -120,7 +120,7 @@ function ntLost(n) {
 function vNotes() {
   const s = NT.s, ids = ntSubj(s);
   return h('div', { class: 'stack' },
-    subHero('Learn', 'Notes', 'learn', 'Short pages with the diagrams, the key words and a cheat sheet for each topic. Tap any highlighted word for its meaning.'),
+    subHero('Learn', 'Notes', 'learn', 'Short pages with the diagrams, the key words and a cheat sheet for each topic. Press any highlighted word for its meaning.'),
     h('div', { class: 'chips nt-subj', role: 'tablist' }, NOTE_SUBJ.filter(([k]) => ntSubj(k).length).map(([k, l]) => chip(l, k === s, 'ntSubj', { 'data-s': k }))),
     h('div', { class: 'row' }, B([ntMark('book'), 'Key terms'], 'ktOpen', 'ghost', { 'data-s': s })),
     h('div', { class: 'nt-grid' }, ids.map((id, k) => {
@@ -147,7 +147,7 @@ function vNote() {
       h('h2', { class: 'nt-h2' }, pg.h),
       noteBlocks(pg.b),
       last && h('div', { class: 'nt-end' },
-        lost && h('p', { class: 'muted xs' }, `On your papers you have lost ${lost.m} mark${lost.m > 1 ? 's' : ''} on this topic${lost.top ? `, mostly on ${lost.top.toLowerCase()} questions` : ''}. These pages are where they come back.`),
+        lost && h('p', { class: 'muted xs' }, `This topic has marks to win back on your papers${lost.top ? `, mostly on ${lost.top.toLowerCase()} questions` : ''}. These pages are where they come from.`),
         h('div', { class: 'row' }, LEARN.TOPIC[n.test] && B([ntMark('target'), LEARN.TOPIC[n.test].type === 'def' ? 'Test me on these words' : LEARN.TOPIC[n.test].type === 'quote' ? 'Test me on the quotes' : 'Practise this topic'], 'drill', 'primary', { 'data-topic': n.test }), B([ntMark('scroll'), 'Cheat sheet'], 'csOpen', 'ghost', { 'data-id': NT.id })))),
     h('div', { class: 'row nt-nav' }, p > 0 ? B([ntMark('back'), 'Back'], 'ntGo', 'ghost', { 'data-p': p - 1 }) : h('span'),
       !last ? B('Next', 'ntGo', 'primary', { 'data-p': p + 1 }) : B('Back to notes', 'go', 'ghost', { 'data-tab': 'notes' })),
@@ -183,7 +183,7 @@ function vTerms() {
     letters.map(c => h('section', { class: 'card kt-sec', id: 'kt-' + c }, h('span', { class: 'kt-letter' }, c),
       L.filter(x => x.t[0].toUpperCase() === c).map(x => { const mk = mark(x), shown = !KT.hide || KT.open[x.k];
         return h('div', { class: 'kt-row' + (mk ? ' ' + mk : '') }, h('b', null, x.t, mk && h('i', { class: 'kt-mk', 'aria-label': mk === 'known' ? 'you know this' : 'missed before' })),
-          shown ? h('p', null, x.d) : h('button', { type: 'button', class: 'kt-cover', 'data-act': 'ktReveal', 'data-k': x.k }, 'Say it, then tap to check'),
+          shown ? h('p', null, x.d) : h('button', { type: 'button', class: 'kt-cover', 'data-act': 'ktReveal', 'data-k': x.k }, 'Say it, then press to check'),
           h('small', { class: 'muted' }, x.tn)); }))));
 }
 /* ---------- cheat sheet poster ---------- */
@@ -201,7 +201,7 @@ function vSheetPoster() {
     h('header', { class: 'cs-head' }, h('span', { class: 'cs-badge' }, 'GCSE'), h('span', { class: 'cs-badge two' }, subj), h('h1', null, n.t)),
     h('div', { class: 'cs-cols' }, boxes,
       lost && h('section', { class: 'cs-box slip', style: '--c:#ef4444' }, h('h3', { class: 'cs-tab' }, 'Your marks to win back'),
-        h('p', null, `${lost.m} mark${lost.m > 1 ? 's' : ''} lost on this topic in your papers${lost.top ? `, mostly on ${lost.top.toLowerCase()} questions` : ''}.`), n.slip && h('p', null, noteInline(n.slip)))),
+        h('p', null, `This topic has marks to win back on your papers${lost.top ? `, mostly on ${lost.top.toLowerCase()} questions` : ''}.`), n.slip && h('p', null, noteInline(n.slip)))),
     h('footer', { class: 'cs-foot' }, 'Archeron · ' + n.t));
   return h('div', { class: 'stack cs-wrap' },
     subHero(subj, 'Cheat sheet', 'notes', null, 'Notes'),

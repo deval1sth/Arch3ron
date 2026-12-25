@@ -1444,7 +1444,7 @@ function guideBody(body) {
     else if (l.startsWith('> ')) bucket('ex', () => h('div', { class: 'g-ex' }, h('span', { class: 'g-tag' }, 'Worked example'))).append(h('p', null, l.slice(2)));
     else if (l.startsWith('! ')) bucket('mis', () => h('div', { class: 'g-mis' }, h('span', { class: 'g-tag' }, 'Common mistakes'), h('ul'))).lastChild.append(h('li', null, l.slice(2)));
     else if (l.startsWith('* ')) bucket('tip', () => h('div', { class: 'g-tip' }, h('span', { class: 'g-tag' }, 'Exam tips'), h('ul'))).lastChild.append(h('li', null, l.slice(2)));
-    else if (l.startsWith('? ')) { const [q, a] = l.slice(2).split(' | '); bucket('chk', () => h('div', { class: 'g-chk', id: 'checks' }, h('span', { class: 'g-tag' }, 'Quick check: answer, then tap to reveal'))).append(h('details', null, h('summary', null, q), h('p', null, a))); }
+    else if (l.startsWith('? ')) { const [q, a] = l.slice(2).split(' | '); bucket('chk', () => h('div', { class: 'g-chk', id: 'checks' }, h('span', { class: 'g-tag' }, 'Quick check: answer, then press to reveal'))).append(h('details', null, h('summary', null, q), h('p', null, a))); }
     else { flush(); out.push(h('p', { class: 'g-p' }, l)); }
   }
   flush(); return out;

@@ -88,7 +88,8 @@ let XP_OPEN = {};
   document.addEventListener('keydown', e => {
     if (TAB !== 'examq' || !S.exam || e.ctrlKey || e.metaKey || e.altKey || e.repeat || (e.target.matches && e.target.matches('input, textarea, select'))) return;
     const E = S.exam, p = paperOf(E.pid); if (!p || (p.ppp && E.ph !== 'mark')) return;
-    if (!$('#view .fb.mark')) return;
+    if (!$('#view .fb.mark') || e.defaultPrevented || document.querySelector('#notes, #keys, #eqs')) return;
+    const on = e.target.closest && e.target.closest('button, a, summary'); if (e.key === 'Enter' && on && on.dataset.act !== 'exWhy') return; /* Enter on Back or Topic notes does what it says */
     if (/^[1-9]$/.test(e.key)) { const c = [...document.querySelectorAll('#view .fb.mark .chk input')][+e.key - 1]; if (c) { e.preventDefault(); c.click(); } return; }
     const w = 'qwert'.indexOf(e.key.toLowerCase()); if (w >= 0) { const c = [...document.querySelectorAll('#view [data-act="exWhy"]')][w]; if (c) { e.preventDefault(); c.click(); } return; }
     if (e.key === 'Enter' || e.key === 'ArrowRight') { const n = $('#view .exq [data-act="exGo"].primary, #view .exq [data-act="exFinish"].primary'); if (n) { e.preventDefault(); n.click(); } return; }

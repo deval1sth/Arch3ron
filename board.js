@@ -264,7 +264,7 @@ const BOARD = (() => {
         (!inline() || o.label) && el('p', 'bd-q', demo.question),
         el('div', 'bd-board'),
         reduced() && o.onMotion && el('div', 'bd-motion', el('p', null, 'The pen and arrows are switched off because this device asks apps to reduce motion.'), btn('Turn on writing', 'motion', 'primary sm')),
-        el('div', 'bd-think', el('p', null, 'What would you write next? Have a go in your head or on paper, then tap Show step.')),
+        el('div', 'bd-think', el('p', null, 'What would you write next? Have a go in your head or on paper, then press Show step.')),
         el('div', 'bd-end', el('p', null, 'Now try one on your own.'), el('div', 'row', o.onSimilar && btn('Try a similar one', 'similar', 'primary'), btn('Watch again', 'replay', 'ghost'), btn('Close', 'close', 'ghost'))),
         el('footer', 'bd-bar',
           el('div', 'bd-meter', el('span', 'bd-fill'), el('span', 'bd-prog')),

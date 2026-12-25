@@ -1338,7 +1338,7 @@ const LEARN = (() => {
   }
   const UNSUP = { '⁰': 0, '¹': 1, '²': 2, '³': 3, '⁴': 4, '⁵': 5, '⁶': 6, '⁷': 7, '⁸': 8, '⁹': 9, '⁻': '-' };
   function parseSF(s) {
-    s = norm(s).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => '^' + UNSUP[c]).replace(/\^(?=\^)/g, '').replace(/\s/g, '').replace(/\^-\^/g, '^-');
+    s = norm(s).replace(/\^?[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, r => '^' + r.replace(/\^/, '').replace(/./g, c => UNSUP[c])).replace(/\s/g, '');
     let m = s.match(/^(-?\d+(?:\.\d+)?)[x×*]10\^?\(?(-?\d+)\)?$/i) || s.match(/^(-?\d+(?:\.\d+)?)e\+?(-?\d+)$/i);
     return m ? { m: +m[1], p: +m[2] } : null;
   }
@@ -1355,7 +1355,7 @@ const LEARN = (() => {
     }
     if (q.kind === 'frac') {
       const f = parseFrac(s); if (!f) return { valid: false, msg: 'Type a fraction like 3/8' };
-      if (f.dec != null) return { valid: true, ok: Math.abs(f.dec - q.n / q.d) < 1e-6 };
+      if (f.dec != null) { const same = Math.abs(f.dec - q.n / q.d) < 1e-6; return same && q.simplest !== false ? { valid: true, ok: false, msg: 'Right value, but the question asks for a fraction.' } : { valid: true, ok: same }; }
       const eq = f.n * q.d === q.n * f.d;
       if (eq && q.simplest !== false && gcd(f.n, f.d) !== 1) return { valid: true, ok: false, msg: 'Right value, but it can be simplified further.' };
       return { valid: true, ok: eq };

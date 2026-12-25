@@ -200,7 +200,7 @@ function rdPaperChoice() {
   return { t, k, sp: specs[k], full };
 }
 function rdPaperStart(t, k, full) {
-  if (S.exam && !sure('You have another paper in progress. Abandon it and start this one?')) return;
+  if (S.exam && !sure('You have another paper in progress. Stop that one and start this one?')) return;
   const p = pppBuild(t, k); if (!p.qs.length) return toast('All the topics for this paper are hidden in Settings');
   if (!full) { /* a section: questions in order up to about 30 minutes of marks */
     const total = p.qs.reduce((a, q) => a + qMax(q), 0), want = Math.max(8, Math.round(total * 30 / p.mins)); let sum = 0, n = 0;

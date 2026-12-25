@@ -243,7 +243,10 @@ function normalize(raw, only, into) {
         if (q.b) o.b = 1; if (WHY.some(w => w[0] === q.w)) o.w = q.w; if (num(q.s) > 0) o.s = clamp(Math.round(num(q.s)), 1, 36000); if (q.k) o.k = str(q.k, 40); if (q.x === 1 || q.x === -1) o.x = q.x;
         return o; }).filter(q => q.t && q.m > 0) } : {}),
       ...(num(x.lim) > 0 ? { lim: clamp(Math.round(num(x.lim)), 1, 300) } : {}), ...(num(x.spm) > 0 ? { spm: clamp(num(x.spm), 1, 3600) } : {}), ...(x.pr ? { pr: 1 } : {}),
-      ...(arr(x.mk).length === 2 ? { mk: [clamp(Math.round(num(x.mk[0])), 0, 999), clamp(Math.round(num(x.mk[1])), 0, 999)] } : {}) }));
+      ...(arr(x.mk).length === 2 ? { mk: [clamp(Math.round(num(x.mk[0])), 0, 999), clamp(Math.round(num(x.mk[1])), 0, 999)] } : {}),
+      /* marks by command word, and on the questions flagged as stuck (flagship.js) */
+      ...(Object.keys(obj(x.cw)).length ? { cw: Object.fromEntries(Object.entries(obj(x.cw)).slice(0, 20).filter(([, v]) => arr(v).length === 2).map(([k, v]) => [str(k, 30), [Math.max(0, num(v[0])), Math.max(0, num(v[1]))]])) } : {}),
+      ...(arr(x.stk).length === 2 ? { stk: [Math.max(0, num(x.stk[0])), Math.max(0, num(x.stk[1]))] } : {}) }));
   });
   part('exam', ['exam'], () => {
     const ex = obj(r.exam), paper = ex.paper ? normPaper(ex.paper) : EXAMS.find(p => p.id === ex.pid); /* in-progress practice paper */
@@ -251,7 +254,8 @@ function normalize(raw, only, into) {
       got: paper.qs.map((q, k) => qTicks(q).map((_, j) => !!arr(arr(ex.got)[k])[j])), marked: paper.qs.map((_, k) => !!arr(ex.marked)[k]),
       lv: paper.qs.map((q, k) => q[2].lv ? clamp(Math.round(num(arr(ex.lv)[k], -1)), -1, qMax(q)) : -1), end: Math.max(0, num(ex.end)),
       tq: paper.qs.map((_, k) => clamp(Math.round(num(arr(ex.tq)[k])), 0, 36000)) }; /* seconds on each part (exClock) */
-    if (s.exam && ex.paper) Object.assign(s.exam, { paper, ph: ex.ph === 'mark' ? 'mark' : 'sit', why: paper.qs.map((_, k) => WHY.some(w => w[0] === arr(ex.why)[k]) ? arr(ex.why)[k] : ''), used: clamp(Math.round(num(ex.used)), 0, 300), timed: !!ex.timed, printed: !!ex.printed });
+    if (s.exam && ex.paper) Object.assign(s.exam, { paper, ph: ex.ph === 'mark' ? 'mark' : 'sit', why: paper.qs.map((_, k) => WHY.some(w => w[0] === arr(ex.why)[k]) ? arr(ex.why)[k] : ''), used: clamp(Math.round(num(ex.used)), 0, 300), timed: !!ex.timed, printed: !!ex.printed,
+      stuck: [...new Set(arr(ex.stuck))].filter(k => Number.isInteger(k) && k >= 0 && k < paper.qs.length), ...(ex.stuckSeen ? { stuckSeen: 1 } : {}), ...(ex.utDone ? { utDone: 1 } : {}) }); /* flagged questions (flagship.js) and the use-your-time prompt (usetime.js) */
   });
   part('plan', ['plan'], () => {
     const rp = obj(r.plan);
@@ -952,7 +956,7 @@ function vHome() {
       h('div', { class: 'focus-links' },
         B(CHOOSE ? 'Close' : 'Choose something else', 'choose', 'link'), h('span', { 'aria-hidden': 'true' }, '·'), B("Today's plan", 'go', 'link', { 'data-tab': 'today' })),
       CHOOSE && h('div', { class: 'chooser t-panel-slide', 'data-open': 'false' },
-        todayQueue().filter(x => x.left > 0).map(x => chip([x.s.label, h('span', { class: 'n' }, x.left + ' left')], x.s.id === cur, 'pick', { 'data-sid': x.s.id })),
+        todayQueue().filter(x => x.left > 0).map(x => chip([x.s.label, x.left > 1 && h('span', { class: 'n' }, '×' + x.left)], x.s.id === cur, 'pick', { 'data-sid': x.s.id })),
         chip('Free study', cur === 'free', 'pick', { 'data-sid': 'free' }),
         h('div', { class: 'ch-more' }, B([icon('target'), 'A 25-minute session on my biggest gap'], 'doNow', 'ghost sm'), B([icon('calendar'), 'Plan a longer revision session'], 'go', 'ghost sm', { 'data-tab': 'session' }))),
       todayBar()),
@@ -1098,7 +1102,7 @@ function vLearn() {
   const it = todayTrain().find(x => x.s.id === currentSid()), FM = it && missionFor(it.s.label), fl = FM && FM.lesson && FM.lesson.st === 'todo' ? FM.lesson : null;
   const fx = fixCount(), sid = !fl && typeof lessonDue === 'function' ? sessRank().find(x => lessonDue(x)) : null, nx = fl || (sid && lessonDue(sid));
   const next = [nx && atRow('book', `Lesson: ${nx.title}`, `${TRACK_NAME(nx.subj)} · about ${nx.mins} minutes${fl ? ', also in your next Focus set' : ', taught step by step'}`, 'lsStart', { 'data-lid': nx.lid, 'data-topic': nx.topic }),
-    fx > 0 && atRow('wrench', `${fx} thing${fx > 1 ? 's' : ''} to fix`, 'Topics you keep missing and mistakes to redo', 'go', { 'data-tab': 'fix' }),
+    fx > 0 && atRow('wrench', 'Topics to fix', 'Topics you keep missing and mistakes to redo', 'go', { 'data-tab': 'fix' }),
     !nx && !fx && hard[0] && atRow('reset', `Another go: ${LEARN.name(hard[0])}`, 'Below 60% lately', 'drill', { 'data-topic': hard[0] })].filter(Boolean);
   const gaps = GAP_PICK && typeof gapLeft === 'function' ? mySubjects().filter(s => testable(s.id).length >= 3) : [];
   return h('div', { class: 'stack' },
@@ -1419,7 +1423,7 @@ function vTools() {
 function vToday() {
   const t = dkey(), w = new Date().getDay(), day = dayOf(t), plan = S.plan[w];
   return h('div', { class: 'stack narrow' },
-    subHero(`${DAYFULL[w]} ${fmtDate(t)}`, "Today's plan", 'home', 'Sets tick themselves when a focus set finishes. Tap a dot to log one you did away from the app.'),
+    subHero(`${DAYFULL[w]} ${fmtDate(t)}`, "Today's plan", 'home', 'Sets tick themselves when a focus set finishes. Pick a dot to log one you did away from the app.'),
     S.deload && h('div', { class: 'banner' }, icon('moon'), h('div', null, h('b', null, 'Deload week'), h('p', null, 'Half volume on purpose. Recovery is part of the programme.'))),
     card('Sessions', B([icon('edit'), 'Edit week'], 'go', 'ghost sm', { 'data-tab': 'plan' }),
       plan.length ? plan.map(s => sessionRow(s, day)) : h('p', { class: 'muted' }, 'Nothing planned today. Rest is training too.')),
@@ -1527,7 +1531,7 @@ function vExamQ() {
       : [h('textarea', { id: 'exans', class: m >= 9 ? 'long' : '', rows: Math.min(14, 2 + m), 'data-draft': 'ex', value: DRAFT.ex || '', disabled: mockOver(), maxlength: 12000, placeholder: m >= 20 ? 'Write your answer here, or on paper and paste in a summary' : 'Write your answer and working, as you would on the paper', 'aria-label': 'Your answer' }),
         h('div', { class: 'row' }, B('Mark it', 'exMark', 'primary grow'), !last && B('Skip', 'exGo', 'ghost', { 'data-i': i + 1 }))]),
     sit ? [!last && h('div', { class: 'row center' }, B('Pens down: finish and mark it now', 'exPppMark', 'link')),
-        h('p', { class: 'muted xs center' }, `${answered} of ${parts} answered. Your place is saved if you leave.`)]
+        h('p', { class: 'muted xs center' }, `${answered} of ${parts} answered. ${E.end && !mockOver() ? 'Your answers are saved if you leave, but the clock keeps going.' : 'Your place is saved if you leave.'}`)]
       : [done > 0 && !(show && last) && h('div', { class: 'row center' }, B('Finish and save score', 'exFinish', 'link')),
         h('p', { class: 'muted xs center' }, `${done} of ${p.qs.length} marked · ${total} mark${total === 1 ? '' : 's'} so far. Your place is saved if you leave${p.ppp ? '' : ', and you can save a score for just part of a paper'}.`)])));
 }
@@ -1551,7 +1555,7 @@ const EXACT = {
   },
   exStart(el) {
     const p = paperOf(el.dataset.id);
-    if (S.exam && S.exam.pid !== p.id && !sure('You have another paper in progress. Abandon it and start this one?')) return;
+    if (S.exam && S.exam.pid !== p.id && !sure('You have another paper in progress. Stop that one and start this one?')) return;
     if (!S.exam || S.exam.pid !== p.id) S.exam = { pid: p.id, i: 0, ans: p.qs.map(() => ''), got: p.qs.map(q => qTicks(q).map(() => false)), lv: p.qs.map(() => -1), marked: p.qs.map(() => false), end: el.dataset.timed ? Date.now() + p.mins * 60000 : 0 };
     EXRES = null; exOpen(S.exam.i); go('examq', '#exans');
   },
@@ -1561,7 +1565,7 @@ const EXACT = {
   exPppMark() {
     if (!S.exam) return; const E = S.exam, p = paperOf(E.pid); E.ans[E.i] = (DRAFT.ex || '').trim();
     const blank = p.qs.filter((q, k) => !qX(q).same && !E.ans[k]).length;
-    if (blank && !mockOver() && !sure(`${blank} part${blank > 1 ? 's are' : ' is'} blank and will score 0. Put your pen down and start marking?`)) return save();
+    if (blank && !mockOver() && !sure(`${blank} part${blank > 1 ? 's are' : ' is'} still blank. Put your pen down and start marking?`)) return save();
     exClock(E, true);
     if (E.end) { E.used = Math.max(1, Math.min(p.mins, Math.round((Math.min(Date.now(), E.end) - (E.end - p.mins * 60000)) / 60000))); E.timed = true; E.end = 0; }
     E.ans.forEach((_, i) => EXACT.countWritten(E, i));
@@ -1576,7 +1580,7 @@ const EXACT = {
   },
   exMarkSet(el) { const E = S.exam; exClock(E); E.ans[E.i] = (DRAFT.ex || '').trim(); EXACT.countWritten(E, E.i); E.lv[E.i] = +el.dataset.m; E.marked[E.i] = true; save(); render(); },
   exGo(el) { if (S.exam.i !== +el.dataset.i && !S.exam.marked[S.exam.i]) S.exam.ans[S.exam.i] = (DRAFT.ex || '').trim(); exOpen(+el.dataset.i); render({ focus: '#exans' }); scrollTo({ top: 0 }); },
-  exQuit() { if (!sure('Abandon this paper? Nothing from it will be saved.')) return; S.exam = null; save(); render(); },
+  exQuit() { if (!sure('Stop this paper? Nothing from it will be saved.')) return; S.exam = null; save(); render(); },
   exClose() { EXRES = null; render(); },
   exFinish() {
     if (!S.exam) return; /* a second tap on Finish while the page changes: the paper is already saved */
@@ -1627,7 +1631,7 @@ const EXACT = {
       + tps.filter(t => t.got / t.max < .75).reduce((a, t) => a + addFix(fixPick(EXAM_LINK[g + '|' + t.topic] || []).filter(id => !own.includes(id)), `${t.got}/${t.max} on ${t.topic} (${p.name})`, true, topHow('t:' + t.topic)), 0);
     if (added) setTimeout(() => toast(`${added} topic${added > 1 ? 's' : ''} added to your fix queue`), 1600);
     EXRES = { name, got, max, tp: tps, subj: p.subj, timed, mins: p.mins, used, marked: n, total: p.qs.length, ppp: !!p.ppp, self, sid: sc.id };
-    S.exam = null; DRAFT.ex = ''; save(); go('ppp');
+    S.exam = null; DRAFT.ex = ''; save(); SCROLLS.ppp = 0; go('ppp'); /* your result is at the top, so don't go back to where you were */
   }
 };
 
@@ -1681,7 +1685,7 @@ function vMPaper() {
       q.hint && h('p', { class: 'muted xs' }, q.hint),
       h('div', { class: 'row' }, i > 0 && B('Back', 'mpGo', 'ghost', { 'data-i': i - 1 }), last ? B('Finish and mark', 'mpFinish', 'primary grow') : B('Next', 'mpGo', 'primary grow', { 'data-i': i + 1 }))),
     h('p', { class: 'muted xs center' }, `${M.ans.filter(Boolean).length} of ${M.qs.length} answered. Your place is saved if you leave.`),
-    h('div', { class: 'row center' }, B('Abandon paper', 'mpQuit', 'link')));
+    h('div', { class: 'row center' }, B('Stop paper', 'mpQuit', 'link')));
 }
 function mpResults() {
   const R = MPRES; SUBJ_SEL = R.track || 'maths';
@@ -1709,15 +1713,15 @@ const MPACT = {
   mpResume() { MPRES = null; DRAFT.mp = S.mp.ans[S.mp.i] || ''; go('mpaper', '#mpans'); },
   mpPick(el) { S.mp.ans[S.mp.i] = String(el.dataset.o); save(); render(); },
   mpGo(el) { const M = S.mp; if (M.qs[M.i].kind !== 'mcq') M.ans[M.i] = (DRAFT.mp || '').trim().slice(0, 40); M.i = +el.dataset.i; DRAFT.mp = M.ans[M.i] || ''; save(); render({ focus: '#mpans' }); },
-  mpQuit() { if (!sure('Abandon this paper? Nothing will be saved.')) return; S.mp = null; save(); go('subject'); },
+  mpQuit() { if (!sure('Stop this paper? Nothing will be saved.')) return; S.mp = null; save(); go('subject'); },
   mpDone() { MPRES = null; go('subject'); },
   mpFinish() {
     if (!S.mp) return; const M = S.mp; if (M.qs[M.i].kind !== 'mcq') M.ans[M.i] = (DRAFT.mp || '').trim().slice(0, 40);
     const track = M.track || 'maths', subj = trackSubj(track), tn = TRACK_NAME(track);
     const blank = M.ans.filter(a => !a).length;
-    if (blank && !M.self && !sure(`${blank} question${blank > 1 ? 's are' : ' is'} blank and will score 0. Mark the paper now?`)) return; /* PPP: asked once, before you self-mark */
+    if (blank && !M.self && !sure(`${blank} question${blank > 1 ? 's are' : ' is'} still blank. Mark the paper now?`)) return; /* PPP: asked once, before you self-mark */
     if (M.ppp && !M.self) { M.self = { i: 0, my: M.qs.map(() => null), why: M.qs.map(() => '') }; save(); render(); return scrollTo({ top: 0 }); } /* PPP: you mark it first */
-    const rows = M.qs.map((q, k) => { const a = M.ans[k], r = a ? LEARN.check(q, a) : { valid: false }; const ok = !!(r.valid && r.ok); if (q.kind !== 'mcq' && a.trim()) dayEv('written'); if (typeof RLX !== 'undefined') RLX.ans = q.kind === 'mcq' && a ? q.options[+a] : a; record(q.id, ok, q.key); return { q, a, ok, msg: r.valid ? r.msg : '' }; });
+    const rows = M.qs.map((q, k) => { const a = M.ans[k], r = a ? LEARN.check(q, a) : { valid: false }; const ok = !!(r.valid && r.ok); if (q.kind !== 'mcq' && a.trim()) dayEv('written'); if (typeof RLX !== 'undefined') RLX.ans = q.kind === 'mcq' && a ? q.options[+a] : a; record(q.id, ok, q.key); return { q, a, ok, msg: r.msg || '' }; });
     const tp = {}, lost = {};
     for (const r of rows) { const t = tp[r.q.id] = tp[r.q.id] || { topic: LEARN.name(r.q.id), got: 0, max: 0 }; t.max++; if (r.ok) t.got++; else { const l = lost[r.q.id] = lost[r.q.id] || { topic: LEARN.name(r.q.id), type: track === 'maths' ? 'Calculation' : 'Recall', marks: 0 }; l.marks++; } }
     const score = rows.filter(r => r.ok).length, pc = Math.round(score / rows.length * 100), prevBest = Math.max(-1, ...subjPts(subj).map(pctOf));
@@ -1942,7 +1946,7 @@ function vLists() {
   const L = LISTS[LT], p = listPct(LT), conf = L.type === 'conf';
   const counts = [0, 0, 0, 0]; L.items.forEach((_, i) => counts[S.conf[LT + i] || 0]++);
   return h('div', { class: 'stack narrow' },
-    subHero('Coverage', 'Checklists', 'tools', 'Rate how ready you are on each topic. Tap the sparkle to practise it straight away.'),
+    subHero('Coverage', 'Checklists', 'tools', 'Rate how ready you are on each topic. Press the sparkle to practise it straight away.'),
     h('div', { class: 'chips scroll' }, Object.keys(LISTS).map(k => chip([LISTS[k].name, h('span', { class: 'n' }, listPct(k) + '%')], k === LT, 'list', { 'data-k': k }))),
     card(L.name, h('b', { class: 'y' }, p + '%'), bar(p),
       conf && h('div', { class: 'conf-key' }, CONF.slice(1).map((c, i) => h('span', { class: 'ck lv' + (i + 1) }, h('i'), `${c} · ${counts[i + 1]}`))),
@@ -2127,7 +2131,7 @@ function revealAboveNav(e) {
   if (r.bottom > nav - 12 || r.top < 70) scrollBy({ top: Math.min(r.bottom - nav + 24, top - 80), behavior: REDUCED ? 'auto' : 'smooth' });
 }
 /* Page changes slide sideways in the direction of travel (View Transitions API, motion tuned after Transitions.dev "Page side-by-side") */
-const SCROLLS = {};
+const SCROLLS = {}, scrollKey = t => t === 'subject' ? t + SUBJ_SEL : t; /* each subject keeps its own place */
 let ME_FROM = 'tools';
 function go(t, focusSel) {
   if (!VIEWS[t]) return;
@@ -2136,8 +2140,8 @@ function go(t, focusSel) {
   const from = TAB, fromY = scrollY; /* Back to a list returns to where you were in it, like a phone app; anywhere else starts at the top */
   if (from === 'examq' && t !== 'examq' && S.exam) exClock(S.exam, true); /* leaving a paper pauses its question clock */
   if (t === 'me' && from !== 'me') ME_FROM = from; /* Settings' Back returns to wherever you opened it from (the countdown chip is on every screen) */
-  const back = t === PARENT[from] || (from === 'drill' && t === 'subject') || (from === 'me' && t === ME_FROM);
-  const swap = () => { SCROLLS[from] = fromY; TAB = t; if (t === 'plan') PD = new Date().getDay(); CHOOSE = false; render({ enter: true }); scrollTo(0, back ? SCROLLS[t] || 0 : 0); };
+  const back = t === PARENT[from] || (from === 'drill' && t === 'subject') || (from === 'me' && t === ME_FROM) || $('#view .backlink')?.dataset.tab === t; /* the page's own Back link: PARENT is only the lit tab */
+  const fromK = scrollKey(from), swap = () => { SCROLLS[fromK] = fromY; TAB = t; if (t === 'plan') PD = new Date().getDay(); CHOOSE = false; render({ enter: true }); scrollTo(0, back ? SCROLLS[scrollKey(t)] || 0 : 0); };
   if (HAS_VT && t !== TAB) { document.documentElement.dataset.dir = dir; document.startViewTransition(swap).ready.catch(() => {}); } /* a quick second tap skips the first slide: that is fine */
   else swap();
   setTimeout(() => { const f = focusSel && $(focusSel); (f && kbFocusOk(f) ? f : $('#view')).focus({ preventScroll: true }); }, HAS_VT ? 60 : 0);
@@ -2150,8 +2154,9 @@ const drFocusSel = () => { const k = DR && DR.q && DR.q.kind; return !k ? '.dq-g
 let SURE = null;
 function sure(msg, id = '') { /* id: which row, so "Delete" on paper A then on paper B is two first taps, not one confirm */
   const now = Date.now(); msg = String(msg); const k = msg + '\u0000' + id;
+  if (SURE) SURE.el?.remove();
   if (SURE && SURE.k === k && now - SURE.t < 6000) { SURE = null; return true; }
-  SURE = { k, t: now }; toast(msg + ' Tap again to confirm.'); return false;
+  SURE = { k, t: now, el: toast(msg + ' Press again to confirm.', '', 5600) }; return false; /* on screen for as long as the second press counts */
 }
 /* A toast never sits on a button. At the bottom of a PC window "Card rated · Undo" covered Flashcards' "Got it" for
    5 seconds, so the next quick tap hit the toast (or its Undo) instead. When the bottom spot covers a control and the
@@ -2162,11 +2167,12 @@ function toastSpot() {
   box.classList.remove('top'); if (!covers()) return;
   box.classList.add('top'); if (covers()) box.classList.remove('top');
 }
-function toast(m, cls = '') {
+function toast(m, cls = '', ms = 2400) {
   const t = h('div', { class: 'toast t-toast ' + cls }, m);
   $('#toasts').append(t); toastSpot();
   requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('is-open'))); setTimeout(() => t.classList.add('is-open'), 80);
-  setTimeout(() => { t.classList.remove('is-open'); setTimeout(() => t.remove(), 300); }, 2400);
+  setTimeout(() => { t.classList.remove('is-open'); setTimeout(() => t.remove(), 300); }, ms);
+  return t;
 }
 
 /* ---------- actions ---------- */
@@ -2256,7 +2262,7 @@ const ACT = {
   check() {
     if (!DR || !DR.q || DR.state !== 'ask' || DR.q.kind === 'mcq') return;
     if (DR.q.kind === 'def') {
-      if (!DRAFT.dr.trim()) { toast('Write your definition first, or tap Show me'); $('#ans')?.focus(); return; }
+      if (!DRAFT.dr.trim()) { toast('Write your definition first, or press Show me'); $('#ans')?.focus(); return; }
       DR.ticks = LEARN.defTicks(DR.q, DRAFT.dr); DR.state = 'mark'; render({ focus: '#nextq' }); return;
     }
     const res = LEARN.check(DR.q, DRAFT.dr);
@@ -2343,7 +2349,7 @@ const ACT = {
   /* Type the quote: Enter in the box checks, Enter again (or Next) goes on */
   tqCheck() {
     const t = (DRAFT.tq || '').trim();
-    if (!tqWords(t).length) { toast('Type what you remember, or tap Show me'); $('#tqans')?.focus(); return; } /* "..." alone is not an answer */
+    if (!tqWords(t).length) { toast('Type what you remember, or press Show me'); $('#tqans')?.focus(); return; } /* "..." alone is not an answer */
     tqAnswer(t, false); render({ focus: '#tqnext' });
   },
   tqShow() { tqAnswer('', true); render({ focus: '#tqnext' }); },
@@ -2430,7 +2436,7 @@ const CHG = {
       if (!data || typeof data !== 'object' || !('xp' in data || 'days' in data)) throw new Error('not a backup');
       /* asked on the page, not with confirm(): a switched-off dialog answers no and the restore silently did nothing */
       RESTORE = { data, name: file.name, days: Object.keys(obj(data.days)).length, items: Object.keys(obj(data.items)).length }; render();
-    }).catch(() => toast('That file is not an Archeron or Nightwatch backup')).finally(() => { el.value = ''; });
+    }).catch(() => toast('That file is not an Archeron backup')).finally(() => { el.value = ''; });
   }
 };
 ACT.impYes = () => {
@@ -2505,15 +2511,20 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'mpans') { e.preventDefault(); if (!e.repeat) $('#view .exq .btn.primary')?.click(); return; }
+  /* papers: Enter in a short answer box, or Ctrl+Enter in a written one, moves on. Never Pens down: that stays a click */
+  if (e.key === 'Enter' && e.target.id === 'exans' && (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!e.repeat) $('#view .exq .row .btn.primary:is([data-act="exGo"], [data-act="exMark"])')?.click(); return; }
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target.matches('textarea#ans')) { e.preventDefault(); if (!e.repeat) { ACT.check(); checkAch(); } return; } /* a written definition */
   if (e.key === 'Enter' && e.target.id === 'tqans') { e.preventDefault(); if (!e.repeat) ACT.tqCheck(); return; } /* Type the quote */
   if (e.key === 'Enter' && e.repeat && e.target.id === 'tqnext') { e.preventDefault(); return; } /* a held Enter must not skip past the result */
   if (e.key === 'Enter' && e.target.dataset && e.target.dataset.enter) { e.preventDefault(); if (!e.repeat) { ACT.check(); checkAch(); } return; } /* a held Enter must not check the next, empty answer */
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input, textarea, select')) return;
-  if (document.getElementById('notes') || document.documentElement.classList.contains('su-open')) return; /* topic notes or set-up are over the page */
+  if (e.defaultPrevented || document.querySelector('#notes, #keys, #eqs') || document.documentElement.classList.contains('su-open')) return; /* a sheet or set-up is over the page, or desk.js has just used this key to close one */
+  if (e.key === 'Escape' && document.querySelector('.gl-pop')) { ACT.glClose(); return; } /* a key word's meaning is open */
+  if (TAB === 'examq' && /^[1-4]$/.test(e.key)) { const o = document.querySelectorAll('#view [data-act="exPick"]')[e.key - 1]; if (o) { if (!o.disabled) o.click(); return; } }
   if (e.key === 'Escape') { const b = $('#view .backlink'); if (b) { e.preventDefault(); b.click(); } return; }
   if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.closest('[role="tablist"]')) {
     const tabs = [...e.target.closest('[role="tablist"]').querySelectorAll('[role="tab"]')], i = tabs.indexOf(e.target.closest('[role="tab"]'));
-    const t = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; if (t) { e.preventDefault(); t.click(); $(`#view [role="tab"][data-k="${t.dataset.k}"]`)?.focus(); } return;
+    const t = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; if (t) { e.preventDefault(); t.click(); if (t.dataset.k) $(`#view [role="tab"][data-k="${t.dataset.k}"]`)?.focus(); else setTimeout(() => $('#view [role="tab"][aria-selected="true"]')?.focus({ preventScroll: true }), HAS_VT ? 90 : 0); } return; /* Stats and Plan tabs are pages: go() moves the focus first */
   }
   if (TAB === 'lesson' && (e.key === 'Enter' || e.key === 'ArrowRight') && !e.target.closest('button, a') && !(DR && DR.ctx === 'lesson' && DR.state === 'ask')) { const n = $('#ls-next'); if (n && !n.disabled) { e.preventDefault(); n.click(); return; } }
   if (DR && ['drill', 'home', 'guide', 'lesson'].includes(TAB) && DR.q) {

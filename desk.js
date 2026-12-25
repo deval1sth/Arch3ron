@@ -165,7 +165,7 @@ function paintSide() {
 addEventListener('resize', () => { clearTimeout(paintSide.t); paintSide.t = setTimeout(() => typeof S !== 'undefined' && paintSide(), 150); });
 
 /* ---------- keyboard ---------- */
-const KEYS = [['Enter', 'Check your answer, then go to the next question'], ['N', 'Next question'], ['1 to 4', 'Pick a multiple-choice answer'], ['Space', 'Start or pause the timer on Focus; flip a flashcard'],
+const KEYS = [['Enter', 'Check your answer, then go to the next question'], ['Ctrl+Enter', 'The same, from a box where you write sentences'], ['N', 'Next question'], ['1 to 4', 'Pick a multiple-choice answer'], ['Space', 'Start or pause the timer on Focus; flip a flashcard'],
   ['← and →', 'Flashcards: again, or got it'], ['F', 'Exam hall mode on a paper'], ['E', 'Equation sheet'], ['Ctrl+K or /', 'Search everything'], ['Esc', 'Leave the exam hall, close this'], ['?', 'Show these shortcuts']];
 function keysSheet() {
   let el = document.getElementById('keys'); if (el) { el.remove(); return; }
@@ -189,9 +189,11 @@ document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Escape') { for (const [id, f] of [['keys', keysSheet], ['eqs', eqSheet]]) if (document.getElementById(id)) { f(); e.preventDefault(); return; } if (HALL) { hallExit(); e.preventDefault(); } return; }
   if (e.target.matches('input, textarea, select, [contenteditable]')) return;
+  if (document.getElementById('notes') || document.documentElement.classList.contains('su-open')) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, onBtn = e.target.closest && e.target.closest('button, a');
   if (k === '?') { keysSheet(); e.preventDefault(); return; }
   if (k === 'e') { eqSheet(); e.preventDefault(); return; }
+  if (document.querySelector('#keys, #eqs')) return; /* the page behind an open sheet stays still */
   if (k === 'f' && TAB === 'examq' && S.exam && isDesk()) { HALL ? hallExit() : hallEnter(); e.preventDefault(); return; }
   if (TAB === 'cards' && CD.flip && (k === 'ArrowLeft' || k === 'ArrowRight')) { $(`#rate [data-ok="${k === 'ArrowRight' ? 1 : 0}"]`)?.click(); e.preventDefault(); return; }
   if (k === ' ' && TAB === 'home' && !onBtn) { if (!e.repeat) ACT.tgl(); e.preventDefault(); return; }

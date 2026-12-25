@@ -50,7 +50,7 @@ function predictCard() {
       ladder(s, p.pc, aim),
       h('p', { class: 'pr-f muted xs' }, p.next ? `${p.next.need}% more gets you a ${p.next.g}.` : 'Top grade on this tier.',
         p.n < 3 ? ` Based on ${p.n} paper${p.n > 1 ? 's' : ''}; ${3 - p.n} more makes it reliable.` : ''))),
-    none.length > 0 && h('div', { class: 'pr-none' }, h('p', { class: 'muted xs' }, have.length ? 'Not tested yet. Tap one to sit a timed mock:' : 'Tap a subject to sit your first timed mock:'),
+    none.length > 0 && h('div', { class: 'pr-none' }, h('p', { class: 'muted xs' }, have.length ? 'Not tested yet. Pick one to sit a timed mock:' : 'Pick a subject to sit your first timed mock:'),
       h('div', { class: 'chips' }, none.map(r => EXAMS.some(e => e.subj === r.s) && chip([icon('flame'), r.s], false, 'mockGo', { 'data-subj': r.s })))),
     h('p', { class: 'muted xs' }, 'A rough guide: it uses recent grade boundaries (Edexcel for Maths and Science, AQA for the rest), which change every year. On Foundation tier, 5 is the top grade.'));
 }
@@ -142,7 +142,7 @@ function vWeek() {
       ? h('ul', { class: 'list' }, papers.map(p => h('li', null, medal(gradeFor(p.subj, pctOf(p)), 'sm'), h('div', { class: 'grow' }, h('b', null, p.paper), h('small', null, fmtDate(p.date))), h('div', { class: 'num' }, h('b', null, pctOf(p) + '%')))))
       : h('p', { class: 'muted' }, 'No papers this week. One timed mock a week is the closest practice to January.')),
     card('Kept slipping', null, slip.length ? [h('div', { class: 'chips' }, slip.map(([id, a]) => chip([LEARN.name(id), h('small', null, ` ${Math.round(a * 100)}%`)], false, 'drill', { 'data-topic': id }))),
-      h('p', { class: 'muted xs' }, 'Tap one to practise it now, or send them all to your fix queue so your next revision sessions start with them.'),
+      h('p', { class: 'muted xs' }, 'Pick one to practise it now, or send them all to your fix queue so your next revision sessions start with them.'),
       B([icon('wrench'), 'Add all to next week'], 'weekFix', 'primary')]
       : h('p', { class: 'muted' }, 'Nothing is slipping yet. Answer more questions and weak spots show up here.')),
     card('Next week', h('span', { class: 'muted' }, 'three goals'), h('ol', { class: 'goals' }, goals.map(([t, d, b]) => h('li', null, h('div', { class: 'grow' }, h('b', null, t), h('small', null, d)), b)))),
@@ -1217,7 +1217,7 @@ function pppCheck(p, E) {
   return { agree: total - generous.length - harsh.length, total, generous, harsh, why };
 }
 function pppStart(track, k, printed) {
-  if (S.exam && !sure('You have another paper in progress. Abandon it and start this one?')) return false;
+  if (S.exam && !sure('You have another paper in progress. Stop that one and start this one?')) return false;
   const p = pppBuild(track, k); if (!p.qs.length) { toast('All the topics for this paper are hidden in Settings'); return false; }
   S.exam = { pid: p.id, paper: p, ph: 'sit', i: 0, ans: p.qs.map(() => ''), got: p.qs.map(q => qTicks(q).map(() => false)), lv: p.qs.map(() => -1), marked: p.qs.map(() => false), why: p.qs.map(() => ''), end: printed ? 0 : Date.now() + p.mins * 60000, printed: !!printed };
   EXRES = null; exOpen(0); go('examq', '#exans'); scrollTo({ top: 0 });
@@ -1233,10 +1233,10 @@ function vPPP() {
       h('li', { class: run ? 'on' : '' }, h('b', null, 'Sit it'), h('small', null, `Real format: the same marks, time and number of questions as the ${pppBoard(T)} paper`)),
       h('li', { class: corrections ? 'on' : '' }, h('b', null, 'Correct it'), h('small', null, 'Find the step that broke in each question, fix it, then prove it on another day')),
       h('li', null, h('b', null, 'Next paper'), h('small', null, 'New short questions every time, aimed at your weak spots'))),
-    corrections > 0 && card('Corrections first', h('span', { class: 'pill' }, `${corrections} to fix`), h('p', { class: 'muted xs' }, 'Doing another paper before fixing these just repeats the same mistakes. Clear them, then sit the next one.'),
+    corrections > 0 && card('Corrections first', null, h('p', { class: 'muted xs' }, 'Redo the questions you missed, then sit the next paper. This is where a paper turns into marks.'),
       B([icon('wrench'), 'Do the corrections'], 'drill', 'primary', { 'data-track': 'fix' })),
     run ? card('Paper in progress', null, h('p', null, h('b', null, run.name.replace(/^PPP /, '')), h('small', { class: 'muted' }, ` · ${S.exam.ph === 'mark' ? 'marking' : 'sitting'}, part ${S.exam.i + 1} of ${run.qs.length}`)),
-        h('div', { class: 'row' }, B([icon('play'), 'Carry on'], 'exStart', 'primary', { 'data-id': run.id }), B([icon('scroll'), 'Print'], 'printRun', 'ghost desk-only'), B('Abandon', 'exQuit', 'link')))
+        h('div', { class: 'row' }, B([icon('play'), 'Carry on'], 'exStart', 'primary', { 'data-id': run.id }), B([icon('scroll'), 'Print'], 'printRun', 'ghost desk-only'), B('Stop', 'exQuit', 'link')))
       : S.mp && S.mp.ppp ? card('Paper in progress', null, B([icon('play'), `Carry on: ${TRACK_NAME(S.mp.track)} (question ${S.mp.i + 1})`], 'mpResume', 'primary'))
       : card('Sit a paper', h('span', { class: 'muted' }, `real ${pppBoard(T)} format`),
         h('div', { class: 'chips scroll' }, mySubjects().filter(x => PPP_SPEC[x.id]).map(x => chip([icon(x.icon), x.name], x.id === T, 'pppSubj', { 'data-track': x.id }))),
@@ -1278,6 +1278,7 @@ function vSelfMark(M) {
       SM.my[i] === false && [h('p', { class: 'fb-h' }, 'Why did you lose it?'), h('div', { class: 'chips' }, WHY.map(([k, l]) => chip(l, SM.why[i] === k, 'smWhy', { 'data-r': k })))]),
     h('div', { class: 'row' }, i > 0 && B('Back', 'smGo', 'ghost', { 'data-i': i - 1 }),
       done === M.qs.length ? B([icon('check'), 'Finish marking'], 'smDone', 'primary grow') : B('Next', 'smGo', 'primary grow', { 'data-i': Math.min(M.qs.length - 1, i + 1), disabled: SM.my[i] === null || (SM.my[i] === false && !SM.why[i]) })),
+    done < M.qs.length && (SM.my[i] === null || (SM.my[i] === false && !SM.why[i])) && h('p', { class: 'muted xs center' }, SM.my[i] === null ? 'Mark this one to go on.' : 'Pick a reason to go on.'),
     h('p', { class: 'muted xs center' }, `${done} of ${M.qs.length} marked. Your place is saved if you leave.`));
 }
 function selfReport(M, rows) {
@@ -1334,7 +1335,7 @@ function vMocks() {
   const days = daysToMocks(), R = readiness(), fx = fixCount(), nm = nextMock(), run = S.exam && paperOf(S.exam.pid);
   const rows = (m => m.length ? m : SUBJ)(SUBJ.filter(s => mySubjects().some(x => x.subj === s))).map(s => ({ s, p: predict(s), aim: aimOf(s) }))   /* only your subjects */;
   const doNext = run ? [h('p', null, h('b', null, run.name.replace(/^PPP /, '')), ' is in progress.'), B([icon('play'), 'Carry on'], 'exStart', 'primary', { 'data-id': run.id })]
-    : fx >= 5 ? [h('p', null, `${fx} things to fix first. Clear them before the next paper, or the same mistakes cost you marks again.`), B([icon('wrench'), 'Do the corrections'], 'go', 'primary', { 'data-tab': 'fix' })]
+    : fx >= 5 ? [h('p', null, 'Your corrections are the best next step. Doing them first makes the next paper more useful.'), B([icon('wrench'), 'Do the corrections'], 'go', 'primary', { 'data-tab': 'fix' })]
     : [h('p', null, nm.p ? `${nm.s}: you average ${nm.p.pc}%, and grade ${nm.aim} needs about ${boundFor(nm.s, nm.aim)}%.` : `${nm.s}: no paper yet, so you cannot know where you stand. One timed paper fixes that.`),
       B([icon('flame'), `Sit a timed ${nm.s} paper`], 'mockGo', 'primary', { 'data-subj': nm.s })];
   return h('div', { class: 'stack dash mockhub' },
@@ -1342,7 +1343,7 @@ function vMocks() {
       typeof vGradeTest === 'function' && hubTool('gtest', 'trophy', 'Grade tests', 'Fifteen questions at one grade'),
       typeof vExaminer === 'function' && hubTool('examiner', 'mark', 'Be the examiner', 'Mark real-style answers'),
       typeof vForecast === 'function' && hubTool('forecast', 'curve', 'Mock-day memory', fcLine()),
-      hubTool('fix', 'wrench', 'Fix', fx ? `${fx} to fix · topics and mistakes` : 'Nothing waiting. Nice.'),
+      hubTool('fix', 'wrench', 'Fix', fx ? 'Topics and mistakes to redo' : 'Nothing waiting. Nice.'),
       typeof vMockDay === 'function' && mdMine() && hubTool('mockday', 'calendar', 'Mock day rehearsal', 'Sit a whole mock day, in order'),
       typeof weekSheet === 'function' && hubTool('fix', 'scroll', 'Week sheet', "Print this week's fix-ups, new numbers", 'weekSheet'),
       hubTool('numbers', 'chart', 'Stats', `${R.pct}% ready · grades and marks`),
@@ -1674,7 +1675,11 @@ function figSVG(f) {
   if (f.t === 'grid') {
     const x0 = N(f.x0), x1 = N(f.x1), y0 = N(f.y0), y1 = N(f.y1), px = A(f.px).slice(0, 4), py = A(f.py), pl = Array.isArray(f.pl) ? f.pl : [];
     if (![x0, x1, y0, y1].every(Number.isInteger) || !(x0 <= 0 && x1 > 0 && y0 <= 0 && y1 > 0 && x1 - x0 <= 20 && y1 - y0 <= 20) || px.some((x, i) => x < x0 || x > x1 || !(py[i] >= y0 && py[i] <= y1))) return '';
-    const cs = Math.min(300 / (x1 - x0), 240 / (y1 - y0), 26), gw = (x1 - x0) * cs, gh = (y1 - y0) * cs, W = gw + 44, H = gh + 44, L = 28, U = 16, X = x => L + (x - x0) * cs, Y = y => U + (y1 - y) * cs, ax = X(0), ay = Y(0);
+    const cs = Math.min(300 / (x1 - x0), 240 / (y1 - y0), 26), gw = (x1 - x0) * cs, gh = (y1 - y0) * cs, H = gh + 44, U = 16;
+    const lx = f.lx != null && N(f.lx) >= x0 && N(f.lx) <= x1 ? N(f.lx) : null, ly = f.ly != null && N(f.ly) >= y0 && N(f.ly) <= y1 ? N(f.ly) : null, neg = v => String(v).replace('-', '−'), wd = s => String(s || '').length * 7.2;
+    /* a point's label goes on the side away from the mirror line, and off the axis numbers; the margins grow to fit it */
+    const below = px.map((x, i) => py[i] === -1 || (ly != null && py[i] < ly)), toL = px.map((x, i) => lx != null ? x < lx : x < 0 && (x === -1 || -x * cs < wd(pl[i]) + 27)), lyR = toL.some(Boolean);
+    const L = Math.ceil(Math.max(28, ly != null && !lyR ? wd('y = ' + neg(ly)) + 12 : 0, ...px.map((x, i) => toL[i] ? wd(pl[i]) + (x ? 10 : 25) - (x - x0) * cs : 0))), W = L + gw + Math.max(16, ly != null && lyR ? wd('y = ' + neg(ly)) + 12 : 0, ...px.map((x, i) => toL[i] ? 0 : wd(pl[i]) + 10 - (x1 - x) * cs)), X = x => L + (x - x0) * cs, Y = y => U + (y1 - y) * cs, ax = X(0), ay = Y(0);
     let o = open(W, H) + '<g stroke="currentColor" stroke-opacity=".18" stroke-width="1">';
     for (let x = x0; x <= x1; x++) o += `<line x1="${fmt(X(x))}" y1="${U}" x2="${fmt(X(x))}" y2="${fmt(U + gh)}"/>`;
     for (let y = y0; y <= y1; y++) o += `<line x1="${L}" y1="${fmt(Y(y))}" x2="${fmt(L + gw)}" y2="${fmt(Y(y))}"/>`;
@@ -1682,11 +1687,12 @@ function figSVG(f) {
       + T(L + gw - 4, ay - 7, 'x', 'end', 12, 'font-style="italic"') + T(ax + 7, U + 10, 'y', 'start', 12, 'font-style="italic"') + T(ax - 5, ay + 13, 'O', 'end', 10);
     for (let x = x0; x <= x1; x++) if (x && (x1 - x0 <= 12 || x % 2 === 0)) o += T(X(x), ay + 13, String(x).replace('-', '−'), 'middle', 10);
     for (let y = y0; y <= y1; y++) if (y && (y1 - y0 <= 12 || y % 2 === 0)) o += T(ax - 6, Y(y) + 3, String(y).replace('-', '−'), 'end', 10);
-    /* lx / ly: a mirror line x = k or y = k */
-    if (f.lx != null && N(f.lx) >= x0 && N(f.lx) <= x1) o += `<path d="M${fmt(X(N(f.lx)))} ${U}V${fmt(U + gh)}" stroke="currentColor" stroke-width="1.8" stroke-dasharray="6 4"/>` + T(X(N(f.lx)) + 5, U + gh - 6, 'x = ' + fmt(N(f.lx)).replace('-', '−'), 'start', 12, 'font-weight="600"');
-    if (f.ly != null && N(f.ly) >= y0 && N(f.ly) <= y1) o += `<path d="M${L} ${fmt(Y(N(f.ly)))}H${fmt(L + gw)}" stroke="currentColor" stroke-width="1.8" stroke-dasharray="6 4"/>` + T(L + 4, Y(N(f.ly)) - 6, 'y = ' + fmt(N(f.ly)).replace('-', '−'), 'start', 12, 'font-weight="600"');
+    /* lx / ly: a mirror line x = k or y = k, with a gap at its own axis number and its label outside the grid */
+    const dash = d => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="6 4"/>`;
+    if (lx != null) o += dash(`M${fmt(X(lx))} ${U}V${fmt(lx ? ay + 3 : U + gh)}` + (lx ? `M${fmt(X(lx))} ${fmt(ay + 16)}V${fmt(U + gh)}` : '')) + T(X(lx), U + gh + 17, 'x = ' + neg(lx), 'middle', 12, 'font-weight="600"');
+    if (ly != null) o += dash(`M${L} ${fmt(Y(ly))}H${fmt(ly ? ax - 19 : L + gw)}` + (ly ? `M${fmt(ax - 3)} ${fmt(Y(ly))}H${fmt(L + gw)}` : '')) + T(lyR ? L + gw + 6 : L - 6, Y(ly) + 4, 'y = ' + neg(ly), lyR ? 'start' : 'end', 12, 'font-weight="600"');
     px.forEach((x, i) => { const X0 = X(x), Y0 = Y(py[i]); o += `<path d="M${fmt(X0 - 4)} ${fmt(Y0 - 4)}l8 8m0 -8l-8 8" stroke="currentColor" stroke-width="1.8"/>`
-      + (py[i] === -1 ? T(X0 + 7, Y0 + 16, pl[i], 'start', 12, 'font-weight="600"') : x === -1 ? T(X0 - 7, Y0 - 7, pl[i], 'end', 12, 'font-weight="600"') : T(X0 + 7, Y0 - 7, pl[i], 'start', 12, 'font-weight="600"')); }); /* off the axis numbers */
+      + T(X0 + (!toL[i] ? 7 : x ? -7 : -22), Y0 + (below[i] ? (py[i] ? 16 : 27) : !py[i] ? -18 : x ? -7 : 4), pl[i], toL[i] ? 'end' : 'start', 12, 'font-weight="600"'); });
     return o + '</svg>';
   }
   if (f.t === 'prism') {

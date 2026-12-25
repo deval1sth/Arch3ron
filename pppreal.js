@@ -159,8 +159,8 @@ const PPPR = (() => {
       /* the point on a grid big enough for its image too (11.18.15) */
       const grid = (xs, ys, extra) => Object.assign({ t: 'grid', x0: Math.min(-1, ...xs) - 1, x1: Math.max(1, ...xs) + 1, y0: Math.min(-1, ...ys) - 1, y1: Math.max(1, ...ys) + 1, px: [x], py: [y], pl: [`(${x}, ${y})`.replace(/-/g, '−')] }, extra);
       if (f === 0) { const a = ri(-5, 5) || 2, b = ri(-5, 5) || -3; return Q(`The point (${x}, ${y}) is translated by the column vector (${a} over ${b}): ${a} across, ${b} up.\nWrite down the coordinates of its image.`, [`B1 (${x + a}, ${y + b})`], null, grid([x, x + a], [y, y + b])); }
-      if (f === 1) { const k = ri(-2, 3); return Q(`The point (${x}, ${y}) is reflected in the line x = ${k}.\nWrite down the coordinates of its image.`, [`B1 (${2 * k - x}, ${y})`], null, grid([x, 2 * k - x], [y], { lx: k })); }
-      const k = ri(-2, 3); return Q(`The point (${x}, ${y}) is reflected in the line y = ${k}.\nWrite down the coordinates of its image.`, [`B1 (${x}, ${2 * k - y})`], null, grid([x], [y, 2 * k - y], { ly: k }));
+      if (f === 1) { let k = ri(-2, 3); if (k === x) k += k < 3 ? 1 : -1; return Q(`The point (${x}, ${y}) is reflected in the line x = ${k}.\nWrite down the coordinates of its image.`, [`B1 (${2 * k - x}, ${y})`], null, grid([x, 2 * k - x], [y], { lx: k })); }
+      let k = ri(-2, 3); if (k === y) k += k < 3 ? 1 : -1; /* never a point already on the mirror line */ return Q(`The point (${x}, ${y}) is reflected in the line y = ${k}.\nWrite down the coordinates of its image.`, [`B1 (${x}, ${2 * k - y})`], null, grid([x], [y, 2 * k - y], { ly: k }));
     },
     scale() {
       const sf = Math.random();

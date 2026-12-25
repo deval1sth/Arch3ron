@@ -165,7 +165,7 @@ function testResults() {
       h('div', { class: 'card-h' }, h('h2', null, `Gap finder: ${sn}`), h('span', { class: 'pill' }, `${ok.length} of ${res.length} known`)),
       h('p', null, miss.length ? `You already know ${ok.length} of these. The ${miss.length} you didn't are now first in line: your Focus sets will teach them before anything else.` : 'You knew every one of these. Check another batch to find the real gaps.'),
       ok.length > 0 && [h('h3', null, 'You know these'), h('div', { class: 'chips' }, [...new Set(ok.map(r => r.id))].map(id => chip([icon('check'), LEARN.name(id)], false, 'drill', { 'data-topic': id })))],
-      miss.length > 0 && [h('h3', null, 'To learn'), h('p', { class: 'muted xs' }, 'Tap one to start its lesson.'), h('div', { class: 'chips' }, missChips)],
+      miss.length > 0 && [h('h3', null, 'To learn'), h('p', { class: 'muted xs' }, 'Pick one to start its lesson.'), h('div', { class: 'chips' }, missChips)],
       DR.moved ? h('p', { class: 'muted xs' }, `${DR.moved} checklist item${DR.moved > 1 ? 's' : ''} updated from your answers. Ratings only ever go up here.`) : null,
       h('div', { class: 'row' }, first && B([icon('book'), 'Teach me the first one'], 'lsStart', 'primary', { 'data-lid': lessonFor(first), 'data-topic': first }),
         left > 0 && B(`Check ${Math.min(12, left)} more`, 'gapStart', first ? 'ghost' : 'primary', { 'data-track': DR.track }), B('Done', 'go', 'link', { 'data-tab': 'subject' })),
@@ -195,7 +195,7 @@ drillPanel = function () {
     const nx = el.querySelector('[data-act="next"]:not(#nextq)'); if (nx && !el.querySelector('#nextq')) { nx.id = 'nextq'; nx.className = 'btn primary grow'; }
     const rv = el.querySelector('[data-act="reveal"]'); if (rv) rv.textContent = DR.ctx === 'gap' ? "Don't know it yet" : 'Skip';
     const m = el.querySelector('.drill-meta > span:last-child'); if (m) m.textContent = `Question ${DR.count + 1} of ${DR.gq.length}`;
-    if (DR.ctx === 'gap' && DR.count === 0 && DR.state === 'ask') el.prepend(h('p', { class: 'muted xs gap-note' }, "One question per topic. No guessing: if you haven't learned it yet, tap “Don't know it yet”. That's exactly what this is for."));
+    if (DR.ctx === 'gap' && DR.count === 0 && DR.state === 'ask') el.prepend(h('p', { class: 'muted xs gap-note' }, "One question per topic. No guessing: if you haven't learned it yet, press “Don't know it yet”. That's exactly what this is for."));
   } catch (e) { console.error(e); }
   return el;
 };
