@@ -336,7 +336,7 @@ const shuffleA = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { con
 const seqKey = s => LEARN.hkey('seq|' + s.title);
 function orderQ(s) {
   let order; do order = shuffleA(s.steps.map((_, i) => i)); while (order.every((v, i) => v === i));
-  return { kind: 'order', id: s.topic, key: seqKey(s), q: s.title, sub: 'Put it in order', items: order, steps: s.steps, show: s.steps.join(' → '), seq: s.id };
+  return { kind: 'order', id: s.topic, key: seqKey(s), q: s.title, sub: 'Put it in order', items: order, steps: s.steps, show: s.steps.join(' → '), seq: s.id, swap: s.swap };
 }
 function pickSeq(list) {
   const fresh = list.filter(s => !S.items[seqKey(s)]); if (fresh.length) return pick(fresh);
@@ -416,7 +416,7 @@ function quickPanel(q) {
 function qkCheck() {
   if (!DR || !DR.q || DR.state !== 'ask') return;
   const q = DR.q;
-  if (q.kind === 'order') { const ord = DR.ord || []; if (ord.length !== q.items.length) return; const right = ord.filter((v, i) => v === i).length; finishAnswer({ valid: true, ok: right === ord.length, msg: right === ord.length ? '' : `${right} of ${ord.length} in the right place.` }); }
+  if (q.kind === 'order') { const ord = DR.ord || []; if (ord.length !== q.items.length) return; const w = q.swap; if (w != null && ord[w] === w + 1 && ord[w + 1] === w) { ord[w] = w; ord[w + 1] = w + 1; } const right = ord.filter((v, i) => v === i).length; finishAnswer({ valid: true, ok: right === ord.length, msg: right === ord.length ? '' : `${right} of ${ord.length} in the right place.` }); }
   else { const p = (DR.mt || { p: {} }).p, right = q.ans.filter((r, i) => p[i] === r).length; finishAnswer({ valid: true, ok: right === q.L.length, msg: right === q.L.length ? '' : `${right} of ${q.L.length} pairs right.` }); }
 }
 

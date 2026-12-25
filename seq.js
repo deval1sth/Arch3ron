@@ -3,7 +3,8 @@
    Steps are short so they fit a phone; the topic id must exist in LEARN.TOPIC or the sequence is skipped. */
 'use strict';
 const SEQS = [];
-const SQ = (topic, title, steps) => SEQS.push({ id: 's' + SEQS.length, topic, title, steps });
+/* swap: the index of a step that may also come straight after the next one (both orders are right) */
+const SQ = (topic, title, steps, swap) => SEQS.push({ id: 's' + SEQS.length, topic, title, steps, swap });
 
 /* ---------------- Biology ---------------- */
 SQ('q3-b-practicals', 'Core practical: osmosis in potato', ['Cut potato cylinders the same size with a cork borer', 'Blot each one dry and weigh it', 'Put each cylinder in a different sugar concentration', 'Leave them for the same time at the same temperature', 'Take them out, blot dry and weigh again', 'Work out the percentage change in mass']);
@@ -38,7 +39,7 @@ SQ('pr-electric', 'The National Grid, power station to home', ['The power statio
 SQ('pr-forces-waves', 'Stopping a car', ['The driver sees a hazard', 'The car travels the thinking distance while the driver reacts', 'The driver presses the brake', 'Friction slows the car over the braking distance', 'The car stops']);
 
 /* ---------------- Maths ---------------- */
-SQ('frac-mul', 'Dividing fractions', ['Keep the first fraction', 'Change ÷ to ×', 'Flip the second fraction', 'Multiply the tops and the bottoms', 'Simplify']);
+SQ('frac-mul', 'Dividing fractions', ['Keep the first fraction', 'Change ÷ to ×', 'Flip the second fraction', 'Multiply the tops and the bottoms', 'Simplify'], 1);
 SQ('solve-2', 'Solving 5x + 3 = 2x + 15', ['Subtract 2x from both sides: 3x + 3 = 15', 'Subtract 3 from both sides: 3x = 12', 'Divide both sides by 3: x = 4', 'Check: both sides make 23']);
 SQ('pct-change', 'Percentage change', ['Find the change: new − original', 'Divide the change by the original', 'Multiply by 100', 'Write it with a % sign']);
 SQ('ratio-share', 'Sharing in a ratio', ['Add the ratio numbers to get the total parts', 'Divide the amount by the total parts', 'Multiply one part by each ratio number', 'Check the shares add up to the amount']);
