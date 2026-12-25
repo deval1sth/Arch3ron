@@ -291,6 +291,7 @@
     <div class="keys"><span><i style="background:var(--you)"></i>You</span><span><i style="background:var(--riv)"></i>Onur</span><span><i class="r-W"></i>W win</span><span><i class="r-L"></i>L loss</span></div>
     <p class="tally" id="wkTally"></p><p class="sub" id="wkMore"></p></section>
 </div>
+<section class="card" id="redpen"></section>
 <section class="card" id="c30"></section>
 <section class="card lg" id="lg" hidden></section>
 <section class="card" id="weekly"></section>
@@ -692,8 +693,9 @@
   const STRETCH = ['caught u lol', 'back in front. sit down', "and that's mine"], NOTED = ["noted. i'll fix that one", 'lmao u got that wrong? adding it', 'mine now'];
   let prev = null, lastSay = 0, lastYou = 0, lastMin = -1, dirty = true, cur = null, tour = null, FP = '';
   const hype = now => now - lastYou < 90e3;
+  const penCfg = { get key() { return KEY; }, acc: () => plan(midnight(Date.now())).acc };
   function tick() {
-    const now = Date.now(); if (typeof RIVALTEST === 'object') RIVALTEST.mount($('weekly'), weeklyCfg); cur = where(now, hype(now)); const p = cur.p;
+    const now = Date.now(); if (typeof RIVALTEST === 'object') RIVALTEST.mount($('weekly'), weeklyCfg); if (typeof RIVALMARK === 'object') RIVALMARK.mount($('redpen'), penCfg); cur = where(now, hype(now)); const p = cur.p;
     if (!tour) { chipEl.textContent = cur.chip; dotEl.classList.toggle('on', cur.run.kind === 'study'); }
     const NN = neurons(midnight(now), now), you = NN.you, riv = NN.riv, top = Math.max(you, riv, NN.goal, 1), sign = Math.sign(you - riv);
     if (prev && !tour) {
@@ -863,6 +865,7 @@
     }
   };
   if (typeof RIVALTEST === 'object') RIVALTEST.mount($('weekly'), weeklyCfg);
+  if (typeof RIVALMARK === 'object') RIVALMARK.mount($('redpen'), penCfg);
   if (typeof RIVALLOG === 'object') { RIVALLOG.mount($('rlog')); RIVALLOG.onChange(() => { NC.clear(); NC.live = null; dirty = true; tick(); }); }
   addEventListener('storage', e => { if (!e.key || e.key === KEY || e.key === 'archeron-profiles') refresh(); });
   setInterval(() => { if (Date.now() - lastRefresh > 900) refresh(); }, 1000);

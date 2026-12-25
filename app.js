@@ -363,7 +363,7 @@ function setAside(text, why) {
 })();
 let saveWarned = false, RESTORE = null; /* a picked backup file waiting for Replace or Cancel */
 /* full storage: drop old unreadable copies, keeping the newest, so the real save fits */
-function freeSpace() { try { const old = Object.keys(localStorage).filter(k => k.includes('-unreadable-')).sort((a, b) => +a.split('-unreadable-')[1] - +b.split('-unreadable-')[1]); old.slice(0, -1).forEach(k => localStorage.removeItem(k)); return old.length > 1; } catch (e) { return false; } }
+function freeSpace() { try { const old = Object.keys(localStorage).filter(k => k.includes('-unreadable-')).sort((a, b) => +a.split('-unreadable-')[1] - +b.split('-unreadable-')[1]); const copy = localStorage.getItem('archeron-rival-paper') != null; if (copy) localStorage.removeItem('archeron-rival-paper'); /* only a copy of a finished paper */ old.slice(0, -1).forEach(k => localStorage.removeItem(k)); return copy || old.length > 1; } catch (e) { return false; } }
 /* warn again whenever saving fails after it had started working, not just once per visit */
 function save() {
   const json = JSON.stringify(S);
@@ -1538,6 +1538,16 @@ function vExamQ() {
 /* per-part detail (the debrief's score.qd, about 3 KB a paper) stays on the newest 120 papers only: the save lives in localStorage, about 5 MB.
    Older papers keep their topic scores, so their debrief is the lighter one. */
 const qdTrim = () => S.scores.filter(x => x.qd).slice(0, -120).forEach(x => { delete x.qd; });
+/* the newest finished Maths or Science PPP paper, kept on this device only (not in the save or backups), and only where rival-mark.js has a use for it */
+function paperKeep(p, E, done, sc) {
+  try {
+    if (!p.ppp || !['Maths', 'Science'].includes(p.subj) || !localStorage.getItem('archeron-rival')) return;
+    localStorage.setItem('archeron-rival-paper', JSON.stringify({ id: sc.id, key: K, name: p.name.replace(/^PPP /, ''), date: sc.date, qs: p.qs.map((q, k) => {
+      const x = qX(q), a = x.auto, b = x.fig ? figBox(x.fig) : x.pic ? picBox(x.pic) : null;
+      return { n: x.n || k + 1, t: q[1], m: qMax(q), s: q[2], ...(a && a.kind === 'num' ? { a: { v: a.v, show: a.show, tol: a.tol, rel: a.rel, pre: a.pre } } : {}), ...(x.same || (a && a.kind !== 'num') || q[2].lv ? { skip: 1 } : {}), ...(b ? { pic: b.innerHTML } : {}), ...(done[k] ? { g: qScore(q, E.got[k], E.lv[k]) } : {}) };
+    }) }));
+  } catch (e) {}
+}
 function exOpen(i) { exClock(S.exam); S.exam.i = i; DRAFT.ex = S.exam.ans[i] || ''; save(); }
 /* time on each part while it is being answered (sat, or not yet marked) for the debrief's pace check (debrief.js).
    stop pauses the clock: leaving the paper or hiding the app. Time away is not counted, and one sitting on a part is capped. */
@@ -1631,7 +1641,7 @@ const EXACT = {
       + tps.filter(t => t.got / t.max < .75).reduce((a, t) => a + addFix(fixPick(EXAM_LINK[g + '|' + t.topic] || []).filter(id => !own.includes(id)), `${t.got}/${t.max} on ${t.topic} (${p.name})`, true, topHow('t:' + t.topic)), 0);
     if (added) setTimeout(() => toast(`${added} topic${added > 1 ? 's' : ''} added to your fix queue`), 1600);
     EXRES = { name, got, max, tp: tps, subj: p.subj, timed, mins: p.mins, used, marked: n, total: p.qs.length, ppp: !!p.ppp, self, sid: sc.id };
-    S.exam = null; DRAFT.ex = ''; save(); SCROLLS.ppp = 0; go('ppp'); /* your result is at the top, so don't go back to where you were */
+    S.exam = null; DRAFT.ex = ''; save(); paperKeep(p, E, done, sc); SCROLLS.ppp = 0; go('ppp'); /* your result is at the top, so don't go back to where you were */
   }
 };
 

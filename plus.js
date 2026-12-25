@@ -1342,6 +1342,7 @@ function vMocks() {
     mockOrbs('Mocks', `${fmtDate(S.mock)} · ${R.pct}% ready`, [
       typeof vGradeTest === 'function' && hubTool('gtest', 'trophy', 'Grade tests', 'Fifteen questions at one grade'),
       typeof vExaminer === 'function' && hubTool('examiner', 'mark', 'Be the examiner', 'Mark real-style answers'),
+      typeof GROW === 'object' && hubTool('grow', 'leaf', 'Growing questions', 'One question, 1 mark up to 5'),
       typeof vForecast === 'function' && hubTool('forecast', 'curve', 'Mock-day memory', fcLine()),
       hubTool('fix', 'wrench', 'Fix', fx ? 'Topics and mistakes to redo' : 'Nothing waiting. Nice.'),
       typeof vMockDay === 'function' && mdMine() && hubTool('mockday', 'calendar', 'Mock day rehearsal', 'Sit a whole mock day, in order'),

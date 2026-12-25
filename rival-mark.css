@@ -1,0 +1,33 @@
+/* Mark Onur's paper (rival-mark.js): white paper, black print, blue ink for Onur, red pen for you */
+.rm-sheet{background:#fbfaf5;color:#1c2033;border-radius:6px;margin-top:14px;padding:6px 26px 14px;box-shadow:0 24px 44px -28px #000}
+.rm-sheet header{display:flex;justify-content:space-between;gap:12px;padding:14px 0 10px;border-bottom:2px solid #1c2033;font-size:14px}.rm-sheet header b{font:700 20px/1 var(--hand);color:#1f43b8}
+.rm-q{padding:20px 0;border-bottom:1px solid #d5d3c8}.rm-q:last-child{border:0}
+.rm-top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px}
+.rm-print{display:flex;gap:14px;font-size:15px}.rm-print>b{flex:none;min-width:26px}.rm-print p{margin:0;white-space:pre-line}
+.rm-pic{color:#1c2033;margin-top:10px}.rm-pic svg{max-width:100%;height:auto;max-height:190px}
+.rm-ms{font-size:13.5px;color:#4b506a}.rm-ms h3{margin:0 0 4px;font:700 13.5px var(--font);color:#1c2033}.rm-ms small{font-weight:400;color:#4b506a}.rm-ms ul{margin:0;padding-left:17px}.rm-ms li{margin:2px 0}
+.rm-ink{margin:14px 0 12px 40px;display:grid;justify-items:start;gap:2px}
+.rm-l{display:flex;align-items:center;gap:14px;min-height:44px;padding:4px 10px;border:0;border-radius:8px;background:none;color:#1f43b8;font:700 20px/1.35 var(--hand);text-align:left;cursor:pointer}
+.rm-l:not(:disabled):hover{background:rgba(200,30,45,.07)}.rm-l:disabled{cursor:default;opacity:1}
+.rm-st{flex:none;width:30px;height:26px}.rm-st path{fill:none;stroke:#cb1f2f;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;animation:rmPen .28s var(--ease) both}
+@keyframes rmPen{from{stroke-dashoffset:60}to{stroke-dashoffset:0}}
+.rm-blank{margin:6px 0;color:#5c6077;font-size:15px}
+.rm-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-left:40px;font-size:14px;font-weight:700;color:#4b506a}
+.rm-mk{display:flex;flex-wrap:wrap;gap:6px}.rm-mk button{width:44px;height:44px;border-radius:50%;border:2px solid #cfcbbd;background:none;color:#a31826;font:700 19px/1 var(--hand);cursor:pointer}
+.rm-mk [aria-pressed="true"]{border-color:#cb1f2f;background:#cb1f2f;color:#fff}.rm-mk button:disabled{cursor:default}.rm-mk button:disabled:not([aria-pressed="true"]){opacity:.35}
+.rm-real{flex-basis:100%;margin:4px 0 0;font-weight:400;color:#1c2033;font-size:15px}.rm-real.same b{color:#0d6b3b}.rm-real.diff b{color:#b01626}
+.rm-sheet :focus-visible{outline-color:#1f43b8}.rm-sheet:focus{outline:0}
+.rm-sum{margin-top:16px}.rm-sum p{margin:4px 0}
+.rm-go{display:flex;gap:10px;margin-top:14px}.rm-b{padding:12px 20px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--t);font-weight:700;cursor:pointer}
+.rm-b.main{background:var(--acc);color:#0c1028;border-color:transparent}.rm-b:disabled{opacity:.45;cursor:default}
+@media(max-width:640px){.rm-sheet{padding:4px 16px 12px}.rm-top{grid-template-columns:minmax(0,1fr);gap:12px}.rm-ink,.rm-foot{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.rm-st path{animation:none}}
+/* the paper's drawn diagrams (pics.js): the same look as .bfig in styles.css, which this page does not load, in print colours */
+.rm-pic .bfig{display:block;width:100%;max-width:320px;overflow:visible}
+.rm-pic .fl{fill:none;stroke:#1c2033;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.rm-pic .fl.hy{stroke:#1f43b8}.rm-pic .fl.thin{stroke-width:1.6}.rm-pic .fl.thick{stroke-width:4.5}.rm-pic .fl.dash{stroke-dasharray:6 5}
+.rm-pic .ft{font:700 13px var(--font);fill:#1c2033}.rm-pic .ft.mid{text-anchor:middle}.rm-pic .ft.end{text-anchor:end}.rm-pic .ft.hy{fill:#1f43b8}.rm-pic .ft.sm{font-size:11px;font-weight:400}.rm-pic .ft.big{font-size:20px}
+.rm-pic .fo{fill:#1c2033}.rm-pic .fo.acc{fill:#4b506a}.rm-pic .fo.hyf{fill:#1f43b8}
+.rm-pic .c-red{fill:#e0464e}.rm-pic .c-blue{fill:#3a6ee8}.rm-pic .c-green{fill:#2ea06a}.rm-pic .c-yellow{fill:#f2c230}
+.rm-pic .at{stroke:rgba(0,0,0,.35);stroke-width:1;fill:#9aa1b5}.rm-pic .at-H{fill:#fff}.rm-pic .at-O{fill:#e5484d}.rm-pic .at-C{fill:#3b3f4c}.rm-pic .at-N{fill:#4b7bec}.rm-pic .at-Cl{fill:#3fbf6f}.rm-pic :is(.at-Na,.at-K,.at-Li){fill:#9b6bdf}
+.rm-pic :is(.at-Mg,.at-Ca){fill:#d8d2bf}.rm-pic :is(.at-Fe,.at-Cu,.at-Zn,.at-Ag,.at-Pb,.at-Al){fill:#d98a3d}.rm-pic .at-S{fill:#e8c93a}.rm-pic :is(.at-Br,.at-I){fill:#a0522d}
+.rm-pic .ft.at-t{font-size:8px;fill:#1c2033}.rm-pic :is(.at-C,.at-O,.at-N,.at-Br,.at-I)+.ft.at-t{fill:#fff}
