@@ -1205,6 +1205,7 @@ function normPaper(p) {
 /* the app checks your marking on the parts it can mark itself, and your reasons for lost marks build up across papers */
 function pppCheck(p, E) {
   const generous = [], harsh = [], why = {}; let total = 0;
+  const day = ensureDay(dkey()), was = { qa: day.qa || 0, qr: day.qr || 0, t: Object.assign({}, day.t) };
   p.qs.forEach((q, k) => {
     const x = qX(q), m = qMax(q), got = qScore(q, E.got[k], E.lv[k]), r = arr(E.why)[k];
     if (got < m && r) why[r] = (why[r] || 0) + 1;
@@ -1213,6 +1214,7 @@ function pppCheck(p, E) {
     if (x.auto.id) record(x.auto.id, ok, x.auto.key); /* real-paper parts (pppreal.js) have no generator id: check them, but there is no skill to log */
     if (got === m && !ok) generous.push(x.n || k + 1); if (got < m && ok) harsh.push(x.n || k + 1);
   });
+  Object.assign(day, was); /* record() is only for the skill here: exFinish counts every part on Stats, so these would count twice */
   for (const [k, n] of Object.entries(why)) S.why[k] = (S.why[k] || 0) + n;
   return { agree: total - generous.length - harsh.length, total, generous, harsh, why };
 }

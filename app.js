@@ -237,6 +237,7 @@ function normalize(raw, only, into) {
       lost: arr(x.lost).map(obj).map(l => ({ topic: str(l.topic, 60), type: str(l.type || 'Recall', 30), marks: Math.max(0, num(l.marks)) })).filter(l => l.topic && l.marks > 0),
       tp: arr(x.tp).map(obj).map(t => ({ topic: str(t.topic, 60), got: Math.max(0, num(t.got)), max: Math.max(0, num(t.max)) })).filter(t => t.topic && t.max > 0),
       ...(num(x.qa) > 0 ? { qa: Math.round(num(x.qa)), qr: clamp(Math.round(num(x.qr)), 0, Math.round(num(x.qa))) } : {}), /* qa/qr: the answers this paper added to its day on Stats */
+      ...(LEARN.SUBJECTS.some(q => q.id === x.tk) ? { tk: x.tk } : {}), /* and the subject they were added to (11.24.3 on); not SUBJ_BY, which does not exist yet when load() runs */
       /* the debrief's record (see exFinish): one entry per marked part, plus time allowed, seconds per mark, printed, marking agreement */
       ...(arr(x.qd).length ? { qd: arr(x.qd).slice(0, 300).map(obj).map(q => {
         const m = clamp(Math.round(num(q.m)), 0, 100), o = { t: str(q.t, 60), y: ['r', 'c', 'w'].includes(q.y) ? q.y : 'r', g: clamp(Math.round(num(q.g)), 0, m), m, n: str(q.n, 10) };
@@ -446,6 +447,15 @@ function levelUp(id, ok) {
   if (ok) { m.r++; if (m.r >= 4 && m.l < 3) { m.l++; m.r = 0; m.w = 0; toast(`Level up: ${LEARN.name(id)} is now level ${m.l}`, 'big'); } }
   else { m.r = 0; m.w++; if (m.w >= 2 && m.l > 1) { m.l--; m.w = 0; } }
 }
+/* answers that never go through record(): Spot the method, paper parts, exam-question rounds. Adds n answers, r of them right, to a
+   day's totals on Stats and to that day's subject; minus numbers take them off again */
+function countDay(track, n, r, k = dkey()) {
+  const d = ensureDay(k); d.qa = Math.max(0, (d.qa || 0) + n); d.qr = clamp((d.qr || 0) + r, 0, d.qa);
+  if (n && SUBJ_BY[track]) { d.t = d.t || {}; d.t[track] = Math.max(0, (d.t[track] || 0) + n); }
+}
+/* the subject a paper counts towards; '' when it can't be told (a typed-in Science paper: which science?) */
+const paperTrack = p => { const g = groupOf(p); return (p.ppp && p.ppp.track) || (LEARN.SUBJECTS.find(s => s.name === g) || {}).id || ''; };
+const subjTrack = subj => { const l = LEARN.SUBJECTS.filter(s => s.subj === subj); return l.length === 1 ? l[0].id : ''; };
 function record(id, ok, key) {
   recordStudyActivity();
   /* a right answer at the Warm-up stage of the fix ladder was an easier question (LEARN.gen level 1): like a hinted answer, it
@@ -1625,10 +1635,10 @@ const EXACT = {
       if (self && self.generous.includes(x.n || k + 1)) o.x = 1; else if (self && self.harsh.includes(x.n || k + 1)) o.x = -1;
       qd.push(o);
     });
-    const sc = { id: newId(), date: dkey(), subj: p.subj, paper: name, score: got, max, mins: used || Math.max(1, Math.round(p.mins * n / p.qs.length)), lost: Object.values(lost), tp: tps, qa: n, qr: fullN, /* mins: time on the paper, counted as focus time on Stats */
+    const sc = { id: newId(), date: dkey(), subj: p.subj, paper: name, score: got, max, mins: used || Math.max(1, Math.round(p.mins * n / p.qs.length)), lost: Object.values(lost), tp: tps, qa: n, qr: fullN, tk: paperTrack(p), /* mins: time on the paper, counted as focus time on Stats */
       qd, lim: p.mins, spm: Math.round(p.mins * 600 / Math.max(1, marksOf(p))) / 10, ...(E.printed ? { pr: 1 } : {}), ...(self && self.total ? { mk: [self.agree, self.total] } : {}) };
     S.scores.push(sc); qdTrim();
-    { const dd = ensureDay(dkey()); dd.qa = (dd.qa || 0) + n; dd.qr = (dd.qr || 0) + fullN; } /* paper parts count as answers today on Stats, like drill answers; delScore takes them off again */
+    countDay(sc.tk, n, fullN); /* paper parts count as answers today on Stats, like drill answers; delScore takes them off again */
     if (typeof rlogPush === 'function') p.qs.forEach((q, k) => { if (done[k]) rlogPush(`p:${E.pid}:${k + 1},${today()},${qScore(q, E.got[k], E.lv[k])},${qMax(q)},${String(q[0]).replace(/[,\r\n]+/g, ';')},${timed ? 1 : 0}`); }); /* review log: marks per question */
     if (prevBest >= 0 && pc > prevBest) { S.stat.improve++; toast(`${pc}% · a personal best in ${p.subj}!`, 'big'); } else toast(`${pc}% saved. Every paper sharpens you.`);
     CHART.add(p.subj); xp(25); dayEv('paper');
@@ -2339,8 +2349,8 @@ const ACT = {
     const prevBest = Math.max(-1, ...subjPts(D.subj).map(pctOf)), p = Math.round(sc / mx * 100);
     const date = isKey(D.date) ? D.date : dkey(), ws = S.scores.filter(x => x.qa > 0), mpp = ws.reduce((a, x) => a + x.max, 0) / Math.max(1, ws.reduce((a, x) => a + x.qa, 0)) || 1.8;
     const qa = Math.max(1, Math.round(mx / mpp)), qr = Math.round(qa * sc / mx); /* a paper done on paper: its questions at your usual marks per part, full marks pro rata */
-    S.scores.push({ id: newId(), date, subj: D.subj, paper: D.paper.trim(), score: sc, max: mx, lost, qa, qr });
-    { const dd = ensureDay(date); dd.qa = (dd.qa || 0) + qa; dd.qr = Math.min(dd.qa, (dd.qr || 0) + qr); } /* answers on that day on Stats; delScore takes them off */
+    S.scores.push({ id: newId(), date, subj: D.subj, paper: D.paper.trim(), score: sc, max: mx, lost, qa, qr, tk: subjTrack(D.subj) });
+    countDay(subjTrack(D.subj), qa, qr, date); /* answers on that day on Stats; delScore takes them off */
     if (prevBest >= 0 && p > prevBest) { S.stat.improve++; toast(`${p}% · a personal best in ${D.subj}!`, 'big'); } else toast(`${p}% logged. Every paper sharpens you.`);
     CHART.add(D.subj); xp(25);
     DRAFT.score = blankScore(D.subj); render();
@@ -2348,7 +2358,7 @@ const ACT = {
   delScore(el) {
     if (!sure('Delete this paper?', el.dataset.id)) return;
     const gone = S.scores.find(s => s.id === +el.dataset.id), d = gone && gone.qa && S.days[gone.date];
-    if (d) { d.qa = Math.max(0, (d.qa || 0) - gone.qa); d.qr = Math.min(d.qa, Math.max(0, (d.qr || 0) - (gone.qr || 0))); } /* its answers leave that day's count on Stats too */
+    if (d) countDay(gone.tk, -gone.qa, -(gone.qr || 0), gone.date); /* its answers leave that day's count on Stats too */
     S.scores = S.scores.filter(s => s.id !== +el.dataset.id); save(); render();
   },
   lost2fix(el) {

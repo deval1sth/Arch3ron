@@ -54,3 +54,27 @@ ACT.tpExam = el => { SUBJ_TAB[el.dataset.track] = 'exam'; ACT.subject(el); };
     return r;
   };
 })();
+
+/* Once, on Runo's PC: put right the totals for 27 Dec 2026, counted before 11.24.3 fixed them (paper parts counted twice; papers and
+   exam rounds missing from their subject; an unfinished spooky round and Spot the method not counted). Not on a touch device: both
+   devices correcting the same day before they sync would add it twice. */
+(() => {
+  const t = TCD(), d = S.days[TP_DAY];
+  if (t.c27 || !d || !(d.qa > 0) || !mdMine() || matchMedia('(pointer: coarse)').matches || normSkipped.length) return;
+  const seen = [], dbl = []; let wait = [0, 0]; d.t = d.t || {};
+  const add = (sub, n) => { if (SUBJ_BY[sub]) d.t[sub] = (d.t[sub] || 0) + n; };
+  for (const line of tcArr('rlog')) {
+    const f = String(line).split(','); if (+f[1] !== dayNum(TP_DAY)) continue;
+    if (f[0].startsWith('p:xq:')) add(f[0].split(':')[2], 1);
+    else if (f[0].startsWith('p:')) { const id = f[0].split(':')[1]; if (!seen.includes(id)) { seen.push(id); dbl.push(wait); wait = [0, 0]; } }
+    else if (!/^[cl]:/.test(f[0]) && !f[3] && !f[6]) { wait[0]++; wait[1] += +f[2]; } /* logged while a paper was being marked, just before the paper's own lines */
+  }
+  const papers = S.scores.filter(s => s.date === TP_DAY && s.qa > 0 && !s.tk && /^PPP /.test(s.paper));
+  if (papers.length === seen.length) papers.forEach((s, i) => {
+    s.tk = (LEARN.SUBJECTS.find(x => s.paper.startsWith(`PPP ${x.name} `)) || {}).id || '';
+    add(s.tk, s.qa); countDay(s.tk, -dbl[i][0], -dbl[i][1], TP_DAY);
+  });
+  if (!tcArr('gt').some(g => g.d === TP_DAY)) for (const [k, v] of Object.entries(tcObj('xq'))) if (k.startsWith('gt:') && v[2] === TP_DAY) countDay('maths', 1, v[0] >= v[1] ? 1 : 0, TP_DAY);
+  if (tpDone()['1.2']) countDay('maths', 30, 27, TP_DAY); /* the ticked step: 30 questions, at the 43 right out of 48 saved in S.tc.spot */
+  t.c27 = 1; save();
+})();

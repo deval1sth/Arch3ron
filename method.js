@@ -2,8 +2,9 @@
    the method is where many Foundation marks go: the maths is often fine once you know what to do. The questions are real
    generated ones from 18 worded topics; the three wrong choices come from the same confusion group (percentages, sharing,
    rates, triangles, shapes, chance), so they are the methods you could actually mix up. After you pick: the right method in
-   plain words, and Solve it opens the same question in practice. Mix-ups this session are listed at the bottom. Nothing is
-   scored or counted; picks are kept in S.tc.spot[topic] = [times, right] so the usual mix-ups can show first later. */
+   plain words, and Solve it opens the same question in practice. Mix-ups this session are listed at the bottom. Picks count
+   as answers on Stats (11.24.3) but never change a topic's skill or its review dates; they are also kept in
+   S.tc.spot[topic] = [times, right] so the usual mix-ups can show first later. */
 const SPOT = (() => {
   const M = {
     'pct-of': 'Percentage of an amount',
@@ -56,7 +57,7 @@ const SPOT = (() => {
   function pick(id) {
     if (!st.q || st.pick) return;
     st.pick = id; const ok = id === st.id, sp = S.tc.spot = S.tc.spot || {}, r = sp[st.id] = Array.isArray(sp[st.id]) ? sp[st.id] : [0, 0];
-    r[0]++; if (ok) r[1]++; else st.mix.unshift([st.id, id]); st.mix = st.mix.slice(0, 6); save();
+    r[0]++; if (ok) r[1]++; else st.mix.unshift([st.id, id]); st.mix = st.mix.slice(0, 6); countDay('maths', 1, ok ? 1 : 0); save();
   }
   function solve() {
     if (!st.q) return; const q = st.q;

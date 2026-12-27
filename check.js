@@ -303,6 +303,9 @@ function xqSave() {
   const c = xqCur(); if (!c || !XQ.marked) return true;
   if (c.q[2].lv && XQ.lv < 0) { toast('Pick a level first'); return false; }
   const got = qScore(c.q, XQ.got, XQ.lv), max = qMax(c.q);
+  /* counted on Stats as each one is marked, so a round left early still counts; changing a mark only changes whether it was right */
+  const old = XQ.res[XQ.i], full = d => d[1] > 0 && d[0] >= d[1] ? 1 : 0;
+  countDay(XQ.sid, old ? 0 : 1, full([got, max]) - (old ? full(old) : 0));
   tcObj('xq')[xqKey(c.r)] = [got, max, dkey()]; XQ.res[XQ.i] = [got, max]; save();
   return true;
 }
@@ -379,13 +382,11 @@ Object.assign(ACT, {
       const sp = !!XQ.spooky, what = sp ? 'spooky questions' : `a grade ${g} test`;
       tcArr('gt').push(Object.assign({ t: XQ.sid, g, ok: got, n: max, d: dkey(), m: 1 }, sp ? { sp: 1 } : {})); if (S.tc.gt.length > 60) S.tc.gt = S.tc.gt.slice(-60);
       const added = miss.length ? addFix(miss, `Dropped marks in ${what}`) : 0;
-      { const dd = ensureDay(dkey()); dd.qa = (dd.qa || 0) + done.length; dd.qr = (dd.qr || 0) + done.filter(d => d[1] > 0 && d[0] >= d[1]).length; }
       dayEv('gtest'); xp(10); save();
       toast(`${got} / ${max} marks ${sp ? 'on spooky questions' : `at grade ${g}: ${pc >= .7 ? 'secure at this level' : pc >= .5 ? 'nearly there' : 'building up'}`}${added ? ` · ${added} topic${added > 1 ? 's' : ''} added to your fix queue` : ''}`, 'big');
       XQ = null; return go('gtest');
     }
     const pc = got / max, added = pc < .75 ? addFix(fixPick(EXAM_LINK[`${XQ_G[XQ.sid]}|${XQ.label}`] || []), `${got}/${max} on ${XQ.label} exam questions`, true) : 0;
-    { const dd = ensureDay(dkey()); dd.qa = (dd.qa || 0) + done.length; dd.qr = (dd.qr || 0) + done.filter(d => d[1] > 0 && d[0] >= d[1]).length; } /* marked exam questions count as answers today on Stats */
     dayEv('xq'); xp(10); save();
     toast(`${got} / ${max} marks on ${XQ.label}${added ? ` · ${added} topic${added > 1 ? 's' : ''} added to your fix queue` : ''}`, 'big');
     XQ = null; go('subject');
