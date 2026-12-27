@@ -11,25 +11,31 @@ const TP_BLOCKS = () => [
     ['Chemistry: top-ups', 'up to 3 goes of 10', 'fcTop', { 'data-track': 'chemistry' }],
     TP_MIX('chemistry', 20),
     ['Chemistry: gap finder', '12 questions', 'gapStart', { 'data-track': 'chemistry' }]]],
-  ['Physics: radioactivity', 'about 25 minutes', [
+  ['Chemistry paper', 'about 1 hour 30', [
+    ['Chemistry Paper 3', 'timed, then mark it', 'pppGo', { 'data-track': 'chemistry', 'data-k': 0 }]]],
+  ['Physics', 'about 40 minutes', [
     ['Radioactivity notes', 'three short pages', 'ntOpen', { 'data-id': 'n-p6' }],
-    ['Radioactivity: exam questions', 'one round of 10', 'xqStart', { 'data-track': 'physics', 'data-label': 'Radioactivity' }]]],
-  ['Maths', 'about 25 minutes', [
+    ['Radioactivity: exam questions', 'one round of 10', 'xqStart', { 'data-track': 'physics', 'data-label': 'Radioactivity' }],
+    TP_MIX('physics', 20)]],
+  ['Maths', 'about 40 minutes', [
     ['Reverse percentages', '8 questions', 'drill', { 'data-topic': 'h-revpct' }],
     ['Estimating', '6 questions', 'drill', { 'data-topic': 'estimate' }],
-    ['Simultaneous equations', '6 questions', 'drill', { 'data-topic': 'h-sim' }]]],
-  ['English Literature and Business', 'about 25 minutes', [
+    ['Simultaneous equations', '6 questions', 'drill', { 'data-topic': 'h-sim' }],
+    TP_MIX('maths', 20)]],
+  ['English Literature, Business and RE', 'about 35 minutes', [
     ['Macbeth quotes', 'type 8 from memory', 'tpDeck', { 'data-deck': 'mac' }],
     ["Journey's End quotes", 'type 8 from memory', 'tpDeck', { 'data-deck': 'je' }],
-    TP_MIX('business', 15)]],
-  ['Extra, only if you want a paper', 'about 1 hour 30', [
-    ['Chemistry Paper 3', 'timed, then mark it', 'pppGo', { 'data-track': 'chemistry', 'data-k': 0 }]]]
+    TP_MIX('business', 15),
+    TP_MIX('re', 15)]],
+  ['Bonus, if you still feel fresh', 'about 25 minutes', [
+    TP_MIX('geography', 15),
+    ['Spot the method', '20 questions', 'go', { 'data-tab': 'spot' }]]]
 ];
 const tpDone = () => { const t = S.tc && S.tc.tp && S.tc.tp[TP_DAY]; return t && typeof t === 'object' ? t : {}; };
 function tpCard() {
   const D = tpDone(), blocks = TP_BLOCKS(), full = b => blocks[b][2].every((_, i) => D[`${b}.${i}`]), now = blocks.findIndex((_, b) => !full(b));
   return h('section', { class: 'card tp-card' },
-    h('div', { class: 'card-h' }, h('h2', null, 'Your plan for today'), h('span', { class: 'muted' }, 'about 2 hours')),
+    h('div', { class: 'card-h' }, h('h2', null, 'Your plan for today'), h('span', { class: 'muted' }, 'about 4 hours')),
     h('p', { class: 'muted xs' }, 'Go in any order. The end of every block is a good place to stop.'),
     blocks.map(([name, time, steps], b) => acc(`tp-${b}`, h('span', null, h('b', null, name), h('small', { class: 'muted' }, ` · ${full(b) ? 'done ✓' : time}`)),
       h('ul', { class: 'list' }, steps.map(([t, sub, act, data], i) => { const k = `${b}.${i}`, on = !!D[k];
