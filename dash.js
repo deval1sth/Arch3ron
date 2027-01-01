@@ -31,7 +31,6 @@ function dhNext(item, rest, planned) {
   return h('section', { class: 'card dh-next', style: `--c:${c}` },
     h('div', { class: 'dh-n-top' }, h('span', { class: 'dh-badge' }, icon(ic)),
       h('div', null, h('p', { class: 'eyebrow' }, 'Next up'), h('h2', null, title), h('p', { class: 'dh-n-meta' }, meta))),
-    M && h('p', { class: 'focus-why' }, focusReason(M)),
     steps.length > 0 && h('div', { class: 'dh-n-in' }, h('small', null, M.title && M.title !== title ? M.title : 'In this set'),
       h('ol', null, steps.map(s => h('li', null, s)))),
     h('div', { class: 'dh-n-act' }, B(["Let's focus", h('span', { class: 'hello-arr', 'aria-hidden': 'true' }, '→')], 'focusIn', 'begin hello-go'),
@@ -57,14 +56,14 @@ vHello = function (item, rest, planned, rough) {
   const wb = welcomeBack(), name = S.profile.name, been = lifeSets() > 0;
   const hi = name ? `${been ? 'Welcome back' : 'Welcome'}, ${name}` : been ? 'Welcome back' : 'Welcome to Archeron';
   const day = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  const tot = dhTotals();
+  const tot = been ? dhTotals() : [];
   return h('div', { class: 'stack home hello-page dash-home' },
     resumeCard(),
     h('header', { class: 'dh-head' },
       h('div', null, h('p', { class: 'eyebrow' }, day), h('h1', { class: 'focus-title' }, hi)),
       tot.length > 0 && h('ul', { class: 'dh-totals', 'aria-label': 'All time' }, tot)),
     h('div', { class: 'dh-grid' },
-      h('div', { class: 'dh-main' }, wb || dhNext(item, rest, planned), firstCheck(), alsoToday(rough && !wb)),
+      h('div', { class: 'dh-main' }, wb || dhNext(item, rest, planned), alsoToday(rough && !wb)),
       dhSubjects()),
     noticeLine());
 };

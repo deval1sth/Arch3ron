@@ -117,17 +117,11 @@ function ntLost(n) {
 }
 
 /* ---------- hub ---------- */
-function profileNotes() {
-  const tracks = ME.tracks();
-  return NOTE_SUBJ.filter(([s]) => !tracks || tracks.has(s));
-}
 function vNotes() {
-  const options = profileNotes().filter(([k]) => ntSubj(k).length);
-  if (!options.some(([k]) => k === NT.s)) NT.s = options[0]?.[0] || '';
   const s = NT.s, ids = ntSubj(s);
   return h('div', { class: 'stack' },
     subHero('Learn', 'Notes', 'learn', 'Short pages with the diagrams, the key words and a cheat sheet for each topic. Press any highlighted word for its meaning.'),
-    h('div', { class: 'chips nt-subj', role: 'tablist' }, options.map(([k, l]) => chip(l, k === s, 'ntSubj', { 'data-s': k }))),
+    h('div', { class: 'chips nt-subj', role: 'tablist' }, NOTE_SUBJ.filter(([k]) => ntSubj(k).length).map(([k, l]) => chip(l, k === s, 'ntSubj', { 'data-s': k }))),
     h('div', { class: 'row' }, B([ntMark('book'), 'Key terms'], 'ktOpen', 'ghost', { 'data-s': s })),
     h('div', { class: 'nt-grid' }, ids.map((id, k) => {
       const n = NOTES[id], f = noteFigs(n)[0], done = ntProg(id), col = NOTE_PAL[k % NOTE_PAL.length], lost = ntLost(n);
@@ -164,14 +158,12 @@ const KT = { s: 'biology', q: '', topic: '', hide: false, open: {} };
 function ktList() {
   const out = [];
   for (const [id, t] of Object.entries(LEARN.TOPIC)) {
-    if (S.hidden[id] || t.type !== 'def' || t.subject !== KT.s) continue;
+    if (t.type !== 'def' || t.subject !== KT.s) continue;
     for (const it of LEARN.itemsOf(id)) out.push({ t: it.p, d: it.a, k: it.k, id, tn: t.name.replace(/: key terms$/i, '') });
   }
   return out.sort((a, b) => a.t.localeCompare(b.t));
 }
 function vTerms() {
-  const options = profileNotes();
-  if (!options.some(([s]) => s === KT.s)) { KT.s = options[0]?.[0] || ''; KT.topic = ''; }
   const all = ktList(), topics = [...new Set(all.map(x => x.id))], q = KT.q.toLowerCase();
   const L = all.filter(x => (!KT.topic || x.id === KT.topic) && (!q || x.t.toLowerCase().includes(q) || x.d.toLowerCase().includes(q)));
   const letters = [...new Set(L.map(x => x.t[0].toUpperCase()))];
@@ -179,7 +171,7 @@ function vTerms() {
   const missed = L.filter(x => mark(x) === 'missed').length;
   return h('div', { class: 'stack kt' },
     subHero('Learn', 'Key terms', 'notes', `${all.length} words, in Archeron's own definitions. A dot marks a word you have missed before; a tick, one you know.`, 'Notes'),
-    h('div', { class: 'chips', role: 'tablist' }, options.map(([k, l]) => chip(l, k === KT.s, 'ktSubj', { 'data-s': k }))),
+    h('div', { class: 'chips', role: 'tablist' }, NOTE_SUBJ.map(([k, l]) => chip(l, k === KT.s, 'ktSubj', { 'data-s': k }))),
     h('div', { class: 'kt-bar' },
       h('input', { id: 'ktq', type: 'search', value: KT.q, placeholder: `Search ${all.length} key terms`, 'aria-label': 'Search key terms', autocomplete: 'off' }),
       h('select', { id: 'ktt', 'aria-label': 'Topic' }, h('option', { value: '' }, 'All topics'), topics.map(id => h('option', { value: id, selected: id === KT.topic }, LEARN.name(id).replace(/: key terms$/i, '')))),
@@ -267,13 +259,11 @@ if (typeof BACKS !== 'undefined') Object.assign(BACKS, { notes: 'Notes' });
   const lv = VIEWS.learn;
   if (lv) VIEWS.learn = function () {
     const out = lv.apply(this, arguments); if (!out || !out.querySelector || !NOTE_ORDER.length) return out;
-    const ids = profileNotes().flatMap(([s]) => ntSubj(s));
-    if (!ids.length) return out;
-    const n = ids.length, figs = [...new Set(ids.flatMap(id => noteFigs(NOTES[id])))].filter(f => typeof DIAG !== 'undefined' && DIAG[f]).slice(0, 3);
+    const n = NOTE_ORDER.length, figs = ['animalCell', 'atom', 'transverseWave'].filter(f => typeof DIAG !== 'undefined' && DIAG[f]);
     const art = h('div', { class: 'nt-promo-art', 'aria-hidden': 'true' }); art.innerHTML = figs.map(f => `<div>${DIAG[f]()}</div>`).join('');
     const box = h('section', { class: 'card nt-promo' }, art, h('div', null, h('p', { class: 'eyebrow' }, 'Notes'), h('h2', null, 'Notes, cheat sheets and key terms'),
       h('p', { class: 'muted' }, `${n} topics across your subjects, with diagrams and a one-page cheat sheet each.`),
-      h('div', { class: 'row' }, B([ntMark('book'), 'Open notes'], 'go', 'primary', { 'data-tab': 'notes' }), B('Key terms', 'ktOpen', 'ghost', { 'data-s': NOTES[ids[0]].s }))));
+      h('div', { class: 'row' }, B([ntMark('book'), 'Open notes'], 'go', 'primary', { 'data-tab': 'notes' }), B('Key terms', 'ktOpen', 'ghost', { 'data-s': 'biology' }))));
     const first = out.querySelector('.card, section'); if (first && first.parentNode) first.parentNode.insertBefore(box, first.nextSibling); else out.append(box);
     return out;
   };

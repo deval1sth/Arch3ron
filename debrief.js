@@ -28,14 +28,14 @@ function dbSkill(sc, topic, Q) {
 }
 
 function dbAnalyse(sc) {
-  const pc = pctOf(sc), aim = profileAim(scoreSubject(sc)), grade = gradeFor(scoreSubject(sc), pc), who = dbWho(sc), timed = / \(timed\)/.test(sc.paper);
+  const pc = pctOf(sc), aim = aimOf(sc.subj), grade = gradeFor(sc.subj, pc), who = dbWho(sc), timed = / \(timed\)/.test(sc.paper);
   const gen = x => /^Generated /.test(x.paper); /* quick generated sets and real-format papers are compared only with their own kind */
   const earlier = x => x.id !== sc.id && byDateId(x, sc) < 0, peer = x => x.subj === sc.subj && (sc.subj !== 'Science' || dbWho(x) === who) && gen(x) === gen(sc);
   const before = S.scores.filter(x => earlier(x) && peer(x)).sort(byDateId);
   const last = before[before.length - 1] || null, best = before.length ? Math.max(...before.map(pctOf)) : null, l5 = before.slice(-5);
   const avg5 = l5.length >= 2 ? Math.round(dbSum(l5, pctOf) / l5.length) : null, again = before.filter(x => dbBase(x) === dbBase(sc)).pop() || null;
   const hist = {};
-  for (const x of S.scores) if (earlier(x) && scoreSubject(x) === scoreSubject(sc)) for (const t of x.tp) {
+  for (const x of S.scores) if (earlier(x) && x.subj === sc.subj) for (const t of x.tp) {
     const o = hist[t.topic] = hist[t.topic] || { got: 0, max: 0, lostIn: 0 }; o.got += t.got; o.max += t.max; if (t.got < t.max) o.lostIn++;
   }
   const Q = arr(sc.qd).map((q, i) => Object.assign({ i, lost: q.m - q.g }, q)), has = Q.length > 0, tot = dbSum(Q, q => q.m);
@@ -67,7 +67,7 @@ function dbAnalyse(sc) {
   /* what the paper would have scored with the chosen fixes: each part counted once, however many causes it shares */
   const gain = has ? dbSum([...new Set(A.ebi.flatMap(e => e.qs))], i => Q[i].lost) : dbSum(A.ebi, e => e.lost);
   A.gain = Math.min(sc.max - sc.score, gain);
-  A.toAim = !aim || typeof grade === 'number' && grade >= aim ? 0 : Math.max(0, Math.ceil(boundFor(scoreSubject(sc), aim) * sc.max / 100) - sc.score);
+  A.toAim = typeof grade === 'number' && grade >= aim ? 0 : Math.max(0, Math.ceil(boundFor(sc.subj, aim) * sc.max / 100) - sc.score);
   A.say = dbSay(A);
   return A;
 }
@@ -76,7 +76,7 @@ function dbWWW(A) {
   const L = [], { sc, pc, last, best, Q, topics, types } = A;
   if (A.pb) L.push({ s: 100, t: `A personal best: ${pc}%`, d: `Your best ${A.who} paper before this was ${best}%.` });
   else if (last && pc - pctOf(last) >= 5) L.push({ s: 90, t: `Up ${pc - pctOf(last)} points on your last ${A.who} paper`, d: `${pctOf(last)}% then, ${pc}% now.` });
-  if (A.aim && typeof A.grade === 'number' && A.grade >= A.aim) L.push({ s: 85, t: `Grade ${A.grade}: at or above your aim`, d: `You are aiming for grade ${A.aim}.` });
+  if (typeof A.grade === 'number' && A.grade >= A.aim) L.push({ s: 85, t: `Grade ${A.grade}: at or above your aim`, d: `You are aiming for grade ${A.aim}.` });
   const full = topics.filter(t => t.got === t.max && t.max >= 3).sort((a, b) => b.max - a.max);
   if (full.length) L.push({ s: 70 + Math.min(10, full.length), t: full.length === 1 ? `Full marks on ${full[0].topic}` : `Full marks on ${full.length} topics`, d: full.slice(0, 3).map(t => `${t.topic} ${t.got}/${t.max}`).join(' · ') });
   const up = topics.filter(t => t.d !== null && t.d >= 15 && t.max >= 3).sort((a, b) => b.d - a.d)[0];
@@ -168,7 +168,7 @@ function dbEBI(A) {
 function dbSay(A) {
   if (!A.has) return 'This paper is from before I kept part-by-part notes, so this one is lighter. The topics still show where the marks went.';
   if (A.pb) return `A personal best in ${A.who}. I told Emmanuel. He said "fine" in a very impressed voice.`;
-  if (A.aim && typeof A.grade === 'number' && A.grade >= A.aim) return `Grade ${A.grade}: that is your aim. Now we make it normal, not lucky.`;
+  if (typeof A.grade === 'number' && A.grade >= A.aim) return `Grade ${A.grade}: that is your aim. Now we make it normal, not lucky.`;
   if (A.toAim > 0 && A.toAim <= Math.max(3, A.sc.max * .1)) return `${dbMarks(A.toAim)} from grade ${A.aim}. ${A.gain >= A.toAim ? 'The fixes below cover it.' : 'The fixes below are the start.'}`;
   if (A.last && A.pc > pctOf(A.last)) return 'Up on last time. Same plan, more of it. Here is where the next marks are.';
   if (!A.ebi.length) return 'Very little to fix on this one. Keep doing exactly this.';
@@ -193,7 +193,7 @@ function dbView(sc) {
   const { Q, pace: P } = A, pc = A.pc, seb = S.seb !== false;
   const rat = seb && h('button', { type: 'button', class: 'seb-rat mini' + (anim ? ' hop' : ''), 'data-act': 'dbHop', 'aria-label': 'Sebastian. Tap him' });
   if (rat) rat.innerHTML = SEB_SVG;
-  const g2 = gradeFor(scoreSubject(sc), dbPc(sc.score + A.gain, sc.max));
+  const g2 = gradeFor(sc.subj, dbPc(sc.score + A.gain, sc.max));
 
   const main = h('section', { class: 'card db' + (anim ? ' anim' : '') },
     seb ? h('div', { class: 'seb fact db-head db-in', style: st() }, rat, h('div', { class: 'seb-say', role: 'note' }, h('b', null, 'Sebastian’s debrief'), h('p', null, A.say)))
@@ -262,10 +262,10 @@ function dbView(sc) {
 function vDebrief() {
   const sc = S.scores.find(x => x.id === DB_SEL);
   if (!sc) return h('div', { class: 'stack narrow' }, subHero('Past papers', 'Debrief', 'papers', null, 'Past papers'), card(null, null, h('p', { class: 'muted' }, 'That paper is no longer saved.')));
-  const pc = pctOf(sc), g = gradeFor(scoreSubject(sc), pc), aim = profileAim(scoreSubject(sc));
+  const pc = pctOf(sc), g = gradeFor(sc.subj, pc), aim = aimOf(sc.subj);
   return h('div', { class: 'stack narrow w2' }, subHero(fmtDate(sc.date), 'Debrief', 'papers', null, 'Past papers'),
-    h('section', { class: 'card report' }, h('div', { class: 'rp-top' }, medal(g, aim && typeof g === 'number' && g >= aim ? 'won big' : 'big'),
-      h('div', { class: 'grow' }, h('p', { class: 'eyebrow' }, scoreSubject(sc)), h('h2', null, `${sc.score} / ${sc.max} · ${pc}%`), h('p', { class: 'muted xs' }, sc.paper))), ladder(scoreSubject(sc), pc, aim)),
+    h('section', { class: 'card report' }, h('div', { class: 'rp-top' }, medal(g, typeof g === 'number' && g >= aim ? 'won big' : 'big'),
+      h('div', { class: 'grow' }, h('p', { class: 'eyebrow' }, sc.subj), h('h2', null, `${sc.score} / ${sc.max} · ${pc}%`), h('p', { class: 'muted xs' }, sc.paper))), ladder(sc.subj, pc, aim)),
     dbView(sc));
 }
 VIEWS.debrief = vDebrief; PARENT.debrief = 'numbers'; BACKS.debrief = 'Debrief';

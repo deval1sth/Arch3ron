@@ -102,91 +102,35 @@ function activityCard(P, R, st) {
         h('small', null, c.label)))),
     h('div', { class: 'wk-key muted xs' }, h('span', { class: 'k done' }), 'sets done', h('span', { class: 'k plan' }), 'planned'));
 }
-// Derive progress from recorded attempts. A T: key identifies a topic, never an exact question.
-function revisionEvidence(R) {
-  const from = dayNum(R.from), until = dayNum(R.to);
-  const before = R.prev ? R.prev.map(dayNum) : null;
-  const counts = new Map(), assisted = new Map(), independent = new Set(), retained = new Set(), last = new Map();
-  const log = arr(S.tc?.rlog);
-  for (const line of log) {
-    if (typeof line !== 'string' || /^(p|l|c):/.test(line)) continue;
-    const [key, stamp, answer, kind, help, , ctx, , , , , , shown] = line.split(',');
-    const day = Number(stamp);
-    if (!key || !stamp || !Number.isInteger(day) || day > until || !/^[01]$/.test(answer) || shown === 's') continue;
-    const topicOnly = key.startsWith('T:');
-    const id = topicOnly ? key.slice(2) : typeof fcIndex === 'function' && fcIndex().get(key)?.id;
-    if (!id || !LEARN.TOPIC[id] || !usable(id)) continue;
-    const right = answer === '1', inRange = day >= from;
-    if (inRange || (before && day >= before[0] && day <= before[1])) {
-      const pair = counts.get(id) || [[0,0],[0,0]];
-      const bin = pair[inRange ? 1 : 0]; bin[0] += Number(right); bin[1]++;
-      counts.set(id, pair);
-    }
-    if (topicOnly || !kind || !ctx || !help) continue;
-    if (help !== '0') { assisted.set(key, day); last.delete(key); continue; }
-    if (right && inRange) {
-      if (assisted.get(key) < day) independent.add(key);
-      if (last.has(key) && day - last.get(key) >= 3) retained.add(key);
-    }
-    if (right) last.set(key, day); else last.delete(key);
-  }
-  const gains = [];
-  for (const [id, [a, b]] of counts) {
-    if (a[1] < 5 || b[1] < 5) continue;
-    const pc = x => Math.round(100 * x[0] / x[1]), gain = pc(b) - pc(a);
-    if (gain > 0) gains.push({ id, gain, a, b, old: pc(a), now: pc(b) });
-  }
-  return { gains: gains.sort((a,b) => b.gain - a.gain).slice(0,3), independent: independent.size, retained: retained.size };
-}
-function progressProof(R, st) {
-  const e = revisionEvidence(R);
-  const metric = (n, text) => h('div', null, h('b', null, String(n)), h('span', null, text));
-  return h('section', { class: 'card progress-proof' },
-    h('p', { class: 'eyebrow' }, 'Practice progress'),
-    h('h2', null, 'What’s sticking'),
-    h('div', { class: 'proof-grid' },
-      metric(e.independent, 'Facts answered unaided after using help on an earlier day'),
-      metric(e.retained, 'Facts recalled unaided after a gap of at least three days'),
-      metric(st.fix, 'Topics cleared from Fix')),
-    e.gains.length ? h('div', { class: 'proof-comparisons' },
-      h('h3', null, 'Accuracy gains since ' + R.vs),
-      e.gains.map(x => h('button', { type: 'button', 'data-act': 'drill', 'data-topic': x.id },
-        h('span', null, h('b', null, LEARN.name(x.id)), h('small', null, TRACK_NAME(LEARN.trackOf(x.id)) + ' · ' + x.a.join('/') + ' → ' + x.b.join('/') + ' correct')),
-        h('span', { class: 'proof-amount' }, x.old + '% → ' + x.now + '%'),
-        h('span', { class: 'proof-bar', 'aria-hidden': 'true' }, h('i', { style: 'width:' + x.now + '%' }, h('i', { style: 'width:' + x.old / x.now * 100 + '%' })))))) : null,
-    h('p', { class: 'muted xs' }, R.prev ? 'Gains compare the same part of ' + R.vs + ' with this period, using at least five attempts in each. ' : 'Select Week or Month to compare topic accuracy. ',
-      'Fact counts use saved reviews with hint and note history. A fact can count in both groups.'));
-}
 function gradesTable(st) {
-  const rows = mockSubjects().map(s => { /* only your subjects, as on Predicted grades */
-    const p = predict(s), g = profileGrade(s), rep = String(g.cur || '–'), aim = profileAim(s), mine = st.papers.filter(x => scoreSubject(x) === s);
+  const rows = (m => m.length ? m : SUBJ)(SUBJ.filter(s => mySubjects().some(x => x.subj === s))).map(s => { /* only your subjects, as on Predicted grades */
+    const p = predict(s), g = S.grades[s] || {}, rep = String(g.cur || (REPORT[s] || ['–'])[0]), aim = aimOf(s), mine = st.papers.filter(x => x.subj === s);
     return { s, rep, p, aim, mine, avg: mine.length ? Math.round(mine.reduce((a, x) => a + pctOf(x), 0) / mine.length) : null };
   });
-  const ok = rows.filter(r => r.p && r.aim && typeof r.p.g === 'number' && r.p.g >= r.aim).length, tested = rows.filter(r => r.p && r.aim).length;
-  return card('Grades', h('span', { class: 'pill' }, tested ? `${ok} of ${tested} on track` : rows.some(r => r.p) ? 'no targets yet' : 'no papers yet'),
+  const ok = rows.filter(r => r.p && typeof r.p.g === 'number' && r.p.g >= r.aim).length, tested = rows.filter(r => r.p).length;
+  return card('Grades', h('span', { class: 'pill' }, tested ? `${ok} of ${tested} on track` : 'no papers yet'),
     h('div', { class: 'tbl' }, h('table', { class: 'st-grades' },
       h('thead', null, h('tr', null, h('th', null, 'Subject'), h('th', null, 'Report'), h('th', null, 'Papers say'), h('th', null, 'Aim'), h('th', { class: 'num' }, 'Marks here'))),
-      h('tbody', null, rows.map(r => h('tr', { class: r.p && r.aim && typeof r.p.g === 'number' && r.p.g >= r.aim ? 'ok' : '' },
-        h('td', null, h('span', { class: 'st-sn' }, h('i', { class: 'sw', style: `background:${SUBJ_COLOR[r.s] || 'var(--y)'}` }), r.s)),
-        h('td', null, r.rep), h('td', null, r.p ? h('b', null, String(r.p.g)) : '–'), h('td', null, r.aim ?? '–'),
+      h('tbody', null, rows.map(r => h('tr', { class: r.p && typeof r.p.g === 'number' && r.p.g >= r.aim ? 'ok' : '' },
+        h('td', null, h('span', { class: 'st-sn' }, h('i', { class: 'sw', style: `background:${SUBJ_COLOR[r.s]}` }), r.s)),
+        h('td', null, r.rep), h('td', null, r.p ? h('b', null, String(r.p.g)) : '–'), h('td', null, String(r.aim)),
         h('td', { class: 'num' }, r.avg == null ? '–' : `${r.avg}%`, r.mine.length > 1 && h('small', null, ` (${r.mine.length})`))))))),
-    rows.filter(r => r.p).map(r => h('div', { class: 'grade-subject' }, h('b', null, r.s), gradeDetails(r.s, r.p))),
     h('p', { class: 'muted xs' }, '"Papers say" uses your last 3 papers in each subject. "Marks here" is your average on papers in this period. Grades are a rough guide from recent boundaries (Edexcel for Maths and Science, AQA for the rest).'));
 }
 function marksCard(st, R) {
   if (!st.papers.length) return card('Marks', null, h('p', { class: 'muted' }, R.prev ? 'No papers in this period. A timed paper is the best way to see where you really stand.' : 'No papers yet. Log or sit one and your marks appear here.'),
     h('div', { class: 'row' }, B([icon('flame'), 'Sit a paper'], 'go', 'primary sm', { 'data-tab': 'ppp' }), B('Log a paper', 'go', 'link', { 'data-tab': 'papers' })));
   const bySubj = {};
-  for (const p of st.papers) { bySubj[scoreSubject(p)] = bySubj[scoreSubject(p)] || []; bySubj[scoreSubject(p)].push(pctOf(p)); }
+  for (const p of st.papers) { bySubj[p.subj] = bySubj[p.subj] || []; bySubj[p.subj].push(pctOf(p)); }
   const subRows = Object.entries(bySubj).map(([s, a]) => [s, Math.round(a.reduce((x, y) => x + y, 0) / a.length), `${a.length} paper${a.length > 1 ? 's' : ''}`]).sort((a, b) => b[1] - a[1]);
   return card('Marks', h('span', { class: 'muted' }, `${st.marks} of ${st.outOf} marks`),
-    h('div', { class: 'tiles st-two' }, stTile(`${st.avg}%`, 'average', h('small', null, `over ${st.papers.length} paper${st.papers.length === 1 ? '' : 's'}`)), stTile(`${st.best}%`, 'best paper', h('small', null, `grade ${gradeFor(scoreSubject(st.papers.find(p => pctOf(p) === st.best)), st.best)}`))),
+    h('div', { class: 'tiles st-two' }, stTile(`${st.avg}%`, 'average', h('small', null, `over ${st.papers.length} paper${st.papers.length === 1 ? '' : 's'}`)), stTile(`${st.best}%`, 'best paper', h('small', null, `grade ${gradeFor(st.papers.find(p => pctOf(p) === st.best).subj, st.best)}`))),
     h('h3', null, 'Average by subject'), stBars(subRows, s => SUBJ_COLOR[s] || 'var(--y)', n => n + '%'),
     h('h3', null, 'Latest papers'),
     h('ul', { class: 'list st-papers' }, st.papers.slice(0, 6).map(p => h('li', null,
       h('i', { class: 'sw', style: `background:${SUBJ_COLOR[p.subj] || 'var(--m)'}` }),
       h('div', { class: 'grow' }, h('b', null, p.paper), h('small', null, `${fmtDate(p.date)} · ${p.score}/${p.max}`)),
-      h('span', { class: 'st-pc' }, `${pctOf(p)}%`, h('small', null, `grade ${gradeFor(scoreSubject(p), pctOf(p))}`))))),
+      h('span', { class: 'st-pc' }, `${pctOf(p)}%`, h('small', null, `grade ${gradeFor(p.subj, pctOf(p))}`))))),
     st.papers.length > 6 && h('p', { class: 'muted xs' }, `And ${st.papers.length - 6} more on the Papers tab.`));
 }
 function practiceCard(st) {
@@ -257,7 +201,6 @@ function vNumbers() {
         stTile(rd.pct + '%', 'mock ready', P === 'all' || rdWas == null || rd.pct <= rdWas ? null : h('small', { class: 'trend up' },
           `▲ ${rd.pct - rdWas}% since ${P === 'day' ? 'yesterday' : P === 'week' ? 'Monday' : 'the 1st'}`))),
       h('p', { class: 'muted xs' }, `${R.prev ? `Green arrows show where you're up on the same stretch of ${R.vs}. ` : ''}Focused = ${[[st.mins - st.pmins - st.amins - st.lmins, 'sets'], [st.pmins, 'papers'], [st.amins, 'practice outside sets'], [st.lmins, 'logged by you']].filter(x => x[0] > 0).map(x => `${fmtHours(x[0])} ${x[1]}`).join(' + ') || 'sets, papers, practice outside sets and time you log'}.`)),
-    progressProof(R, st),
     timeLogCard(st, R),
     activityCard(P, R, st),
     gradesTable(st),
@@ -292,7 +235,7 @@ Object.assign(PLUSACT, {
     if (!(m > 0)) { toast('Enter the minutes'); $('#tlm')?.focus(); return; }
     if (m > 600) return toast('That is more than 10 hours. Split it over the days you did it.');
     if (!k) return toast('Pick a date up to today');
-    tcArr('tlog').push({ id: newId(), k, m, s: profileSubjects().includes(D.s) ? D.s : profileSubjects()[0], n: String(D.n || '').trim().slice(0, 60) });
+    tcArr('tlog').push({ id: newId(), k, m, s: SUBJ.includes(D.s) ? D.s : 'Maths', n: String(D.n || '').trim().slice(0, 60) });
     toast(`${fmtHours(m)} added to ${k === dkey() ? 'today' : fmtDate(k)}`);
     DRAFT.tlog = { k: dkey(), m: '', s: D.s, n: '' }; save(); render();
   },

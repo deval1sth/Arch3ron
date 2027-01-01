@@ -106,7 +106,7 @@ const gtSubs = () => mySubjects().filter(s => testable(s.id).length >= 3);
 function vGradeTest() {
   const subs = gtSubs(); if (!subs.length) return VIEWS.mocks();
   const sid = subs.some(s => s.id === GT_SEL.sid) ? GT_SEL.sid : subs.some(s => s.id === SUBJ_SEL) ? SUBJ_SEL : subs[0].id;
-  const sn = gradeSubject(sid), aim = aimOf(sn), maxG = tierFor(sn) === 'F' ? 5 : 9, g = clamp(GT_SEL.g || aim, 3, maxG), hist = tcArr('gt').filter(x => x.t === sid).slice(-6).reverse();
+  const sn = trackSubj(sid), aim = aimOf(sn), maxG = tierFor(sn) === 'F' ? 5 : 9, g = clamp(GT_SEL.g || aim, 3, maxG), hist = tcArr('gt').filter(x => x.t === sid).slice(-6).reverse();
   return h('div', { class: 'stack narrow' },
     subHero('Mocks', 'Grade tests', 'mocks', sid === 'maths' || GT_SCI.has(sid) ? `${GT_PN} exam-style questions like the ones at that grade on a real paper, most worth several marks. Mark each one with its mark scheme.` : 'Fifteen questions pitched at one grade, marked as you go. A quick way to see whether a grade is secure, and what is holding it back.', 'Mocks'),
     card('Subject', null, h('div', { class: 'chips' }, subs.map(s => chip([icon(s.icon), s.name], s.id === sid, 'gtSub', { 'data-track': s.id })))),
@@ -171,7 +171,7 @@ function testResults() {
         left > 0 && B(`Check ${Math.min(12, left)} more`, 'gapStart', first ? 'ghost' : 'primary', { 'data-track': DR.track }), B('Done', 'go', 'link', { 'data-tab': 'subject' })),
       h('p', { class: 'muted xs' }, left ? `${left} ${sn} topic${left > 1 ? 's' : ''} not checked yet.` : `Every ${sn} topic has now been checked.`));
   }
-  const g = DR.grade, pc = res.length ? ok.length / res.length : 0, maxG = tierFor(DR.track) === 'F' ? 5 : 9; /* Foundation stops at 5: grade 6 tests are Higher topics */
+  const g = DR.grade, pc = res.length ? ok.length / res.length : 0, maxG = tierFor(trackSubj(DR.track)) === 'F' ? 5 : 9; /* Foundation stops at 5: grade 6 tests are Higher topics */
   const [head, line] = pc >= .7 ? ['Secure at this level', `You are working at about grade ${g} on these questions.${g < maxG ? ` Try grade ${g + 1} next.` : maxG === 5 ? ' That is the top of Foundation.' : ''}`]
     : pc >= .5 ? ['Nearly there', `A few topics to firm up for grade ${g}. They are listed below.`]
       : ['Building up', `Grade ${g} questions are a stretch right now. Work on the topics below, then try again${g > 3 ? `, or try grade ${g - 1} first` : ''}.`];

@@ -9,62 +9,9 @@ const BOUNDS = {
   mathsH: [[9, 87], [8, 75], [7, 62], [6, 49], [5, 35], [4, 21], [3, 14]], /* Edexcel 1MA1 Higher: mean of June 2026 (208 177 146 114 82 50 34) and Nov 2025 (211 182 153 119 85 51 34), out of 240 */
   sci: [[5, 61], [4, 51], [3, 37], [2, 24], [1, 11]], /* Edexcel Combined Science 1SC0 Foundation, per grade (5-5, 4-4 ...): mean of June 2024, 2025 and 2026, out of 360 */
   open: [[9, 80], [8, 72], [7, 63], [6, 55], [5, 47], [4, 38], [3, 28], [2, 18], [1, 9]] };
-// Approximate percentages from Pearson's June 2025 notional component boundaries.
-// https://qualifications.pearson.com/content/dam/pdf/Support/Grade-boundaries/GCSE/grade-boundaries-june-2025-notional-component-gcse.pdf
-const sciGuide = {
-  Biology: { F: [65, 56, 41, 26, 11], H: [84, 78, 72, 62, 52, 42, 37] },
-  Chemistry: { F: [62, 52, 39, 26, 14], H: [81, 72, 64, 53, 42, 31, 26] },
-  Physics: { F: [66, 57, 43, 29, 15], H: [81, 73, 65, 55, 45, 36, 31] },
-  Science: { H: [79, 70, 63, 50, 40, 30] } // equal double grades 9-9 to 4-4
-};
-function boundsOf(subj) {
-  const tier = tierFor(subj) || 'F', sci = sciGuide[subj]?.[tier];
-  if (sci) return sci.map((p, i) => [(tier === 'H' ? 9 : 5) - i, p]);
-  return subj === 'Maths' ? (tier === 'H' ? BOUNDS.mathsH : BOUNDS.maths) : subj === 'Science' ? BOUNDS.sci : BOUNDS.open;
-}
-function mockSubjects() {
-  return [...new Set(mySubjects().filter(x => PPP_SPEC[x.id]).map(x => gradeSubject(x.id)))];
-}
-function predictionRows() {
-  return mockSubjects().map(s => ({ s, p: predict(s), aim: profileAim(s) }));
-}
+const boundsOf = subj => subj === 'Maths' ? (tierFor('Maths') === 'H' ? BOUNDS.mathsH : BOUNDS.maths) : subj === 'Science' ? BOUNDS.sci : BOUNDS.open;
 const gradeFor = (subj, pc) => (boundsOf(subj).find(([, p]) => pc >= p) || ['U'])[0];
 const boundFor = (subj, g) => { const b = boundsOf(subj), x = b.find(([gg]) => gg <= g); return x ? x[1] : b[0][1]; };
-// The spread describes the papers we saw. It is not a statistical interval for the exam.
-function gradeEvidence(subj, pts) {
-  const scores = pts.map(pctOf), lo = Math.min(...scores), hi = Math.max(...scores);
-  const timed = pts.filter(x => /\(timed\)/.test(x.paper) && !/\(\d+ of \d+ questions\)/.test(x.paper)).length;
-  const days = new Set(pts.map(x => x.date)).size;
-  const recent = pts.filter(x => x.date >= addDays(-42) && x.date <= dkey()).length;
-  const gaps = new Map();
-  for (const paper of pts) for (const row of paper.lost || []) {
-    const topic = row.topic.trim();
-    if (topic && row.marks > 0) gaps.set(topic, (gaps.get(topic) || 0) + row.marks);
-  }
-  const top = [...gaps].sort((a, b) => b[1] - a[1])[0];
-  const low = gradeFor(subj, lo), high = gradeFor(subj, hi);
-  const range = low === high ? String(low) : low + '–' + high;
-  const spread = hi - lo;
-  const reason = pts.length < 2 ? 'One result gives a starting point. A second paper will show the spread.'
-    : days < 2 ? 'All these results are from the same day.'
-    : recent < 2 ? 'Fewer than two results are from the past six weeks.'
-    : spread > 15 ? 'Scores vary by more than 15 percentage points.'
-    : !timed ? 'No completed timed paper was recorded in this sample.'
-    : 'Results come from different days and include timed practice.';
-  const strong = pts.length === 3 && days === 3 && timed >= 2 && recent === 3 && spread <= 8;
-  const label = strong ? 'Consistent' : days >= 2 && recent >= 2 && timed && spread <= 15 ? 'Moderate' : 'Limited';
-  return { range, timed, label, reason, top };
-}
-function gradeDetails(s, p) {
-  const e = gradeEvidence(s, subjPts(s).slice(-p.used));
-  return h('details', { class: 'grade-proof' },
-    h('summary', null, h('span', null, e.label + ' evidence'), h('span', null, p.used + (p.used === 1 ? ' paper' : ' papers') + ' · ' + e.timed + ' timed')),
-    h('p', null, e.reason),
-    p.used > 1 && h('p', null, 'Observed grades across these papers ', h('b', null, e.range), '. Your exam result can fall outside this range.'),
-    h('ul', null, subjPts(s).slice(-p.used).reverse().map(x => h('li', null, h('span', null, fmtDate(x.date) + ' · ' + x.paper), h('b', null, pctOf(x) + '%')))),
-    e.top && h('p', null, 'Most marks lost on ', h('b', null, e.top[0]), ' · ', e.top[1], e.top[1] === 1 ? ' mark' : ' marks'),
-    h('small', null, 'Evidence reflects how recent, consistent and timed the attempts were. The range comes from individual scores using your current grade boundaries.'));
-}
 function predict(subj) {
   const all = subjPts(subj), pts = all.slice(-3);
   if (!pts.length) return null;
@@ -89,22 +36,23 @@ function ladder(subj, pc, aim) {
 const medal = (g, cls = '') => h('span', { class: 'medal ' + cls }, h('b', null, String(g)), h('small', null, 'grade'));
 
 function predictCard() {
-  const rows = predictionRows()   /* only your subjects */, have = rows.filter(r => r.p), none = rows.filter(r => !r.p);
-  const aimed = have.filter(r => r.aim), onTrack = aimed.filter(r => typeof r.p.g === 'number' && r.p.g >= r.aim).length, days = daysToMocks();
+  const rows = (m => m.length ? m : SUBJ)(SUBJ.filter(s => mySubjects().some(x => x.subj === s))).map(s => ({ s, p: predict(s), aim: aimOf(s) }))   /* only your subjects */, have = rows.filter(r => r.p), none = rows.filter(r => !r.p);
+  const onTrack = have.filter(r => typeof r.p.g === 'number' && r.p.g >= r.aim).length, days = daysToMocks();
   return h('section', { class: 'card predict' },
     h('div', { class: 'card-h' }, h('h2', null, 'Predicted grades'), h('span', { class: 'pill' }, days > 0 ? `mocks in ${days} days` : 'mock season')),
-    have.length ? h('p', { class: 'muted xs' }, (aimed.length ? `On track in ${onTrack} of ${aimed.length} subjects with targets. ` : '') + 'Estimates use up to three recent papers.')
+    have.length ? h('p', { class: 'muted xs' }, `On track for your aim in ${onTrack} of ${have.length} subject${have.length > 1 ? 's' : ''} you have tested. Each prediction uses your last 3 papers.`)
       : h('p', { class: 'muted' }, 'Sit a timed mock and your predicted grade appears here, with how far you are from your aim.'),
-    have.map(({ s, p, aim }) => h('div', { class: 'pr-row' + (aim && typeof p.g === 'number' && p.g >= aim ? ' ok' : '') },
+    have.map(({ s, p, aim }) => h('div', { class: 'pr-row' + (typeof p.g === 'number' && p.g >= aim ? ' ok' : '') },
       h('div', { class: 'pr-h' },
         h('div', { class: 'grow' }, h('b', null, s), h('small', null, `${p.pc}% average`,
           p.last > 0 && h('span', { class: 'trend up' }, ` ▲ ${p.last}% last paper`))), /* rises only (Runo, 8 Dec 2026) */
-        medal(p.g, aim && typeof p.g === 'number' && p.g >= aim ? 'won' : '')),
+        medal(p.g, typeof p.g === 'number' && p.g >= aim ? 'won' : '')),
       ladder(s, p.pc, aim),
-      h('p', { class: 'pr-f muted xs' }, p.next ? `${p.next.need}% more gets you a ${p.next.g}.` : 'Top grade on this tier.'), gradeDetails(s, p))),
+      h('p', { class: 'pr-f muted xs' }, p.next ? `${p.next.need}% more gets you a ${p.next.g}.` : 'Top grade on this tier.',
+        p.n < 3 ? ` Based on ${p.n} paper${p.n > 1 ? 's' : ''}; ${3 - p.n} more makes it reliable.` : ''))),
     none.length > 0 && h('div', { class: 'pr-none' }, h('p', { class: 'muted xs' }, have.length ? 'Not tested yet. Pick one to sit a timed mock:' : 'Pick a subject to sit your first timed mock:'),
-      h('div', { class: 'chips' }, none.map(r => chip([icon('flame'), r.s], false, 'mockGo', { 'data-subj': r.s })))),
-    h('p', { class: 'muted xs' }, 'These are estimates. Science uses Edexcel reference boundaries. Shared-topic practice may differ from your full course. Foundation grades go up to 5.'));
+      h('div', { class: 'chips' }, none.map(r => EXAMS.some(e => e.subj === r.s) && chip([icon('flame'), r.s], false, 'mockGo', { 'data-subj': r.s })))),
+    h('p', { class: 'muted xs' }, 'A rough guide: it uses recent grade boundaries (Edexcel for Maths and Science, AQA for the rest), which change every year. On Foundation tier, 5 is the top grade.'));
 }
 
 /* ---------- the clock on a timed paper ---------- */
@@ -134,13 +82,13 @@ const mockOver = () => !!(S.exam && S.exam.end && Date.now() > S.exam.end);
 
 /* The report after a paper: grade medal, the ladder, time used */
 function examReport(R) {
-  const pc = Math.round(R.got / R.max * 100), g = gradeFor(R.subj, pc), aim = profileAim(R.subj);
+  const pc = Math.round(R.got / R.max * 100), g = gradeFor(R.subj, pc), aim = aimOf(R.subj);
   const sc = R.sid && typeof dbView === 'function' && S.scores.find(x => x.id === R.sid); /* Sebastian's debrief (debrief.js) takes over the topic list */
   return [h('section', { class: 'card report' },
-    h('div', { class: 'rp-top' }, medal(g, aim && typeof g === 'number' && g >= aim ? 'won big' : 'big'),
+    h('div', { class: 'rp-top' }, medal(g, typeof g === 'number' && g >= aim ? 'won big' : 'big'),
       h('div', { class: 'grow' }, h('p', { class: 'eyebrow' }, R.timed ? 'Mock result' : 'Paper marked'), h('h2', null, `${R.got} / ${R.max} · ${pc}%`), h('p', { class: 'muted xs' }, R.name))),
     ladder(R.subj, pc, aim),
-    aim && h('p', { class: 'muted xs' }, typeof g === 'number' && g >= aim ? `At or above your aim of grade ${aim}. Now make it consistent.` : `Grade ${aim} needs about ${boundFor(R.subj, aim)}%: ${Math.max(0, boundFor(R.subj, aim) - pc)}% more. The weakest topics below are where to find it.`),
+    h('p', { class: 'muted xs' }, typeof g === 'number' && g >= aim ? `At or above your aim of grade ${aim}. Now make it consistent.` : `Grade ${aim} needs about ${boundFor(R.subj, aim)}%: ${Math.max(0, boundFor(R.subj, aim) - pc)}% more. The weakest topics below are where to find it.`),
     R.timed && h('div', { class: 'tiles' }, h('div', { class: 'tile' }, h('b', null, `${R.used}`), h('span', null, 'minutes used'), h('small', null, `of ${R.mins} allowed`)),
       h('div', { class: 'tile' }, h('b', null, (R.used / Math.max(1, R.marked)).toFixed(1)), h('span', null, 'minutes a question'), h('small', null, 'your pace')), h('div', { class: 'tile' }, h('b', null, `${R.marked}`), h('span', null, 'questions marked'), h('small', null, `of ${R.total}`))),
     !sc && h('ul', { class: 'hbars' }, R.tp.slice().sort((a, b) => a.got / a.max - b.got / b.max).map(t => h('li', null, h('div', { class: 'hb-l' }, h('b', null, t.topic)),
@@ -153,9 +101,9 @@ function examReport(R) {
 /* why the next set's subject matters right now, and the guide to read first; replaces a separate Do this now card when they agree */
 function missionWhy(track) {
   const s = track && SUBJ_BY[track]; if (!s || activeSession()) return null;
-  const gp = subjGap(gradeSubject(track)), blk = (makeSession(25, [track]).blocks || [])[0], g = blk && STUDY_BY[blk.gid];
+  const gp = subjGap(s.subj), blk = (makeSession(25, [track]).blocks || [])[0], g = blk && STUDY_BY[blk.gid];
   const acc = blk && blk.topic ? accOf(blk.topic) : null, fixes = S.queue.filter(x => LEARN.trackOf(x.id) === track).length;
-  const parts = [gp.own && `now ${gp.curS}, aim ${gp.tgtS}`, blk && blk.topic && (acc != null ? `${LEARN.name(blk.topic)} is ${Math.round(acc * 100)}% right` : `${LEARN.name(blk.topic)} not practised yet`), fixes && `${fixes} in your fix queue`].filter(Boolean);
+  const parts = [`now ${gp.curS}, aim ${gp.tgtS}`, blk && blk.topic && (acc != null ? `${LEARN.name(blk.topic)} is ${Math.round(acc * 100)}% right` : `${LEARN.name(blk.topic)} not practised yet`), fixes && `${fixes} in your fix queue`].filter(Boolean);
   return h('div', { class: 'm-why' }, h('p', null, h('b', null, 'Why it matters: '), parts.join(' · ')),
     g && B([icon('book'), h('span', null, 'Stuck? Read the guide: ', h('b', null, g.title))], 'guide', 'ghost sm m-guide', { 'data-id': g.id }));
 }
@@ -173,7 +121,7 @@ function vWeek() {
   const delta = (a, b, unit = '') => b == null || a == null || a <= b ? null : h('small', { class: 'trend up' }, `▲ ${a - b}${unit} on last week`); /* rises only (Runo, 8 Dec 2026) */
   const tile = (v, l, d) => h('div', { class: 'tile' }, h('b', null, v), h('span', null, l), d);
   const verdict = !wk.sets && !wk.n ? 'A quiet week. Rest counts too: one set whenever you feel ready.' : wk.sets > pv.sets ? 'More than last week. Nice work.' : `${wk.sets} set${wk.sets === 1 ? '' : 's'} this week, all of it banked.`;
-  const mk = mockSubjects().map(s => ({ s, p: predict(s), aim: aimOf(s) })).sort((a, b) => (a.p ? a.p.pc - boundFor(a.s, a.aim) : -99) - (b.p ? b.p.pc - boundFor(b.s, b.aim) : -99))[0], subjMock = mk && mk.s;
+  const mk = SUBJ.map(s => ({ s, p: predict(s), aim: aimOf(s) })).filter(r => EXAMS.some(e => e.subj === r.s)).sort((a, b) => (a.p ? a.p.pc - boundFor(a.s, a.aim) : -99) - (b.p ? b.p.pc - boundFor(b.s, b.aim) : -99))[0], subjMock = mk && mk.s;
   const goals = [
     [`Hit ${Math.max(weekTarget(), wk.sets)} sets`, `This week: ${wk.sets}. Your plan: ${weekTarget()}.`, null],
     subjMock && [`One timed mock in ${subjMock}`, mk.p ? 'The subject with the most room to grow right now.' : 'Not tested yet. A mock shows where you really stand.', B([icon('flame'), 'Book it now'], 'mockGo', 'ghost sm', { 'data-subj': subjMock })],
@@ -191,7 +139,7 @@ function vWeek() {
       h('div', { class: 'tiles' }, tile(wk.sets, 'sets done', delta(wk.sets, pv.sets)), tile(wk.n, 'questions', delta(wk.n, pv.n)),
         tile(wk.pc == null ? '–' : wk.pc + '%', 'right', wk.pc != null && pv.pc != null ? delta(wk.pc, pv.pc, '%') : null))),
     card('Papers this week', h('span', { class: 'muted' }, String(papers.length)), papers.length
-      ? h('ul', { class: 'list' }, papers.map(p => h('li', null, medal(gradeFor(scoreSubject(p), pctOf(p)), 'sm'), h('div', { class: 'grow' }, h('b', null, p.paper), h('small', null, fmtDate(p.date))), h('div', { class: 'num' }, h('b', null, pctOf(p) + '%')))))
+      ? h('ul', { class: 'list' }, papers.map(p => h('li', null, medal(gradeFor(p.subj, pctOf(p)), 'sm'), h('div', { class: 'grow' }, h('b', null, p.paper), h('small', null, fmtDate(p.date))), h('div', { class: 'num' }, h('b', null, pctOf(p) + '%')))))
       : h('p', { class: 'muted' }, 'No papers this week. One timed mock a week is the closest practice to January.')),
     card('Kept slipping', null, slip.length ? [h('div', { class: 'chips' }, slip.map(([id, a]) => chip([LEARN.name(id), h('small', null, ` ${Math.round(a * 100)}%`)], false, 'drill', { 'data-topic': id }))),
       h('p', { class: 'muted xs' }, 'Pick one to practise it now, or send them all to your fix queue so your next revision sessions start with them.'),
@@ -214,7 +162,7 @@ const PLUSACT = {
   /* a timed mock is always a real-format paper: open PPP mode on that subject (for Science, the one with fewest papers so far) */
   mockGo(el) {
     const n = id => S.scores.filter(x => x.paper.startsWith(`PPP ${TRACK_NAME(id)} Paper`)).length;
-    const t = el.dataset.track || mySubjects().filter(x => gradeSubject(x.id) === el.dataset.subj && PPP_SPEC[x.id]).map(x => x.id).sort((a, b) => n(a) - n(b))[0];
+    const t = el.dataset.track || mySubjects().filter(x => x.subj === el.dataset.subj && PPP_SPEC[x.id]).map(x => x.id).sort((a, b) => n(a) - n(b))[0];
     if (!t) return toast('No practice paper for that subject yet');
     DRAFT.pppT = t; EXRES = null; go('ppp'); scrollTo({ top: 0 });
   },
@@ -228,21 +176,21 @@ const READY_W = { grade: 50, know: 30, mocks: 20 }, READY_MOCKS = 3;
 const subjWeight = s => s === 'Maths' ? 2 : 1;
 let READY_C = null;
 function readiness() {
-  const sig = `${S.scores.length}|${Object.keys(S.items).length}|${Object.values(S.items).reduce((a, m) => a + m[0] + m[2], 0)}|${Object.values(S.skill).reduce((a, k) => a + k.n, 0)}|${JSON.stringify(S.grades)}|${JSON.stringify(S.me?.subs)}|${JSON.stringify(S.hidden)}`;
+  const sig = `${S.scores.length}|${Object.keys(S.items).length}|${Object.values(S.items).reduce((a, m) => a + m[0] + m[2], 0)}|${Object.values(S.skill).reduce((a, k) => a + k.n, 0)}|${JSON.stringify(S.grades)}|${JSON.stringify(S.hidden)}`;
   if (READY_C && READY_C.sig === sig && READY_C.day === dkey()) return READY_C;
-  const mine = mockSubjects(); /* only your subjects, as on Predicted grades */
-  const BK = LEARN.bank(), rows = mine.map(subj => {
+  const mine = SUBJ.filter(s => mySubjects().some(x => x.subj === s)); /* only your subjects, as on Predicted grades */
+  const BK = LEARN.bank(), rows = (mine.length ? mine : SUBJ).map(subj => {
     let L = 0, T = 0;
-    for (const s of mySubjects().filter(x => gradeSubject(x.id) === subj)) {
+    for (const s of LEARN.SUBJECTS.filter(x => x.subj === subj)) {
       const b = BK[s.id] || {}, keys = [...(b.def || []), ...(b.recall || []), ...(b.eq || []), ...(b.vocab || [])], calc = s.topics.filter(id => LEARN.TOPIC[id].type === 'calc' && !S.hidden[id]);
       L += keys.filter(learned).length + masteredIn(calc); T += keys.length + calc.length;
     }
-    const p = predict(subj), aim = aimOf(subj), need = boundFor(subj, aim), timed = S.scores.filter(x => scoreSubject(x) === subj && /\(timed(\)|$)/.test(x.paper)).length; /* "(timed" at the end: a name cut at 80 characters before 11.12.2 */
+    const p = predict(subj), aim = aimOf(subj), need = boundFor(subj, aim), timed = S.scores.filter(x => x.subj === subj && /\(timed(\)|$)/.test(x.paper)).length; /* "(timed" at the end: a name cut at 80 characters before 11.12.2 */
     const parts = { grade: p ? Math.min(1, p.pc / need) : 0, know: T ? L / T : 0, mocks: Math.min(1, timed / READY_MOCKS) };
     const pct = Object.keys(READY_W).reduce((a, k) => a + parts[k] * READY_W[k], 0);
     return { subj, p, aim, need, timed, L, T, parts, pct, w: subjWeight(subj) };
   });
-  const W = rows.reduce((a, r) => a + r.w, 0) || 1, pct = Math.round(rows.reduce((a, r) => a + r.pct * r.w, 0) / W);
+  const W = rows.reduce((a, r) => a + r.w, 0), pct = Math.round(rows.reduce((a, r) => a + r.pct * r.w, 0) / W);
   /* every gap, as overall points you would gain by closing it */
   const wins = [];
   for (const r of rows) for (const k of Object.keys(READY_W)) { const gain = (1 - r.parts[k]) * READY_W[k] * r.w / W; if (gain >= .5) wins.push({ r, k, gain }); }
@@ -258,10 +206,10 @@ function readyChip() {
     h('span', { class: 'rd-mini', style: `--p:${R.pct}` }), h('b', null, R.pct + '%'), h('span', { class: 'rd-l' }, 'ready'));
 }
 function winRow(w) {
-  const { r, k } = w, s = r.subj, sid = mySubjects().find(x => gradeSubject(x.id) === s).id;
+  const { r, k } = w, s = r.subj, sid = LEARN.SUBJECTS.find(x => x.subj === s).id;
   const t = k === 'grade' ? (r.p ? `Lift ${s} from ${r.p.pc}% to ${r.need}% on papers` : `Sit your first ${s} mock`)
     : k === 'know' ? `Learn more ${s}: ${r.L} of ${r.T} done` : `Sit ${READY_MOCKS - r.timed} more timed ${s} mock${READY_MOCKS - r.timed > 1 ? 's' : ''}`;
-  const why = k === 'grade' ? (r.p ? profileAim(s) ? `That is grade ${r.aim}, your aim.` : 'Set a target in Settings to personalise this estimate.' : 'Until you sit one, this part counts as zero.') : k === 'know' ? 'Questions in Learn and revision sessions move this.' : 'Practising under time pressure is what mocks test.';
+  const why = k === 'grade' ? (r.p ? `That is grade ${r.aim}, your aim.` : 'Until you sit one, this part counts as zero.') : k === 'know' ? 'Questions in Learn and revision sessions move this.' : 'Practising under time pressure is what mocks test.';
   const btn = k === 'know' ? B([icon('play'), 'Practise'], 'readyDrill', 'ghost sm', { 'data-track': sid }) : B([icon('flame'), 'Mock'], 'mockGo', 'ghost sm', { 'data-subj': s });
   return h('li', null, h('span', { class: 'rw-gain' }, `+${Math.round(w.gain)}`), h('div', { class: 'grow' }, h('b', null, t), h('small', null, why)), btn);
 }
@@ -277,7 +225,7 @@ function vReady() {
         days > 0 ? ` ${days} days to your mocks.` : ''),
       have.length > 1 && h('div', { class: 'rd-spark', 'aria-hidden': 'true' }, log.map(v => h('i', { style: v == null ? 'opacity:0' : `height:${Math.max(6, v / Math.max(...have) * 100)}%`, title: `${v}%` })))),
     card('Biggest wins', h('span', { class: 'muted' }, 'points you would gain'), R.wins.length
-      ? h('ul', { class: 'rwins' }, R.wins.slice(0, 4).map(winRow)) : h('p', { class: 'muted' }, R.rows.length ? 'Nothing left to win. You are ready.' : 'Readiness is available for subjects with practice papers.')),
+      ? h('ul', { class: 'rwins' }, R.wins.slice(0, 4).map(winRow)) : h('p', { class: 'muted' }, 'Nothing left to win. You are ready.')),
     card('By subject', h('span', { class: 'muted' }, 'Maths counts double'), h('ul', { class: 'rsubs' }, R.rows.slice().sort((a, b) => a.pct - b.pct).map(r => h('li', null,
       h('div', { class: 'rs-h' }, h('b', null, r.subj), h('span', { class: 'rs-p' }, Math.round(r.pct) + '%')),
       h('div', { class: 'rs-bars' }, [['grade', 'Grade', r.p ? `${r.p.pc}% of ${r.need}%` : 'no mock'], ['know', 'Learned', `${Math.round(r.parts.know * 100)}%`], ['mocks', 'Mocks', `${Math.min(r.timed, READY_MOCKS)} of ${READY_MOCKS}`]].map(([k, l, v]) =>
@@ -353,14 +301,13 @@ function searchIndex() {
     for (const [id, [title, txt]] of Object.entries(VOCAB)) for (const l of lines(txt)) { const [t, m, ex] = l.split('|'); SIDX.push({ k: 'Word', t, d: `${m}. "${ex}"`, s: title, topic: id }); }
   }
   const decks = [];
-  for (const k of profileDecks()) if (k !== 'vocab') for (const c of cardsOf(k)) decks.push({ k: k === 'phy' || k === 'mat' ? 'Formula' : k === 'my' ? 'My card' : 'Quote', t: c.f, d: c.b, s: DECKS[k].name, deck: k });
+  for (const k of ['mac', 'acc', 'je', 'con', 'phy', 'mat', 'my']) if (DECKS[k]) for (const c of cardsOf(k)) decks.push({ k: k === 'phy' || k === 'mat' ? 'Formula' : k === 'my' ? 'My card' : 'Quote', t: c.f, d: c.b, s: DECKS[k].name, deck: k });
   return SIDX.concat(decks); /* decks rebuilt each time: your own cards change */
 }
 function searchFind(q) {
   const terms = q.toLowerCase().split(/\s+/).filter(w => w.length > 1); if (!terms.length) return [];
   const out = [];
   for (const it of searchIndex()) {
-    if ((it.topic && S.hidden[it.topic]) || (it.gid && !mySubjects().some(s => s.id === STUDY_BY[it.gid]?.subj))) continue;
     const T = it.t.toLowerCase(), D = (it.d + ' ' + it.s).toLowerCase(), B = it.body ? it.body.toLowerCase() : '';
     if (!terms.every(w => T.includes(w) || D.includes(w) || B.includes(w))) continue;
     let sc = terms.reduce((a, w) => a + (T.startsWith(w) ? 60 : T.includes(w) ? 30 : D.includes(w) ? 8 : 2), 0);
@@ -847,7 +794,7 @@ function fbPrompt(c) {
     c.scheme && `\nMark scheme / what the question wants:\n${c.scheme.trim()}`,
     `\nMy answer:\n"""\n${c.answer.trim()}\n"""`,
     `\nPlease reply with:\n1. Mark: X${c.max ? `/${c.max}` : ''}${c.levels ? ' and the level' : ''}, with one sentence saying why.\n2. Two things I did well (quote my words).\n3. The ONE change that would move me up a level. Show me by rewriting one of my sentences.\n4. A short model sentence or paragraph for my weakest part.`,
-    `\nKeep it short, honest and specific.${c.aim ? ` I am aiming for a grade ${c.aim}.` : ''} Do not rewrite my whole answer.`].filter(Boolean).join('\n');
+    `\nKeep it short, honest and specific. I am aiming for a grade ${c.aim}. Do not rewrite my whole answer.`].filter(Boolean).join('\n');
 }
 const FB = {}; /* the answer each feedback box packages, by key */
 function fbBox(key, ctx) {
@@ -875,7 +822,7 @@ function examFeedback(p, q, E, i) {
   const x = qX(q), m = qMax(q), ans = (x.same ? E.ans[i - 1] : E.ans[i]) || '';
   if (!(q[2].lv || m >= 4) || ans.trim().length < 40) return null;
   const src = [].concat(x.src || []).filter(k => p.src && p.src[k]).map(k => `${p.src[k][0]}\n${p.src[k][1]}`).join('\n\n');
-  return fbBox(`ex-${p.id}-${i}`, { subj: p.subj, question: q[1], source: src, levels: q[2].lv || null, look: qTicks(q), max: m, answer: ans, aim: profileAim(paperTrack(p) ? gradeSubject(paperTrack(p)) : p.subj), exam: { pid: p.id, i } });
+  return fbBox(`ex-${p.id}-${i}`, { subj: p.subj, question: q[1], source: src, levels: q[2].lv || null, look: qTicks(q), max: m, answer: ans, aim: aimOf(p.subj), exam: { pid: p.id, i } });
 }
 /* anything else: homework, a plan you wrote up, a past-paper answer on paper */
 function vFeedback() {
@@ -889,7 +836,7 @@ function vFeedback() {
       field('Your answer', h('textarea', { rows: 8, class: 'long', 'data-draft': 'fbf.answer', value: F.answer, maxlength: 12000, placeholder: 'Type it, or paste it from your notes' })),
       field('Mark scheme or what the question wants (optional)', h('textarea', { rows: 2, 'data-draft': 'fbf.scheme', value: F.scheme, maxlength: 3000, placeholder: 'Paste the mark scheme if you have it: it makes the mark more accurate' })),
       B('Get it ready for Claude', 'fbReady', 'primary wide')),
-    ready && FB_FREE && fbBox('free', { subj: F.subj, question: F.question, answer: F.answer, scheme: F.scheme, max: +F.max || 0, aim: profileAim(F.subj) }),
+    ready && FB_FREE && fbBox('free', { subj: F.subj, question: F.question, answer: F.answer, scheme: F.scheme, max: +F.max || 0, aim: aimOf(F.subj) }),
     past.length > 0 && card('Feedback you have saved', h('span', { class: 'muted' }, String(past.length)),
       past.slice(0, 20).map(f => acc('fbk' + f.id, h('span', { class: 'pl-h' }, h('b', null, f.subj), h('small', null, `${fmtDate(f.date)}${f.mark >= 0 ? ` · ${f.mark}${f.max ? '/' + f.max : ''}` : ''}`)),
         [h('p', null, h('b', null, 'Question: '), f.q), f.fix && h('p', null, h('b', null, 'Fix: '), f.fix), f.note && h('p', { class: 'fb-note' }, f.note)], { cls: 'saved' }))));
@@ -911,7 +858,7 @@ Object.assign(PLUSACT, {
     if (c.max && mark > c.max) return toast(`The mark can be at most ${c.max}`);
     (S.fbk = S.fbk || []).push({ id: newId(), date: dkey(), subj: c.subj, q: str(c.question, 300), mark, max: c.max || 0, fix, note });
     if (S.fbk.length > 60) S.fbk = S.fbk.slice(-60);
-    if (fix) S.mistakes.push({ id: newId(), date: dkey(), subj: profileSubjects().includes(c.subj) ? c.subj : profileSubjects()[0], topic: str(c.question, 60).replace(/\s+/g, ' ').trim(), note: fix, redo: addDays(3), fixed: false });
+    if (fix) S.mistakes.push({ id: newId(), date: dkey(), subj: SUBJ.includes(c.subj) ? c.subj : 'English Language', topic: str(c.question, 60).replace(/\s+/g, ' ').trim(), note: fix, redo: addDays(3), fixed: false });
     const E = S.exam, ex = c.exam;
     if (ex && mark >= 0 && E && E.pid === ex.pid) { const q = paperOf(ex.pid).qs[ex.i]; if (q[2].lv) { E.lv[ex.i] = Math.min(mark, qMax(q)); E.marked[ex.i] = true; } }
     DRAFT.fb = { k, mark: '', fix: '', note: '' }; save();
@@ -1087,9 +1034,9 @@ function pppBank(ids, used, track, left, noCalc) {
 }
 /* on the Higher tier the written questions come from the Higher papers, keeping to the topics of the paper being built */
 const HIGHER_OF = { m1: 'mh1', m2: 'mh2', b1: 'bh', b2: 'bh', c1: 'ch', c2: 'ch', p1: 'ph', p2: 'ph' };
-function pppPool(pid, track) {
+function pppPool(pid) {
   const p = paperOf(pid), hp = HIGHER_OF[pid] && paperOf(HIGHER_OF[pid]);
-  if (!hp || tierFor(track || p.subj) !== 'H') return p.qs.map((q, j) => ({ q, pid, sig: `w|${pid}|${j}` }));
+  if (!hp || tierFor(p.subj) !== 'H') return p.qs.map((q, j) => ({ q, pid, sig: `w|${pid}|${j}` }));
   const keep = p.subj === 'Maths' ? null : new Set(p.qs.map(q => q[0]));
   return hp.qs.map((q, j) => ({ q, pid: hp.id, sig: `w|${hp.id}|${j}` })).filter(o => !keep || keep.has(o.q[0]));
 }
@@ -1099,18 +1046,6 @@ function pppRot(ids, used) {
   const pid = have.find(id => !used.has('rot:' + id) && !sat(id)) || have.slice().sort((a, b) => age.indexOf('rot:' + a) - age.indexOf('rot:' + b))[0] || ids[0];
   used.delete('rot:' + pid); used.add('rot:' + pid);
   return pid;
-}
-function pppTopic(track, sp) {
-  return PPP_SCIENCE.has(track) ? sp.t.replace(/^([12][BCP])F:/, (_, prefix) => prefix + (tierFor(track) || 'F') + ':') : sp.t;
-}
-function pppFormat(track) {
-  const c = courseFor(track), board = pppBoard(track), sci = PPP_SCIENCE.has(track);
-  const format = [board, sci ? 'Combined Science' : TRACK_NAME(track), c?.tier].filter(Boolean).join(' · ');
-  const mismatch = c && (c.board !== board || (sci && c.id !== 'combined'));
-  return h('div', { class: 'ppp-format' }, h('b', null, format),
-    h('p', { class: 'muted xs' }, mismatch
-      ? `Your course is ${c.board} ${ME.byId[c.id].name}. Use this for shared topics. Coverage and exam format can differ from your course.`
-      : 'Archeron builds each practice paper from its question bank. For official past papers, use your exam board.'));
 }
 function pppBuild(track, k) {
   PPP_SEEN = new Set(); PPP_PICK = new Map(); PPP_FAMM = new Map(); PPP_CAP = Infinity; PPP_MCQ = 0;
@@ -1129,7 +1064,7 @@ function pppBuild(track, k) {
       if (!qX(q).same || !out.length) push(qq, grp, '', pid); else out.push([q[0], q[1], q[2], Object.assign({}, q[3], { grp })]);
     });
   } else sp.sec.forEach(([title, marks, wps, wt, bank, ws], si) => {
-    const pool = (wps || []).flatMap(pid => pppPool(pid, track)).filter((o, j, all) => !qX(o.q).same && !qX(o.q).pairOf && (!wt || wt.includes(o.q[0])) && all.findIndex(x => x.sig === o.sig) === j); /* two papers can share one Higher paper; a pairOf part only comes with its pair */
+    const pool = (wps || []).flatMap(pid => pppPool(pid)).filter((o, j, all) => !qX(o.q).same && !qX(o.q).pairOf && (!wt || wt.includes(o.q[0])) && all.findIndex(x => x.sig === o.sig) === j); /* two papers can share one Higher paper; a pairOf part only comes with its pair */
     const partner = o => qX(o.q).pair && pppPool(o.pid).find(x => qX(x.q).pairOf === qX(o.q).pair); /* unseen poetry: the 8-mark comparison that belongs to this 24-mark question */
     let left = marks; const items = [];
     /* written questions already sat come back only for the long answers (too few of those yet); short marks go to fresh bank parts instead */
@@ -1149,7 +1084,7 @@ function pppBuild(track, k) {
     /* Maths: Foundation mix from 45 real Edexcel 1MA1F papers (re-rated 13 Dec 2026; 11.11.0 used 51 AQA papers); Higher weighted to the AQA Higher specification (11.14.0) */
     if (track === 'maths' && typeof PPPR !== 'undefined') { items.push(...PPPR.fill(left, noCalc, items, used, sp.minM || 0, tierFor('Maths') === 'H')); left = 0; }
     /* Science: Edexcel topic marks and question kinds from real Foundation papers (11.11.2); Higher adds the HT-only content (11.14.1) */
-    if (PPP_SCIENCE.has(track) && typeof PPPR !== 'undefined') { items.push(...PPPR.fillPhys(k, left, items, used, track, tierFor(track) === 'H')); left = 0; }
+    if (PPP_SCIENCE.has(track) && typeof PPPR !== 'undefined') { items.push(...PPPR.fillPhys(k, left, items, used, track, tierFor(trackSubj(track)) === 'H')); left = 0; }
     for (let guard = 0; left > 0 && ids.length && guard < 200; guard++) { const bq = pppBank(ids, used, track, left, noCalc); if (!bq) break; bq[0] = clus(bq[3].tid); items.push({ q: bq, m: qMax(bq) }); left -= qMax(bq); }
     if (sp.sec.length > 1) { if (!sp.keepOrder) items.sort((a, b) => !!a.q[2].lv - !!b.q[2].lv || a.m - b.m); items.forEach(it => push(it.q, 's' + si, title)); return; }
     /* one section: group parts into numbered questions by topic, like a real paper */
@@ -1247,7 +1182,7 @@ function pppBuild(track, k) {
   }
   S.pused = [...used].slice(-4000);
   const qs = out.map(q => [q[0], q[1], q[2], Object.fromEntries(Object.entries(q[3]).filter(([key, v]) => key !== 'grp' && key !== 'sk' && key !== 'set' && key !== 'blk' && v !== '' && v != null && v !== false))]);
-  return { id: 'ppp' + newId(), g, subj: trackSubj(track), name: `PPP ${g} ${sp.n}${sp.t ? ` (${pppTopic(track, sp)})` : ''}`, mins: sp.mins, srcFrom: [...srcFrom], src: srcUsed(pppSrc([...srcFrom]), qs), ppp: { track, k, qn: num, parts: qs.filter(q => !q[3].same).length }, qs };
+  return { id: 'ppp' + newId(), g, subj: trackSubj(track), name: `PPP ${g} ${sp.n}${sp.t ? ` (${sp.t})` : ''}`, mins: sp.mins, srcFrom: [...srcFrom], src: srcUsed(pppSrc([...srcFrom]), qs), ppp: { track, k, qn: num, parts: qs.filter(q => !q[3].same).length }, qs };
 }
 const pppSrc = ids => Object.assign({}, ...ids.map(id => (paperOf(id) || {}).src || {}));
 /* only the sources a paper's questions refer to, so a printed paper does not carry every extract of the papers it drew on */
@@ -1291,15 +1226,13 @@ function pppStart(track, k, printed) {
 }
 function vPPP() {
   const papers = S.scores.filter(x => /^PPP /.test(x.paper)), corrections = S.queue.length, run = S.exam && paperOf(S.exam.pid); /* also a fixed paper: the rehearsal's Geography 3, or one started before 11.20.1 */
-  const bySubj = {}; for (const p of papers) (bySubj[scoreSubject(p)] ||= []).push(pctOf(p));
-  const available = mySubjects().filter(x => PPP_SPEC[x.id]).map(x => x.id);
-  const T = [DRAFT.pppT, ...sessRank(), ...available].find(t => available.includes(t)), R = EXRES;
-  if (!T && !run) return h('div', { class: 'stack narrow' }, subHero('Mocks', 'PPP mode', 'mocks', 'No practice papers available for your selected subjects yet.'));
+  const bySubj = {}; for (const p of papers) (bySubj[p.subj] = bySubj[p.subj] || []).push(pctOf(p));
+  const T = PPP_SPEC[DRAFT.pppT] ? DRAFT.pppT : sessRank()[0], R = EXRES;
   return h('div', { class: 'stack narrow' + (R ? ' w2 w2n' : '') },
-    subHero('Mocks', 'PPP mode', 'mocks', 'Sit a generated practice paper, mark it against the mark scheme and revisit the questions you missed.'),
+    subHero('Mocks', 'PPP mode', 'mocks', 'Pure past papers, done properly: sit a paper in the real exam format, mark it against the mark scheme, then correct every mistake before the next one.'),
     R && examReport(R), R && R.self && (R.self.total > 0 || Object.keys(R.self.why).length > 0) && selfCard(R.self),
     h('ol', { class: 'ppp-loop' },
-      h('li', { class: run ? 'on' : '' }, h('b', null, 'Sit it'), h('small', null, 'Work to the time and marks shown on the paper')),
+      h('li', { class: run ? 'on' : '' }, h('b', null, 'Sit it'), h('small', null, `Real format: the same marks, time and number of questions as the ${pppBoard(T)} paper`)),
       h('li', { class: corrections ? 'on' : '' }, h('b', null, 'Correct it'), h('small', null, 'Find the step that broke in each question, fix it, then prove it on another day')),
       h('li', null, h('b', null, 'Next paper'), h('small', null, 'New short questions every time, aimed at your weak spots'))),
     corrections > 0 && card('Corrections first', null, h('p', { class: 'muted xs' }, 'Redo the questions you missed, then sit the next paper. This is where a paper turns into marks.'),
@@ -1307,11 +1240,10 @@ function vPPP() {
     run ? card('Paper in progress', null, h('p', null, h('b', null, run.name.replace(/^PPP /, '')), h('small', { class: 'muted' }, ` · ${S.exam.ph === 'mark' ? 'marking' : 'sitting'}, part ${S.exam.i + 1} of ${run.qs.length}`)),
         h('div', { class: 'row' }, B([icon('play'), 'Carry on'], 'exStart', 'primary', { 'data-id': run.id }), B([icon('scroll'), 'Print'], 'printRun', 'ghost desk-only'), B('Stop', 'exQuit', 'link')))
       : S.mp && S.mp.ppp ? card('Paper in progress', null, B([icon('play'), `Carry on: ${TRACK_NAME(S.mp.track)} (question ${S.mp.i + 1})`], 'mpResume', 'primary'))
-      : card('Sit a paper', h('span', { class: 'muted' }, 'Generated practice'),
+      : card('Sit a paper', h('span', { class: 'muted' }, `real ${pppBoard(T)} format`),
         h('div', { class: 'chips scroll' }, mySubjects().filter(x => PPP_SPEC[x.id]).map(x => chip([icon(x.icon), x.name], x.id === T, 'pppSubj', { 'data-track': x.id }))),
-        pppFormat(T),
         h('ul', { class: 'list' }, PPP_SPEC[T].map((sp, k) => h('li', { class: 'xp-row' },
-          h('div', { class: 'grow' }, h('b', null, `${SUBJ_BY[T].name} ${sp.n}: ${pppTopic(T, sp)}`), h('small', null, `${sp.marks} marks · ${hrs(sp.mins)} · ${sp.qn}`)),
+          h('div', { class: 'grow' }, h('b', null, `${SUBJ_BY[T].name} ${sp.n}: ${sp.t}`), h('small', null, `${sp.marks} marks · ${hrs(sp.mins)} · ${sp.qn}`)),
           h('div', { class: 'row' }, B([icon('play'), 'Sit it'], 'pppGo', corrections ? 'ghost sm' : 'primary sm', { 'data-track': T, 'data-k': k }), B([icon('scroll'), 'Print it'], 'pppPrint', 'ghost sm desk-only', { 'data-track': T, 'data-k': k }))))),
         PPP_NOTE[T] && h('p', { class: 'muted xs' }, PPP_NOTE[T])),
     Object.keys(S.why || {}).length > 0 && card('Why you lose marks', h('span', { class: 'muted' }, 'all PPP papers'), whyBars(S.why)),
@@ -1380,7 +1312,7 @@ Object.assign(PLUSACT, {
 /* ---------- Mocks: the exam hub that replaced the Realm. What to sit next, corrections, predicted grades, and your week ---------- */
 /* the paper that would move your grades most: furthest below your aim (no paper yet counts as far), sat longest ago, Maths first */
 function nextMock() {
-  const rows = mockSubjects().map(s => {
+  const rows = SUBJ.filter(s => EXAMS.some(e => e.subj === s)).map(s => {
     const p = predict(s), aim = aimOf(s), last = subjPts(s).slice(-1)[0], gap = p ? boundFor(s, aim) - p.pc : 30;
     const ago = last ? Math.round((parseKey(dkey()) - parseKey(last.date)) / 864e5) : 14;
     return { s, p, aim, w: gap + Math.min(ago, 14) * 2 + (s === 'Maths' && gap > 0 ? 15 : 0) };
@@ -1403,11 +1335,10 @@ function mockOrbs(title, sub, list, cls = '') {
 }
 function vMocks() {
   const days = daysToMocks(), R = readiness(), fx = fixCount(), nm = nextMock(), run = S.exam && paperOf(S.exam.pid);
-  const rows = predictionRows()   /* only your subjects */;
+  const rows = (m => m.length ? m : SUBJ)(SUBJ.filter(s => mySubjects().some(x => x.subj === s))).map(s => ({ s, p: predict(s), aim: aimOf(s) }))   /* only your subjects */;
   const doNext = run ? [h('p', null, h('b', null, run.name.replace(/^PPP /, '')), ' is in progress.'), B([icon('play'), 'Carry on'], 'exStart', 'primary', { 'data-id': run.id })]
     : fx >= 5 ? [h('p', null, 'Your corrections are the best next step. Doing them first makes the next paper more useful.'), B([icon('wrench'), 'Do the corrections'], 'go', 'primary', { 'data-tab': 'fix' })]
-    : !nm ? [h('p', null, 'Choose a subject in Learn to get started.'), B('Open Learn', 'go', 'primary', { 'data-tab': 'learn' })]
-    : [h('p', null, nm.p && !profileAim(nm.s) ? `${nm.s}: your recent average is ${nm.p.pc}%. Try another timed paper.` : nm.p ? `${nm.s}: you average ${nm.p.pc}%, and grade ${nm.aim} needs about ${boundFor(nm.s, nm.aim)}%.` : `${nm.s}: no paper yet, so you cannot know where you stand. One timed paper fixes that.`),
+    : [h('p', null, nm.p ? `${nm.s}: you average ${nm.p.pc}%, and grade ${nm.aim} needs about ${boundFor(nm.s, nm.aim)}%.` : `${nm.s}: no paper yet, so you cannot know where you stand. One timed paper fixes that.`),
       B([icon('flame'), `Sit a timed ${nm.s} paper`], 'mockGo', 'primary', { 'data-subj': nm.s })];
   return h('div', { class: 'stack dash mockhub' },
     mockOrbs('Mocks', `${fmtDate(S.mock)} · ${R.pct}% ready`, [
@@ -1423,10 +1354,10 @@ function vMocks() {
       hubTool('ppp', 'scroll', 'PPP mode', S.exam ? 'Paper in progress · carry on' : 'New real-format papers: sit, mark, correct')].filter(Boolean)),
     card('Do this next', h('span', { class: 'pill' }, 'moves your grades most'), ...doNext, h('div', { class: 'row' }, B('Choose a different paper', 'go', 'link', { 'data-tab': 'ppp' }))),
     card('Predicted grades', B('Details', 'go', 'link sm', { 'data-tab': 'stats' }),
-      h('ul', { class: 'mg' }, rows.map(({ s, p, aim }) => h('li', { class: p && aim && typeof p.g === 'number' && p.g >= aim ? 'ok' : '' },
-        h('b', null, s), h('span', { class: 'mg-bar', role: 'img', 'aria-label': p ? `${p.pc}%` + (aim ? `, aim about ${boundFor(s, aim)}%` : '') : 'no paper yet' }, h('i', { style: `width:${p ? p.pc : 0}%` }), aim && h('em', { style: `left:${boundFor(s, aim)}%` })),
-        h('span', { class: 'mg-g' }, p ? String(p.g) : '–'), h('small', null, aim ? `aim ${aim}` : 'No target'), p && gradeDetails(s, p)))),
-      h('p', { class: 'muted xs' }, 'Estimates use up to three recent papers per subject. A target line appears when you set an aim. Shared-topic practice may differ from your full exam.')));
+      h('ul', { class: 'mg' }, rows.map(({ s, p, aim }) => h('li', { class: p && typeof p.g === 'number' && p.g >= aim ? 'ok' : '' },
+        h('b', null, s), h('span', { class: 'mg-bar', role: 'img', 'aria-label': p ? `${p.pc}%, aim about ${boundFor(s, aim)}%` : 'no paper yet' }, h('i', { style: `width:${p ? p.pc : 0}%` }), h('em', { style: `left:${boundFor(s, aim)}%` })),
+        h('span', { class: 'mg-g' }, p ? String(p.g) : '–'), h('small', null, `aim ${aim}`)))),
+      h('p', { class: 'muted xs' }, 'From your last 3 papers in each subject. The line on each bar is roughly where your aim grade starts.')));
 }
 
 /* ---------- Your week, wrapped: the week as a story, a slide at a time ---------- */
@@ -1465,8 +1396,8 @@ function wrapSlides(W, P) {
     out.push({ big: W.papers.length, title: pl(W.papers.length, 'paper'), sub: bp ? `Best: ${bp.paper.replace(/^PPP /, '').replace(/ \(timed\)$/, '')} at ${pctOf(bp)}%.` : 'No papers this week. One timed paper next week tells you more than a hundred flashcards.' });
     if (W.fix) out.push({ big: W.fix, title: `${pl(W.fix, 'mistake')} fixed`, sub: 'Each one is a mark you would have dropped in the exam.' });
   }
-  const nx = sessRank()[0], g = SUBJ_BY[nx] && subjGap(gradeSubject(nx));
-  out.push({ eyebrow: 'Next week', big: SUBJ_BY[nx] ? SUBJ_BY[nx].name : 'Maths', title: 'is the one to push', sub: g?.own ? `Now ${g.curS}, aiming for ${g.tgtS}. Give it the first set on Monday.` : 'Give it the first set on Monday.',
+  const nx = sessRank()[0], g = SUBJ_BY[nx] && subjGap(SUBJ_BY[nx].subj);
+  out.push({ eyebrow: 'Next week', big: SUBJ_BY[nx] ? SUBJ_BY[nx].name : 'Maths', title: 'is the one to push', sub: g ? `Now ${g.curS}, aiming for ${g.tgtS}. Give it the first set on Monday.` : 'Give it the first set on Monday.',
     seb: S.seb !== false && WRAP_SEB[strHash(W.mon) % WRAP_SEB.length](W), end: true });
   return out;
 }
