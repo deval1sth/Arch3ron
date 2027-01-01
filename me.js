@@ -23,7 +23,7 @@ const ME = (() => {
   const SCI = 'Science and Maths', ENG = 'English', OTH = 'Other subjects';
   const CAT = [
     [SCI, 'maths', 'Maths', ['maths'], 'Maths', { tier: 1 }], [SCI, 'combined', 'Combined Science', ['biology', 'chemistry', 'physics'], 'Science', { tier: 1 }],
-    [SCI, 'biology', 'Biology', ['biology'], 'Science', { tier: 1 }], [SCI, 'chemistry', 'Chemistry', ['chemistry'], 'Science', { tier: 1 }], [SCI, 'physics', 'Physics', ['physics'], 'Science', { tier: 1 }],
+    [SCI, 'biology', 'Biology', ['biology'], 'Biology', { tier: 1 }], [SCI, 'chemistry', 'Chemistry', ['chemistry'], 'Chemistry', { tier: 1 }], [SCI, 'physics', 'Physics', ['physics'], 'Physics', { tier: 1 }],
     [SCI, 'statistics', 'Statistics', [], 'Statistics', { tier: 1 }], [SCI, 'further', 'Further Maths (Level 2)', [], 'Further Maths', {}],
     [ENG, 'englang', 'English Language', ['englang'], 'English Language', {}], [ENG, 'englit', 'English Literature', ['englit'], 'English Literature', { texts: 1 }],
     ...[['art', 'Art and Design'], ['business', 'Business', ['business']], ['citizenship', 'Citizenship'], ['compsci', 'Computer Science', ['compsci']], ['dt', 'Design and Technology'], ['drama', 'Drama'],
@@ -132,7 +132,7 @@ const ME = (() => {
     const prevHidden = S.hidden || {}, wasAuto = S.me && Array.isArray(S.me.subs) ? autoHidden(S.me) : null;
     try { DRAFT.grades = null; } catch (e) {} /* Settings' grade table is rebuilt from the new grades, not saved back over them */
     S.me = me; S.profile.name = me.name; S.mock = me.mock;
-    for (const s of me.subs) { const c = byId[s.id]; if (!c) continue; const g = S.grades[c.grade] = S.grades[c.grade] || {}; if (gn(s.cur) != null) g.cur = String(s.cur); if (gn(s.tgt) != null) g.tgt = String(s.tgt); }
+    for (const s of me.subs) { const c = byId[s.id]; if (!c) continue; const g = S.grades[c.grade] = S.grades[c.grade] || {}; g.cur = gn(s.cur) == null ? '' : String(s.cur); g.tgt = gn(s.tgt) == null ? '' : String(s.tgt); }
     S.hidden = autoHidden(me);
     if (wasAuto) for (const id of Object.keys(prevHidden)) if (prevHidden[id] && !wasAuto[id] && LEARN.TOPIC[id]) S.hidden[id] = true;
     if (rebuild) { const old = S.plan; S.plan = buildPlan(me); remapToday(old); }
@@ -227,7 +227,7 @@ const ME = (() => {
       <div class="su-card"><b>What is new</b><ul class="su-new"><li>Foundation or Higher for Maths and Science, with Higher-only topics and Higher papers</li><li>Topics get harder as you get them right (levels 1 to 3)</li><li>The Daily five: five Maths questions, the same for everyone each day</li><li>Pictures on questions</li><li>More subjects: History, Computer Science, French and Spanish</li></ul></div>
       <div class="su-card"><b>What stays the same</b><p class="muted xs">Your progress, your ticks and your weekly plan. Nothing is deleted.</p></div>
       <div class="row">${btn('Skip, keep everything as it is', 'skip', 'link')}</div>`;
-    if (step === 0) return `<h1>${D.edit ? 'Your name and picture' : 'Set up Archeron for you'}</h1><p class="muted">${D.edit ? 'Save here, or press Next to change the rest of your set-up.' : 'Two minutes. You can change any of this later in Toolkit.'}</p>
+    if (step === 0) return `<h1>${D.edit ? 'Your name and picture' : 'Set up Archeron for you'}</h1><p class="muted">${D.edit ? 'Save here, or press Next to change the rest of your set-up.' : 'Get a revision plan for your subjects, practise with worked answers and revisit mistakes. Setup takes about two minutes.'}</p>
       <label class="su-l" for="su-name">Your name or a nickname</label><input id="su-name" maxlength="24" autocomplete="off" value="${esc(D.name)}" placeholder="e.g. Sam">
       <p class="su-l">Pick a picture</p><div class="su-avs">${Array.from({ length: 24 }, (_, i) => `<button type="button" class="su-av${D.av.k === 'a' && D.av.i === i ? ' on' : ''}" data-su="av" data-i="${i}" aria-label="Avatar ${i + 1}" aria-pressed="${D.av.k === 'a' && D.av.i === i}">${avatarSvg(i)}</button>`).join('')}</div>
       <div class="row"><span class="su-me"></span>${btn('Use my own photo', 'photo', 'ghost sm')}<input type="file" id="su-file" accept="image/*" hidden></div>
@@ -240,10 +240,10 @@ const ME = (() => {
         ${groups.map(g => { const list = CAT.filter(c => c.group === g && (!q || c.name.toLowerCase().includes(q))); return list.length ? `<p class="su-g">${g}</p><div class="su-list">${list.map(c => { const on = !!sub(c.id);
           return `<button type="button" class="su-sub${on ? ' on' : ''}" data-su="subj" data-id="${c.id}" aria-pressed="${on}"><span>${esc(c.name)}</span>${ready(c)}<span class="su-pm" aria-hidden="true">${on ? '✓' : '+'}</span></button>`; }).join('')}</div>` : ''; }).join('')}
         <p class="muted xs">${D.subs.length} picked. Combined Science or separate sciences, not both.</p>`; }
-    if (step === 3) return `<h1>Boards and tiers</h1><p class="muted">Questions in Archeron are written for Edexcel in Maths, Combined Science and English, and for AQA in the other subjects. Most of the content overlaps with other boards, but the question styles will not always match your papers.</p>
+    if (step === 3) return `<h1>Boards and tiers</h1><p class="muted">Choose your school’s board and tier. Archeron shows the format of each practice paper. Science uses Edexcel Combined Science questions, including for shared topics in separate sciences.</p>
       ${D.subs.map(s => { const c = byId[s.id]; return `<div class="su-card"><b>${esc(c.name)}</b>
         <div class="chips">${BOARDS.map(b => chipB(b, s.board === b, 'board', `data-id="${s.id}" data-v="${b}"`)).join('')}</div>
-        ${c.tier ? `<div class="chips">${['Foundation', 'Higher'].map(t => chipB(t, s.tier === t, 'tier', `data-id="${s.id}" data-v="${t}"`)).join('')}</div>${s.tier === 'Higher' && c.tracks.length ? (s.id === 'maths' ? '<p class="muted xs">You also get the Higher-only topics: the quadratic formula, completing the square, the sine and cosine rules, functions, surds and more, plus Higher practice papers.</p>' : '<p class="muted xs">You get Higher practice papers. The quick-fire questions are the ones both tiers share.</p>') : ''}` : ''}
+        ${c.tier ? `<div class="chips">${['Foundation', 'Higher'].map(t => chipB(t, s.tier === t, 'tier', `data-id="${s.id}" data-v="${t}"`)).join('')}</div>${s.tier === 'Higher' && c.tracks.length ? (s.id === 'maths' ? '<p class="muted xs">You also get the Higher-only topics: the quadratic formula, completing the square, the sine and cosine rules, functions, surds and more, plus Higher practice papers.</p>' : '<p class="muted xs">Practice papers include Higher questions. Quick-fire practice covers shared topics.</p>') : ''}` : ''}
         ${s.board !== defBoard(s.id) && c.tracks.length ? `<p class="muted xs">Questions are written for ${defBoard(s.id)}: the content mostly overlaps with ${esc(s.board)}.</p>` : ''}
         ${c.texts ? `<p class="su-l">Your set texts</p><div class="chips">${TEXTS.map(([k, n, kind]) => chipB(`${n} <small>${kind}</small>`, (s.texts || []).includes(k), 'text', `data-v="${k}"`)).join('')}</div><p class="muted xs">Not in Archeron yet: ${Object.values(NOT_YET).join('; ')}.</p>` : ''}
         ${c.relig ? `<p class="su-l">Your religions</p><div class="chips">${RELIG.map(([k, n]) => chipB(n, (s.relig || []).includes(k), 'relig', `data-v="${k}"`)).join('')}</div><p class="muted xs">Not in Archeron yet: ${RELIG_NOT}.</p>` : ''}</div>`; }).join('')}`;

@@ -151,6 +151,10 @@ const SLIPS = (() => {
   function phys(q, x) {
     const D = q.dm, e = LEARN.PEQ[D.pid]; if (!e) return null;
     const v = D.v, out = e.out[0], L = [];
+    if (D.pid === 'speed' && D.find === 't') {
+      L.push([v.s * v.v, `Your answer matches ${v.s} × ${v.v}. At ${v.v} m/s, each second covers ${v.v} metres. How many groups of ${v.v} fit into ${v.s}? Divide distance by speed to find the time.`],
+        [v.v / v.s, `It looks like you divided speed by distance. For time, put distance first: ${v.s} ÷ ${v.v}.`]);
+    }
     if (D.pid === 'ke') {
       if (D.find === out) L.push([v.m * v.v * v.v, "Don't forget the ½: Eₖ = ½ × m × v²."], [.5 * v.m * v.v, 'Square the speed: v² = v × v.'], [(.5 * v.m * v.v) ** 2, 'Only the speed is squared.']);
       if (D.find === 'v') L.push([2 * v.E / v.m, 'Nearly: now square root it.'], [Math.sqrt(v.E / v.m), 'Remember the 2: v = √(2 × Eₖ ÷ m).']);
@@ -169,8 +173,8 @@ const SLIPS = (() => {
     }
     if (D.find !== out && e.re[D.find]) {
       const known = [out, ...e.ins.map(i => i[0]).filter(k => k !== D.find)].map(k => v[k]), msg = `Rearrange first: ${e.re[D.find][0]}.`;
-      L.push([known.reduce((p, c) => p * c, 1), msg]);
-      if (known.length === 2) L.push([known[1] / known[0], msg]);
+      L.push([known.reduce((p, c) => p * c, 1), `Your answer matches ${known.join(' × ')}. ${msg}`]);
+      if (known.length === 2) L.push([known[1] / known[0], `Your answer matches ${known[1]} ÷ ${known[0]}. ${msg}`]);
     }
     return hit(q, x, L);
   }

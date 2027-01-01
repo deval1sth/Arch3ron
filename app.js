@@ -107,7 +107,15 @@ const card = (title, right, ...kids) => h('section', { class: 'card' }, (title |
 const chip = (label, on, act, extra = {}) => h('button', Object.assign({ type: 'button', class: 'chip' + (on ? ' on' : ''), 'data-act': act, 'aria-pressed': String(!!on) }, extra), label);
 const field = (label, input) => h('label', { class: 'f' }, h('span', null, label), input);
 const bar = p => h('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(p) }, h('i', { style: `width:${clamp(p, 0, 100)}%` }));
-const selectSubj = (path, val) => h('select', { 'data-draft': path, value: val }, SUBJ.map(s => h('option', { value: s }, s)));
+function selectSubj(path, val) {
+  const names = profileSubjects();
+  if (!names.includes(val) && names.length) {
+    const [form, key] = path.split('.');
+    val = names[0];
+    if (DRAFT[form]) DRAFT[form][key] = val;
+  }
+  return h('select', { 'data-draft': path, value: val }, names.map(s => h('option', { value: s }, s)));
+}
 
 /* Transitions.dev-based helpers (styles in transitions.css) */
 const ACC = {};
@@ -455,7 +463,7 @@ function countDay(track, n, r, k = dkey()) {
 }
 /* the subject a paper counts towards; '' when it can't be told (a typed-in Science paper: which science?) */
 const paperTrack = p => { const g = groupOf(p); return (p.ppp && p.ppp.track) || (LEARN.SUBJECTS.find(s => s.name === g) || {}).id || ''; };
-const subjTrack = subj => { const l = LEARN.SUBJECTS.filter(s => s.subj === subj); return l.length === 1 ? l[0].id : ''; };
+const subjTrack = subj => { const l = LEARN.SUBJECTS.filter(s => gradeSubject(s.id) === subj); return l.length === 1 ? l[0].id : ''; };
 function record(id, ok, key) {
   recordStudyActivity();
   /* a right answer at the Warm-up stage of the fix ladder was an easier question (LEARN.gen level 1): like a hinted answer, it
@@ -655,10 +663,10 @@ const TQ_DECKS = { mac: 'q-mac', acc: 'q-acc', je: 'q-je', con: 'q-poe' };
 let TQ = { src: '', card: null, key: '', res: null };
 const tqCards = k => [...DECKS[k].cards.map((c, i) => ({ id: k + i, deck: k, f: c[0], b: c[1], cue: c[2] || c[1], th: c[3] || [], kw: c[4] || null })),
   ...(S.custom[k] || []).map(c => ({ id: c.id, deck: k, f: c.f, b: c.b, cue: c.b, th: [], kw: null }))].filter(c => c.f.trim());
-const tqThemes = () => { const n = {}; for (const k of Object.keys(TQ_DECKS)) for (const c of tqCards(k)) for (const t of c.th) n[t] = (n[t] || 0) + 1;
+const tqThemes = () => { const n = {}; for (const k of profileDecks().filter(k => TQ_DECKS[k])) for (const c of tqCards(k)) for (const t of c.th) n[t] = (n[t] || 0) + 1;
   return Object.keys(n).filter(t => n[t] >= 2).sort(); };
 const tqTheme = () => { const t = (S.tc || {}).qtheme; return t && tqThemes().includes(t) ? t : ''; };
-const tqPool = () => { const t = tqTheme(); return t ? Object.keys(TQ_DECKS).flatMap(tqCards).filter(c => c.th.includes(t)) : tqCards(CD.deck); };
+const tqPool = () => { const t = tqTheme(); return t ? profileDecks().filter(k => TQ_DECKS[k]).flatMap(tqCards).filter(c => c.th.includes(t)) : tqCards(CD.deck); };
 /* lower case, straight quotes, Shakespeare's elisions spelled out (o'th' = of the, th' = the, -'d = -ed), no punctuation */
 const tqNorm = s => String(s || '').toLowerCase().replace(/[‘’ʼ`´]/g, "'").replace(/\bo'\s*th\b'?\s*/g, 'of the ').replace(/\bth'\s*/g, 'the ')
   .replace(/([a-z]{3,})'d\b/g, '$1ed').replace(/\bunder't\b/g, 'under it').replace(/'/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -719,7 +727,7 @@ function tqBody() {
   else if (!TQ.card || (!TQ.res && !tqPool().some(x => x.id === TQ.card.id))) tqPick(); /* the card on screen was deleted */
   const c = TQ.card, D = DECKS[CD.deck], r = TQ.res;
   /* a picker, not chips: 22 themes as chips took four rows and pushed the card off a laptop screen */
-  const cnt = t => Object.keys(TQ_DECKS).flatMap(tqCards).filter(c => c.th.includes(t)).length;
+  const cnt = t => profileDecks().filter(k => TQ_DECKS[k]).flatMap(tqCards).filter(c => c.th.includes(t)).length;
   const themes = h('label', { class: 'tq-th' }, h('span', { class: 'muted xs' }, 'Theme'),
     h('select', { 'data-act': 'tqTheme', value: th, 'aria-label': 'Drill one theme across all the texts' },
       h('option', { value: '' }, `All of ${D.name}`), tqThemes().map(t => h('option', { value: t }, `${t[0].toUpperCase() + t.slice(1)} · ${cnt(t)} quotes, all texts`))));
@@ -734,7 +742,17 @@ function tqBody() {
         h('div', { class: 'row' }, B('Check', 'tqCheck', 'primary'), B('Show me', 'tqShow', 'ghost'))] : tqResult(c, r)),
     h('p', { class: 'muted center xs' }, `${th ? 'Quotes you know on ' + th : 'Quotes you know in ' + D.name}: ${known} · Enter checks, Enter again goes on. Capitals and punctuation don\u2019t matter.`)];
 }
-const allDue = () => Object.keys(DECKS).filter(k => !TQ_DECKS[k]).reduce((n, k) => n + dueCards(k).length, 0); /* the English decks are typed, on Learn's schedule */
+function profileDecks() {
+  const tracks = ME.tracks();
+  if (!tracks) return Object.keys(DECKS);
+  const lit = S.me.subs.find(s => s.id === 'englit');
+  return Object.keys(DECKS).filter(k => {
+    if (k === 'my') return true;
+    if (TQ_DECKS[k]) return lit && lit.texts.includes(k === 'con' ? 'poe' : k) && !S.hidden[TQ_DECKS[k]];
+    return tracks.has({ phy: 'physics', mat: 'maths', vocab: 'englang' }[k]);
+  });
+}
+const allDue = () => profileDecks().filter(k => !TQ_DECKS[k]).reduce((n, k) => n + dueCards(k).length, 0); /* the English decks are typed, on Learn's schedule */
 LEARN.setQuoteSource(deck => cardsOf(deck));
 
 /* ---------- timer (wall-clock based, survives reload and phone sleep) ---------- */
@@ -823,7 +841,7 @@ function beep() {
 let TAB = 'home';
 let CD = { deck: 'mac', flip: false, i: 0 };
 let LT = 'mm', PD = new Date().getDay(), SEL = null, CHOOSE = false, DR = null, SUBJ_SEL = 'maths', ACH_CAT = 'All', PB = {}, FREE_TRACK = null;
-const CHART = new Set(S.scores.length ? S.scores.map(s => s.subj).filter(s => SUBJ.includes(s)) : ['Maths']);
+const CHART = new Set(S.scores.length ? S.scores.map(scoreSubject).filter(s => profileSubjects().includes(s)) : profileSubjects().slice(0, 1));
 const blankScore = (subj = 'Maths') => ({ date: dkey(), subj, paper: '', score: '', max: '80', lost: [] });
 const DRAFT = { mp: '', ex: '', score: blankScore(), mis: { subj: 'Maths', topic: '', note: '' }, card: { f: '', b: '' }, grades: null, dr: '', plans: {} };
 function setPath(o, path, v) { const p = path.split('.'); for (let i = 0; i < p.length - 1; i++) { o = o[p[i]]; if (!o) return; } o[p[p.length - 1]] = v; }
@@ -848,7 +866,7 @@ function missionFor(label) {
 const setTitle = label => { const M = missionFor(label); return (M.swap ? TRACK_NAME(M.subj) : label).replace(/5-a-day/g, '5\u2011a\u2011day'); }; /* non-breaking hyphens: the title never splits as "5-a-" / "day" */
 function swapFor(tr) {
   if (tr === 'maths') return null; /* Runo, 24 Dec 2026: a Maths set always stays Maths */
-  const subj = trackSubj(tr === 'science' ? 'biology' : tr);
+  const subj = gradeSubject(tr === 'science' ? 'biology' : tr);
   /* A subject nobody has touched for a week takes the set, but only from whichever subject has had the most practice this week,
      so the time comes from the subject with the most to spare. Found by the 50-student simulation (Oct 2026): subjects planned
      on one day only (Geography, Business) got 0% of practice, because students do fewer sets than planned and the top-priority
@@ -860,9 +878,9 @@ function swapFor(tr) {
   if (idle) { const d = daysIdle(idle);
     return { to: idle, msg: `${TRACK_NAME(idle)} ${d >= 60 ? 'has not had any practice yet, so this set gets it started' : `has had no practice for ${d} days, so this set goes there before it fades`}. ${TRACK_NAME(tr)} comes back next time.` }; }
   const p = typeof predict === 'function' ? predict(subj) : null;
-  if (!p || p.n < 2) return null;
+  if (!p || p.n < 2 || !profileAim(subj)) return null;
   const need = boundFor(subj, aimOf(subj)); if (p.pc < need + 12) return null;
-  const to = sessRank().find(t => trackSubj(t) !== subj); if (!to) return null;
+  const to = sessRank().find(t => gradeSubject(t) !== subj); if (!to) return null;
   return { to, msg: `${subj} is safe for now: ${p.pc}% on recent papers, and your aim needs about ${need}%. This set goes to ${TRACK_NAME(to)}, where the marks are.` };
 }
 function missionPlan(label) {
@@ -977,6 +995,25 @@ function vHome() {
    One button goes on to the timer screen. Not saved: it greets you again when the app opens, on a new day, or after
    30 minutes away (FOCUS_IN, AWAY_AT). A set or rest that has started always goes straight to the timer. */
 let FOCUS_IN = false, AWAY_AT = 0;
+function focusReason(m) {
+  if (!m) return '';
+  if (m.swap) return m.swap;
+  const id = m.lesson?.topic;
+  if (id && typeof gapMiss === 'function' && gapMiss(id)) return 'Your level check flagged this topic. Start with the example, then practise on your own.';
+  if (id && lowTopic(id)) return 'You missed this topic recently. Revisit the method before practising on your own.';
+  if (id) return 'This is the next topic in your course that you haven’t practised here yet.';
+  if (m.subj === 'fix' || m.subj === 'fixday') return 'Revisit earlier mistakes and check what you can now do independently.';
+  return 'This session comes from your weekly plan.';
+}
+function firstCheck() {
+  if (typeof gtSubs !== 'function' || lifeSets() || S.scores.length || Object.keys(S.tc?.gap || {}).length) return null;
+  const list = gtSubs();
+  if (!list.length) return null;
+  return h('details', { class: 'first-check' },
+    h('summary', null, 'Find my level', h('small', null, 'Optional · about 8 minutes')),
+    h('p', { class: 'muted xs' }, 'Choose a subject. Up to 12 questions help Focus pick what to teach first.'),
+    h('div', { class: 'chips' }, list.map(s => chip([icon(s.icon), s.name], false, 'gapStart', { 'data-track': s.id }))));
+}
 function vHello(item, rest, planned, rough) {
   const wb = welcomeBack(), name = S.profile.name, been = lifeSets() > 0;
   const hi = name ? `${been ? 'Welcome back' : 'Welcome'}, ${name}` : been ? 'Welcome back' : 'Welcome to Archeron';
@@ -990,12 +1027,13 @@ function vHello(item, rest, planned, rough) {
     wb || h('section', { class: 'focus hero welcome hello' },
       h('p', { class: 'eyebrow' }, day),
       h('h1', { class: 'focus-title' }, hi),
-      crest,
+      rest && crest,
       h('p', { class: 'focus-meta' }, next),
+      !rest && item && h('p', { class: 'focus-why' }, missionFor(item.s.label).title, ' · ', focusReason(missionFor(item.s.label))),
       rest ? B([icon('play'), 'Do a bonus set'], 'focusIn', 'ghost hello-go', { 'data-sid': 'free' })
         : B(["Let's focus", h('span', { class: 'hello-arr', 'aria-hidden': 'true' }, '→')], 'focusIn', 'begin hello-go'),
       h('div', { class: 'focus-links' }, B("Today's plan", 'go', 'link', { 'data-tab': 'today' }))),
-    alsoToday(rough && !wb),
+    firstCheck(), alsoToday(rough && !wb),
     noticeLine());
 }
 /* welcome page <-> timer screen: the same sideways slide as going into a page and back out of it */
@@ -1034,7 +1072,7 @@ function alsoToday(rough) {
     ses && row('play', 'Carry on your revision session', `${sessDone(ses)} of ${sessSteps(ses)} steps done`, 'go', { 'data-tab': 'session' }),
     rough && row('shield', 'Rough day? A 10-minute rescue set', 'It still counts, and it stops you forgetting', 'rescue'),
     dueM > 0 && row('wrench', `${dueM} mistake${dueM === 1 ? '' : 's'} to redo`, 'Win back marks you lost once', 'go', { 'data-tab': 'fix' }),
-    dueC > 0 && row('cards', `${dueC} flashcard${dueC === 1 ? '' : 's'} ready`, 'Even ten helps', 'go', { 'data-tab': 'cards' }),
+    dueC > 0 && row('cards', 'Review flashcards', 'Start with a few from your subjects', 'reviewCards'),
     wrap && row('star', 'Your week, wrapped', 'Last week as a story', 'wrapOpen'),
     row('listen', 'Listen and learn', 'Hands-free, for the bus or a walk', 'go', { 'data-tab': 'listen' })].filter(Boolean);
   const shown = AT_MORE ? rows : rows.slice(0, 4);
@@ -1096,14 +1134,28 @@ function missionBody(M) {
 /* ---------- Learn ---------- */
 function learnSummary() {
   const BK = LEARN.bank(); let l = 0, t = 0;
-  for (const b of Object.values(BK)) for (const k of [...b.def, ...b.recall, ...b.eq, ...(b.vocab || [])]) { t++; if (learned(k)) l++; }
-  const calc = Object.keys(LEARN.TOPIC).filter(id => LEARN.TOPIC[id].type === 'calc'); l += masteredIn(calc); t += calc.length;
+  for (const b of mySubjects().map(s => BK[s.id]).filter(Boolean)) for (const k of [...b.def, ...b.recall, ...b.eq, ...(b.vocab || [])]) { t++; if (learned(k)) l++; }
+  const calc = mySubjects().flatMap(s => topicsFor(s.id)).filter(id => LEARN.TOPIC[id].type === 'calc'); l += masteredIn(calc); t += calc.length;
   return tilt(h('button', { type: 'button', class: 'lcard wide', 'data-act': 'go', 'data-tab': 'stats' }, h('span', { class: 'lc-ic' }, icon('chart')), h('b', null, 'Your progress'),
-    h('span', { class: 'lc-d' }, `${l.toLocaleString('en-GB')} of ${t.toLocaleString('en-GB')} facts, definitions, equations and skills learned.`), bar(t ? l / t * 100 : 0), h('small', null, 'See every subject')));
+    h('span', { class: 'lc-d' }, l ? `${l.toLocaleString('en-GB')} facts and skills learned across your subjects` : 'See how your practice builds over time'), l > 0 && bar(t ? l / t * 100 : 0), h('small', null, 'See every subject')));
 }
 /* a row in a short list of next steps (Focus "Also today", Learn "Next for you") */
 const atRow = (ic, t, sub, act, extra = {}) => h('button', Object.assign({ type: 'button', class: 'at-row', 'data-act': act }, extra),
   h('span', { class: 'at-ic' }, icon(ic)), h('span', { class: 'grow' }, h('b', null, t), sub && h('small', null, sub)), h('span', { class: 'at-go', 'aria-hidden': 'true' }, '›'));
+// Group the complete row after optional tools have registered their buttons.
+function organiseLearn(root) {
+  const row = root.querySelector('.tools-row');
+  if (!row) return;
+  const groups = new Map(['Learn', 'Practise', 'Test', 'Review'].map(name => [name, h('section', { class: 'card learn-group' }, h('h2', null, name))]));
+  const keys = { study: 'Learn', listen: 'Learn', eqs: 'Learn', gapPick: 'Test', stuck: 'Review' };
+  for (const b of [...row.children]) groups.get(keys[b.dataset.tab || b.dataset.act] || 'Practise').append(b);
+  for (const [group, label, tab, ic] of [['Test', 'Grade tests', 'gtest', 'target'], ['Test', 'Be the examiner', 'examiner', 'mark'], ['Test', 'PPP mode', 'ppp', 'scroll'], ['Review', 'Fix mistakes', 'fix', 'wrench'], ['Review', 'Mock-day memory', 'forecast', 'curve']]) {
+    if (VIEWS[tab] && (tab !== 'ppp' || mockSubjects().length)) groups.get(group).append(B([icon(ic), label], 'go', 'ghost', { 'data-tab': tab }));
+  }
+  groups.get('Review').append(learnSummary());
+  row.className = 'learn-groups';
+  row.replaceChildren(...groups.values());
+}
 let GAP_PICK = false;
 /* Learn: progress, one suggestion, your subjects, then the tools in a single row */
 function vLearn() {
@@ -1119,9 +1171,8 @@ function vLearn() {
     mockOrbs('Learn', 'Practice that sticks', mySubjects().map(s => { const ids = topicsFor(s.id);
       return { act: 'subject', ic: s.icon, name: s.name, sub: ids.length ? `${masteredIn(ids)} of ${ids.length} mastered` : 'Planning and tracking', pct: ids.length ? masteredIn(ids) / ids.length * 100 : null, attrs: { 'data-track': s.id } }; }), 'sm'),
     next.length > 0 && h('section', { class: 'card also' }, h('p', { class: 'eyebrow' }, 'Next for you'), h('div', { class: 'at-list' }, next)),
-    learnSummary(),
-    h('div', { class: 'row tools-row' }, B([icon('compass'), 'Mixed practice'], 'drill', 'ghost', { 'data-track': 'all' }), typeof gapLeft === 'function' && B([icon('target'), 'Find your gaps'], 'gapPick', 'ghost' + (GAP_PICK ? ' on' : ''), { 'aria-expanded': String(GAP_PICK) }),
-      B([icon('cards'), allDue() ? `Flashcards · ${allDue()}` : 'Flashcards'], 'go', 'ghost', { 'data-tab': 'cards' }), B([icon('edit'), 'Plans and writing'], 'go', 'ghost', { 'data-tab': 'write' }),
+    h('div', { class: 'row tools-row' }, B([icon('compass'), 'Mixed practice'], 'drill', 'ghost', { 'data-track': 'all' }), typeof gtSubs === 'function' && gtSubs().length > 0 && B([icon('target'), 'Find your gaps'], 'gapPick', 'ghost' + (GAP_PICK ? ' on' : ''), { 'aria-expanded': String(GAP_PICK) }),
+      B([icon('cards'), 'Flashcards'], 'go', 'ghost', { 'data-tab': 'cards' }), mySubjects().some(s => ['englit', 'englang', 're'].includes(s.id)) && B([icon('edit'), 'Plans and writing'], 'go', 'ghost', { 'data-tab': 'write' }),
       B([icon('listen'), 'Listen'], 'go', 'ghost', { 'data-tab': 'listen' }), B([icon('book'), 'All guides'], 'go', 'ghost', { 'data-tab': 'study' })),
     gaps.length > 0 && card('Find your gaps', h('span', { class: 'muted' }, 'about 8 minutes'),
       h('p', { class: 'muted xs' }, 'One quick question per topic. What you know gets ticked off; what you don\'t gets taught first in your Focus sets.'),
@@ -1186,7 +1237,7 @@ function queueBack() {
    same question (the archive replays it without storing it) and one subject never shifts another. Only calc topics: they
    come from the seed alone, while recall and equation topics also follow your own history. */
 const DAILY_TRACKS = ['maths', 'chemistry', 'physics'];
-const dailyTracks = () => { const mine = new Set(mySubjects().map(s => s.id)), t = DAILY_TRACKS.filter(x => mine.has(x)); return t.length ? t : ['maths']; };
+const dailyTracks = () => { const mine = ME.tracks(); return DAILY_TRACKS.filter(x => !mine || mine.has(x)); };
 const dailyNames = () => { const n = dailyTracks().map(TRACK_NAME); return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0]; };
 function dailyQ(track, day = dkey()) {
   const pool = LEARN.SUBJECTS.find(s => s.id === track).topics.filter(id => !LEARN.TOPIC[id].tier && LEARN.TOPIC[id].type === 'calc').sort();
@@ -1232,6 +1283,9 @@ const dailyOrbs = (list, cls = '', day = null) => h('div', { class: 'dq-orbs ' +
    opens today's question for it; once answered it shows how it went and replays it for practice. */
 function vDailyHub() {
   const day = dkey(), ts = dailyTracks(), n = ts.filter(t => dailyMark(t) !== null).length;
+  if (!ts.length) return h('div', { class: 'stack narrow' }, card('Daily questions', null,
+    h('p', null, 'The Daily covers Maths, Chemistry and Physics. Open Learn for your subjects.'),
+    B('Go to Learn', 'go', 'primary', { 'data-tab': 'learn' })));
   return h('div', { class: 'stack dash dqhub' },
     mockOrbs([h('em', { class: 'dq-kick' }, 'The Daily'), 'Questions'],
       [n === ts.length ? `All done today${dailyRunTxt()}. New questions tomorrow.` : `One question a day for each of ${dailyNames()}, with a worked answer.`,
@@ -1246,8 +1300,8 @@ function dailyCard() {
   return h('section', { class: 'card dq' },
     h('p', { class: 'eyebrow center' }, DR.replay ? `${TRACK_NAME(t)} · replay of ${fmtDate(DR.replay)}` : `${TRACK_NAME(t)} · today`),
     dailyOrbs([{ t, s }]),
-    h('h2', { class: 'dq-t center' }, s ? 'Right' : 'Not this time'),
-    h('p', { class: 'muted xs center' }, DR.replay ? 'A replay, so the score on the day stays as it was.' : s ? 'Saved. A new one tomorrow.' : `The answer was ${(DR.dq[0] || {}).show}. Saved; a new one tomorrow.`),
+    h('h2', { class: 'dq-t center' }, DR.res?.length > 1 ? (DR.res.at(-1) ? 'You got the retry right' : 'Practice complete') : s ? 'Right' : 'Not this time'),
+    h('p', { class: 'muted xs center' }, DR.replay ? 'A replay, so the score on the day stays as it was.' : s ? 'Saved. A new one tomorrow.' : `The first answer was ${(DR.dq[0] || {}).show}. Your first attempt is saved for today.`),
     h('div', { class: 'row dq-go' }, B([icon('back'), 'Daily questions'], 'go', next ? 'ghost' : 'primary', { 'data-tab': 'daily' }),
       next && B([icon('play'), `Next: ${TRACK_NAME(next)}`], 'daily', 'primary', { 'data-track': next })));
 }
@@ -1292,6 +1346,7 @@ function vDrill() {
   return h('div', { class: 'stack narrow' + (DR.ctx === 'daily' ? ' dq-drill' : ''), style: DR.ctx === 'daily' ? `--dqc:${DQ_C[DR.dt]}` : null },
     subHero(DR.ctx === 'daily' ? 'The Daily' : DR.topic ? TRACK_NAME(LEARN.trackOf(DR.topic)) : 'Practice', title, back, null, back === 'daily' ? 'Daily questions' : back === 'session' ? 'Back to your session' : back === 'guide' ? 'Back to the guide' : back === 'subject' ? TRACK_NAME(SUBJ_SEL) : 'Learn'),
     DR.topic && guidePanel(DR.topic),
+    DR.ctx === 'daily' && DR.count > 0 && DR.q && h('p', { class: 'muted xs center' }, 'Extra practice · first result unchanged'),
     drillPanel(),
     drillFact(),
     !(DR.ctx === 'daily' && !DR.q) && h('p', { class: 'muted xs center' }, `Keys: ${DR.q && DR.q.kind === 'mcq' ? '1–4 pick an answer, ' : ''}Enter checks or moves on. Getting it wrong here is how it sticks for the exam.` /* 1–4 only picks on a multiple choice: on a typed answer they type digits */));
@@ -1342,7 +1397,9 @@ function drillPanel() {
         !mcq && h('ol', { class: 'steps' }, q.steps.map(s => h('li', null, s))),
         !mcq && boardBtn(q, 'ghost', true),
         h('div', { class: 'row' }, B('Try a similar one', 'similar', 'primary grow', { id: 'nextq' }), B('Next', 'next', 'ghost')),
-        B([icon('plus'), 'Add to fix list'], 'drillFix', 'link')));
+        DR.ctx === 'daily' && S.queue.some(x => x.id === q.id)
+          ? B([icon('check'), 'Saved to Fix · review topic'], 'go', 'link', { 'data-tab': 'fix' })
+          : B([icon('plus'), 'Add to fix list'], 'drillFix', 'link')));
 }
 
 /* ---------- plans and writing ---------- */
@@ -1459,12 +1516,35 @@ let EXRES = null;
 const paperOf = id => (S.exam && S.exam.paper && S.exam.paper.id === id && S.exam.paper) || EXAMS.find(p => p.id === id); /* a PPP paper is built fresh and lives with its run */
 /* Higher students see Higher papers and Foundation students Foundation ones; untiered papers (English, RE...) suit everyone.
    With no tier chosen yet, both are shown. */
-function tierFor(subj) {
-  const ids = subj === 'Maths' ? ['maths'] : subj === 'Science' ? ['combined', 'biology', 'chemistry', 'physics'] : [];
-  const s = S.me && S.me.subs.find(x => ids.includes(x.id));
-  return s && s.tier ? s.tier[0] : null;
+// Science scores retain their original subject and track for old saves and sync.
+function courseFor(track) {
+  return S.me?.subs.find(s => s.id === track || (s.id === 'combined' && ['biology', 'chemistry', 'physics'].includes(track)));
 }
-const paperFits = p => !p.bank && (!p.tier || !tierFor(p.subj) || tierFor(p.subj) === p.tier); /* bank: a question store for PPP, never sat as one paper */
+function gradeSubject(track) {
+  const c = courseFor(track);
+  return c ? ME.byId[c.id].grade : trackSubj(track);
+}
+function profileSubjects() {
+  return S.me ? [...new Set(S.me.subs.map(s => ME.byId[s.id]?.grade).filter(Boolean))] : SUBJ;
+}
+function profileGrade(subj) {
+  const s = S.me?.subs.find(x => ME.byId[x.id]?.grade === subj);
+  return S.grades[subj] || s || {};
+}
+function profileAim(subj) {
+  const g = gradeNum(profileGrade(subj).tgt);
+  return g == null ? null : Math.round(g);
+}
+function scoreSubject(x) {
+  if (x.subj !== 'Science' || !S.me) return x.subj;
+  const track = x.tk || /^(?:PPP |Generated )?(Biology|Chemistry|Physics)\b/i.exec(x.paper || '')?.[1].toLowerCase();
+  return track && courseFor(track) ? gradeSubject(track) : x.subj;
+}
+function tierFor(subj) {
+  const track = subj === 'Science' ? 'combined' : String(subj).toLowerCase();
+  return courseFor(track)?.tier?.[0] || null;
+}
+const paperFits = p => !p.bank && (!p.tier || !tierFor(paperTrack(p) || p.subj) || tierFor(paperTrack(p) || p.subj) === p.tier); /* bank: a question store for PPP, never sat as one paper */
 function qMax(q) { const s = q[2]; return Array.isArray(s) ? s.length : s.lv ? s.lv[0][1] : s.max; }
 function qTicks(q) { const s = q[2]; return Array.isArray(s) ? s : s.any || s.look; }
 const qX = q => q[3] || {};
@@ -1641,7 +1721,7 @@ const EXACT = {
     countDay(sc.tk, n, fullN); /* paper parts count as answers today on Stats, like drill answers; delScore takes them off again */
     if (typeof rlogPush === 'function') p.qs.forEach((q, k) => { if (done[k]) rlogPush(`p:${E.pid}:${k + 1},${today()},${qScore(q, E.got[k], E.lv[k])},${qMax(q)},${String(q[0]).replace(/[,\r\n]+/g, ';')},${timed ? 1 : 0}`); }); /* review log: marks per question */
     if (prevBest >= 0 && pc > prevBest) { S.stat.improve++; toast(`${pc}% · a personal best in ${p.subj}!`, 'big'); } else toast(`${pc}% saved. Every paper sharpens you.`);
-    CHART.add(p.subj); xp(25); dayEv('paper');
+    CHART.add(scoreSubject(sc)); xp(25); dayEv('paper');
     const g = groupOf(p), lostIds = p.qs.filter((q, k) => done[k] && (qX(q).tid || (qX(q).auto && qX(q).auto.id)) && qScore(q, E.got[k], E.lv[k]) < qMax(q)).map(q => qX(q).tid || qX(q).auto.id); /* the exact skill of each part lost */
     /* the reason that cost the most marks, by skill id and by topic: it decides how Fix starts (fxStart) */
     const hows = {}, topHow = k => Object.entries(hows[k] || {}).sort((a, b) => b[1] - a[1]).map(e => e[0])[0] || '';
@@ -1650,7 +1730,7 @@ const EXACT = {
     const added = own.reduce((a, id) => a + addFix([id], `Lost marks on ${p.name}`, true, topHow(id)), 0)
       + tps.filter(t => t.got / t.max < .75).reduce((a, t) => a + addFix(fixPick(EXAM_LINK[g + '|' + t.topic] || []).filter(id => !own.includes(id)), `${t.got}/${t.max} on ${t.topic} (${p.name})`, true, topHow('t:' + t.topic)), 0);
     if (added) setTimeout(() => toast(`${added} topic${added > 1 ? 's' : ''} added to your fix queue`), 1600);
-    EXRES = { name, got, max, tp: tps, subj: p.subj, timed, mins: p.mins, used, marked: n, total: p.qs.length, ppp: !!p.ppp, self, sid: sc.id };
+    EXRES = { name, got, max, tp: tps, subj: scoreSubject(sc), timed, mins: p.mins, used, marked: n, total: p.qs.length, ppp: !!p.ppp, self, sid: sc.id };
     S.exam = null; DRAFT.ex = ''; save(); paperKeep(p, E, done, sc); SCROLLS.ppp = 0; go('ppp'); /* your result is at the top, so don't go back to where you were */
   }
 };
@@ -1712,7 +1792,7 @@ function mpResults() {
   return h('div', { class: 'stack narrow w2 w2n' },
     subHero(TRACK_NAME(R.track || 'maths'), 'Generated paper marked', 'subject', null, TRACK_NAME(R.track || 'maths')),
     R.self && selfCard(R.self),
-    card(null, null, h('p', { class: 'big-score' }, `${R.score} / ${R.rows.length}`, h('small', null, ` · ${Math.round(R.score / R.rows.length * 100)}% · about a grade ${gradeFor(trackSubj(R.track || 'maths'), Math.round(R.score / R.rows.length * 100))}`)),
+    card(null, null, h('p', { class: 'big-score' }, `${R.score} / ${R.rows.length}`, h('small', null, ` · ${Math.round(R.score / R.rows.length * 100)}% · about a grade ${gradeFor(gradeSubject(R.track || 'maths'), Math.round(R.score / R.rows.length * 100))}`)),
       h('p', { class: 'muted' }, R.added ? `${R.added} topic${R.added > 1 ? 's' : ''} you got wrong ${R.added > 1 ? 'are' : 'is'} now in your fix queue.` : R.score === R.rows.length ? 'Full marks. Generate another; it will be different.' : 'Saved to Past papers.'),
       h('div', { class: 'row' }, R.ppp && R.added ? B([icon('wrench'), 'Do the corrections now'], 'drill', 'primary', { 'data-track': 'fix' }) : B([icon('sparkle'), 'New paper'], 'mpNew', 'primary', Object.assign({ 'data-track': R.track || 'maths' }, R.ppp ? { 'data-ppp': '1' } : {})), B('Done', 'mpDone', 'ghost'))),
     R.sid && typeof dbView === 'function' && S.scores.some(x => x.id === R.sid) && dbView(S.scores.find(x => x.id === R.sid)),
@@ -1748,12 +1828,12 @@ const MPACT = {
     const self = M.self ? selfReport(M, rows) : null; /* before the score: it adds this paper's reasons to S.why */
     const qd = rows.map((r, k) => Object.assign({ t: LEARN.name(r.q.id).slice(0, 60), y: track === 'maths' ? 'c' : 'r', g: r.ok ? 1 : 0, m: 1, n: String(k + 1), k: r.q.id }, r.a ? {} : { b: 1 },
       !r.ok && self && M.self.why[k] ? { w: M.self.why[k] } : {}, self && self.generous.includes(k + 1) ? { x: 1 } : self && self.harsh.includes(k + 1) ? { x: -1 } : {})); /* the debrief's per-part record, as in exFinish */
-    const sc = { id: newId(), date: dkey(), subj, paper: `${M.ppp ? 'PPP' : 'Generated'} ${tn} paper${rows.length > 20 ? ` (${rows.length} questions)` : ''}`, score, max: rows.length, mins: Math.round(rows.length * 1.5), lost: Object.values(lost), tp: Object.values(tp),
+    const sc = { id: newId(), date: dkey(), subj, tk: track, paper: `${M.ppp ? 'PPP' : 'Generated'} ${tn} paper${rows.length > 20 ? ` (${rows.length} questions)` : ''}`, score, max: rows.length, mins: Math.round(rows.length * 1.5), lost: Object.values(lost), tp: Object.values(tp),
       qd, ...(self && self.total ? { mk: [self.agree, self.total] } : {}) };
     S.scores.push(sc); qdTrim();
     const added = addFix(rows.filter(r => !r.ok).map(r => r.q.id), `Wrong on a generated ${tn} paper`, true);
     if (prevBest >= 0 && pc > prevBest) { S.stat.improve++; toast(`${pc}% · a personal best in ${subj}!`, 'big'); } else toast(`${pc}% saved.`);
-    CHART.add(subj); xp(25); dayEv('paper'); MPRES = { rows, score, added, track, ppp: !!M.ppp, self, sid: sc.id }; S.mp = null; DRAFT.mp = ''; save(); render(); scrollTo({ top: 0 });
+    CHART.add(scoreSubject(sc)); xp(25); dayEv('paper'); MPRES = { rows, score, added, track, ppp: !!M.ppp, self, sid: sc.id }; S.mp = null; DRAFT.mp = ''; save(); render(); scrollTo({ top: 0 });
   }
 };
 
@@ -1764,12 +1844,12 @@ function vStats() {
   const wk = span(0, 7), prev = span(7, 14), acts = Array.from({ length: 28 }, (_, i) => dayAt(27 - i).qa || 0), top = Math.max(1, ...acts);
   let allL = 0, allT = 0;
   const rows = mySubjects().map(s => {
-    const b = BK[s.id] || { def: [], recall: [], eq: [], vocab: [] }, calc = s.topics.filter(id => LEARN.TOPIC[id].type === 'calc');
+    const b = BK[s.id] || { def: [], recall: [], eq: [], vocab: [] }, calc = topicsFor(s.id).filter(id => LEARN.TOPIC[id].type === 'calc');
     const parts = [['Definitions', b.def], [s.id === 'englit' ? 'Essay vocabulary' : 'Descriptive vocabulary', b.vocab || []], ['Key facts', b.recall], ['Equations and formulae', b.eq]].filter(([, k]) => k.length).map(([n, k]) => [n, k.filter(learned).length, k.length, k.filter(x => S.items[x]).length]);
     if (calc.length) parts.push(['Calculation skills mastered', masteredIn(calc), calc.length, calc.filter(id => skill(id).n).length]);
     const L = parts.reduce((a, p) => a + p[1], 0), T = parts.reduce((a, p) => a + p[2], 0); allL += L; allT += T;
-    const papers = S.scores.filter(x => s.subj === 'Science' ? x.subj === 'Science' && x.paper.replace(/^(PPP|Generated) /, '').startsWith(s.name) : x.subj === s.subj).sort(byDateId); /* "PPP Biology Paper 1", "Generated Biology paper" count for Biology */
-    const tg = +(S.grades[s.subj] || {}).pct || 0;
+    const papers = S.scores.filter(x => s.subj === 'Science' ? (x.tk === s.id || scoreSubject(x) === s.name || (x.subj === 'Science' && x.paper.replace(/^(PPP|Generated) /, '').startsWith(s.name))) : x.subj === s.subj).sort(byDateId); /* "PPP Biology Paper 1", "Generated Biology paper" count for Biology */
+    const tg = +profileGrade(gradeSubject(s.id)).pct || 0;
     return { s, parts, L, T, papers, tg };
   });
   const hard = Object.keys(LEARN.TOPIC).filter(id => usable(id) && skill(id).rec.length >= 3).map(id => { const k = skill(id); return [id, k.rec.filter(Boolean).length / k.rec.length]; })
@@ -1809,9 +1889,9 @@ function trend(pts) {
 }
 /* oldest first; papers on the same day in the order they were saved (Firefox/Zen reversed same-day ties before 11.12.2) */
 const byDateId = (a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id;
-const subjPts = s => S.scores.filter(x => x.subj === s).sort(byDateId);
+const subjPts = s => S.scores.filter(x => scoreSubject(x) === s).sort(byDateId);
 function chartCard() {
-  const sel = SUBJ.filter(s => CHART.has(s));
+  const sel = profileSubjects().filter(s => CHART.has(s));
   const pace = sel.map(s => {
     const pts = subjPts(s), tg = +(S.grades[s] || {}).pct || 0, tr = trend(pts);
     let msg;
@@ -1827,7 +1907,7 @@ function chartCard() {
     return h('li', null, h('i', { style: `background:${SUBJ_COLOR[s]}` }), h('b', null, s), h('span', null, msg));
   });
   return card('Scores', null,
-    h('div', { class: 'chips scroll' }, SUBJ.map(s => chip([h('i', { class: 'sw', style: `background:${SUBJ_COLOR[s]}` }), s], CHART.has(s), 'chart', { 'data-subj': s }))),
+    h('div', { class: 'chips scroll' }, profileSubjects().map(s => chip([h('i', { class: 'sw', style: `background:${SUBJ_COLOR[s]}` }), s], CHART.has(s), 'chart', { 'data-subj': s }))),
     h('canvas', { id: 'ch', role: 'img', 'aria-label': 'Past paper percentages over time with trend lines projected to the mock date' }),
     h('p', { class: 'muted xs' }, 'Solid: your scores. Dashed: trend towards mocks. Diamond: your target %.'),
     sel.length ? h('ul', { class: 'pace' }, pace) : h('p', { class: 'muted' }, 'Pick a subject above.'));
@@ -1839,7 +1919,7 @@ function drawChart() {
   c.width = W * dpr; c.height = H * dpr;
   const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
   const cs = getComputedStyle(document.documentElement), cm = cs.getPropertyValue('--m').trim(), cl = cs.getPropertyValue('--line').trim(), ct = cs.getPropertyValue('--t').trim(), cy = cs.getPropertyValue('--y').trim();
-  const sel = SUBJ.filter(s => CHART.has(s)), all = S.scores.filter(s => CHART.has(s.subj)), today = dkey();
+  const sel = profileSubjects().filter(s => CHART.has(s)), all = S.scores.filter(s => CHART.has(scoreSubject(s))), today = dkey();
   let x0 = dayNum(addDays(-28)), x1 = Math.max(dayNum(S.mock), dayNum(today) + 7);
   for (const s of all) { x0 = Math.min(x0, dayNum(s.date)); x1 = Math.max(x1, dayNum(s.date)); }
   const L = 40, R = 16, Tp = 18, Bt = 26, px = d => L + (W - L - R) * (d - x0) / ((x1 - x0) || 1), py = v => Tp + (H - Tp - Bt) * (1 - v / 100);
@@ -1892,7 +1972,7 @@ function lostCard() {
 function gradesCard() {
   return card('Grades', B('Edit', 'go', 'ghost sm', { 'data-tab': 'me' }), h('div', { class: 'tbl' }, h('table', null,
     h('tr', null, h('th', null, 'Subject'), h('th', null, 'Now'), h('th', null, 'Target'), h('th', null, 'Best')),
-    SUBJ.map(s => { const g = S.grades[s] || {}, b = subjPts(s).map(pctOf);
+    profileSubjects().map(s => { const g = profileGrade(s), b = subjPts(s).map(pctOf);
       return h('tr', null, h('td', null, h('i', { class: 'sw', style: `background:${SUBJ_COLOR[s]}` }), s), h('td', null, g.cur || '–'), h('td', { class: 'y' }, g.tgt || '–'), h('td', null, b.length ? Math.max(...b) + '%' : '–')); }))),
     h('p', { class: 'muted xs' }, 'Stored on this device only.'));
 }
@@ -1927,6 +2007,11 @@ function scoresCard() {
 
 /* Flashcards */
 function vCards() {
+  const decks = profileDecks();
+  if (!decks.includes(CD.deck)) {
+    CD = { deck: decks.find(k => !TQ_DECKS[k] && dueCards(k).length) || decks[0], flip: false, i: 0 };
+    TQ.src = '';
+  }
   const list = dueCards(CD.deck), D = DECKS[CD.deck], all = cardsOf(CD.deck), typing = !!TQ_DECKS[CD.deck];
   let body;
   if (typing) body = tqBody();
@@ -1949,7 +2034,7 @@ function vCards() {
   const C = DRAFT.card, mine = S.custom[CD.deck] || [];
   return h('div', { class: 'stack narrow' },
     subHero('Spaced repetition', 'Flashcards', 'learn'),
-    h('div', { class: 'chips scroll' }, Object.keys(DECKS).map(k => chip(TQ_DECKS[k] ? DECKS[k].name : [DECKS[k].name, h('span', { class: 'n' }, dueCards(k).length)], k === CD.deck && !(TQ_DECKS[k] && tqTheme()), 'deck', { 'data-deck': k }))),
+    h('div', { class: 'chips scroll' }, decks.map(k => chip(TQ_DECKS[k] ? DECKS[k].name : [DECKS[k].name, h('span', { class: 'n' }, dueCards(k).length)], k === CD.deck && !(TQ_DECKS[k] && tqTheme()), 'deck', { 'data-deck': k }))),
     body,
     acc('add-' + CD.deck, [h('h2', null, `Add to ${D.name}`), h('span', { class: 'muted acc-r' }, mine.length + ' of your own')], [
       D.note && all.length ? h('p', { class: 'muted xs' }, D.note) : null,
@@ -2023,7 +2108,7 @@ function vPlan() {
 
 /* Settings */
 function vMe() {
-  if (!DRAFT.grades) DRAFT.grades = Object.fromEntries(SUBJ.map(s => [s, Object.assign({ cur: '', tgt: '', pct: '' }, S.grades[s])]));
+  if (!DRAFT.grades) DRAFT.grades = Object.fromEntries(profileSubjects().map(s => [s, { cur: profileGrade(s).cur || '', tgt: profileGrade(s).tgt || '', pct: profileGrade(s).pct || '' }]));
   const G = DRAFT.grades;
   return h('div', { class: 'stack' },
     subHero('Toolkit', 'Settings', VIEWS[ME_FROM] && BACKS[ME_FROM] ? ME_FROM : 'tools'),
@@ -2034,7 +2119,7 @@ function vMe() {
             h('div', { class: 'hides' }, s.topics.map(t => h('label', { class: 'toggle sm' }, h('input', { type: 'checkbox', checked: !S.hidden[t], 'data-act': 'hide', 'data-topic': t, role: 'switch' }), h('span', null, LEARN.name(t))))), { cls: 'guide' }))),
         card('My grades', null, h('p', { class: 'muted xs' }, 'Saved only on this device. Target % is what you aim for on past papers; it shows on your chart.'),
           h('div', { class: 'tbl' }, h('table', { class: 'edit' }, h('tr', null, h('th', null, 'Subject'), h('th', null, 'Now'), h('th', null, 'Target'), h('th', null, 'Target %')),
-            (m => m.length ? m : SUBJ)(SUBJ.filter(s => mySubjects().some(x => x.subj === s))).map(s => h('tr', null, h('td', null, s), /* your subjects only; the others keep what they had */
+            profileSubjects().map(s => h('tr', null, h('td', null, s), /* your subjects only; the others keep what they had */
               h('td', null, h('input', { 'data-draft': `grades.${s}.cur`, value: G[s].cur, maxlength: 8, 'aria-label': s + ' current grade' })),
               h('td', null, h('input', { 'data-draft': `grades.${s}.tgt`, value: G[s].tgt, maxlength: 8, 'aria-label': s + ' target grade' })),
               h('td', null, h('input', { type: 'number', min: 0, max: 100, inputmode: 'numeric', 'data-draft': `grades.${s}.pct`, value: G[s].pct, 'aria-label': s + ' target percent' })))))),
@@ -2086,6 +2171,52 @@ const VIEWS = { daily: vDailyHub, dailyarc: vDailyArc, lab: vLab, ppp: vPPP, fee
 const ORDER = t => { const p = PARENT[t] || t, i = TABS.findIndex(x => x[0] === p); return i * 10 + (PARENT[t] ? 5 : 0); };
 let renderedDay = dkey();
 
+// Keep the current answer, timer, board and notes mounted when switching study views.
+let studyFull = false, studyOwnsScreen = false;
+function setStudyFull(on) {
+  studyFull = on;
+  document.body.classList.toggle('study-full', on);
+  const btn = $('#study-screen');
+  if (btn) {
+    btn.setAttribute('aria-pressed', String(on));
+    btn.title = on ? 'Exit full screen' : 'Full screen';
+    btn.setAttribute('aria-label', btn.title);
+    btn.lastElementChild.textContent = btn.title;
+  }
+  if (on && !document.fullscreenElement && document.fullscreenEnabled) {
+    studyOwnsScreen = true;
+    document.documentElement.requestFullscreen().catch(() => { studyOwnsScreen = false; });
+  } else if (!on && studyOwnsScreen) {
+    studyOwnsScreen = false;
+    if (document.fullscreenElement === document.documentElement) document.exitFullscreen().catch(() => {});
+  }
+  if (!on) requestAnimationFrame(() => movePill(false));
+}
+document.addEventListener('fullscreenchange', () => {
+  if (studyOwnsScreen && !document.fullscreenElement) setStudyFull(false);
+});
+document.addEventListener('keydown', e => {
+  if (studyFull && e.key === 'Escape' && !document.querySelector('[role="dialog"]:not([hidden])')) {
+    e.preventDefault(); e.stopImmediatePropagation(); setStudyFull(false);
+  }
+}, true);
+function studyView(view) {
+  const focus = TAB === 'home' && !!view.querySelector('.desk,.working');
+  const enabled = focus || ['drill','cards','lesson','subject','note'].includes(TAB);
+  if (!enabled && studyFull) setStudyFull(false);
+  const track = TAB === 'subject' ? SUBJ_SEL : TAB === 'cards' ? ({mat:'maths',phy:'physics',vocab:'englang',my:''}[CD.deck] ?? 'englit')
+    : TAB === 'note' && typeof NT !== 'undefined' ? NT.s
+    : (focus || TAB === 'lesson') && typeof LS !== 'undefined' && LS && (TAB === 'lesson' || LS.ctx === 'focus') ? lessonMeta(LS.lid)?.subj
+    : (focus || TAB === 'drill') && DR ? LEARN.TOPIC[DR.q?.id]?.subject || DR.track : '';
+  const color = typeof DH_C !== 'undefined' && DH_C[track];
+  view.style.setProperty('--subject-ink', color || 'var(--y)');
+  view.dataset.study = enabled ? track || 'mixed' : '';
+  if (!enabled) return;
+  const label = studyFull ? 'Exit full screen' : 'Full screen';
+  const btn = B([h('span', { class: 'screen-corners', 'aria-hidden': 'true' }), h('span', null, label)], 'studyScreen', 'study-screen',
+    { id: 'study-screen', title: label, 'aria-label': label, 'aria-pressed': String(studyFull) });
+  $('#cd').prepend(btn);
+}
 function hdr() {
   const el = $('#cd'), showMini = T.run && TAB !== 'home';
   el.replaceChildren(
@@ -2126,6 +2257,8 @@ function render(o = {}) {
   hdr();
   const view = $('#view');
   view.replaceChildren(VIEWS[TAB]());
+  if (TAB === 'learn') organiseLearn(view);
+  studyView(view);
   if (SEB_IO) { SEB_IO.disconnect(); for (const r of view.querySelectorAll('.seb-rat')) SEB_IO.observe(r); }
   view.classList.remove('enter'); if (o.enter && !REDUCED) { void view.offsetWidth; view.classList.add('enter'); }
   navPaint();
@@ -2202,13 +2335,19 @@ function countAns() {
   DR.n = (DR.n || 0) + 1;
   if (DR.five && DR.n === 5 && !DR.topic) { DR.topic = pickTopic(DR.track, DR.q.id); const t = LEARN.name(DR.topic); setTimeout(() => toast(`Warm-up done. Next: ${t} until the timer ends.`, "big"), 600); }
 }
+function recordDailyResult(ok) {
+  if (DR.ctx !== 'daily') return;
+  if (!ok) addFix([DR.q.id], 'Daily · ' + LEARN.name(DR.q.id));
+  (DR.res ||= [])[DR.count] = !!ok;
+  if (!DR.count) dailyDone();
+}
 function finishAnswer(res) {
   if (DR.q && DR.q.kind === 'def') dayEv('written');
   record(DR.q.id, res.ok, DR.q.key); countAns();
   if (!res.ok) queueBack();
   DR.state = res.ok ? 'right' : 'wrong'; DR.msg = res.msg || '';
   if (res.ok) { DR.ok++; DR.run++; S.stat.bestRun = Math.max(S.stat.bestRun, DR.run); } else DR.run = 0;
-  if (DR.ctx === 'daily') { (DR.res = DR.res || [])[DR.count] = !!res.ok; if (DR.count === 0) dailyDone(); } /* saved on the answer, not on Next: leaving straight away keeps the day's mark */
+  recordDailyResult(res.ok); /* saved on the answer, not on Next: leaving straight away keeps the day's mark */
   dayEv('run', DR.run, true);
   save();
   render({ focus: '#nextq' });
@@ -2270,7 +2409,16 @@ const ACT = {
   atMore() { AT_MORE = !AT_MORE; render(); },
   wbSkip() { S.tc = S.tc || {}; S.tc.wb = { d: dkey(), skip: true }; save(); render(); },
   subjTab(el) { SUBJ_TAB[SUBJ_SEL] = el.dataset.k; render(); const hb = $('#view .hero'); if (hb && hb.getBoundingClientRect().bottom < 70) scrollTo(0, Math.max(0, scrollY + hb.getBoundingClientRect().bottom - 70)); }, /* the tabs are sticky: the new list starts at its top, just under them */
-  gapPick() { GAP_PICK = !GAP_PICK; render(); },
+  studyScreen() { setStudyFull(!studyFull); },
+  reviewCards() {
+    const deck = profileDecks().find(k => !TQ_DECKS[k] && dueCards(k).length);
+    if (deck) { CD = { deck, flip: false, i: 0 }; DRAFT.card = { f: '', b: '' }; }
+    go('cards');
+  },
+  gapPick() {
+    GAP_PICK = !GAP_PICK; render();
+    if (GAP_PICK) $('#view [data-act="gapStart"]')?.focus();
+  },
   freeTrack(el) { FREE_TRACK = el.dataset.track; DR = null; render(); },
   preset(el) { S.timer = { focus: +el.dataset.f, brk: +el.dataset.b }; save(); if (!T.run) { T.left = tTotal(); saveT(); } render(); },
   subject(el) { SUBJ_SEL = el.dataset.track; go('subject'); },
@@ -2295,7 +2443,9 @@ const ACT = {
     finishAnswer({ valid: true, ok: n === all, msg: n === all ? '' : `${n} of ${all} key points. Learn the model answer word for word.` });
   },
   reveal() {
-    if (!DR || DR.state !== 'ask') return; record(DR.q.id, false, DR.q.key); countAns(); queueBack(); DR.run = 0; DR.state = 'shown'; render({ focus: '#nextq' });
+    if (!DR || DR.state !== 'ask') return; record(DR.q.id, false, DR.q.key); countAns(); queueBack();
+    if (DR.ctx === 'daily') { recordDailyResult(false); save(); }
+    DR.run = 0; DR.state = 'shown'; render({ focus: '#nextq' });
     SFX.play('reveal');
     /* Show me plays the board straight away when the demo is fully checked; the written method stays underneath */
     const d = typeof DEMO !== 'undefined' && DEMO.build(DR.q);
@@ -2315,9 +2465,25 @@ const ACT = {
   exWatch() { if (!DR || !DR.ex) return; const d = DR.ex; DR.state = 'ask'; render({ focus: '#ans' }); playBoard(d, false, 'Worked example'); },
   exSkip() { if (!DR) return; DR.state = 'ask'; DR.ex = null; render({ focus: drFocusSel() }); },
   next() { DR.count++; nextQ(); render({ focus: drFocusSel() }); },
-  similar() { DR.count++; nextQ(DR.q.id); render({ focus: drFocusSel() }); },
+  similar() {
+    if (!DR || !DR.q) return;
+    if (DR.ctx === 'daily') {
+      // Keep the seeded question and its first result at index zero, including on archive replays.
+      const prev = DR.q;
+      let q;
+      for (let i = 0; i < 24; i++) {
+        const candidate = LEARN.gen(prev.id, 2);
+        if (!candidate || candidate.q === prev.q || candidate.q === DR.dq[0].q) continue;
+        q = candidate;
+        if (!prev.dm?.find || candidate.dm?.find === prev.dm.find) break;
+      }
+      if (!q) return toast('No different example available. Choose Next to finish.');
+      DR.dq.push(q);
+    }
+    DR.count++; nextQ(DR.q.id); render({ focus: drFocusSel() });
+  },
   drillFix() {
-    const q = DR.q, subj = SUBJ_BY[LEARN.trackOf(q.id)].subj;
+    const q = DR.q, subj = gradeSubject(LEARN.trackOf(q.id));
     S.mistakes.push({ id: newId(), date: dkey(), subj, topic: LEARN.name(q.id), note: `${q.q} → ${q.show}`.slice(0, 300), redo: addDays(3), fixed: false });
     save(); toast('Added to your fix list · back in 3 days');
   },
@@ -2417,7 +2583,11 @@ const ACT = {
   planDel(el) { const f = findSess(el.dataset.sid); if (!f || !sure(`Remove "${f.s.label}"?`)) return; S.plan[f.w].splice(f.i, 1); save(); render(); },
   planReset() { if (!sure('Rebuild your week from your set-up? Past ticks are kept.')) return; const old = S.plan; S.plan = S.me ? ME.buildPlan(S.me) : makePlan(); remapToday(old); save(); render(); },
   saveGrades() {
-    for (const s of SUBJ) { const g = DRAFT.grades[s]; S.grades[s] = { cur: str(g.cur, 8).trim(), tgt: str(g.tgt, 8).trim(), pct: g.pct === '' ? '' : String(clamp(Math.round(+g.pct || 0), 0, 100)) }; }
+    for (const s of profileSubjects()) { const g = DRAFT.grades[s]; S.grades[s] = { cur: str(g.cur, 8).trim(), tgt: str(g.tgt, 8).trim(), pct: g.pct === '' ? '' : String(clamp(Math.round(+g.pct || 0), 0, 100)) }; }
+    for (const c of S.me?.subs || []) {
+      const g = S.grades[ME.byId[c.id].grade];
+      if (g) { c.cur = String(g.cur).match(/[1-9]/)?.[0] || ''; c.tgt = String(g.tgt).match(/[1-9]/)?.[0] || ''; }
+    }
     DRAFT.grades = null; save(); toast('Grades saved on this device'); render();
   },
   /* exp (backup) lives in plus.js: share sheet on phones, download elsewhere */

@@ -1487,7 +1487,7 @@ function vGuide() {
 const REPORT = { Maths: ['2', '4'], Science: ['3', '4'], RE: ['3-', '4'], 'English Literature': ['4-', '5'], Geography: ['4', '5'], 'English Language': ['5-', '6'], Business: ['5', '6'] };
 const gradeNum = g => { const m = String(g || '').match(/(\d)([+-]?)/); return m ? +m[1] + (m[2] === '+' ? .3 : m[2] === '-' ? -.3 : 0) : null; };
 function subjGap(subj) {
-  const g = S.grades[subj] || {}, rep = REPORT[subj] || ['4', '5'];
+  const g = profileGrade(subj), rep = REPORT[subj] || ['4', '5'];
   const curS = gradeNum(g.cur) != null ? g.cur : rep[0], tgtS = gradeNum(g.tgt) != null ? g.tgt : rep[1], cur = gradeNum(curS), tgt = gradeNum(tgtS);
   /* evidence beats the report: once you have sat papers in a subject, "now" is what your recent papers say */
   const p = typeof predict === 'function' ? predict(subj) : null;
@@ -1496,7 +1496,7 @@ function subjGap(subj) {
 }
 const accOf = id => { const k = skill(id); return k.rec.length ? k.rec.filter(Boolean).length / k.rec.length : null; };
 function subjPriority(sid) {
-  const s = SUBJ_BY[sid], gp = subjGap(s.subj), tried = s.topics.map(accOf).filter(a => a != null);
+  const s = SUBJ_BY[sid], gp = subjGap(gradeSubject(sid)), tried = s.topics.map(accOf).filter(a => a != null);
   const weak = tried.length ? 1 - tried.reduce((a, b) => a + b, 0) / tried.length : .5;
   const fixes = S.queue.filter(x => LEARN.trackOf(x.id) === sid).length;
   /* gap to target, how low the grade is now, Maths as the stated top priority, then live weakness data */
@@ -1584,15 +1584,15 @@ function vSession() {
 function sessPlanner() {
   const rank = sessRank(), D = SESS_D || (SESS_D = { mins: 50, subs: null });
   const n = Math.max(1, Math.round(D.mins / 25)), subs = D.subs || rank.slice(0, Math.min(n, 3));
-  const own = SUBJ.some(s => S.grades[s] && S.grades[s].cur && S.grades[s].tgt);
+  const own = profileSubjects().some(s => profileGrade(s).cur && profileGrade(s).tgt);
   return h('div', { class: 'stack narrow' },
     subHero('Focus', 'Plan a revision session', 'home', 'Each 25-minute block follows the method that works best: recall from memory first, learn from a guide, practise with feedback, then check yourself. Subjects you most need to improve come first.', 'Focus'),
     card('How long have you got?', null, h('div', { class: 'chips' }, [25, 50, 75, 100].map(m => chip(`${m} min`, D.mins === m, 'sessMins', { 'data-m': m }))),
       h('p', { class: 'muted xs' }, `${n} block${n > 1 ? 's' : ''} of 25 minutes${n > 1 ? ', with 5-minute breaks between them' : ''}.`)),
-    card('Subjects', h('span', { class: 'muted' }, 'most needed first'), h('p', { class: 'muted xs' }, own ? 'Ranked by the gap between your current and target grades in Settings, and by what you have been getting wrong.' : 'Ranked by the gap between your report grades and your targets, and by what you have been getting wrong. Add your own grades in Settings to fine-tune this.'),
-      h('div', { class: 'sess-subs' }, rank.map(sid => { const s = SUBJ_BY[sid], gp = subjGap(s.subj), on = subs.includes(sid);
+    card('Subjects', h('span', { class: 'muted' }, 'most needed first'), h('p', { class: 'muted xs' }, own ? 'Ranked by the gap between your current and target grades in Settings, and by what you have been getting wrong.' : 'Ranked using your recent practice and revision plan. Add your own grades in Settings to fine-tune this.'),
+      h('div', { class: 'sess-subs' }, rank.map(sid => { const s = SUBJ_BY[sid], gp = subjGap(gradeSubject(sid)), on = subs.includes(sid);
         return h('button', { type: 'button', class: 'sess-sub' + (on ? ' on' : ''), 'data-act': 'sessSub', 'data-id': sid, 'aria-pressed': String(on) },
-          icon(s.icon), h('span', null, h('b', null, s.name), h('small', null, `now ${gp.curS} → aim ${gp.tgtS}`)), on ? h('span', { class: 'pill won' }, '✓') : null); })),
+          icon(s.icon), h('span', null, h('b', null, s.name), h('small', null, gp.own ? `now ${gp.curS} → aim ${gp.tgtS}` : profileAim(gradeSubject(sid)) ? `aim ${gp.tgtS}` : 'No target set')), on ? h('span', { class: 'pill won' }, '✓') : null); })),
       h('p', { class: 'muted xs' }, `${subs.length} selected. Blocks rotate through them in order.`)),
     B([icon('sparkle'), 'Build my session'], 'sessBuild', 'primary wide', { disabled: !subs.length }),
     S.sess && B('Cancel', 'sessCancel', 'link'));

@@ -3,7 +3,7 @@
 
 const SUBJ = ['Maths', 'Science', 'English Language', 'English Literature', 'RE', 'Geography', 'Business'];
 const SUBJ_COLOR = {
-  'Maths': '#f06418', 'Science': '#1f9d55', 'English Language': '#2f6fe4',
+  'Maths': '#f06418', 'Science': '#1f9d55', 'Biology': '#1f9d55', 'Chemistry': '#0f9a94', 'Physics': '#6d5ce0', 'English Language': '#2f6fe4',
   'English Literature': '#8a4fe0', 'RE': '#e0457f', 'Geography': '#0f9a94', 'Business': '#d93a3a'
 };
 
